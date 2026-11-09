@@ -1,0 +1,48 @@
+extends:
+- configs/experiments/diffpure/smoke.yaml
+diffusion:
+  model:
+    learn_sigma: true
+purification:
+  sampler: sde
+  noise_steps: 2
+  sampling_steps: 2
+  rounds: 1
+  clip_sde_output: false
+  sde:
+    N: 1000
+    beta_min: 0.1
+    beta_max: 20.0
+    dt: 0.001
+    epsilon: 1.0e-05
+    gradient: adjoint
+    score_type: guided_diffusion
+    rand_t: false
+attacks:
+- name: pgd_ce_exact
+  algorithm: pgd
+  target: defence
+  gradient: exact
+  norm: linf
+  epsilon: 0.03137254901960784
+  step_size: 0.00784313725490196
+  steps: 1
+  eot: 2
+  restarts: 1
+  random_start: true
+  loss: ce
+- name: aa_rand_exact
+  algorithm: autoattack
+  target: defence
+  gradient: exact
+  norm: linf
+  epsilon: 0.03137254901960784
+  version: rand
+  iterations: 4
+  eot: 2
+  restarts: 1
+evaluation:
+  batch_size: 1
+  prediction_repeats: 1
+reproduction:
+  variant: smoke_original_sde_algorithm_small_random_model

@@ -1,0 +1,3 @@
+extends:
+- configs/common/evaluate_base.yaml
+- configs/common/attacks/linf8_pgd_aa.yaml

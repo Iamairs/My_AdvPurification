@@ -1,0 +1,26 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+.venv/
+configs/paths.local.yaml
+/data/
+/checkpoints/
+/outputs/
+/tmp/
+third_party/**/.git/
+*.pt
+*.pth
+*.ckpt
+
+# Private input material and local transfer/retirement artifacts.
+/论文/
+/exports/
+/_cleanup_pending/
+
+# Restore pinned external repositories using scripts/common/fetch_sources.py.
+# Never commit embedded repositories or their bundled model weights.
+/third_party/*
+!/third_party/README.md
+!/third_party/sources.json
+!/third_party/assets.json

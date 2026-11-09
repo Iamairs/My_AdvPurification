@@ -1,0 +1,20 @@
+extends:
+- configs/experiments/sar_adp/trans_sar.yaml
+sar_adp:
+  diffusion_teacher:
+    type: sar_cam
+    checkpoint: null
+    channels: 128
+    input_space: display
+  classifier_teacher:
+    type: trans_sar
+    checkpoint: checkpoints/sar_adp/pretrained/trans_sar_model.pth
+    input_space: display
+training:
+  max_steps: 690000
+reproduction:
+  variant: sar_adp_sar_cam_prior_trans_sar_augmentation
+  notes:
+  - Two reference sources are separate; SAR-CAM branch classifier source still needs
+    author confirmation
+  - Missing official SAR-CAM weights are not silently replaced

@@ -1,0 +1,39 @@
+# DiffPure：DDPM 分支与 MSTAR 适配
+
+> 当前已新增原始VP-SDE/adjoint、guided/NCSN++两种原网络入口。本文以下内容保留为DDPM适配分支说明；SDE入口与验证见[服务器运行与基线协议](../../common/服务器运行与基线协议.md)。
+
+2026-11-06 已补充[设计假设与待核实项](设计假设与待核实项.md)，逐项区分官方流程、SAR主动适配与未经验证的默认参数。`paper.yaml` 不代表原论文所有数据/算法路线已经完整复现。
+
+## 算法与代码对应
+
+原工作利用预训练扩散生成先验，将输入推至较高噪声时刻，再反向采样去掉扰动。噪声太小可能残留攻击，太大可能破坏类别；因此时间步是验证集超参数，需要同时观察正常性能和完整链攻击性能。
+
+本工程选择官方包含的 guided-diffusion/DDPM 路径，来源为 [NVlabs/DiffPure](https://github.com/NVlabs/DiffPure)，核心扩散网络及概率过程调用固定版本 OpenAI guided-diffusion。没有实现完整 SDE/adjoint/CIFAR score-sde 分支。
+
+| 步骤 | 实际实现 |
+|---|---|
+| 训练 SAR 无条件先验 | `src/advpur/common/training/diffusion.py`：均匀抽时刻、官方 training_losses（噪声预测及可学习方差对应损失）、AdamW、EMA |
+| 输入适配 | `common/models/diffusion.py`：PNG [0,1] → 模型空间 [-1,1]；分辨率和 1/3 通道按配置明确转换 |
+| 前向加噪 | q_sample(x, t-1)，noise_steps 是时刻数量，不直接拿作零基索引 |
+| 反向过程 | 逐次调用官方 p_sample，从 noise_steps-1 到 0；末时刻无额外随机噪声 |
+| 分类 | `methods/diffpure/system.py`、`methods/factory.py`，净化后调用已有 ResNet-18 |
+| 白盒评估 | `common/attacks/pgd.py` 经全部采样步骤求梯度，以 EOT 覆盖随机性 |
+| 数学与梯度验证 | `tests/methods/diffpure/test_sampler.py`，对照上游 DDPM 数值/输入梯度、DDIM 完整路径、冻结真实 UNet 的输入梯度 |
+
+默认训练 128×128 单通道 SAR 模型，是本课题统一基线的域适配选择。`smoke` 为 32×32、小通道、2 个优化步骤；`benchmark` 为本项目待训练的 SAR 配置；`paper` 为官方 256、3 通道、可学习方差网络兼容参数，需要外部正确权重。`paper` 仍接入用户 MSTAR/ResNet-18，表示来源设置参考，不能表述为所有数据与原论文一致。
+
+官方兼容权重链接来自固定版本上游 README：[256×256 无条件扩散模型](https://openaipublic.blob.core.windows.net/diffusion/jul-2021/256x256_diffusion_uncond.pt)。下载后放 `checkpoints/diffpure/pretrained/256x256_diffusion_uncond.pt`，或用 `--set diffusion.checkpoint=实际路径` 指定。该模型是自然图像先验，直接用于 SAR 属于跨域参考实验。工程没有自动下载该大权重，也没有把它当成已训练的 SAR 先验。
+
+## 实现选择与偏差
+
+- 正常推理和攻击复用同一可微前向；推理时才由外层 no_grad。参数被冻结仍允许对输入求导。
+- guided-diffusion 旧式内层 checkpoint 与冻结参数冲突，适配层关闭该旧机制，使用 PyTorch 非重入式整网络检查点；上游源码未改。
+- DDIM 是显式加速/消融变体，eta 默认为 0，不作为 DDPM 等价替换。
+- rounds>1 时连续净化并输出最终结果；官方部分包装会拼接各轮结果，本工程不复现该拼接语义。默认 rounds=1，不受影响。
+- 训练超参数、噪声时刻 80、网络宽度是待验证选择，不是已经在 MSTAR 上证实最优的论文参数。验证集调参后再冻结协议评估 test。
+
+## 运行与结果
+
+训练/评估命令见根 README。恢复扩散训练用 `training.resume=旧运行/checkpoints/last.pt`，而 `diffusion.checkpoint` 仅指定初始化/推理权重，不能代替完整续训。
+
+实际已跑通短训练、精确 PGD/EOT、采样图像和续训；[集成记录](../../comparisons/实现验证记录.md) 链接到具体运行。小网络训练 2 步无法表示有效 SAR 生成先验，当前没有正式性能结论。后续先完成先验训练、检查正常损失和图像，再逐步增加攻击步数/EOT/重启并比较 DDPM 与 DDIM 的速度和性能。

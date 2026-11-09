@@ -1,0 +1,22 @@
+extends:
+- configs/experiments/diffpure/sde_guided.yaml
+diffusion:
+  backend: score_sde
+  checkpoint: checkpoints/diffpure/pretrained/checkpoint_8.pth
+  score_sde:
+    config: third_party/diffpure/configs/cifar10.yml
+    ops_backend: pytorch_reference
+  model:
+    use_fp16: false
+purification:
+  noise_steps: 100
+  sampling_steps: 100
+  sde:
+    score_type: score_sde
+reproduction:
+  variant: original_diffpure_vpsde_ncsnpp_adjoint
+  notes:
+  - Original CIFAR score model + EMA + t=100
+  - Original PyTorch reference operators avoid legacy CUDA compilation; native CUDA
+    backend remains selectable
+  - 32x32 score prior requires SAR resizing; guided 256 branch is separately available

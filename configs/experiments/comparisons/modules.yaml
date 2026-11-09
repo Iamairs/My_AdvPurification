@@ -1,0 +1,6 @@
+extends:
+- configs/experiments/comparisons/baselines.yaml
+experiment_mode: purification_module
+comparison:
+  suite: fixed_classifier_purification_modules
+  allow_different_classifiers: false

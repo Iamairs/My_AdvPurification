@@ -1,0 +1,50 @@
+[
+  {
+    "name": "diffpure",
+    "url": "https://github.com/NVlabs/DiffPure.git",
+    "commit": "985703facc13da38d84bcaf52b3bc5b2ef9906f1",
+    "path": "third_party/diffpure",
+    "license_file": "third_party\\diffpure\\LICENSE",
+    "modified": false
+  },
+  {
+    "name": "rrpd",
+    "url": "https://github.com/SmartDSP2024/RRPD.git",
+    "commit": "db3a59211b5e8dd1beb0fe15ab01bc15e2fc35f6",
+    "path": "third_party/rrpd",
+    "license_file": null,
+    "modified": false
+  },
+  {
+    "name": "shared/guided_diffusion",
+    "url": "https://github.com/openai/guided-diffusion.git",
+    "commit": "22e0df8183507e13a7813f8d38d51b072ca1e67c",
+    "path": "third_party/shared/guided_diffusion",
+    "license_file": "third_party\\shared\\guided_diffusion\\LICENSE",
+    "modified": false
+  },
+  {
+    "name": "sar_adp/sar_cam",
+    "url": "https://github.com/JK-the-Ko/SAR-CAM.git",
+    "commit": "ea5ee3bed00ab22735a7c87518fe5388c2d6c49a",
+    "path": "third_party/sar_adp/sar_cam",
+    "license_file": "third_party\\sar_adp\\sar_cam\\LICENSE",
+    "modified": false
+  },
+  {
+    "name": "sar_adp/trans_sar",
+    "url": "https://github.com/malshaV/sar_transformer.git",
+    "commit": "b3ac845f96f2332aa4f1af94b455f71630978b17",
+    "path": "third_party/sar_adp/trans_sar",
+    "license_file": "third_party/sar_adp/trans_sar/LICENSE",
+    "modified": false
+  },
+  {
+    "name": "shared/autoattack",
+    "url": "https://github.com/fra31/auto-attack.git",
+    "commit": "a39220048b3c9f2cca9a4d3a54604793c68eca7e",
+    "path": "third_party/shared/autoattack",
+    "license_file": "third_party/shared/autoattack/LICENSE",
+    "modified": false
+  }
+]

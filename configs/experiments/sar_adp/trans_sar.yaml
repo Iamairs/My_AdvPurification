@@ -1,0 +1,23 @@
+extends:
+- configs/experiments/sar_adp/paper.yaml
+- configs/common/attacks/linf8_pgd_aa.yaml
+profile: benchmark
+sar_adp:
+  teacher: &id001
+    type: trans_sar
+    checkpoint: checkpoints/sar_adp/pretrained/trans_sar_model.pth
+    input_space: display
+  diffusion_teacher: *id001
+  classifier_teacher: *id001
+  reference_purpose: diffusion
+  diffusion_references: null
+  classifier_references: null
+training:
+  max_steps: 1000000
+reproduction:
+  variant: sar_adp_trans_sar_reference
+  notes:
+  - Released TransSARV2 weights and exact test.py preprocessing
+  - No claim that released teacher is exactly the SAR-ADP authors teacher
+  - Exact SAR-ADP UNet width and purification t remain unresolved in available paper;
+    retain explicit assumptions

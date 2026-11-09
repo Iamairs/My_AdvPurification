@@ -1,0 +1,31 @@
+extends:
+- configs/common/base.yaml
+method: sar_adp
+reproduction:
+  status: implementation_requires_training
+  variant: SAR domain adaptation; all assumptions documented
+sar_adp:
+  references: null
+  reference_splits:
+  - train
+  - val
+  module_ablation: false
+  allow_nonpaper_teacher: false
+  teacher:
+    type: sar_cam
+    checkpoint: null
+    channels: 128
+    input_space: display
+teacher_training:
+  clean_train: null
+  clean_val: null
+  noisy_train: null
+  noisy_val: null
+  synthetic: false
+  looks: 1.0
+  image_size: 128
+  batch_size: 2
+  epochs: 100
+  lr: 0.0001
+  lambda_tv: 1.0e-05
+  resume: null

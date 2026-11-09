@@ -1,0 +1,8 @@
+paths:
+  advdetect: ../My_AdvDetect
+  mstar: ${paths.advdetect}/data/mstar_soc_sqrt_v3
+  base_classifier: ${paths.advdetect}/checkpoints/classifiers/mstar/mstar_resnet18_20261109_130403_best.pt
+  base_metrics: ${paths.advdetect}/outputs/mstar_training/20261109_130403/final_metrics.json
+  outputs: outputs
+  data: data
+  checkpoints: checkpoints

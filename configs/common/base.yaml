@@ -1,0 +1,111 @@
+extends:
+- configs/paths.example.yaml
+method: shared
+profile: benchmark
+seed: 20261103
+device: auto
+cpu_threads: 4
+workers: 0
+allow_untrained: false
+dataset:
+  name: mstar_soc
+  version: mstar_soc_sqrt_v3_20261109
+  image_size: 128
+classifier:
+  name: resnet18
+  checkpoint: ${paths.base_classifier}
+resources:
+  classifier_sha256: a5b5254a6e3d6e4f1507b8966e8acc69cf7cfe4ae1bfea024781d3ea8b900009
+  manifest_sha256: 3c1dd57b0a8c029194dbfc7e1ec01007ec9450b0ba0b1986a81ede8d7c0eeb5c
+limits:
+  train: null
+  val: null
+  test: null
+diffusion:
+  checkpoint: null
+  use_ema: true
+  model:
+    image_size: 128
+    in_channels: 1
+    model_channels: 64
+    num_res_blocks: 2
+    channel_mult:
+    - 1
+    - 1
+    - 2
+    - 3
+    - 4
+    attention_resolutions:
+    - 16
+    - 8
+    num_heads: 1
+    num_head_channels: -1
+    dropout: 0.0
+    learn_sigma: true
+    diffusion_steps: 1000
+    noise_schedule: linear
+    rescale_timesteps: false
+    rescale_learned_sigmas: false
+    use_scale_shift_norm: true
+    resblock_updown: false
+    use_new_attention_order: false
+purification:
+  noise_steps: 80
+  sampler: ddpm
+  sampling_steps: 80
+  rounds: 1
+  gradient_checkpointing: true
+  gray_output: first
+  resize_to_model: true
+training:
+  max_steps: 200000
+  batch_size: 2
+  lr: 0.0001
+  weight_decay: 0.0
+  ema_decay: 0.9999
+  grad_clip: 1.0
+  amp: false
+  save_every: 1000
+  log_every: 10
+  resume: null
+classifier_training:
+  epochs: 200
+  batch_size: 16
+  lr: 0.001
+  weight_decay: 0.0001
+  grad_clip: 5.0
+  initialize_from_existing: false
+  attack_target: base
+  purify_training_adversaries: true
+  resume: null
+evaluation:
+  split: test
+  batch_size: 2
+  prediction_repeats: 4
+  save_samples: 10
+  resume_from: null
+attacks:
+- name: pgd_ce_exact
+  target: defence
+  gradient: exact
+  norm: linf
+  epsilon: 0.03137254901960784
+  step_size: 0.00784313725490196
+  steps: 100
+  eot: 8
+  restarts: 2
+  random_start: true
+  loss: ce
+- name: pgd_margin_exact
+  target: defence
+  gradient: exact
+  norm: linf
+  epsilon: 0.03137254901960784
+  step_size: 0.00784313725490196
+  steps: 100
+  eot: 8
+  restarts: 2
+  random_start: true
+  loss: margin
+visualization:
+  source_run: null

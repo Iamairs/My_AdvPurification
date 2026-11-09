@@ -1,0 +1,23 @@
+extends:
+- configs/experiments/diffpure/smoke_sde.yaml
+diffusion:
+  backend: score_sde
+  checkpoint: null
+  score_sde:
+    config: third_party/diffpure/configs/cifar10.yml
+    ops_backend: pytorch_reference
+    overrides:
+      data:
+        num_channels: 1
+      model:
+        nf: 32
+        ch_mult:
+        - 1
+        - 2
+        num_res_blocks: 1
+        attn_resolutions:
+        - 16
+        dropout: 0.0
+purification:
+  sde:
+    score_type: score_sde

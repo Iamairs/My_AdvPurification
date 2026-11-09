@@ -1,0 +1,8 @@
+extends:
+- configs/common/base.yaml
+method: shared
+comparison:
+  suite: full_system_baselines
+  runs: []
+  include_smoke: false
+  allow_different_classifiers: true

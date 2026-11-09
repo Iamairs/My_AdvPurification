@@ -1,0 +1,3 @@
+extends:
+- configs/methods/diffpure/base.yaml
+profile: benchmark

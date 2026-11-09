@@ -1,0 +1,4 @@
+extends:
+- configs/common/base.yaml
+method: shared
+profile: benchmark

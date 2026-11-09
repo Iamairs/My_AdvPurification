@@ -1,0 +1,189 @@
+from __future__ import annotations
+
+import copy
+import csv
+import json
+import math
+from pathlib import Path
+import time
+
+import numpy as np
+from PIL import Image
+import torch
+
+from ..artifacts import atomic_json, file_hash, json_hash
+from ..config import resolve_path
+from ..data import MstarDataset, make_loader, dataset_fingerprint, validate_dataset_config
+from ..attacks.pgd import mean_logits, pgd_eot
+from ..models.classifier import load_classifier
+from ..training.state import rng_state, restore_rng
+from ...methods.factory import make_system
+
+
+def save_image(x, path: Path):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    image = (x.detach().cpu().clamp(0, 1).squeeze(0).numpy() * 255).round().astype(np.uint8)
+    Image.fromarray(image).save(path)
+
+
+def synchronize(device):
+    if device.type == "cuda":
+        torch.cuda.synchronize(device)
+
+
+def evaluate(config, run, device):
+    split = config["evaluation"].get("split", "test")
+    data = MstarDataset(config["paths"]["mstar"], split, config["limits"].get(split))
+    validate_dataset_config(data, config)
+    fingerprint = dataset_fingerprint(data)
+    run.record("data", fingerprint)
+    system, info = make_system(config, device, data.classes, fingerprint)
+    run.record("models", info)
+    settings = config["evaluation"]
+    repeats = int(settings.get("prediction_repeats", 1))
+    cases = config.get("attacks", [])
+    names = [case["name"] for case in cases]
+    if len(names) != len(set(names)):
+        raise ValueError("Attack names must be unique")
+    for name in names:
+        if not name.replace("_", "").replace("-", "").isalnum():
+            raise ValueError(f"Unsafe attack name {name}")
+    blind = None
+    if any(c.get("target", "defence") == "classifier" for c in cases):
+        blind, blind_info = load_classifier(config["paths"]["base_classifier"], device, data.classes, expected_data=fingerprint)
+        run.record("blind_attack_classifier", blind_info)
+    signature_config = copy.deepcopy(config)
+    signature_config["evaluation"].pop("resume_from", None)
+    signature_config.pop("config_source", None)
+    signature = json_hash({"config": signature_config, "data": fingerprint, "models": info, "code": run.meta["source_sha256"]})
+    run.record("evaluation_signature", signature)
+    records: list[dict] = []
+    completed_batches = 0
+    clean_seconds = 0.0
+    attack_seconds = {name: 0.0 for name in names}
+    resume_rng = None
+    if settings.get("resume_from"):
+        previous = resolve_path(settings["resume_from"])
+        metadata = json.loads((previous / "metadata.json").read_text(encoding="utf-8"))
+        if metadata["artifacts"].get("evaluation_signature") != signature:
+            raise ValueError("Evaluation resume requires identical data, weights, code and protocol")
+        if info.get("diffusion", {}).get("untrained"):
+            raise ValueError("Cannot resume evaluation with an untrained random model")
+        for path in sorted((previous / "metrics/batches").glob("*.pt")):
+            saved = torch.load(path, map_location="cpu", weights_only=True)
+            if saved["batch"] != completed_batches:
+                raise ValueError("Evaluation journal has a gap")
+            records.extend(saved["rows"])
+            clean_seconds += saved["clean_seconds"]
+            for name in names:
+                attack_seconds[name] += saved["attack_seconds"][name]
+            resume_rng = saved["rng"]
+            target = run.path / "metrics/batches" / path.name
+            target.parent.mkdir(exist_ok=True)
+            target.write_bytes(path.read_bytes())
+            completed_batches += 1
+        run.record("resume", {"path": str(previous), "batches": completed_batches})
+    loader_cfg = {"batch_size": settings["batch_size"], "workers": config.get("workers", 0)}
+    generator = torch.Generator().manual_seed(int(config["seed"]) + 991)
+    loader = make_loader(data, loader_cfg, generator=generator)
+    if device.type == "cuda":
+        torch.cuda.reset_peak_memory_stats(device)
+    for batch_index, (images, labels, ids) in enumerate(loader):
+        if batch_index < completed_batches:
+            continue
+        if resume_rng is not None:
+            restore_rng(resume_rng)
+            resume_rng = None
+        images, labels = images.to(device), labels.to(device)
+        synchronize(device)
+        started = time.perf_counter()
+        clean_logits = mean_logits(system, images, repeats)
+        synchronize(device)
+        batch_clean_time = time.perf_counter() - started
+        clean_seconds += batch_clean_time
+        clean_predictions = clean_logits.argmax(1)
+        rows = [{"sample_id": sid, "label": int(y), "clean_prediction": int(p), "clean_correct": int(p == y), "all_attacks_correct": int(p == y)}
+                for sid, y, p in zip(ids, labels.cpu(), clean_predictions.cpu())]
+        batch_attack_seconds = {}
+        for case in cases:
+            target = case.get("target", "defence")
+            if target not in {"defence", "classifier"}:
+                raise ValueError("attack target must be defence or classifier")
+            attack_model = blind if target == "classifier" else system.attack_view(case.get("gradient", "exact"))
+            synchronize(device)
+            started = time.perf_counter()
+            if case.get("algorithm", "pgd") == "autoattack":
+                if config["method"] != "shared" and case.get("version", "rand") != "rand":
+                    raise ValueError("Randomized purification requires the randomized AA preset")
+                from ..attacks.autoattack import autoattack
+                adversarial, description = autoattack(attack_model, images, labels, case, profile=config["profile"],
+                    seed=int(config["seed"]) + batch_index*1009, log_path=run.path / "logs" / (case["name"]+".log"))
+                run.record("attack_implementation_"+case["name"], description)
+            elif case.get("algorithm", "pgd") == "pgd":
+                adversarial = pgd_eot(attack_model, images, labels, case)
+            else:
+                raise ValueError(f"Unknown attack algorithm {case.get('algorithm')}")
+            synchronize(device)
+            duration = time.perf_counter() - started
+            batch_attack_seconds[case["name"]] = duration
+            attack_seconds[case["name"]] += duration
+            predictions = mean_logits(system, adversarial, repeats).argmax(1)
+            delta = adversarial - images
+            if settings.get("save_adversarial_tensors", False):
+                destination = run.path / "adversarial" / case["name"]
+                destination.mkdir(parents=True, exist_ok=True)
+                torch.save({"sample_ids": list(ids), "images": adversarial.cpu(), "labels": labels.cpu(),
+                            "threat": case, "data_fingerprint": fingerprint}, destination / f"{batch_index:07d}.pt")
+            linf = delta.flatten(1).abs().amax(1)
+            l2 = delta.flatten(1).norm(dim=1)
+            for i, row in enumerate(rows):
+                prefix = case["name"]
+                correct = int(predictions[i] == labels[i])
+                row.update({prefix + "_prediction": int(predictions[i]), prefix + "_correct": correct,
+                            prefix + "_linf": float(linf[i]), prefix + "_l2": float(l2[i])})
+                row["all_attacks_correct"] &= correct
+            remaining = int(settings.get("save_samples", 0)) - len(records)
+            if remaining > 0:
+                count = min(len(images), remaining)
+                with torch.no_grad():
+                    purified = system.purify(adversarial[:count])
+                for i in range(count):
+                    sid = ids[i].replace("/", "__").replace("\\", "__")
+                    directory = run.path / "samples" / case["name"]
+                    save_image(images[i], directory / f"{sid}__clean.png")
+                    save_image(adversarial[i], directory / f"{sid}__adversarial.png")
+                    save_image(purified[i], directory / f"{sid}__purified.png")
+        records.extend(rows)
+        directory = run.path / "metrics/batches"
+        directory.mkdir(exist_ok=True)
+        path = directory / f"{batch_index:07d}.pt"
+        temp = path.with_suffix(".tmp")
+        torch.save({"batch": batch_index, "rows": rows, "rng": rng_state(), "clean_seconds": batch_clean_time,
+                    "attack_seconds": batch_attack_seconds}, temp)
+        temp.replace(path)
+        run.log(batch=batch_index, evaluated=len(records), total=len(data), clean_accuracy=sum(r["clean_correct"] for r in records)/len(records))
+    if len(records) != len(data):
+        raise AssertionError("Incomplete evaluation cannot be finalized")
+    if [r["sample_id"] for r in records] != [r["output"] for r in data.records]:
+        raise AssertionError("Evaluation sample order differs from manifest")
+    with (run.path / "metrics/per_sample.csv").open("w", encoding="utf-8-sig", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=list(records[0]))
+        writer.writeheader()
+        writer.writerows(records)
+    summary = {"count": len(records), "clean_correct": sum(r["clean_correct"] for r in records),
+               "clean_accuracy": sum(r["clean_correct"] for r in records)/len(records),
+               "empirical_union_accuracy": sum(r["all_attacks_correct"] for r in records)/len(records),
+               "attacks": {name: {"correct": sum(r[name+"_correct"] for r in records),
+                                    "accuracy": sum(r[name+"_correct"] for r in records)/len(records),
+                                    "attack_seconds": attack_seconds[name]} for name in names},
+               "clean_inference_seconds": clean_seconds, "clean_seconds_per_image": clean_seconds/len(records),
+               "prediction_repeats": repeats, "purification_nfe_per_draw": info.get("purification_nfe", 0),
+               "peak_cuda_memory_bytes": torch.cuda.max_memory_allocated(device) if device.type == "cuda" else None,
+               "profile": config["profile"], "metric_definition": "argmax of mean logits over fresh prediction_repeats; union includes clean and listed attacks",
+               "classes": data.classes,
+               "per_class": {c: {"count": sum(r["label"] == i for r in records),
+                                   "clean_correct": sum(r["label"] == i and r["clean_correct"] for r in records)} for i, c in enumerate(data.classes)}}
+    atomic_json(run.path / "metrics/summary.json", summary)
+    atomic_json(run.path / "metrics/attacks.json", cases)
+    run.record("summary", summary)
+    return summary

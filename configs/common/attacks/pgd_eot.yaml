@@ -1,0 +1,23 @@
+attacks:
+- name: pgd_ce_exact
+  target: defence
+  gradient: exact
+  norm: linf
+  epsilon: 0.03137254901960784
+  step_size: 0.00784313725490196
+  steps: 100
+  eot: 8
+  restarts: 2
+  random_start: true
+  loss: ce
+- name: pgd_margin_exact
+  target: defence
+  gradient: exact
+  norm: linf
+  epsilon: 0.03137254901960784
+  step_size: 0.00784313725490196
+  steps: 100
+  eot: 8
+  restarts: 2
+  random_start: true
+  loss: margin

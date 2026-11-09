@@ -1,0 +1,29 @@
+extends:
+- configs/experiments/diffpure/paper.yaml
+- configs/common/attacks/linf8_pgd_aa.yaml
+profile: benchmark
+diffusion:
+  checkpoint: checkpoints/shared/guided_diffusion/256x256_diffusion_uncond.pt
+  model:
+    use_fp16: true
+purification:
+  sampler: sde
+  noise_steps: 150
+  sampling_steps: 150
+  rounds: 1
+  clip_sde_output: false
+  sde:
+    N: 1000
+    beta_min: 0.1
+    beta_max: 20.0
+    dt: 0.001
+    epsilon: 1.0e-05
+    gradient: adjoint
+    score_type: guided_diffusion
+    rand_t: false
+reproduction:
+  variant: original_diffpure_vpsde_guided_adjoint
+  notes:
+  - Core drift is loaded unchanged from original RevVPSDE
+  - t=150 follows upstream ImageNet script; epsilon is user-required SAR Linf 8/255
+  - SAR I/O repeats gray to RGB and resizes; no SDE removal or small-model substitution

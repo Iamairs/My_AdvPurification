@@ -1,0 +1,468 @@
+{
+  "date": "2026-11-09",
+  "reason": "User requested cleanup; automatic safety review rejected recursive deletion. Old v1 artifacts were moved intact to an ignored quarantine directory instead.",
+  "runs": [
+    {
+      "run_id": "smoke__s20261103__120511_3aad4a40",
+      "method": "diffpure",
+      "profile": "smoke",
+      "task": "evaluate",
+      "status": "completed"
+    },
+    {
+      "run_id": "smoke__s20261103__121207_73da9752",
+      "method": "diffpure",
+      "profile": "smoke",
+      "task": "evaluate",
+      "status": "completed"
+    },
+    {
+      "run_id": "smoke__s20261103__121219_8714c9fe",
+      "method": "diffpure",
+      "profile": "smoke",
+      "task": "evaluate",
+      "status": "completed"
+    },
+    {
+      "run_id": "smoke__s20261103__151149_85ab65d8",
+      "method": "diffpure",
+      "profile": "smoke",
+      "task": "evaluate",
+      "status": "completed"
+    },
+    {
+      "run_id": "smoke__s20261103__151157_b389eebb",
+      "method": "diffpure",
+      "profile": "smoke",
+      "task": "evaluate",
+      "status": "completed"
+    },
+    {
+      "run_id": "smoke__s20261103__152606_4e11f672",
+      "method": "diffpure",
+      "profile": "smoke",
+      "task": "evaluate",
+      "status": "completed"
+    },
+    {
+      "run_id": "smoke__s20261103__151309_97e87f8f",
+      "method": "diffpure",
+      "profile": "smoke",
+      "task": "evaluate_module",
+      "status": "completed"
+    },
+    {
+      "run_id": "smoke__s20261103__115613_12972f2e",
+      "method": "diffpure",
+      "profile": "smoke",
+      "task": "train_diffusion",
+      "status": "failed"
+    },
+    {
+      "run_id": "smoke__s20261103__115725_2689b7eb",
+      "method": "diffpure",
+      "profile": "smoke",
+      "task": "train_diffusion",
+      "status": "completed"
+    },
+    {
+      "run_id": "smoke__s20261103__120504_a3bde215",
+      "method": "diffpure",
+      "profile": "smoke",
+      "task": "train_diffusion",
+      "status": "completed"
+    },
+    {
+      "run_id": "smoke__s20261103__120523_f96f5efe",
+      "method": "diffpure",
+      "profile": "smoke",
+      "task": "train_diffusion",
+      "status": "completed"
+    },
+    {
+      "run_id": "smoke__s20261103__121200_a7e29c14",
+      "method": "diffpure",
+      "profile": "smoke",
+      "task": "train_diffusion",
+      "status": "completed"
+    },
+    {
+      "run_id": "smoke__s20261103__121227_7a65fa01",
+      "method": "diffpure",
+      "profile": "smoke",
+      "task": "train_diffusion",
+      "status": "completed"
+    },
+    {
+      "run_id": "smoke__s20261103__151142_afd22fb6",
+      "method": "diffpure",
+      "profile": "smoke",
+      "task": "train_diffusion",
+      "status": "completed"
+    },
+    {
+      "run_id": "smoke__s20261103__120521_ad844062",
+      "method": "diffpure",
+      "profile": "smoke",
+      "task": "visualize",
+      "status": "completed"
+    },
+    {
+      "run_id": "smoke__s20261103__121217_f4aab10a",
+      "method": "diffpure",
+      "profile": "smoke",
+      "task": "visualize",
+      "status": "completed"
+    },
+    {
+      "run_id": "smoke__s20261103__151244_3ab4d033",
+      "method": "rrpd",
+      "profile": "smoke",
+      "task": "build_expert_data",
+      "status": "completed"
+    },
+    {
+      "run_id": "smoke__s20261103__120609_ffa28029",
+      "method": "rrpd",
+      "profile": "smoke",
+      "task": "evaluate",
+      "status": "completed"
+    },
+    {
+      "run_id": "smoke__s20261103__121322_6b2f938d",
+      "method": "rrpd",
+      "profile": "smoke",
+      "task": "evaluate",
+      "status": "completed"
+    },
+    {
+      "run_id": "smoke__s20261103__151302_7dd901c1",
+      "method": "rrpd",
+      "profile": "smoke",
+      "task": "evaluate",
+      "status": "completed"
+    },
+    {
+      "run_id": "smoke__s20261103__120553_53518d3f",
+      "method": "rrpd",
+      "profile": "smoke",
+      "task": "finetune_dpm",
+      "status": "completed"
+    },
+    {
+      "run_id": "smoke__s20261103__121255_a6bd6c5d",
+      "method": "rrpd",
+      "profile": "smoke",
+      "task": "finetune_dpm",
+      "status": "completed"
+    },
+    {
+      "run_id": "smoke__s20261103__120530_ae18c3bf",
+      "method": "rrpd",
+      "profile": "smoke",
+      "task": "train_diffusion",
+      "status": "completed"
+    },
+    {
+      "run_id": "smoke__s20261103__121233_81566937",
+      "method": "rrpd",
+      "profile": "smoke",
+      "task": "train_diffusion",
+      "status": "completed"
+    },
+    {
+      "run_id": "smoke__s20261103__151238_ed01c752",
+      "method": "rrpd",
+      "profile": "smoke",
+      "task": "train_diffusion",
+      "status": "completed"
+    },
+    {
+      "run_id": "smoke__s20261103__120537_211161da",
+      "method": "rrpd",
+      "profile": "smoke",
+      "task": "train_expert_adversarial",
+      "status": "completed"
+    },
+    {
+      "run_id": "smoke__s20261103__121240_37af172e",
+      "method": "rrpd",
+      "profile": "smoke",
+      "task": "train_expert_adversarial",
+      "status": "completed"
+    },
+    {
+      "run_id": "smoke__s20261103__151250_ac2a6462",
+      "method": "rrpd",
+      "profile": "smoke",
+      "task": "train_expert_adversarial",
+      "status": "completed"
+    },
+    {
+      "run_id": "smoke__s20261103__120545_abd78dd4",
+      "method": "rrpd",
+      "profile": "smoke",
+      "task": "train_expert_purified",
+      "status": "completed"
+    },
+    {
+      "run_id": "smoke__s20261103__121247_058f6446",
+      "method": "rrpd",
+      "profile": "smoke",
+      "task": "train_expert_purified",
+      "status": "completed"
+    },
+    {
+      "run_id": "smoke__s20261103__151256_f1560d11",
+      "method": "rrpd",
+      "profile": "smoke",
+      "task": "train_expert_purified",
+      "status": "completed"
+    },
+    {
+      "run_id": "smoke__s20261103__120600_6255a506",
+      "method": "rrpd",
+      "profile": "smoke",
+      "task": "train_joint",
+      "status": "completed"
+    },
+    {
+      "run_id": "smoke__s20261103__121303_9f41610d",
+      "method": "rrpd",
+      "profile": "smoke",
+      "task": "train_joint",
+      "status": "completed"
+    },
+    {
+      "run_id": "smoke__s20261103__121312_21bffeb5",
+      "method": "rrpd",
+      "profile": "smoke",
+      "task": "train_joint",
+      "status": "completed"
+    },
+    {
+      "run_id": "smoke__s20261103__120620_7f8964ff",
+      "method": "rrpd",
+      "profile": "smoke",
+      "task": "visualize",
+      "status": "completed"
+    },
+    {
+      "run_id": "smoke__s20261103__121332_c56ed183",
+      "method": "rrpd",
+      "profile": "smoke",
+      "task": "visualize",
+      "status": "completed"
+    },
+    {
+      "run_id": "smoke__s20261103__120626_aefb42e6",
+      "method": "sar_adp",
+      "profile": "smoke",
+      "task": "build_references",
+      "status": "completed"
+    },
+    {
+      "run_id": "smoke__s20261103__121339_03dbeac2",
+      "method": "sar_adp",
+      "profile": "smoke",
+      "task": "build_references",
+      "status": "completed"
+    },
+    {
+      "run_id": "smoke__s20261103__151205_657269fb",
+      "method": "sar_adp",
+      "profile": "smoke",
+      "task": "build_references",
+      "status": "completed"
+    },
+    {
+      "run_id": "smoke__s20261103__151212_c501e560",
+      "method": "sar_adp",
+      "profile": "smoke",
+      "task": "build_references",
+      "status": "completed"
+    },
+    {
+      "run_id": "smoke__s20261103__120643_84fb5e3e",
+      "method": "sar_adp",
+      "profile": "smoke",
+      "task": "evaluate",
+      "status": "completed"
+    },
+    {
+      "run_id": "smoke__s20261103__121356_71595b1b",
+      "method": "sar_adp",
+      "profile": "smoke",
+      "task": "evaluate",
+      "status": "completed"
+    },
+    {
+      "run_id": "smoke__s20261103__151231_acad0362",
+      "method": "sar_adp",
+      "profile": "smoke",
+      "task": "evaluate",
+      "status": "completed"
+    },
+    {
+      "run_id": "smoke__s20261103__151315_873285b8",
+      "method": "sar_adp",
+      "profile": "smoke",
+      "task": "evaluate_module",
+      "status": "completed"
+    },
+    {
+      "run_id": "smoke__s20261103__120636_b07a6191",
+      "method": "sar_adp",
+      "profile": "smoke",
+      "task": "train_augmented_classifier",
+      "status": "completed"
+    },
+    {
+      "run_id": "smoke__s20261103__121349_4d9d5277",
+      "method": "sar_adp",
+      "profile": "smoke",
+      "task": "train_augmented_classifier",
+      "status": "completed"
+    },
+    {
+      "run_id": "smoke__s20261103__151225_c70bb72b",
+      "method": "sar_adp",
+      "profile": "smoke",
+      "task": "train_augmented_classifier",
+      "status": "completed"
+    },
+    {
+      "run_id": "smoke__s20261103__120622_c4a7ddaf",
+      "method": "sar_adp",
+      "profile": "smoke",
+      "task": "train_despeckler",
+      "status": "completed"
+    },
+    {
+      "run_id": "smoke__s20261103__121334_5f1d46b8",
+      "method": "sar_adp",
+      "profile": "smoke",
+      "task": "train_despeckler",
+      "status": "completed"
+    },
+    {
+      "run_id": "smoke__s20261103__120630_822b56fc",
+      "method": "sar_adp",
+      "profile": "smoke",
+      "task": "train_diffusion",
+      "status": "completed"
+    },
+    {
+      "run_id": "smoke__s20261103__121342_cca585ee",
+      "method": "sar_adp",
+      "profile": "smoke",
+      "task": "train_diffusion",
+      "status": "completed"
+    },
+    {
+      "run_id": "smoke__s20261103__151220_a628dabd",
+      "method": "sar_adp",
+      "profile": "smoke",
+      "task": "train_diffusion",
+      "status": "completed"
+    },
+    {
+      "run_id": "smoke__s20261103__120653_45bc3308",
+      "method": "sar_adp",
+      "profile": "smoke",
+      "task": "visualize",
+      "status": "completed"
+    },
+    {
+      "run_id": "smoke__s20261103__121404_12ce3916",
+      "method": "sar_adp",
+      "profile": "smoke",
+      "task": "visualize",
+      "status": "completed"
+    },
+    {
+      "run_id": "smoke__s20261103__121154_1a6f3dc0",
+      "method": "shared",
+      "profile": "smoke",
+      "task": "evaluate",
+      "status": "completed"
+    },
+    {
+      "run_id": "smoke__s20261103__121612_2b8918d6",
+      "method": "shared",
+      "profile": "smoke",
+      "task": "evaluate",
+      "status": "completed"
+    },
+    {
+      "run_id": "benchmark__s20261103__115746_2bb845b3",
+      "method": "shared",
+      "profile": "benchmark",
+      "task": "verify_resources",
+      "status": "failed"
+    },
+    {
+      "run_id": "benchmark__s20261103__115818_6bae16ce",
+      "method": "shared",
+      "profile": "benchmark",
+      "task": "verify_resources",
+      "status": "completed"
+    }
+  ],
+  "run_counts": {
+    "('diffpure', 'smoke', 'completed')": 15,
+    "('diffpure', 'smoke', 'failed')": 1,
+    "('rrpd', 'smoke', 'completed')": 20,
+    "('sar_adp', 'smoke', 'completed')": 18,
+    "('shared', 'smoke', 'completed')": 2,
+    "('shared', 'benchmark', 'failed')": 1,
+    "('shared', 'benchmark', 'completed')": 1
+  },
+  "preserved": [
+    "论文/",
+    "src/",
+    "scripts/",
+    "configs/",
+    "tests/",
+    "docs/",
+    "third_party/",
+    "checkpoints/sar_adp/pretrained/",
+    "all files in sibling My_AdvDetect"
+  ],
+  "old_accuracy_status": "2227/2425 is retracted old-data evidence; do not use as current MSTAR baseline",
+  "quarantined_roots": [
+    {
+      "path": "outputs",
+      "files": 982,
+      "bytes": 4673047212
+    },
+    {
+      "path": "tmp",
+      "files": 24,
+      "bytes": 2457443
+    },
+    {
+      "path": "data/derived",
+      "files": 126,
+      "bytes": 7914342
+    },
+    {
+      "path": "data/shared",
+      "files": 5,
+      "bytes": 2084320
+    },
+    {
+      "path": "checkpoints/registry",
+      "files": 74,
+      "bytes": 31077
+    },
+    {
+      "path": "__pycache__",
+      "files": 1,
+      "bytes": 671
+    }
+  ],
+  "deletion_status": "blocked_by_automatic_safety_review",
+  "quarantine_root": "_cleanup_pending/20261109_retired_v1",
+  "disk_bytes_reclaimed": 0
+}

@@ -1,0 +1,17 @@
+{
+  "trans_sar": {
+    "url": "https://raw.githubusercontent.com/malshaV/sar_transformer/b3ac845f96f2332aa4f1af94b455f71630978b17/pretrained_models/model.pth",
+    "source_file": "third_party/sar_adp/trans_sar/pretrained_models/model.pth",
+    "path": "checkpoints/sar_adp/pretrained/trans_sar_model.pth",
+    "sha256": "cdab8293c7b6ea72ccd192c119b1368b6d661b739d52cc43611cc75755263a70",
+    "architecture": "original_TransSARV2",
+    "provenance": "Teacher author's released checkpoint; not verified to be the exact checkpoint used by SAR-ADP authors"
+  },
+  "guided_diffusion_256": {
+    "url": "https://openaipublic.blob.core.windows.net/diffusion/jul-2021/256x256_diffusion_uncond.pt",
+    "path": "checkpoints/shared/guided_diffusion/256x256_diffusion_uncond.pt",
+    "sha256": null,
+    "architecture": "OpenAI_256_unconditional",
+    "provenance": "Official URL from pinned DiffPure README; publisher checksum not provided here, local download digest is recorded"
+  }
+}

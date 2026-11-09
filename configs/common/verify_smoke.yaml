@@ -1,0 +1,5 @@
+extends:
+- configs/common/verify_existing.yaml
+profile: smoke
+limits:
+  test: 20

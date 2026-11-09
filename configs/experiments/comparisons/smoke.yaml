@@ -1,0 +1,6 @@
+extends:
+- configs/experiments/comparisons/baselines.yaml
+profile: smoke
+comparison:
+  suite: smoke_only
+  include_smoke: true

@@ -1,0 +1,3 @@
+extends:
+- configs/experiments/shared/linf8.yaml
+experiment_mode: purification_module

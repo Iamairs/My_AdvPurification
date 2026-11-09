@@ -1,0 +1,14 @@
+extends:
+- configs/methods/sar_adp/base.yaml
+profile: paper
+reproduction:
+  status: paper_settings_with_explicit_unresolved_details
+  variant: See docs/methods/sar_adp/README.md; not a claim of matched published accuracy
+  assumptions:
+  - 'SAR-CAM branch: reported 690000 updates'
+  - 'Exact purification t not specified in available paper: config uses 80 as an explicit
+    assumption'
+  - UNet width and optimizer details must be checked against author settings
+  - Current sqrt-amplitude v3 PNG protocol differs from unspecified author preprocessing
+training:
+  max_steps: 690000

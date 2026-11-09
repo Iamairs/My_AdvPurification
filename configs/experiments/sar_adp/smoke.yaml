@@ -1,0 +1,65 @@
+extends:
+- configs/methods/sar_adp/base.yaml
+profile: smoke
+allow_untrained: true
+limits:
+  train: 20
+  val: 10
+  test: 10
+diffusion:
+  model:
+    image_size: 32
+    model_channels: 32
+    num_res_blocks: 1
+    channel_mult:
+    - 1
+    - 2
+    attention_resolutions:
+    - 8
+    learn_sigma: false
+purification:
+  noise_steps: 2
+  sampling_steps: 2
+training:
+  max_steps: 2
+  batch_size: 2
+  save_every: 1
+  log_every: 1
+  ema_decay: 0.9
+classifier_training:
+  epochs: 1
+  batch_size: 2
+  initialize_from_existing: true
+evaluation:
+  batch_size: 1
+  prediction_repeats: 1
+  save_samples: 2
+attacks:
+- name: pgd_ce_exact
+  target: defence
+  gradient: exact
+  norm: linf
+  epsilon: 0.03137254901960784
+  step_size: 0.00784313725490196
+  steps: 1
+  eot: 1
+  restarts: 1
+  random_start: true
+  loss: ce
+sar_adp:
+  teacher:
+    type: lee
+    checkpoint: null
+    channels: 32
+    window: 7
+    looks: 1
+    input_space: display
+teacher_training:
+  epochs: 1
+  batch_size: 1
+  synthetic: true
+  clean_train: tmp/sar_adp/teacher_fixture/train
+  clean_val: tmp/sar_adp/teacher_fixture/val
+  train_limit: 2
+  val_limit: 2
+  image_size: 32

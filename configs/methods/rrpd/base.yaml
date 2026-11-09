@@ -1,0 +1,42 @@
+extends:
+- configs/common/base.yaml
+method: rrpd
+reproduction:
+  status: implementation_requires_training
+  variant: SAR domain adaptation; all assumptions documented
+rrpd:
+  roles:
+  - clean
+  - adversarial
+  - purified
+  experts:
+    clean: ${paths.base_classifier}
+    adversarial: null
+    purified: null
+  random_weights: true
+  fusion: logits
+  scale: official
+  per_sample_weights: false
+  training_attack:
+    name: pgd_ce_exact
+    target: defence
+    gradient: exact
+    norm: linf
+    epsilon: 0.03137254901960784
+    step_size: 0.00784313725490196
+    steps: 10
+    eot: 1
+    restarts: 1
+    random_start: true
+    loss: ce
+  joint:
+    max_steps: 100000
+    batch_size: 2
+    lr_diffusion: 1.0e-05
+    lr_experts: 0.0001
+    beta: 1.0
+    grad_clip: 5.0
+    save_every: 1000
+    validation_repeats: 2
+    initialize_experts_from_base: true
+    resume: null

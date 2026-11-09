@@ -1,0 +1,6 @@
+extends:
+- configs/common/base.yaml
+method: diffpure
+reproduction:
+  status: implementation_requires_training
+  variant: SAR domain adaptation; all assumptions documented

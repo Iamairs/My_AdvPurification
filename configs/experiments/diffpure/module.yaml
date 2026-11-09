@@ -1,0 +1,3 @@
+extends:
+- configs/experiments/diffpure/sde_guided.yaml
+experiment_mode: purification_module

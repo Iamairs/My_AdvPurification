@@ -1,0 +1,8 @@
+extends:
+- configs/common/base.yaml
+method: shared
+evaluation:
+  batch_size: 32
+  prediction_repeats: 1
+  save_samples: 0
+attacks: []

@@ -1,0 +1,3 @@
+extends:
+- configs/experiments/rrpd/released_staged.yaml
+experiment_mode: purification_module

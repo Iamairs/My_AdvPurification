@@ -1,0 +1,31 @@
+extends:
+- configs/experiments/rrpd/paper.yaml
+- configs/common/attacks/linf8_pgd_aa.yaml
+profile: benchmark
+diffusion:
+  checkpoint: checkpoints/shared/guided_diffusion/256x256_diffusion_uncond.pt
+  model:
+    use_fp16: true
+rrpd:
+  training_recipe: released_staged
+  expert_data:
+    adversarial: null
+    purified: null
+classifier_training:
+  epochs: 100
+  batch_size: 512
+  lr: 0.001
+  weight_decay: 0.0005
+  optimizer: adam
+  scheduler: none
+  initialize_from_existing: false
+  early_stop_patience: 10
+reproduction:
+  variant: released_rrpd_frozen_prior_staged_experts
+  notes:
+  - Preserve released frozen prior, offline expert training and random logits fusion
+  - Epoch/batch/Adam follow released train.py defaults; paper reports different values,
+    see provenance document
+  - train/val isolation intentionally fixes upstream test-path leakage
+  - Offline PGD generation is explicit because released attack dataset generation
+    protocol is incomplete

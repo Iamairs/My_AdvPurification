@@ -1,0 +1,27 @@
+attacks:
+- name: pgd_ce_exact
+  algorithm: pgd
+  target: defence
+  gradient: exact
+  norm: linf
+  epsilon: 0.03137254901960784
+  step_size: 0.00784313725490196
+  steps: 100
+  eot: 20
+  restarts: 2
+  random_start: true
+  loss: ce
+- name: aa_rand_exact
+  algorithm: autoattack
+  target: defence
+  gradient: exact
+  norm: linf
+  epsilon: 0.03137254901960784
+  version: rand
+  iterations: 100
+  eot: 20
+  restarts: 1
+evaluation:
+  prediction_repeats: 1
+  save_adversarial_tensors: true
+experiment_mode: full_system
