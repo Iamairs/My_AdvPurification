@@ -4,11 +4,15 @@
 
 2026-11-06 已补充[设计假设与待核实项](设计假设与待核实项.md)，逐项区分官方流程、SAR主动适配与未经验证的默认参数。`paper.yaml` 不代表原论文所有数据/算法路线已经完整复现。
 
+## 通用配置接口（2026-11-09）
+
+数据与分类器可分别使用 `configs/datasets/` 和 `configs/classifiers/` 的 preset，通过 `--overlay` 组合；支持 MSTAR、原生 CIFAR-10、RGB/灰度图像目录及分类器工厂。原生 RGB 净化不再转为灰度。CIFAR score-SDE 入口为 `configs/experiments/diffpure/cifar10_sde.yaml`，批量条件实验入口为 `scripts/comparisons/run_matrix.py`。详细步骤见[通用接口与配置实验指南](../../common/通用接口与配置实验指南.md)。
+
 ## 算法与代码对应
 
 原工作利用预训练扩散生成先验，将输入推至较高噪声时刻，再反向采样去掉扰动。噪声太小可能残留攻击，太大可能破坏类别；因此时间步是验证集超参数，需要同时观察正常性能和完整链攻击性能。
 
-本工程选择官方包含的 guided-diffusion/DDPM 路径，来源为 [NVlabs/DiffPure](https://github.com/NVlabs/DiffPure)，核心扩散网络及概率过程调用固定版本 OpenAI guided-diffusion。没有实现完整 SDE/adjoint/CIFAR score-sde 分支。
+本工程选择官方包含的 guided-diffusion/DDPM 路径，来源为 [NVlabs/DiffPure](https://github.com/NVlabs/DiffPure)，核心扩散网络及概率过程调用固定版本 OpenAI guided-diffusion。原始 SDE/adjoint/CIFAR score-sde 分支现已接入；本节后续表格描述额外的 DDPM 训练与采样分支。
 
 | 步骤 | 实际实现 |
 |---|---|
@@ -29,7 +33,7 @@
 - 正常推理和攻击复用同一可微前向；推理时才由外层 no_grad。参数被冻结仍允许对输入求导。
 - guided-diffusion 旧式内层 checkpoint 与冻结参数冲突，适配层关闭该旧机制，使用 PyTorch 非重入式整网络检查点；上游源码未改。
 - DDIM 是显式加速/消融变体，eta 默认为 0，不作为 DDPM 等价替换。
-- rounds>1 时连续净化并输出最终结果；官方部分包装会拼接各轮结果，本工程不复现该拼接语义。默认 rounds=1，不受影响。
+- DDPM 适配分支 rounds>1 时连续净化并输出最终结果；原始 SDE 分支仅支持 rounds=1，多轮会明确拒绝，尚未实现上游的多轮拼接决策。
 - 训练超参数、噪声时刻 80、网络宽度是待验证选择，不是已经在 MSTAR 上证实最优的论文参数。验证集调参后再冻结协议评估 test。
 
 ## 运行与结果

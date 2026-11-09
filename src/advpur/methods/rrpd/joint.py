@@ -4,7 +4,7 @@ import torch
 from torch.nn import functional as F
 
 from ...common.config import resolve_path
-from ...common.models.classifier import load_classifier, classifier_payload
+from ...common.models.classifier import base_classifier_path, load_classifier, classifier_payload
 from ...common.training.diffusion import training_datasets
 from ...common.training.state import cpu_state, rng_state, restore_rng, batches_from_step, validate_resume_config
 from ...common.data import make_loader
@@ -26,13 +26,15 @@ def train_joint(config, run, device):
     purifier, info = make_purifier(config, device, trainable=True)
     run.record("diffusion_initialization", info)
     cfg = config["rrpd"]["joint"]
-    teacher, teacher_info = load_classifier(config["paths"]["base_classifier"], device, train.classes, expected_data=run.meta["artifacts"]["data_train"])
+    teacher, teacher_info = load_classifier(base_classifier_path(config), device, train.classes, expected_data=run.meta["artifacts"]["data_train"], settings=config.get('base_classifier', config['classifier']))
     run.record("attack_teacher", teacher_info)
     roles = ["clean", "adversarial", "purified"]
     experts = []
     for role in roles:
-        path = config["paths"]["base_classifier"] if cfg.get("initialize_experts_from_base", True) else config["rrpd"]["experts"][role]
-        expert, record = load_classifier(path, device, train.classes, trainable=True, expected_data=run.meta["artifacts"]["data_train"])
+        path = base_classifier_path(config) if cfg.get("initialize_experts_from_base", True) else config["rrpd"]["experts"][role]
+        expert_settings = dict(config.get('base_classifier', config['classifier']))
+        if path != base_classifier_path(config): expert_settings.pop('sha256', None)
+        expert, record = load_classifier(path, device, train.classes, trainable=True, expected_data=run.meta["artifacts"]["data_train"], settings=expert_settings)
         experts.append(expert)
         run.record("expert_initialization_" + role, record)
     optimizer = torch.optim.AdamW([{"params": purifier.model.parameters(), "lr": float(cfg["lr_diffusion"])},

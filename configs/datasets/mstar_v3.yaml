@@ -1,0 +1,10 @@
+dataset:
+  type: mstar
+  name: mstar_soc
+  root: ${paths.mstar}
+  version: mstar_soc_sqrt_v3_20261109
+  channels: 1
+  image_size: 128
+  baseline_metrics: ${paths.base_metrics}
+resources:
+  manifest_sha256: 3c1dd57b0a8c029194dbfc7e1ec01007ec9450b0ba0b1986a81ede8d7c0eeb5c

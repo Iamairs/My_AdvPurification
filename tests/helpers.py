@@ -2,6 +2,21 @@ from pathlib import Path
 import json
 import numpy as np
 from PIL import Image
+import torch
+from torch import nn
+
+
+def tiny_rgb_classifier(num_classes=2):
+    return nn.Sequential(nn.Conv2d(3, 4, 3, padding=1), nn.Tanh(), nn.AdaptiveAvgPool2d(1), nn.Flatten(), nn.Linear(4, num_classes))
+
+
+def make_rgb_folder(root, size=16):
+    rng = np.random.default_rng(42)
+    for split in ('train', 'val', 'test'):
+        for name in ('class_a', 'class_b'):
+            directory = root/split/name
+            directory.mkdir(parents=True, exist_ok=True)
+            Image.fromarray(rng.integers(0, 256, (size, size, 3), dtype=np.uint8)).save(directory/'sample.png')
 
 
 def make_mstar(root: Path):

@@ -3,7 +3,7 @@ from __future__ import annotations
 from torch import nn
 from ..common.artifacts import json_hash
 
-from ..common.models.classifier import load_classifier
+from ..common.models.classifier import classifier_identity, base_classifier_path, load_classifier
 from ..common.models.diffusion import DiffusionPurifier, load_diffusion
 from .base import ClassifierDefence
 from .diffpure.system import DiffPure
@@ -40,8 +40,9 @@ def make_system(config, device, classes, dataset_info=None):
     mode = config.get("experiment_mode", "full_system")
     if mode not in {"full_system", "purification_module"}:
         raise ValueError("experiment_mode must be full_system or purification_module")
-    classifier_path = config["paths"]["base_classifier"] if mode == "purification_module" else config["classifier"]["checkpoint"]
-    classifier, classifier_info = load_classifier(classifier_path, device, classes, expected_data=dataset_info)
+    classifier_path = base_classifier_path(config) if mode == "purification_module" else config["classifier"]["checkpoint"]
+    settings = config.get('base_classifier', config['classifier']) if mode == 'purification_module' else config['classifier']
+    classifier, classifier_info = load_classifier(classifier_path, device, classes, expected_data=dataset_info, settings=settings)
     if config["profile"] != "smoke" and classifier_info["profile"] == "smoke":
         raise ValueError("Smoke classifier cannot enter benchmark/paper evaluation")
     info = {"classifier": classifier_info, "experiment_mode": mode}
@@ -61,7 +62,10 @@ def make_system(config, device, classes, dataset_info=None):
             path = settings["experts"].get(role)
             if not path:
                 raise FileNotFoundError(f"RRPD expert {role} requires its own checkpoint")
-            expert, record = load_classifier(path, device, classes, expected_data=dataset_info)
+            expert_settings = dict(config.get('base_classifier', config['classifier']))
+            expert_settings.pop('sha256', None)
+            expert_settings.update(settings.get('expert_settings', {}).get(role, {}))
+            expert, record = load_classifier(path, device, classes, expected_data=dataset_info, settings=expert_settings)
             if config["profile"] != "smoke" and record["profile"] == "smoke":
                 raise ValueError("Smoke expert cannot enter benchmark/paper evaluation")
             experts.append(expert)
@@ -71,7 +75,7 @@ def make_system(config, device, classes, dataset_info=None):
         classifier = ExpertEnsemble(experts, settings["random_weights"], settings["fusion"], settings["scale"], settings.get("per_sample_weights", False))
         info["experts"] = records
         info["base_classifier_reference"] = classifier_info
-        info["classifier"] = {"architecture": "rrpd_ensemble", "sha256": json_hash({"experts": records, "fusion": settings}),
+        info["classifier"] = {"architecture": "rrpd_ensemble", "sha256": json_hash({"experts": [classifier_identity(r) for r in records], "fusion": {k: settings.get(k) for k in ("random_weights", "fusion", "scale", "per_sample_weights")}}),
                               "classes": classes, "profile": config["profile"]}
         system = RRPD(purifier, classifier)
     elif config["method"] == "sar_adp":

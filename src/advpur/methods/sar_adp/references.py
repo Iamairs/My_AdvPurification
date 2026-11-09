@@ -10,7 +10,7 @@ from torch.nn import functional as F
 
 from ...common.artifacts import atomic_json, file_hash, json_hash
 from ...common.config import resolve_path
-from ...common.data import MstarDataset, make_loader, dataset_fingerprint, validate_dataset_config
+from ...common.data import make_dataset, source_manifest, make_loader, dataset_fingerprint
 from ...common.models.upstream import sar_cam_modules
 
 
@@ -112,15 +112,14 @@ def build_references(config, run, device):
         raise ValueError("reference_purpose must be shared/diffusion/classifier")
     teacher = config["sar_adp"].get(purpose + "_teacher") or config["sar_adp"]["teacher"]
     model, teacher_info = build_teacher(config, device, settings=teacher)
-    source_root = resolve_path(config["paths"]["mstar"])
-    source = json.loads((source_root / "conversion_manifest.json").read_text(encoding="utf-8"))
-    source_hash = file_hash(source_root / "conversion_manifest.json")
     splits = config["sar_adp"].get("reference_splits", ["train", "val"])
     if not splits or len(set(splits)) != len(splits) or not set(splits).issubset({"train", "val", "test"}):
         raise ValueError("Invalid reference splits")
-    datasets = {split: MstarDataset(source_root, split, config["limits"].get(split)) for split in splits}
-    for data in datasets.values():
-        validate_dataset_config(data, config)
+    datasets = {split: make_dataset(config, split) for split in splits}
+    first = datasets[splits[0]]
+    if first.channels != 1:
+        raise ValueError('SAR despeckling teachers require grayscale SAR; RGB datasets are supported by DiffPure/RRPD, not silently converted for SAR-ADP')
+    source, source_hash = source_manifest(first), first.manifest_sha256
     recipe = {"teacher": teacher_info, "purpose": purpose, "source_manifest_sha256": source_hash, "splits": splits,
               "source_fingerprints": {split: dataset_fingerprint(data) for split, data in datasets.items()},
               "limits": {s: config["limits"].get(s) for s in splits}, "profile": config["profile"],

@@ -1,0 +1,17 @@
+paths:
+  cifar10: data/raw/cifar10
+dataset:
+  type: cifar10
+  name: cifar10
+  root: ${paths.cifar10}
+  version: cifar10_official_v1
+  channels: 3
+  image_size: 32
+  download: false
+  baseline_metrics: null
+  val_fraction: 0.1
+  split_seed: 20261109
+  class_names: [airplane, automobile, bird, cat, deer, dog, frog, horse, ship, truck]
+resources:
+  manifest_sha256: null
+  classifier_sha256: null

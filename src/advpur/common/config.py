@@ -19,7 +19,7 @@ def resolve_path(value: str | Path, root: Path = ROOT) -> Path:
 def merge(base: dict, update: dict) -> dict:
     result = copy.deepcopy(base)
     for key, value in update.items():
-        result[key] = merge(result[key], value) if isinstance(value, dict) and isinstance(result.get(key), dict) else copy.deepcopy(value)
+        result[key] = merge(result[key], value) if key != 'model_kwargs' and isinstance(value, dict) and isinstance(result.get(key), dict) else copy.deepcopy(value)
     return result
 
 
@@ -82,9 +82,66 @@ def _interpolate(config: dict) -> dict:
     raise ValueError("Config interpolation exceeded 20 passes")
 
 
-def load_config(path: str | Path, overrides: list[str] | None = None) -> dict:
+def validate_config(config: dict) -> None:
+    dataset, classifier = config.get('dataset', {}), config.get('classifier', {})
+    channels = int(dataset.get('channels', 1))
+    if dataset.get('type', 'mstar') not in {'mstar', 'cifar10', 'imagefolder'}:
+        raise ValueError('dataset.type must be mstar, cifar10 or imagefolder')
+    if channels not in {1, 3} or int(dataset.get('image_size', 0)) <= 0:
+        raise ValueError('Dataset requires channels=1/3 and a positive image_size')
+    if dataset.get('type', 'mstar') == 'mstar' and channels != 1:
+        raise ValueError('MSTAR manifest backend is grayscale; use imagefolder for RGB')
+    if dataset.get('type') == 'cifar10' and (channels != 3 or int(dataset['image_size']) != 32):
+        raise ValueError('Native CIFAR-10 requires channels=3 and image_size=32')
+    if config['method'] == 'sar_adp' and channels != 1:
+        raise ValueError('SAR-ADP teachers require grayscale SAR data; choose DiffPure/RRPD for RGB')
+    if int(classifier.get('in_channels', channels)) != channels:
+        raise ValueError('Classifier and dataset channels differ')
+    if classifier.get('image_size') and int(classifier['image_size']) != int(dataset['image_size']) and not classifier.get('resize_input', False):
+        raise ValueError('Classifier/dataset sizes differ; explicitly configure classifier.resize_input')
+    if config['method'] != 'shared':
+        shape = config.get('diffusion', {}).get('model', {})
+        score_config = None
+        if config.get('diffusion', {}).get('backend') == 'score_sde':
+            if config['method'] != 'diffpure' or config.get('purification', {}).get('sampler') != 'sde':
+                raise ValueError('score_sde backend requires DiffPure with sampler=sde')
+            settings = config['diffusion']['score_sde']
+            source = resolve_path(settings['config'])
+            if source.is_file():
+                raw = yaml.safe_load(source.read_text(encoding='utf-8'))
+                raw = merge(raw, settings.get('overrides', {}))
+                score_config = raw
+                shape = {'in_channels': raw['data']['num_channels'], 'image_size': raw['data']['image_size']}
+        if channels == 3 and int(shape.get('in_channels', 3)) != 3:
+            raise ValueError('RGB dataset requires a three-channel diffusion model')
+        sampling = config.get('purification', {})
+        if sampling.get('sampler') == 'sde':
+            sde = sampling.get('sde', {})
+            expected_betas = (.1, 20.)
+            if score_config is not None:
+                if score_config.get('training', {}).get('sde') != 'vpsde':
+                    raise ValueError('Original DiffPure score adapter requires a VP-SDE checkpoint/config')
+                expected_betas = (float(score_config['model']['beta_min']), float(score_config['model']['beta_max']))
+            elif config.get('diffusion', {}).get('backend') != 'score_sde':
+                if int(shape.get('diffusion_steps', 1000)) != 1000 or shape.get('noise_schedule', 'linear') != 'linear' or not shape.get('learn_sigma', True):
+                    raise ValueError('Original guided VP-SDE requires the matched 1000-step linear learned-variance model')
+            if (float(sde.get('beta_min', .1)), float(sde.get('beta_max', 20.))) != expected_betas:
+                raise ValueError('SDE beta schedule differs from the selected prior training configuration')
+            if int(sampling.get('rounds', 1)) != 1:
+                raise ValueError('SDE rounds must be 1; multi-round decisions are not implemented')
+            if not sampling.get('resize_to_model', True) and int(shape.get('image_size', dataset['image_size'])) != int(dataset['image_size']):
+                raise ValueError('SDE state size is fixed; enable resize_to_model or use matching data')
+    for section in ('dataset', 'classifier'):
+        name = str(config[section]['name'])
+        if not re.fullmatch(r'[\w.-]+', name) or name in {'.', '..'}:
+            raise ValueError(f'{section}.name must be a safe directory name')
+
+
+def load_config(path: str | Path, overrides: list[str] | None = None, overlays: list[str] | None = None) -> dict:
     source = resolve_path(path)
     config = _read(source)
+    for overlay in overlays or []:
+        config = merge(config, _read(resolve_path(overlay)))
     local = ROOT / "configs/paths.local.yaml"
     if local.is_file():
         config = merge(config, _read(local))
@@ -92,10 +149,12 @@ def load_config(path: str | Path, overrides: list[str] | None = None) -> dict:
         set_value(config, expression)
     config = _interpolate(config)
     config["config_source"] = str(source)
+    config['config_overlays'] = [str(resolve_path(p)) for p in overlays or []]
     if config.get("method") not in {"shared", "diffpure", "rrpd", "sar_adp"}:
         raise ValueError("Unknown method")
     if config.get("profile") not in {"smoke", "benchmark", "paper"}:
         raise ValueError("profile must be smoke, benchmark or paper")
     if config.get("allow_untrained", False) and config["profile"] != "smoke":
         raise ValueError("Untrained models are only allowed in explicitly marked smoke runs")
+    validate_config(config)
     return config

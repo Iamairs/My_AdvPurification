@@ -1,0 +1,26 @@
+paths:
+  folder_resnet18: checkpoints/shared/classifiers/${dataset.name}/resnet18.pt
+classifier:
+  name: resnet18
+  architecture: resnet18
+  checkpoint: ${paths.folder_resnet18}
+  base_checkpoint: ${paths.folder_resnet18}
+  in_channels: 3
+  image_size: ${dataset.image_size}
+  resize_input: false
+  stem: standard
+  model_kwargs: {}
+  factory: null
+  normalization:
+    location: wrapper
+    mean: [0.0, 0.0, 0.0]
+    std: [1.0, 1.0, 1.0]
+  class_names: ${dataset.class_names}
+  provenance:
+    source: User-supplied folder classifier; replace normalization and source with its actual training recipe
+    dataset_version: ${dataset.version}
+  state_key: null
+  strip_prefix: ''
+  sha256: null
+resources:
+  classifier_sha256: null

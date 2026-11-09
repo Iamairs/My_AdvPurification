@@ -27,6 +27,16 @@ class ComparisonTests(unittest.TestCase):
             b=self.make_run(root,'rrpd',ids='different')
             with self.assertRaises(ValueError):compare(self.config(root),[a,b])
 
+    def test_same_weights_with_different_normalization_are_not_same_classifier(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp); a = self.make_run(root, 'diffpure'); b = self.make_run(root, 'rrpd')
+            for path, mean in ((a, .1), (b, .9)):
+                p = path/'metadata.json'; meta = json.loads(p.read_text(encoding='utf-8'))
+                meta['artifacts']['models']['classifier'].update(mean=mean, std=1.)
+                p.write_text(json.dumps(meta), encoding='utf-8')
+            with self.assertRaisesRegex(ValueError, 'Classifiers differ'):
+                compare(self.config(root), [a, b])
+
     def test_failed_run_rejected(self):
         with tempfile.TemporaryDirectory() as temp:
             root=Path(temp);a=self.make_run(root,'diffpure',status='failed')

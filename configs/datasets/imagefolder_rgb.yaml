@@ -1,0 +1,18 @@
+paths:
+  imagefolder: data/raw/my_rgb_dataset
+dataset:
+  type: imagefolder
+  name: custom_rgb
+  version: custom_rgb_v1
+  root: ${paths.imagefolder}
+  channels: 3
+  image_size: 32
+  class_names: null
+  splits: {train: train, val: val, test: test}
+  resize: false
+  convert_mode: false
+  baseline_metrics: null
+  check_split_duplicates: true
+resources:
+  manifest_sha256: null
+  classifier_sha256: null

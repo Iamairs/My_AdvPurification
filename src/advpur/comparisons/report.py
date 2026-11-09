@@ -8,6 +8,7 @@ import uuid
 
 from ..common.artifacts import atomic_json, json_hash
 from ..common.config import resolve_path
+from ..common.models.classifier import classifier_identity
 
 
 def compare(config, run_paths):
@@ -36,16 +37,18 @@ def compare(config, run_paths):
         if signature is not None and signature != current:
             raise ValueError("Cannot merge differing sample sets, class orders, attack protocols, batch sizes or profiles")
         signature = current
-        classifier_hash = meta["artifacts"]["models"]["classifier"]["sha256"]
+        classifier_hash = classifier_identity(meta["artifacts"]["models"]["classifier"])
         if meta["artifacts"]["models"].get("experts"):
             # Also repair comparisons of historical runs that recorded an unused
             # base classifier as classifier while actually predicting by experts.
-            classifier_hash = json_hash({"experts": meta["artifacts"]["models"]["experts"], "rrpd": cfg.get("rrpd")})
+            classifier_hash = json_hash({"experts": [classifier_identity(r) for r in meta["artifacts"]["models"]["experts"]], "rrpd": {k: cfg.get("rrpd", {}).get(k) for k in ("random_weights", "fusion", "scale", "per_sample_weights")}})
         if base_classifier_hash and classifier_hash != base_classifier_hash and not config.get("comparison", {}).get("allow_different_classifiers", False):
             raise ValueError("Classifiers differ; explicitly enable full-system comparison")
         base_classifier_hash = classifier_hash
         row = {"method": meta["method"], "run_id": meta["run_id"], "seed": meta["seed"], "profile": meta["profile"],
                "experiment_mode": cfg.get("experiment_mode", "full_system"),
+               "dataset": cfg.get("dataset", {}).get("name"), "classifier": cfg.get("classifier", {}).get("name"),
+               "variant": cfg.get("reproduction", {}).get("variant", meta["method"]),
                "count": summary["count"], "clean_accuracy": summary["clean_accuracy"],
                "empirical_union_accuracy": summary["empirical_union_accuracy"], "seconds_per_image": summary["clean_seconds_per_image"],
                "nfe_per_draw": summary["purification_nfe_per_draw"], "path": str(path)}
@@ -60,7 +63,7 @@ def compare(config, run_paths):
         writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
         writer.writeheader()
         writer.writerows(rows)
-    columns = ["method", "seed", "profile", "count", "clean_accuracy", "empirical_union_accuracy", "seconds_per_image", "nfe_per_draw"]
+    columns = ["method", "variant", "dataset", "classifier", "seed", "profile", "count", "clean_accuracy", "empirical_union_accuracy", "seconds_per_image", "nfe_per_draw"]
     lines = ["# 基线比较", "", "> smoke 结果仅用于流程验证；有限攻击结果不构成认证保证。", "", "| " + " | ".join(columns) + " |", "|" + "---|" * len(columns)]
     for row in rows:
         lines.append("| " + " | ".join(f"{row[c]:.6f}" if isinstance(row[c], float) else str(row[c]) for c in columns) + " |")

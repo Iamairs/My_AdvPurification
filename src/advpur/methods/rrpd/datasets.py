@@ -7,18 +7,17 @@ import torch
 
 from ...common.artifacts import atomic_json,file_hash,json_hash
 from ...common.config import resolve_path
-from ...common.data import MstarDataset,make_loader,dataset_fingerprint,validate_dataset_config
-from ...common.models.classifier import load_classifier
+from ...common.data import make_dataset,make_loader,dataset_fingerprint
+from ...common.models.classifier import base_classifier_path, load_classifier
 from ...common.attacks.pgd import pgd_eot
 from ..factory import make_purifier
 
 
 def build_expert_data(config,run,device):
     purifier,prior=make_purifier(config,device)
-    train=MstarDataset(config['paths']['mstar'],'train',config['limits'].get('train'))
-    validate_dataset_config(train,config)
-    classifier,info=load_classifier(config['paths']['base_classifier'],device,train.classes,expected_data=dataset_fingerprint(train))
-    manifest_hash=file_hash(train.manifest_path)
+    train=make_dataset(config,'train')
+    classifier,info=load_classifier(base_classifier_path(config),device,train.classes,expected_data=dataset_fingerprint(train),settings=config.get('base_classifier',config['classifier']))
+    manifest_hash=train.manifest_sha256
     recipe={'prior':prior,'attack_classifier':info,'attack':config['rrpd']['training_attack'],
             'purification':config['purification'],'seed':config['seed'],'profile':config['profile'],
             'source_manifest_sha256':manifest_hash,'source_train_fingerprint':dataset_fingerprint(train),
@@ -28,7 +27,7 @@ def build_expert_data(config,run,device):
         raise FileExistsError(f'Offline expert data already exists; inspect its manifest and reuse explicitly: {destination}')
     records={'adversarial':[],'purified':[]}
     for split in ['train','val']:
-        dataset=MstarDataset(config['paths']['mstar'],split,config['limits'].get(split))
+        dataset=make_dataset(config,split)
         for x,y,ids in make_loader(dataset,{'batch_size':config['evaluation']['batch_size'],'workers':0}):
             x,y=x.to(device),y.to(device)
             xa=pgd_eot(classifier,x,y,config['rrpd']['training_attack'])

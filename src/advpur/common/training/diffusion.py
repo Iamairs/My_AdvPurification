@@ -8,27 +8,21 @@ from torch.nn import functional as F
 
 from ..artifacts import file_hash
 from ..config import resolve_path
-from ..data import MstarDataset, PairedDataset, dataset_fingerprint, make_loader, validate_dataset_config
+from ..data import make_dataset, PairedDataset, dataset_fingerprint, make_loader
+from ..models.image_io import prepare_model_input
 from ..models.diffusion import load_diffusion, DiffusionPurifier
-from ..models.classifier import load_classifier
+from ..models.classifier import base_classifier_path, load_classifier
 from ..attacks.pgd import pgd_eot
 from .state import cpu_state, rng_state, restore_rng, batches_from_step, validate_resume_config
 
 
 def prepare_images(x, model_cfg):
-    size = int(model_cfg["image_size"])
-    if x.shape[-2:] != (size, size):
-        x = F.interpolate(x, size=(size, size), mode="bilinear", align_corners=False)
-    if int(model_cfg["in_channels"]) == 3:
-        x = x.repeat(1, 3, 1, 1)
-    return x * 2 - 1
+    return prepare_model_input(x, model_cfg)
 
 
 def training_datasets(config, run, references=False, reference_purpose="diffusion"):
-    root = config["paths"]["mstar"]
-    train = MstarDataset(root, "train", config["limits"].get("train"))
-    val = MstarDataset(root, "val", config["limits"].get("val"))
-    validate_dataset_config(train, config)
+    train = make_dataset(config, "train")
+    val = make_dataset(config, "val")
     run.record("data_train", dataset_fingerprint(train))
     run.record("data_val", dataset_fingerprint(val))
     if references:
@@ -43,6 +37,8 @@ def training_datasets(config, run, references=False, reference_purpose="diffusio
 
 
 def train_diffusion(config, run, device, finetune_dpm=False):
+    if config['diffusion'].get('backend') == 'score_sde':
+        raise ValueError('score_sde currently loads published priors for evaluation; train with the upstream score-sde training entry, or explicitly select guided_diffusion for native training')
     if finetune_dpm and config["method"] != "rrpd":
         raise ValueError("DPM reconstruction fine-tuning is an RRPD task")
     train, val = training_datasets(config, run, references=config["method"] == "sar_adp")
@@ -80,7 +76,7 @@ def train_diffusion(config, run, device, finetune_dpm=False):
     attacker = None
     if finetune_dpm:
         attacker, record = load_classifier(config["classifier"]["checkpoint"], device, val.classes if hasattr(val, "classes") else val.original.classes,
-                                          expected_data=run.meta["artifacts"]["data_train"])
+                                  expected_data=run.meta["artifacts"]["data_train"], settings=config.get('base_classifier', config['classifier']))
         run.record("attack_classifier", record)
 
     def payload(step):

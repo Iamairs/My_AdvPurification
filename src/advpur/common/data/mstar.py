@@ -28,6 +28,7 @@ class MstarDataset(Dataset):
         self.classes = manifest["class_names"]
         self.class_to_idx = manifest["class_to_index"]
         self.expected_size = expected_size
+        self.channels = 1
         self.records = sorted([r for r in manifest["records"] if r["model_split"] == split], key=lambda r: r["output"])
         ids = [r["output"] for r in self.records]
         if len(ids) != len(set(ids)) or not ids:
@@ -71,7 +72,7 @@ class PairedDataset(Dataset):
         self.original = original
         self.root = resolve_path(derived_root)
         self.manifest = json.loads((self.root / "manifest.json").read_text(encoding="utf-8"))
-        if self.manifest.get("source_manifest_sha256") != file_hash(original.manifest_path):
+        if self.manifest.get("source_manifest_sha256") != original.manifest_sha256:
             raise ValueError("Derived images were generated from a different source manifest")
         self.records = {r["sample_id"]: r for r in self.manifest["records"]}
         if len(self.records) != len(self.manifest["records"]):
@@ -96,7 +97,8 @@ class PairedDataset(Dataset):
             y = torch.from_numpy(np.load(path, allow_pickle=False).astype(np.float32))
         else:
             with Image.open(path) as image:
-                y = torch.from_numpy(np.asarray(image.convert("L"), dtype=np.float32).copy()).unsqueeze(0) / 255.0
+                array = np.asarray(image.convert("RGB" if self.original.channels == 3 else "L"), dtype=np.float32).copy()
+                y = torch.from_numpy(array.transpose(2, 0, 1) if array.ndim == 3 else array[None]) / 255.0
         if y.shape != x.shape or not torch.isfinite(y).all() or y.min() < 0 or y.max() > 1:
             raise ValueError(f"Invalid reference tensor: {sid}")
         return x, y, label, sid
@@ -111,9 +113,9 @@ def make_loader(dataset: Dataset, config: dict, shuffle: bool = False, generator
 def dataset_fingerprint(dataset: MstarDataset) -> dict:
     return {"root": str(dataset.root), "split": dataset.split, "classes": dataset.classes,
             "count": len(dataset), "full_count": dataset.full_count, "sample_ids_sha256": dataset.ids_sha256, "content_sha256": dataset.content_sha256,
-            "manifest_sha256": dataset.manifest_sha256, "representation": "existing_uint8_grayscale_[0,1]",
+            "manifest_sha256": dataset.manifest_sha256, "representation": "uint8_rgb_[0,1]" if dataset.channels == 3 else "existing_uint8_grayscale_[0,1]",
             "dataset_version": dataset.dataset_version, "gray_representation": dataset.gray_representation,
-            "decoder_layout": dataset.decoder_layout}
+            "decoder_layout": dataset.decoder_layout, "channels": dataset.channels, "image_size": dataset.expected_size}
 
 
 def validate_dataset_config(dataset: MstarDataset, config: dict) -> None:

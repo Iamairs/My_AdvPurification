@@ -3,10 +3,14 @@ import os
 import tempfile
 import unittest
 
-from advpur.common.config import ROOT, load_config
+from advpur.common.config import ROOT, load_config, merge
 
 
 class ConfigTests(unittest.TestCase):
+    def test_switching_factory_kwargs_does_not_retain_old_constructor_arguments(self):
+        actual = merge({'classifier': {'model_kwargs': {'old_factory_argument': 2}, 'name': 'old'}},
+                       {'classifier': {'model_kwargs': {}, 'name': 'new'}})
+        self.assertEqual(actual['classifier']['model_kwargs'], {})
     def test_paths_independent_of_working_directory(self):
         original=Path.cwd()
         with tempfile.TemporaryDirectory() as temp:

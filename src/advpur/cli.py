@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 
 
-TASKS = ["verify_resources", "train_diffusion", "train_expert", "finetune_dpm", "train_joint", "build_expert_data",
+TASKS = ["verify_resources", "train_classifier", "train_diffusion", "train_expert", "finetune_dpm", "train_joint", "build_expert_data",
          "build_references", "train_despeckler", "train_augmented_classifier", "evaluate", "visualize", "compare", "index", "doctor"]
 
 
@@ -14,6 +14,7 @@ def main(default_task=None, expected_method=None):
     parser = argparse.ArgumentParser(description="SAR 对抗净化复现工程；配置和路径相对项目根目录")
     parser.add_argument("task", choices=TASKS, nargs="?" if default_task else None, default=default_task)
     parser.add_argument("--config", help="YAML experiment configuration")
+    parser.add_argument('--overlay', action='append', default=[], help='Dataset/classifier/protocol YAML override; repeatable')
     parser.add_argument("--set", action="append", default=[], metavar="KEY=VALUE")
     parser.add_argument("--role", choices=["clean", "adversarial", "purified"])
     parser.add_argument("--runs", nargs="*", default=[])
@@ -34,7 +35,7 @@ def main(default_task=None, expected_method=None):
     if not args.config:
         parser.error("--config is required")
     from .common.config import load_config, resolve_path
-    config = load_config(args.config, args.set)
+    config = load_config(args.config, args.set, overlays=args.overlay)
     if expected_method and config["method"] != expected_method:
         parser.error(f"This script belongs to {expected_method}, got {config['method']}")
     if args.print_config:
@@ -54,7 +55,7 @@ def main(default_task=None, expected_method=None):
     seed_everything(int(config["seed"]))
     device = choose_device(config.get("device", "auto"))
     allowed = {
-        "shared": {"verify_resources", "evaluate"},
+        "shared": {"verify_resources", "train_classifier", "evaluate"},
         "diffpure": {"train_diffusion", "evaluate", "visualize"},
         "rrpd": {"train_diffusion", "train_expert", "finetune_dpm", "train_joint", "build_expert_data", "evaluate", "visualize"},
         "sar_adp": {"train_diffusion", "build_references", "train_despeckler", "train_augmented_classifier", "evaluate", "visualize"},
@@ -86,9 +87,9 @@ def main(default_task=None, expected_method=None):
                 else:
                     from .methods.sar_adp.train import train_prior as train
                 train(config, run, device)
-            elif args.task in {"train_expert", "train_augmented_classifier"}:
+            elif args.task in {"train_expert", "train_augmented_classifier", "train_classifier"}:
                 from .common.training.classifier import train_classifier
-                train_classifier(config, run, device, args.role if args.task == "train_expert" else "augmented")
+                train_classifier(config, run, device, 'base' if args.task == 'train_classifier' else args.role if args.task == "train_expert" else "augmented")
             elif args.task == "finetune_dpm":
                 from .methods.rrpd.train import finetune_dpm
                 finetune_dpm(config, run, device)

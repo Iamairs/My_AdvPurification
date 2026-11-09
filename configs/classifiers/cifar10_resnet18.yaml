@@ -1,0 +1,26 @@
+paths:
+  cifar10_resnet18: checkpoints/shared/classifiers/cifar10/resnet18.pt
+classifier:
+  name: cifar_resnet18
+  architecture: cifar_resnet18
+  checkpoint: ${paths.cifar10_resnet18}
+  base_checkpoint: ${paths.cifar10_resnet18}
+  in_channels: 3
+  image_size: 32
+  resize_input: false
+  stem: cifar
+  model_kwargs: {}
+  factory: null
+  normalization:
+    location: wrapper
+    mean: [0.4914, 0.4822, 0.4465]
+    std: [0.2471, 0.2435, 0.2616]
+  class_names: ${dataset.class_names}
+  state_key: null
+  strip_prefix: ''
+  sha256: null
+  provenance:
+    source: User-supplied CIFAR ResNet-18 weights; verify preprocessing against the actual training recipe
+    dataset_version: ${dataset.version}
+resources:
+  classifier_sha256: null

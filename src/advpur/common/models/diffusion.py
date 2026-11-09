@@ -11,6 +11,7 @@ from torch.utils.checkpoint import checkpoint
 from .upstream import guided_package
 from ..artifacts import file_hash
 from ..config import resolve_path
+from .image_io import prepare_model_input, restore_model_output
 
 
 def build_diffusion(model_config: dict, device="cpu"):
@@ -131,26 +132,11 @@ class DiffusionPurifier(nn.Module):
     def forward(self, x):
         if self.noise_steps == 0:
             return x
-        original_size = x.shape[-2:]
-        size = int(self.model_config["image_size"])
-        channels = int(self.model_config["in_channels"])
-        if x.shape[1] == 1 and channels == 3:
-            x = x.repeat(1, 3, 1, 1)
-        elif x.shape[1] != channels:
-            raise ValueError("Diffusion/input channel mismatch")
-        resized = original_size != (size, size) and self.sampling.get("resize_to_model", True)
-        if resized:
-            x = F.interpolate(x, size=(size, size), mode="bilinear", align_corners=False)
-        x = x * 2 - 1
+        original_shape = x.shape
+        x = prepare_model_input(x, self.model_config, self.sampling.get("resize_to_model", True))
         for _ in range(self.rounds):
             t = torch.full((len(x),), self.noise_steps - 1, device=x.device, dtype=torch.long)
             x = self._reverse(self.process.q_sample(x, t))
         x = (x + 1) * 0.5
-        if channels == 3:
-            if self.sampling.get("gray_output", "first") == "first":
-                x = x[:, :1]
-            else:
-                x = x.mean(1, keepdim=True)
-        if resized:
-            x = F.interpolate(x, size=original_size, mode="bilinear", align_corners=False)
+        x = restore_model_output(x, original_shape, self.sampling)
         return x.clamp(0, 1)

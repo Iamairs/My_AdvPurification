@@ -40,7 +40,7 @@ L  = LP + beta * (LC + LA + LR)
 | 灰度输入 | 扩成三通道后净化、取第一通道；原 runner 不放大 SAR 图像 | `paper.yaml` 显式三通道、resize_to_model=false；SAR 自训 benchmark 用单通道 |
 | 数据路径 | `train.py` 的 purify 分支 train_path/test_path 都指向 test | 修复为独立 train/val，严格保留 test 作最终评估 |
 | 训练方式 | 发布训练入口是专家的阶段式 CE；未见可执行的完整联合训练入口 | 同时提供阶段训练和按论文公式重建的联合训练，分别标记 |
-| 白盒攻击 | 净化采样被 no_grad 包裹，pure_eval 的 AutoAttack 调用被注释 | 修复完整可微链，提供实际执行的 PGD/EOT；尚未集成 AutoAttack |
+| 白盒攻击 | 净化采样被 no_grad 包裹，pure_eval 的 AutoAttack 调用被注释 | 修复完整可微链，提供实际执行的 PGD/EOT；已接入官方 AutoAttack rand，统一协议见服务器说明 |
 | 骨干/先验 | 发布数据与骨干设置 | 本课题固定 MSTAR 既有划分及 ResNet-18 专家，SAR 自训扩散先验为适配选择 |
 
 因此当前应写“RRPD 的本项目实现/SAR 统一协议适配”，而非已复现原文全套数值。测试集泄漏修正也会导致与原代码指标不直接可比。

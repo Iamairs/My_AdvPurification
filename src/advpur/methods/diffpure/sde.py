@@ -17,6 +17,7 @@ from torch import nn
 from torch.nn import functional as F
 
 from ...common.config import ROOT
+from ...common.models.image_io import prepare_model_input, restore_model_output
 
 
 @lru_cache(maxsize=1)
@@ -84,17 +85,12 @@ class SDEPurifier(nn.Module):
         if self.noise_steps == 0:
             return x
         import torchsde
-        original_size = x.shape[-2:]
+        original_shape = x.shape
         channels, size = int(self.model_config["in_channels"]), int(self.model_config["image_size"])
-        if x.shape[1] == 1 and channels == 3:
-            x = x.repeat(1, 3, 1, 1)
-        elif x.shape[1] != channels:
-            raise ValueError("SDE model/input channels differ")
-        if original_size != (size, size):
+        if x.shape[-2:] != (size, size):
             if not self.sampling.get("resize_to_model", True):
                 raise ValueError("Original SDE state shape is fixed; resize_to_model is required")
-            x = F.interpolate(x, (size, size), mode="bilinear", align_corners=False)
-        x0 = x*2-1
+        x0 = prepare_model_input(x, self.model_config)
         levels = self.noise_steps + (np.random.randint(-self.t_delta, self.t_delta) if self.rand_t else 0)
         alpha = (1-self.rev_vpsde.discrete_betas).cumprod(0).to(x)[levels-1]
         noisy = x0*alpha.sqrt() + (torch.randn_like(x0) if noise is None else noise.to(x0))*(1-alpha).sqrt()
@@ -112,9 +108,6 @@ class SDEPurifier(nn.Module):
         else:
             result = torchsde.sdeint(self.rev_vpsde, state, times, **kwargs)
         output = (result[-1].reshape_as(noisy)+1)/2
-        if channels == 3:
-            output = output[:, :1] if self.sampling.get("gray_output", "first") == "first" else output.mean(1, keepdim=True)
-        if output.shape[-2:] != original_size:
-            output = F.interpolate(output, original_size, mode="bilinear", align_corners=False)
+        output = restore_model_output(output, original_shape, self.sampling)
         # Upstream does not clip SDE output. Clipping is an explicit ablation.
         return output.clamp(0, 1) if self.sampling.get("clip_sde_output", False) else output

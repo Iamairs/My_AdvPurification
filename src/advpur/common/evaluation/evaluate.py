@@ -13,16 +13,20 @@ import torch
 
 from ..artifacts import atomic_json, file_hash, json_hash
 from ..config import resolve_path
-from ..data import MstarDataset, make_loader, dataset_fingerprint, validate_dataset_config
+from ..data import make_dataset, make_loader, dataset_fingerprint
 from ..attacks.pgd import mean_logits, pgd_eot
-from ..models.classifier import load_classifier
+from ..models.classifier import base_classifier_path, load_classifier
 from ..training.state import rng_state, restore_rng
 from ...methods.factory import make_system
 
 
 def save_image(x, path: Path):
     path.parent.mkdir(parents=True, exist_ok=True)
-    image = (x.detach().cpu().clamp(0, 1).squeeze(0).numpy() * 255).round().astype(np.uint8)
+    tensor = x.detach().cpu().clamp(0, 1)
+    if tensor.ndim != 3 or tensor.shape[0] not in {1, 3}:
+        raise ValueError('Saved sample must be CHW grayscale or RGB')
+    image = (tensor[0].numpy() if tensor.shape[0] == 1 else tensor.permute(1, 2, 0).numpy())
+    image = (image * 255).round().astype(np.uint8)
     Image.fromarray(image).save(path)
 
 
@@ -33,8 +37,7 @@ def synchronize(device):
 
 def evaluate(config, run, device):
     split = config["evaluation"].get("split", "test")
-    data = MstarDataset(config["paths"]["mstar"], split, config["limits"].get(split))
-    validate_dataset_config(data, config)
+    data = make_dataset(config, split)
     fingerprint = dataset_fingerprint(data)
     run.record("data", fingerprint)
     system, info = make_system(config, device, data.classes, fingerprint)
@@ -50,7 +53,8 @@ def evaluate(config, run, device):
             raise ValueError(f"Unsafe attack name {name}")
     blind = None
     if any(c.get("target", "defence") == "classifier" for c in cases):
-        blind, blind_info = load_classifier(config["paths"]["base_classifier"], device, data.classes, expected_data=fingerprint)
+        blind, blind_info = load_classifier(base_classifier_path(config), device, data.classes, expected_data=fingerprint,
+                                           settings=config.get('base_classifier', config['classifier']))
         run.record("blind_attack_classifier", blind_info)
     signature_config = copy.deepcopy(config)
     signature_config["evaluation"].pop("resume_from", None)

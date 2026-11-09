@@ -6,14 +6,14 @@ from torch.nn import functional as F
 from ..artifacts import file_hash
 from ..config import resolve_path
 from ..data import make_loader, PairedDataset
-from ..models.classifier import load_classifier, MstarClassifier, classifier_payload
+from ..models.classifier import base_classifier_path, load_classifier, create_classifier, fresh_classifier_like, classifier_payload
 from ..attacks.pgd import pgd_eot
 from .diffusion import training_datasets
 from .state import rng_state, restore_rng, validate_resume_config
 
 
 def train_classifier(config, run, device, role):
-    valid_roles = {"rrpd": {"clean", "adversarial", "purified"}, "sar_adp": {"augmented"}}
+    valid_roles = {"shared": {"base"}, "rrpd": {"clean", "adversarial", "purified"}, "sar_adp": {"augmented"}}
     if role not in valid_roles.get(config["method"], set()):
         raise ValueError(f"Invalid classifier training role {role} for {config['method']}")
     augmented = role == "augmented"
@@ -29,16 +29,20 @@ def train_classifier(config, run, device, role):
         run.record("offline_expert_data", {"path": str(resolve_path(path)), "manifest_sha256": file_hash(resolve_path(path)/"manifest.json")})
     classes = train.original.classes if augmented or offline else train.classes
     settings = config["classifier_training"]
-    model, original = load_classifier(config["paths"]["base_classifier"], device, classes, trainable=True,
-                                      expected_data=run.meta["artifacts"]["data_train"])
+    if role == 'base' and not settings.get('initialize_from_existing', False):
+        model = create_classifier(config['classifier'], classes).to(device)
+        original = {'initialization': 'random', 'model_spec': model.model_spec}
+    else:
+        model, original = load_classifier(base_classifier_path(config), device, classes, trainable=True,
+                                          expected_data=run.meta["artifacts"]["data_train"], settings=config.get('base_classifier', config['classifier']))
     run.record("base_classifier", original)
-    if not settings.get("initialize_from_existing", False):
-        model = MstarClassifier(len(classes), original["mean"], original["std"]).to(device)
+    if role != 'base' and not settings.get("initialize_from_existing", False):
+        model = fresh_classifier_like(model, classes).to(device)
     attack_model = None
     purifier = None
     if role in {"adversarial", "purified"} and not offline:
-        attack_model, _ = load_classifier(config["paths"]["base_classifier"], device, classes,
-                                          expected_data=run.meta["artifacts"]["data_train"])
+        attack_model, _ = load_classifier(base_classifier_path(config), device, classes,
+                                          expected_data=run.meta["artifacts"]["data_train"], settings=config.get('base_classifier', config['classifier']))
     if role == "purified" and not offline:
         from ...methods.factory import make_purifier
         purifier, record = make_purifier(config, device)
@@ -100,6 +104,16 @@ def train_classifier(config, run, device, role):
         generator = torch.Generator().manual_seed(int(config["seed"]) + epoch)
         for batch in make_loader(train, loader_cfg, shuffle=True, generator=generator):
             x, y = inputs(batch)
+            augmentation = settings.get('augmentation', {})
+            padding = int(augmentation.get('random_crop_padding', 0))
+            if padding:
+                height, width = x.shape[-2:]
+                padded = F.pad(x, (padding,)*4, mode='reflect')
+                offsets = torch.randint(0, 2*padding+1, (len(x), 2)).tolist()
+                x = torch.stack([image[:, top:top+height, left:left+width] for image, (top, left) in zip(padded, offsets)])
+            if augmentation.get('horizontal_flip', False):
+                mask = torch.rand(len(x), device=x.device) < .5
+                x = torch.where(mask[:, None, None, None], x.flip(-1), x)
             optimizer.zero_grad(set_to_none=True)
             logits = model(x)
             loss = F.cross_entropy(logits, y)

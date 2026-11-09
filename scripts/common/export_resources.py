@@ -22,6 +22,8 @@ def main():
     parser.add_argument('--zip',action='store_true')
     args=parser.parse_args()
     cfg=load_config(args.config)
+    if cfg.get('dataset',{}).get('type','mstar') != 'mstar':
+        raise ValueError('This exporter packages existing MSTAR resources only; CIFAR downloads and generic folder datasets use their own configured roots')
     target=resolve_path(args.destination)
     if target.exists():raise FileExistsError('Export destination must be new to avoid overwriting resources')
     records=[]

@@ -1,0 +1,7 @@
+extends: configs/classifiers/imagefolder_rgb_resnet18.yaml
+classifier:
+  in_channels: 1
+  normalization:
+    location: wrapper
+    mean: [0.5]
+    std: [0.5]

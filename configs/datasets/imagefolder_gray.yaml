@@ -1,0 +1,8 @@
+extends: configs/datasets/imagefolder_rgb.yaml
+paths:
+  imagefolder: data/raw/my_gray_dataset
+dataset:
+  name: custom_gray
+  version: custom_gray_v1
+  channels: 1
+  image_size: 128

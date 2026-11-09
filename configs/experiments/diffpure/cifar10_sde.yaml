@@ -1,0 +1,10 @@
+extends:
+- configs/experiments/diffpure/sde_score.yaml
+- configs/datasets/cifar10.yaml
+- configs/classifiers/cifar10_resnet18.yaml
+reproduction:
+  variant: cifar10_native_score_sde_with_configured_classifier
+  notes:
+  - Native RGB CIFAR-10; no conversion to SAR grayscale
+  - Default classifier is a configurable CIFAR ResNet-18, not the paper's WRN-28-10
+  - Published score prior is used without retraining; original score training remains upstream

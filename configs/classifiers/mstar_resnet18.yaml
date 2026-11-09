@@ -1,0 +1,19 @@
+classifier:
+  name: resnet18
+  architecture: torchvision_resnet18_gray_mstar
+  checkpoint: ${paths.base_classifier}
+  base_checkpoint: ${paths.base_classifier}
+  in_channels: 1
+  image_size: 128
+  resize_input: false
+  stem: standard
+  model_kwargs: {}
+  factory: null
+  class_names: null
+  normalization: null
+  provenance: null
+  state_key: null
+  strip_prefix: ''
+  sha256: null
+resources:
+  classifier_sha256: a5b5254a6e3d6e4f1507b8966e8acc69cf7cfe4ae1bfea024781d3ea8b900009

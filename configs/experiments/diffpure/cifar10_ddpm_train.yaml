@@ -1,0 +1,23 @@
+extends:
+- configs/experiments/diffpure/benchmark.yaml
+- configs/datasets/cifar10.yaml
+- configs/classifiers/cifar10_resnet18.yaml
+diffusion:
+  backend: guided_diffusion
+  checkpoint: null
+  model:
+    image_size: 32
+    in_channels: 3
+    model_channels: 128
+    channel_mult: [1, 2, 2, 2]
+    attention_resolutions: [16]
+purification:
+  sampler: ddpm
+  noise_steps: 100
+  sampling_steps: 100
+training:
+  batch_size: 32
+reproduction:
+  variant: cifar10_native_trained_guided_ddpm
+  notes:
+  - A separately trained CIFAR DDPM variant, not a reimplementation of the original NCSN++ training recipe

@@ -1,0 +1,24 @@
+paths:
+  cifar10_diffpure_resnet50: checkpoints/shared/classifiers/cifar10/diffpure_resnet50.pt
+classifier:
+  name: diffpure_cifar_resnet50
+  architecture: python
+  factory: third_party/diffpure/classifiers/cifar10_resnet.py:ResNet50
+  model_kwargs: {}
+  checkpoint: ${paths.cifar10_diffpure_resnet50}
+  base_checkpoint: ${paths.cifar10_diffpure_resnet50}
+  in_channels: 3
+  image_size: 32
+  normalization:
+    location: backbone
+    mean: null
+    std: null
+  class_names: ${dataset.class_names}
+  provenance:
+    source: NVlabs/DiffPure pinned ResNet50 factory; checkpoint must be obtained separately from its README
+    dataset_version: ${dataset.version}
+  state_key: null
+  strip_prefix: ''
+  sha256: null
+resources:
+  classifier_sha256: null

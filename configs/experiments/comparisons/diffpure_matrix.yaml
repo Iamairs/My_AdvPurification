@@ -1,0 +1,17 @@
+name: diffpure_dataset_classifier_conditions
+task: evaluate
+axes:
+  seed: [20261103, 20261104]
+  purification.noise_steps: [50, 100]
+cases:
+- name: mstar_guided
+  config: configs/experiments/diffpure/sde_guided.yaml
+  overlays:
+  - configs/datasets/mstar_v3.yaml
+  - configs/classifiers/mstar_resnet18.yaml
+- name: cifar10_score_resnet18
+  config: configs/experiments/diffpure/cifar10_sde.yaml
+- name: cifar10_score_resnet34
+  config: configs/experiments/diffpure/cifar10_sde.yaml
+  overlays:
+  - configs/classifiers/cifar10_resnet34.yaml

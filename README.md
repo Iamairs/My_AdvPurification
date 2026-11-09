@@ -4,6 +4,21 @@
 
 **2026-11-09 已迁移至修正解码后的 MSTAR v3 sqrt 显示数据和新版 ResNet-18。** 当前完整测试集复核为 **2152/2425 = 88.7423%**。旧 v1 数据的 91.8351% 已撤回，旧缓存、参考图和训练权重不得混用。详见[资源更新与清理记录](docs/common/资源迁移与清理_2026-11-09.md)。
 
+## 按配置切换数据和分类器
+
+已提供 MSTAR、原生 CIFAR-10 和灰度/RGB 图像目录接口；分类器支持 ResNet 系列及自定义 Python 工厂。通过 `--overlay` 组合数据集、分类器和方法，通过实验矩阵扫描随机种子、净化时刻等条件。完整用法见[通用接口与配置实验指南](docs/common/通用接口与配置实验指南.md)。
+
+```bash
+# 查看原生 RGB CIFAR-10 的完整配置
+python run.py evaluate --config configs/experiments/diffpure/cifar10_sde.yaml --print-config
+# 切换分类器（需要另外提供匹配权重）
+python scripts/diffpure/evaluate.py --config configs/experiments/diffpure/cifar10_sde.yaml --overlay configs/classifiers/cifar10_resnet34.yaml
+# 检查多条件实验计划，不执行训练或评估
+python scripts/comparisons/run_matrix.py --config configs/experiments/comparisons/diffpure_matrix.yaml --dry-run
+```
+
+CIFAR 正式实验需另备数据、分类器和官方 score 权重；SAR-ADP 现有教师仍限定灰度 SAR。原始 score 训练入口和 SDE 多轮决策仍未扩展，不会静默替换成其他算法。
+
 ## 在新服务器运行
 
 先阅读[GitHub 与服务器部署](docs/common/GitHub与服务器部署.md)，按顺序准备环境、固定第三方源码及单独传输的资源包。GitHub 不包含 MSTAR、模型权重、缓存和实验输出。
@@ -56,7 +71,7 @@ checkpoints/<method>/pretrained/
 
 方法为 `diffpure / rrpd / sar_adp`，公共资源核验为 `shared`。RRPD 专家另按任务分目录。运行保存解析配置、源码/资源哈希、随机状态、日志、权重、逐样本指标和图像；比较报告进入 `outputs/comparisons/`。
 
-输入为 128×128 单通道 [0,1] PNG，分类器内部仅归一化一次。数字攻击固定 L∞=8/255；完整链保留输入梯度，随机防御使用 EOT，并集统计包含正常误分类。协议见[公共实验协议](docs/common/实验协议.md)。
+MSTAR 输入为 128×128 单通道 [0,1] PNG；通用接口另支持 RGB，尺寸和通道由配置声明。分类器归一化仅执行一次。数字攻击固定 L∞=8/255；完整链保留输入梯度，随机防御使用 EOT，并集统计包含正常误分类。协议见[公共实验协议](docs/common/实验协议.md)。
 
 第三方源码通过脚本恢复固定 commit，保留原仓库许可证与来源；不将嵌套仓库提交为不可恢复的目录。详细来源见[third_party/README](third_party/README.md)。`论文/` 原文、数据、权重、输出、临时文件和本机路径均排除 Git。
 
