@@ -56,7 +56,14 @@ def train_classifier(config, run, device, role):
     if settings.get("resume"):
         path = resolve_path(settings["resume"])
         saved = torch.load(path, map_location="cpu", weights_only=True)
-        validate_resume_config(saved, config, ["classifier_training"] + (["rrpd", "purification"] if not augmented else ["sar_adp"]))
+        resume_sections = ["classifier_training"]
+        if config["method"] == "rrpd":
+            resume_sections.append("rrpd")
+            if role == "purified":
+                resume_sections.append("purification")
+        elif config["method"] == "sar_adp" and augmented:
+            resume_sections.append("sar_adp")
+        validate_resume_config(saved, config, resume_sections)
         if saved.get("training_role") != f"{config['method']}_{role}" or saved.get("data_fingerprint") != run.meta["artifacts"]["data_train"]:
             raise ValueError("Classifier resume role/data mismatch")
         if saved.get("validation_fingerprint") != run.meta["artifacts"]["data_val"] or saved.get("reference_fingerprint") != run.meta["artifacts"].get("references"):

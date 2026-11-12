@@ -1,0 +1,19 @@
+extends:
+- configs/common/base.yaml
+- configs/datasets/mstar_v3.yaml
+- configs/classifiers/mstar_resnet18.yaml
+method: shared
+profile: benchmark
+classifier:
+  checkpoint: outputs/sar_adp/mstar_soc/resnet18/train_augmented_classifier/2026-11-10/benchmark__s20261103__014148_d4746b69/checkpoints/best.pt
+  base_checkpoint: ${paths.base_classifier}
+evaluation:
+  split: test
+  batch_size: 64
+  prediction_repeats: 1
+  save_samples: 0
+attacks: []
+reproduction:
+  variant: sar_adp_augmented_classifier_clean_full_test
+  notes:
+  - Full MSTAR test set using the trained SAR-ADP augmented classifier without diffusion purification.

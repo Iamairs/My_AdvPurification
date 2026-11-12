@@ -1,0 +1,40 @@
+extends:
+- configs/experiments/shared/cifar10_classifier.yaml
+device: cpu
+cpu_threads: 4
+evaluation:
+  batch_size: 32
+  prediction_repeats: 1
+  save_adversarial_tensors: true
+attacks:
+- name: pgd_ce_exact
+  algorithm: pgd
+  target: defence
+  gradient: exact
+  norm: linf
+  epsilon: 0.03137254901960784
+  step_size: 0.00784313725490196
+  steps: 100
+  eot: 1
+  restarts: 2
+  random_start: true
+  loss: ce
+- name: pgd_margin_exact
+  algorithm: pgd
+  target: defence
+  gradient: exact
+  norm: linf
+  epsilon: 0.03137254901960784
+  step_size: 0.00784313725490196
+  steps: 100
+  eot: 1
+  restarts: 2
+  random_start: true
+  loss: margin
+reproduction:
+  variant: cifar10_resnet18_undefended_full_test_pgd100
+  notes:
+  - Full CIFAR-10 test set; deterministic classifier in eval mode, EOT=1.
+  - PGD-CE and PGD-margin, 100 steps and 2 random restarts each, Linf 8/255.
+  - CPU execution leaves GPUs available for defence training and purification.
+  - This is the undefended attack baseline, not an adaptive defence or AutoAttack result.

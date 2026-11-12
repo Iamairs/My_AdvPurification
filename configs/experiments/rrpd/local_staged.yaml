@@ -1,0 +1,11 @@
+extends:
+- configs/experiments/rrpd/released_staged.yaml
+classifier_training:
+  batch_size: 16
+reproduction:
+  variant: released_staged_mstar_local_batch16
+  notes:
+  - Frozen official guided prior and complete train/val data; two distinct experts.
+  - Explicit local memory adaptation: expert batch16 instead of released batch512.
+  - Keep Adam, learning rate, weight decay, 100 epochs and patience10.
+  - This is a SAR adaptation of the released mechanism, not matched paper results.

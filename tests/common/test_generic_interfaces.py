@@ -160,6 +160,57 @@ class GenericInterfaceTests(unittest.TestCase):
         self.assertEqual(cfg['classifier']['checkpoint'], base_classifier_path(cfg))
         self.assertIsNone(cfg['dataset']['baseline_metrics'])
 
+    def test_shared_classifier_resume_matches_continuous_updates(self):
+        from advpur.common.training.classifier import train_classifier
+        from advpur.common.artifacts import seed_everything
+
+        class InterruptedAfterCheckpoint(Exception):
+            pass
+
+        class MemoryRun:
+            id = 'resume'; task = 'train_classifier'
+
+            def __init__(self, path, interrupt=False):
+                self.path = path
+                self.path.mkdir()
+                self.interrupt = interrupt
+                self.meta = {'artifacts': {}}
+
+            def record(self, key, value):
+                self.meta['artifacts'][key] = value
+
+            def log(self, **kwargs):
+                pass
+
+            def checkpoint(self, name, payload):
+                torch.save(payload, self.path/(name+'.pt'))
+                if self.interrupt and name == 'last':
+                    raise InterruptedAfterCheckpoint()
+
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            make_rgb_folder(root/'images')
+            cfg = self.config(root/'images')
+            cfg['method'] = 'shared'
+            cfg.pop('rrpd', None)
+            cfg['classifier_training'].update(epochs=2, batch_size=2, initialize_from_existing=False,
+                                              augmentation={'horizontal_flip': True, 'random_crop_padding': 2})
+            seed_everything(cfg['seed'])
+            train_classifier(cfg, MemoryRun(root/'continuous'), torch.device('cpu'), 'base')
+            seed_everything(cfg['seed'])
+            with self.assertRaises(InterruptedAfterCheckpoint):
+                train_classifier(cfg, MemoryRun(root/'partial', interrupt=True), torch.device('cpu'), 'base')
+            resumed = copy.deepcopy(cfg)
+            resumed['classifier_training']['resume'] = str(root/'partial/last.pt')
+            train_classifier(resumed, MemoryRun(root/'resumed'), torch.device('cpu'), 'base')
+            expected = torch.load(root/'continuous/last.pt', weights_only=True)
+            actual = torch.load(root/'resumed/last.pt', weights_only=True)
+            self.assertEqual(actual['epoch'], 2)
+            self.assertEqual(actual['scheduler'], expected['scheduler'])
+            self.assertEqual(actual['best_validation_accuracy'], expected['best_validation_accuracy'])
+            for name, value in expected['state_dict'].items():
+                torch.testing.assert_close(actual['state_dict'][name], value, rtol=0, atol=0)
+
     def test_shared_rgb_training_diffusion_and_pgd_run_end_to_end(self):
         from advpur.common.training.classifier import train_classifier
         from advpur.common.training.diffusion import train_diffusion
