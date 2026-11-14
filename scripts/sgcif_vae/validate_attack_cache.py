@@ -11,12 +11,18 @@ from torch.nn import functional as F
 from advpur.common.artifacts import atomic_json, file_hash, seed_everything
 from advpur.common.config import load_config, resolve_path, ROOT
 from advpur.common.data import make_dataset, dataset_fingerprint
+from advpur.common.evaluation.arithmetic import evaluation_arithmetic, arithmetic_identity
 from advpur.methods.factory import make_system
 from advpur.methods.sgcif_vae.attack_cache import EncodedCohort, DeterministicVJPCache, _frozen_eval
 from advpur.methods.sgcif_vae.attacks import FixedCompanions
 
 
 def validate(config, device):
+    with evaluation_arithmetic(config.get('evaluation',{}).get('arithmetic','default')):
+        return _validate(config,device)
+
+
+def _validate(config, device):
     device=torch.device(device)
     torch.set_num_threads(int(config.get('cpu_threads',4)))
     seed_everything(config['seed'])
@@ -116,6 +122,7 @@ def validate(config, device):
             'checkpoint_sha256':info['classifier']['sha256'],'output_order':system.output_order.tolist(),
             'manifest_sha256':data.manifest_sha256,'device':str(device),'torch':str(torch.__version__),
             'device_name':torch.cuda.get_device_name(device) if device.type=='cuda' else 'cpu',
+            'arithmetic':arithmetic_identity(),
             'cache_source_sha256':file_hash(ROOT/'src/advpur/methods/sgcif_vae/attack_cache.py'),
             'tested_losses':['ce','margin'],
             'tested_modes':['no_grad','grad'],
@@ -136,8 +143,10 @@ if __name__=='__main__':
     p.add_argument('--device',default='cuda:0')
     p.add_argument('--batch-size',type=int,default=64)
     p.add_argument('--output',required=True)
+    p.add_argument('--arithmetic',choices=['default','strict_fp32'],default='default')
     args=p.parse_args()
-    config=load_config(args.config,[f'sgcif_vae.checkpoint={args.checkpoint}',f'evaluation.batch_size={args.batch_size}'])
+    config=load_config(args.config,[f'sgcif_vae.checkpoint={args.checkpoint}',f'evaluation.batch_size={args.batch_size}',
+                                   f'evaluation.arithmetic={args.arithmetic}'])
     result=validate(config,args.device)
     atomic_json(resolve_path(args.output),result)
     print(json.dumps({k:result[k] for k in ('passed','encoded_companions_valid','deterministic_vjp_valid')},ensure_ascii=False))

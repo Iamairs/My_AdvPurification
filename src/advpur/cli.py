@@ -52,6 +52,9 @@ def main(default_task=None, expected_method=None):
         return compare(config, args.runs)
     import torch
     torch.set_num_threads(int(config.get("cpu_threads", 4)))
+    if args.task == 'evaluate':
+        from .common.evaluation.arithmetic import prepare_environment
+        prepare_environment(config.get('evaluation',{}).get('arithmetic','default'))
     seed_everything(int(config["seed"]))
     device = choose_device(config.get("device", "auto"))
     allowed = {

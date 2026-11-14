@@ -15,6 +15,7 @@ from torch import nn
 from .model import SGCIFVAE
 from ...common.config import ROOT, resolve_path
 from ...common.artifacts import file_hash
+from ...common.evaluation.arithmetic import arithmetic_identity
 
 
 def verify_optimization(settings, system, x, profile, checkpoint_sha256=None, manifest_sha256=None):
@@ -33,6 +34,7 @@ def verify_optimization(settings, system, x, profile, checkpoint_sha256=None, ma
               'source':provenance(),'tested_losses':['ce','margin'],'tested_modes':['no_grad','grad'],
               'tested_class_indices':list(range(len(system.output_order))),
               'source_valid':True,'validation_complete':True,'native_arithmetic_repeatable':True,'passed':True}
+    expected['arithmetic']=arithmetic_identity()
     expected['device_name']=torch.cuda.get_device_name(x.device) if x.device.type=='cuda' else 'cpu'
     if not checkpoint_sha256 or not manifest_sha256 or any(report.get(k)!=v for k,v in expected.items()):
         raise ValueError('AA cache validation differs from the current checkpoint/device/code/data')

@@ -71,6 +71,7 @@ def write_report(state,plan,directory,*,require_complete=True):
            '数据：固定MSTAR v3 sqrt，train/val/test=2334/413/2425；单通道128×128显示域[0,1]。',
            '训练：原尺寸d128/z2048、配套ResNet-18从头联合训练、原BN、batch64、100轮、seed666；以独立val选best。',
            '发布损失为主，train8单列；paper_objective是保留KL归约假设的论文目标解释版，不等于作者精确训练图。','',
+           '本表统一采用严格FP32与确定性CUDA算子：禁用TF32，cuDNN deterministic，确定性算法和固定CUBLAS工作区；各运行记录实际数值设置。此前默认GPU数值设置的阶段结果单独保留，不混入本表。训练保持原发布配置。','',
            '统一攻击：L∞=8/255，PGD-CE/margin各100步、2次重启、步长2/255；eval取mu，PGD EOT=1。',
            '官方AA rand为APGD-CE/DLR、100步、EOT20、1次重启；另外单列官方Square-only、5000查询的无梯度检查。等价缓存仅在当前权重/设备/代码数值核验通过后启用；不修改逻辑攻击预算。',
            'batch64 PGD保留完整批候选；AA逐图固定其余干净陪同样本，最终决策使用未经缓存改写的原完整模型。batch1单列补充。',

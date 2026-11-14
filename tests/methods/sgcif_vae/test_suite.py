@@ -124,6 +124,11 @@ class SuiteTests(unittest.TestCase):
                     w=csv.DictWriter(stream,fieldnames=list(rows[0]));w.writeheader();w.writerows(values)
             write(rows)
             self.assertTrue(audit_evaluation(run,cfg,batch_size=2,expected_cases=[],checkpoint_sha256='fixture',test_count=2)['passed'])
+            strict={**cfg,'evaluation':{**cfg['evaluation'],'arithmetic':'strict_fp32'}}
+            (run/'config.resolved.yaml').write_text(yaml.safe_dump(strict),encoding='utf-8')
+            with self.assertRaisesRegex(ValueError,'arithmetic evidence missing'):
+                audit_evaluation(run,strict,batch_size=2,expected_cases=[],test_count=2)
+            (run/'config.resolved.yaml').write_text(yaml.safe_dump(cfg),encoding='utf-8')
             write(rows[:1])
             with self.assertRaisesRegex(ValueError,'omit'):
                 audit_evaluation(run,cfg,batch_size=2,expected_cases=[],test_count=2)

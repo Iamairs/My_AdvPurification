@@ -143,6 +143,7 @@ class EncodedCohortTests(unittest.TestCase):
         from advpur.methods.sgcif_vae.source import provenance
         from advpur.common.config import ROOT
         from advpur.common.artifacts import file_hash
+        from advpur.common.evaluation.arithmetic import arithmetic_identity
         net=build_model({'d':8,'z':16},OFFICIAL_CLASSES)
         system=SGCIFVAE(net,list(range(10))).eval().requires_grad_(False)
         x=torch.rand(2,1,128,128)
@@ -156,12 +157,13 @@ class EncodedCohortTests(unittest.TestCase):
                     'tested_cohort_sizes':[2],
                     'tested_class_indices':list(range(10)),
                     'source_valid':True,'validation_complete':True,'native_arithmetic_repeatable':True,
+                    'arithmetic':arithmetic_identity(),
                     'passed':True,'encoded_companions_valid':True,'deterministic_vjp_valid':True}
             path.write_text(json.dumps(report),encoding='utf-8')
             verify_optimization(settings,system,x,'benchmark','weights','data')
             with self.assertRaisesRegex(ValueError,'cohort size'):
                 verify_optimization(settings,system,x[:1],'benchmark','weights','data')
-            for field in ('checkpoint_sha256','device','cache_source_sha256'):
+            for field in ('checkpoint_sha256','device','cache_source_sha256','arithmetic'):
                 wrong=dict(report);wrong[field]='different'
                 path.write_text(json.dumps(wrong),encoding='utf-8')
                 with self.assertRaisesRegex(ValueError,'differs'):

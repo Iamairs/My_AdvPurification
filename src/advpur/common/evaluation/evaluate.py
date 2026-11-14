@@ -58,6 +58,13 @@ def restore_completed_artifacts(previous, destination, settings, cases, complete
 
 
 def evaluate(config, run, device):
+    from .arithmetic import evaluation_arithmetic
+    with evaluation_arithmetic(config.get('evaluation',{}).get('arithmetic','default')) as arithmetic:
+        run.record('arithmetic',arithmetic)
+        return _evaluate(config,run,device)
+
+
+def _evaluate(config, run, device):
     split = config["evaluation"].get("split", "test")
     data = make_dataset(config, split)
     fingerprint = dataset_fingerprint(data)
