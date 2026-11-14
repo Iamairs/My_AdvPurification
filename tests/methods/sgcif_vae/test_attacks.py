@@ -17,6 +17,19 @@ class CoupledClassifier(nn.Module):
 
 
 class AttackTests(unittest.TestCase):
+    def test_nonfinite_unused_logit_cannot_pass_joint_attack_or_cohort_view(self):
+        class Invalid(nn.Module):
+            def forward(self, x):
+                z=x.flatten(1).mean(1)
+                return torch.stack([z,torch.full_like(z,-torch.inf),-z],1)
+        x=torch.full((2,1,4,4),.5)
+        y=torch.tensor([0,0])
+        cfg=dict(epsilon=.1,step_size=.01,steps=0,eot=1,restarts=1,norm='linf',loss='ce')
+        with self.assertRaisesRegex(FloatingPointError,'logits'):
+            joint_pgd(Invalid(),x,y,cfg)
+        with self.assertRaisesRegex(FloatingPointError,'logits'):
+            FixedCompanions(Invalid(),x,0)(x[:1])
+
     def test_fixed_companion_forward_gradient_and_candidate_batching(self):
         net = CoupledClassifier()
         x = torch.tensor([.2,.51,.8])[:,None,None,None].expand(-1,1,4,4).clone()

@@ -1,0 +1,19 @@
+# Official Square-only query attack, independent of the gradient-based AA rand.
+sgcif_vae:
+  attack_optimization:
+    encoded_companions: true
+    deterministic_vjp: false
+    validation_report: null
+reproduction:
+  attack_execution: numerically_validated_frozen_eval_cache
+attacks:
+- name: square_fixed_cohort8
+  algorithm: autoattack
+  target: defence
+  gradient: exact
+  batch_semantics: individual_fixed_clean_companions
+  norm: linf
+  epsilon: 0.03137254901960784
+  version: standard
+  attacks_to_run: [square]
+  queries: 5000

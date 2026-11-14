@@ -1,0 +1,28 @@
+name: sgcif_vae_full_mstar_v3
+models:
+- id: released_at_train16
+  config: configs/sgcif_vae/mstar_at.yaml
+  source_protocol: true
+- id: released_tr_train16
+  config: configs/sgcif_vae/mstar_tr.yaml
+  source_protocol: true
+- id: released_at_train8
+  config: configs/sgcif_vae/mstar_at_train8.yaml
+- id: released_tr_train8
+  config: configs/sgcif_vae/mstar_tr_train8.yaml
+- id: paper_objective_at_train16
+  config: configs/sgcif_vae/paper_objective_at.yaml
+- id: paper_objective_tr_train16
+  config: configs/sgcif_vae/paper_objective_tr.yaml
+evaluation_batches: [64, 1]
+evaluation_stages: [clean, pgd8, aa_rand8, square8]
+reference_config: configs/experiments/shared/sgcif_reference.yaml
+reference_batch: 64
+scope:
+  dataset: mstar_soc_sqrt_v3_20261109
+  training_epochs: 100
+  training_batch: 64
+  test_count: 2425
+  primary_epsilon: 0.03137254901960784
+  preserve_bn: true
+  paper_objective_is_interpretation: true

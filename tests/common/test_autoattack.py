@@ -11,6 +11,21 @@ class ThreeClass(nn.Module):
 
 
 class AATests(unittest.TestCase):
+    def test_square_only_uses_official_query_attack_and_preserves_budget(self):
+        class NoGradient(ThreeClass):
+            def forward(self,x):
+                if x.requires_grad: raise AssertionError('Square should not request input gradients')
+                return super().forward(x)
+        x=torch.full((1,1,4,4),.51); y=torch.tensor([0])
+        cfg={'norm':'linf','epsilon':.1,'version':'standard','attacks_to_run':['square'],'queries':20}
+        adv,info=autoattack(NoGradient(),x,y,cfg,profile='smoke',seed=7)
+        self.assertEqual(info['algorithm'],'official_autoattack_square_only')
+        self.assertEqual(info['attacks'],['square'])
+        self.assertEqual(info['square_queries'],20)
+        self.assertLessEqual(float((adv-x).abs().max()),.100001)
+        with self.assertRaisesRegex(ValueError,'5000'):
+            autoattack(NoGradient(),x,y,cfg,profile='benchmark',seed=7)
+
     def test_official_randomized_preset_executes_and_respects_budget(self):
         x=torch.full((2,1,4,4),.51);y=torch.zeros(2,dtype=torch.long)
         config={'norm':'linf','epsilon':.1,'version':'rand','iterations':4,'eot':2,'restarts':1}

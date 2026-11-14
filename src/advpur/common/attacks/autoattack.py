@@ -15,6 +15,16 @@ def autoattack(model, x, labels, config, *, profile, seed, log_path=None):
     attacker = autoattack_class()(model, norm="Linf", eps=float(config["epsilon"]), seed=int(seed),
                                   version=version, device=x.device, verbose=False,
                                   log_path=str(log_path) if log_path else None)
+    square_only=config.get('attacks_to_run')==['square']
+    if config.get('attacks_to_run') and not square_only:
+        raise ValueError('Only an explicitly labelled official Square-only diagnostic can override AA components')
+    if square_only:
+        if version!='standard': raise ValueError('Square-only uses the official standard Square settings')
+        queries=int(config.get('queries',5000))
+        if queries<1 or (profile!='smoke' and queries<5000):
+            raise ValueError('Formal Square-only requires at least 5000 queries')
+        attacker.attacks_to_run=['square']
+        attacker.square.n_queries=queries
     defaults = {"iterations": 100, "eot": 20 if version == "rand" else 1, "restarts": 1}
     if profile != "smoke" and any(int(config.get(key, value)) < value for key, value in defaults.items()):
         raise ValueError("Reduced AA iterations/EOT/restarts are smoke only; do not relabel weakened AA as formal")
@@ -27,7 +37,8 @@ def autoattack(model, x, labels, config, *, profile, seed, log_path=None):
         raise AssertionError("AA produced invalid pixels")
     if delta.abs().flatten(1).amax(1).gt(float(config["epsilon"])+2e-6).any():
         raise AssertionError("AA violated the threat budget")
-    return adversarial, {"algorithm": "official_autoattack", "version": version,
+    return adversarial, {"algorithm": "official_autoattack_square_only" if square_only else "official_autoattack", "version": version,
                          "attacks": attacker.attacks_to_run, "eot": attacker.apgd.eot_iter,
                          "iterations": attacker.apgd.n_iter, "restarts": attacker.apgd.n_restarts,
+                         'square_queries':attacker.square.n_queries if square_only else None,
                          "final_decision": "upstream single-draw AA search; project independently re-evaluates with configured prediction_repeats"}
