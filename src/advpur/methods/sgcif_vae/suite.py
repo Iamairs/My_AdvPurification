@@ -195,7 +195,9 @@ class Suite:
                      '--device',self.device,'--output',str(output)]
             self._child(job_id,command)
         report=json.loads(output.read_text(encoding='utf-8'))
-        if (not report['passed'] or report['checkpoint_sha256']!=self.state['models'][name]['training_audit']['checkpoint_sha256'] or
+        if (not report['passed'] or not report.get('source_valid') or not report.get('validation_complete') or
+                report.get('tested_class_indices')!=list(range(10)) or
+                report['checkpoint_sha256']!=self.state['models'][name]['training_audit']['checkpoint_sha256'] or
                 report['cache_source_sha256']!=file_hash(ROOT/'src/advpur/methods/sgcif_vae/attack_cache.py')):
             raise ValueError('Numerical cache validation is missing or stale')
         job.update(status='completed',report=str(output),sha256=file_hash(output));self.save()
@@ -212,7 +214,8 @@ class Suite:
         if stage in {'aa_rand8','square8'}:
             path,report=self.validation(model,batch)
             sets+=['sgcif_vae.attack_optimization.validation_report='+str(path),
-                   'sgcif_vae.attack_optimization.encoded_companions='+str(report['encoded_companions_valid']).lower()]
+                   'sgcif_vae.attack_optimization.encoded_companions='+str(report['encoded_companions_valid']).lower(),
+                   'sgcif_vae.attack_optimization.deterministic_vjp='+str(stage=='aa_rand8' and report['deterministic_vjp_valid']).lower()]
         cfg=load_config(model['config'],sets,overlays=[overlays[stage]])
         if stage!='source' and any(c['norm']!='linf' or c['epsilon']!=self.plan['scope']['primary_epsilon'] for c in cfg['attacks']):
             raise ValueError('Uniform comparison threat must remain Linf 8/255')
@@ -280,7 +283,11 @@ class Suite:
 
     def execute(self):
         with controller_lock(self.root/'controller.lock'),keep_system_awake():
-            self._freeze();self.state['controller_process']=process_token(os.getpid());self.state['status']='running';self.save()
+            self._freeze()
+            if self.state.get('error'):
+                self.state.setdefault('error_history',[]).append({'job':self.state.get('current_job'),
+                    'error':self.state.pop('error'),'restarted_at':datetime.now().astimezone().isoformat()})
+            self.state['controller_process']=process_token(os.getpid());self.state['status']='running';self.save()
             try:
                 # Finish/adopt the active main training before launching another GPU job.
                 for model in self.plan['models'][:2]: self.training(model)

@@ -53,6 +53,31 @@ class SuiteTests(unittest.TestCase):
             child.terminate();child.wait()
         self.assertFalse(same_live_process(token))
 
+    def test_failed_optional_caches_keep_original_source_and_full_attack_budget(self):
+        parent=ROOT/'outputs/sgcif_vae/test_driver';parent.mkdir(parents=True,exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=parent) as temp:
+            suite=Suite('configs/sgcif_vae/complete_suite.yaml',Path(temp)/'state.json')
+            model=suite.plan['models'][0]
+            suite.state['models'][model['id']]={'training_audit':{
+                'checkpoint':str(Path(temp)/'best.pt'),'checkpoint_sha256':'fixture'}}
+            result={'run':str(Path(temp)/'run'),'metadata_sha256':'fixture',
+                    'per_sample_sha256':'fixture','tensor_artifacts':[]}
+            for stage in ('aa_rand8','square8'):
+                with patch.object(suite,'validation',return_value=(Path(temp)/'validation.json',{
+                    'encoded_companions_valid':False,'deterministic_vjp_valid':False})):
+                    with patch.object(suite,'_child',return_value={'run':result['run']}):
+                        with patch('advpur.methods.sgcif_vae.suite.audit_evaluation',return_value=result) as audit:
+                            suite.evaluation(model,stage,64)
+                actual=audit.call_args.args[1]
+                self.assertFalse(actual['sgcif_vae']['attack_optimization']['encoded_companions'])
+                self.assertFalse(actual['sgcif_vae']['attack_optimization']['deterministic_vjp'])
+                attack=actual['attacks'][0]
+                self.assertEqual(attack['epsilon'],8/255)
+                if stage=='aa_rand8':
+                    self.assertEqual((attack['iterations'],attack['eot'],attack['restarts']),(100,20,1))
+                else:
+                    self.assertEqual((attack['attacks_to_run'],attack['queries']),(['square'],5000))
+
     def test_single_controller_lock_and_attach_do_not_spawn_duplicate_jobs(self):
         parent=ROOT/'outputs/sgcif_vae/test_driver';parent.mkdir(parents=True,exist_ok=True)
         with tempfile.TemporaryDirectory(dir=parent) as temp:
