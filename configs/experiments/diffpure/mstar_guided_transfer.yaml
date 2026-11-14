@@ -71,3 +71,4 @@ reproduction:
   - Reuse the exact audited RRPD full-test base-classifier CE/margin PGD tensors for paired method comparison.
   - Transfer-only evaluation; no adaptive attack against the complete DiffPure pipeline.
   - One stochastic prediction draw per sample; report as a single-draw estimate.
+  - Collect unreachable Brownian cache cycles after inference; SDE values and adjoint gradients are unchanged.

@@ -1,4 +1,5 @@
 import copy
+import gc
 import unittest
 
 import torch
@@ -56,6 +57,31 @@ class SDETests(unittest.TestCase):
         self.assertFalse(torch.equal(purifier(x),purifier(x)))
         settings['noise_steps']=0
         self.assertIs(SDEPurifier(NoiseModel(),model,settings)(x),x)
+
+    def test_inference_releases_brownian_cycles_without_changing_values(self):
+        model, settings = self.settings()
+        purifier = SDEPurifier(NoiseModel(),model,settings)
+        x = torch.full((1,1,32,32), .55)
+        noise = torch.zeros_like(x)
+        enabled = gc.isenabled()
+        gc.collect()
+        gc.disable()
+        def intervals():
+            return sum(type(obj) is torchsde.BrownianInterval for obj in gc.get_objects())
+        baseline = intervals()
+        try:
+            with torch.no_grad():
+                expected = purifier._forward(x, noise=noise, brownian_entropy=123)
+                self.assertGreater(intervals(), baseline)
+                gc.collect()
+                for _ in range(4):
+                    actual = purifier(x, noise=noise, brownian_entropy=123)
+                    torch.testing.assert_close(actual, expected, atol=0, rtol=0)
+                    self.assertEqual(intervals(), baseline)
+        finally:
+            gc.collect()
+            if enabled:
+                gc.enable()
 
     def test_multi_round_is_not_silently_changed(self):
         model, settings = self.settings();settings['rounds']=2

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import ast
 import copy
+import gc
 import math
 import types
 from functools import lru_cache
@@ -84,6 +85,19 @@ class SDEPurifier(nn.Module):
     def forward(self, x, *, noise=None, brownian_entropy=None):
         if self.noise_steps == 0:
             return x
+        if torch.is_grad_enabled():
+            return self._forward(x, noise=noise, brownian_entropy=brownian_entropy)
+        # BrownianInterval owns cyclic interval/cache references containing GPU
+        # tensors. Refcounting alone does not free them after inference; waiting
+        # for Python's generation-2 collector can retain many full noise paths.
+        # Collect only after the solver frame is gone. Differentiable calls keep
+        # their original graph and Brownian state for the adjoint backward.
+        try:
+            return self._forward(x, noise=noise, brownian_entropy=brownian_entropy)
+        finally:
+            gc.collect()
+
+    def _forward(self, x, *, noise=None, brownian_entropy=None):
         import torchsde
         original_shape = x.shape
         channels, size = int(self.model_config["in_channels"]), int(self.model_config["image_size"])
