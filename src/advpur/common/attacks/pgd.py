@@ -35,8 +35,13 @@ def mean_logits(model, x, repeats=1):
     result = None
     for _ in range(repeats):
         logits = model(x)
+        if not torch.isfinite(logits).all():
+            raise FloatingPointError("Non-finite prediction logits")
         result = logits if result is None else result + logits
-    return result / repeats
+    result = result / repeats
+    if not torch.isfinite(result).all():
+        raise FloatingPointError("Non-finite mean prediction logits")
+    return result
 
 
 def pgd_eot(model, x, labels, config):
@@ -76,7 +81,11 @@ def pgd_eot(model, x, labels, config):
             for _ in range(eot):
                 with torch.set_grad_enabled(iteration < steps):
                     logits = model(leaf)
+                    if not torch.isfinite(logits).all():
+                        raise FloatingPointError("Non-finite attack logits")
                     loss = loss_vector(logits, labels, config.get("loss", "ce"))
+                    if not torch.isfinite(loss).all():
+                        raise FloatingPointError("Non-finite attack loss")
                     if iteration < steps:
                         grad = torch.autograd.grad(loss.sum(), leaf, allow_unused=False)[0]
                         if not torch.isfinite(grad).all():

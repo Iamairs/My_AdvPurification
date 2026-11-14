@@ -2,7 +2,7 @@ import unittest
 import torch
 from torch import nn
 
-from advpur.common.attacks.pgd import pgd_eot, project
+from advpur.common.attacks.pgd import mean_logits, pgd_eot, project
 from advpur.methods.base import ClassifierDefence
 
 
@@ -44,3 +44,26 @@ class AttackTests(unittest.TestCase):
 
     def test_invalid_threat_rejected(self):
         with self.assertRaises(ValueError):project(torch.ones(1,1,1,1),1,'unknown')
+
+    def test_invalid_predictions_cannot_become_accuracy_decisions(self):
+        x = torch.full((1,1,2,2), .6)
+        for value in (float('nan'), float('inf'), -float('inf')):
+            with self.subTest(value=value):
+                def invalid_model(images):
+                    return torch.full((len(images), 2), value)
+                with self.assertRaisesRegex(FloatingPointError, 'prediction logits'):
+                    mean_logits(invalid_model, x, repeats=2)
+        with self.assertRaisesRegex(FloatingPointError, 'mean prediction logits'):
+            mean_logits(lambda images: torch.full((len(images), 2), 2e38), x, repeats=2)
+        torch.testing.assert_close(mean_logits(MeanClassifier(), x, repeats=3), MeanClassifier()(x))
+
+    def test_nonfinite_final_attack_iteration_is_rejected_without_backward(self):
+        class InvalidAtFinal(MeanClassifier):
+            calls = 0
+            def forward(self, images):
+                self.calls += 1
+                logits = super().forward(images)
+                return logits if self.calls == 1 else logits * float('nan')
+        cfg = {**self.configuration('linf'), 'steps': 1, 'eot': 1, 'restarts': 1}
+        with self.assertRaisesRegex(FloatingPointError, 'attack logits'):
+            pgd_eot(InvalidAtFinal(), torch.full((1,1,2,2), .6), torch.ones(1,dtype=torch.long), cfg)
