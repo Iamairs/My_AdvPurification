@@ -56,6 +56,29 @@ class VJPCacheTests(unittest.TestCase):
         torch.testing.assert_close(ga, ra)
         torch.testing.assert_close(gb, rb)
 
+    def test_gradient_and_inference_kernel_values_are_never_cross_reused(self):
+        class ModeSensitive(Smooth):
+            def forward(self, x):
+                output = super().forward(x)
+                if torch.is_grad_enabled() and x.requires_grad:
+                    output = output + output.new_tensor([.003, -.002, .001])
+                return output
+        model = ModeSensitive().eval().requires_grad_(False)
+        cache = DeterministicVJPCache(model, lambda: _frozen_eval(model))
+        x = torch.rand(1,1,4,4).requires_grad_()
+        label = torch.tensor([1])
+        for _ in range(2):
+            with torch.no_grad():
+                torch.testing.assert_close(cache(x), model(x), rtol=0, atol=0)
+            expected = model(x)
+            gradient = torch.autograd.grad(F.cross_entropy(expected,label),x)[0]
+            for _ in range(3):
+                actual = cache(x)
+                torch.testing.assert_close(actual, expected, rtol=0, atol=0)
+                torch.testing.assert_close(torch.autograd.grad(F.cross_entropy(actual,label),x)[0],
+                                           gradient, rtol=0, atol=0)
+        self.assertEqual(cache.vjp_hits, 4)
+
     def test_training_and_higher_order_use_rejected(self):
         model = Smooth().train()
         cache = DeterministicVJPCache(model, lambda: _frozen_eval(model))
@@ -120,6 +143,7 @@ class EncodedCohortTests(unittest.TestCase):
         from advpur.methods.sgcif_vae.source import provenance
         from advpur.common.config import ROOT
         from advpur.common.artifacts import file_hash
+        from advpur.common.evaluation.arithmetic import arithmetic_identity
         net=build_model({'d':8,'z':16},OFFICIAL_CLASSES)
         system=SGCIFVAE(net,list(range(10))).eval().requires_grad_(False)
         x=torch.rand(2,1,128,128)
@@ -131,12 +155,15 @@ class EncodedCohortTests(unittest.TestCase):
                     'device_name':'cpu','cache_source_sha256':file_hash(ROOT/'src/advpur/methods/sgcif_vae/attack_cache.py'),
                     'source':provenance(),'tested_losses':['ce','margin'],'tested_modes':['no_grad','grad'],
                     'tested_cohort_sizes':[2],
+                    'tested_class_indices':list(range(10)),
+                    'source_valid':True,'validation_complete':True,'native_arithmetic_repeatable':True,
+                    'arithmetic':arithmetic_identity(),
                     'passed':True,'encoded_companions_valid':True,'deterministic_vjp_valid':True}
             path.write_text(json.dumps(report),encoding='utf-8')
             verify_optimization(settings,system,x,'benchmark','weights','data')
             with self.assertRaisesRegex(ValueError,'cohort size'):
                 verify_optimization(settings,system,x[:1],'benchmark','weights','data')
-            for field in ('checkpoint_sha256','device','cache_source_sha256'):
+            for field in ('checkpoint_sha256','device','cache_source_sha256','arithmetic'):
                 wrong=dict(report);wrong[field]='different'
                 path.write_text(json.dumps(wrong),encoding='utf-8')
                 with self.assertRaisesRegex(ValueError,'differs'):

@@ -15,6 +15,7 @@ from torch import nn
 from .model import SGCIFVAE
 from ...common.config import ROOT, resolve_path
 from ...common.artifacts import file_hash
+from ...common.evaluation.arithmetic import arithmetic_identity
 
 
 def verify_optimization(settings, system, x, profile, checkpoint_sha256=None, manifest_sha256=None):
@@ -30,7 +31,10 @@ def verify_optimization(settings, system, x, profile, checkpoint_sha256=None, ma
               'manifest_sha256':manifest_sha256,'output_order':system.output_order.tolist(),
               'device':str(x.device),'torch':str(torch.__version__),
               'cache_source_sha256':file_hash(ROOT/'src/advpur/methods/sgcif_vae/attack_cache.py'),
-              'source':provenance(),'tested_losses':['ce','margin'],'tested_modes':['no_grad','grad'],'passed':True}
+              'source':provenance(),'tested_losses':['ce','margin'],'tested_modes':['no_grad','grad'],
+              'tested_class_indices':list(range(len(system.output_order))),
+              'source_valid':True,'validation_complete':True,'native_arithmetic_repeatable':True,'passed':True}
+    expected['arithmetic']=arithmetic_identity()
     expected['device_name']=torch.cuda.get_device_name(x.device) if x.device.type=='cuda' else 'cpu'
     if not checkpoint_sha256 or not manifest_sha256 or any(report.get(k)!=v for k,v in expected.items()):
         raise ValueError('AA cache validation differs from the current checkpoint/device/code/data')
@@ -108,6 +112,7 @@ class EncodedTarget(nn.Module):
 class _Entry:
     x: torch.Tensor
     logits: torch.Tensor
+    gradient_mode: bool
     leaf: torch.Tensor | None = None
     graph: torch.Tensor | None = None
     weights: torch.Tensor | None = None
@@ -164,7 +169,11 @@ class DeterministicVJPCache(nn.Module):
         if x.dtype != torch.float32 or torch.is_autocast_enabled(x.device.type):
             raise ValueError('Validated cache protocol uses FP32 without autocast')
         entry = self.entry
-        hit = (entry is not None and x.shape == entry.x.shape and x.device == entry.x.device
+        needs_gradient = torch.is_grad_enabled() and x.requires_grad
+        # CUDA may select different arithmetic kernels for input-gradient and
+        # inference forwards. Never substitute logits across these two modes.
+        hit = (entry is not None and needs_gradient == entry.gradient_mode
+               and x.shape == entry.x.shape and x.device == entry.x.device
                and x.dtype == entry.x.dtype and torch.equal(x.detach(), entry.x))
         if hit:
             self.forward_hits += 1
@@ -175,7 +184,8 @@ class DeterministicVJPCache(nn.Module):
             if not torch.isfinite(output).all():
                 raise FloatingPointError('Non-finite cached prediction logits')
             graph = output if output.requires_grad else None
-            entry = _Entry(x.detach().clone(), output.detach().clone(), leaf if graph is not None else None, graph)
+            entry = _Entry(x.detach().clone(), output.detach().clone(), needs_gradient,
+                           leaf if graph is not None else None, graph)
             self.entry = entry
             self.network_forwards += 1
         if torch.is_grad_enabled() and x.requires_grad:

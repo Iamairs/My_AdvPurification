@@ -26,3 +26,4 @@ scope:
   primary_epsilon: 0.03137254901960784
   preserve_bn: true
   paper_objective_is_interpretation: true
+  evaluation_arithmetic: strict_fp32

@@ -36,7 +36,35 @@ def synchronize(device):
         torch.cuda.synchronize(device)
 
 
+def restore_completed_artifacts(previous, destination, settings, cases, completed_batches):
+    """Retain evidence for skipped batches; never import an unfinished attack shard."""
+    copied = 0
+    if settings.get('save_adversarial_tensors', False):
+        for case in cases:
+            for batch in range(completed_batches):
+                relative = Path('adversarial') / case['name'] / f'{batch:07d}.pt'
+                source = previous / relative
+                if not source.is_file():
+                    raise ValueError('Completed evaluation batch is missing its adversarial tensor: '+str(source))
+                target = destination / relative
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(source, target)
+                copied += 1
+    # A retried, incomplete batch overwrites its own sample exports. Completed
+    # batches are skipped, so their PNG/raw-xi exports must follow the journals.
+    if (previous / 'samples').is_dir():
+        shutil.copytree(previous / 'samples', destination / 'samples', dirs_exist_ok=True)
+    return copied
+
+
 def evaluate(config, run, device):
+    from .arithmetic import evaluation_arithmetic
+    with evaluation_arithmetic(config.get('evaluation',{}).get('arithmetic','default')) as arithmetic:
+        run.record('arithmetic',arithmetic)
+        return _evaluate(config,run,device)
+
+
+def _evaluate(config, run, device):
     split = config["evaluation"].get("split", "test")
     data = make_dataset(config, split)
     fingerprint = dataset_fingerprint(data)
@@ -106,7 +134,9 @@ def evaluate(config, run, device):
             target.parent.mkdir(exist_ok=True)
             target.write_bytes(path.read_bytes())
             completed_batches += 1
-        run.record("resume", {"path": str(previous), "batches": completed_batches})
+        copied = restore_completed_artifacts(previous, run.path, settings, cases, completed_batches)
+        run.record("resume", {"path": str(previous), "batches": completed_batches,
+                              'adversarial_shards_restored': copied})
     loader_cfg = {"batch_size": settings["batch_size"], "workers": config.get("workers", 0)}
     generator = torch.Generator().manual_seed(int(config["seed"]) + 991)
     loader = make_loader(data, loader_cfg, generator=generator)

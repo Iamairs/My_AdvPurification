@@ -19,6 +19,16 @@ def audit_evaluation(directory, config, *, batch_size, expected_cases, checkpoin
     summary=json.loads((directory/'metrics/summary.json').read_text(encoding='utf-8'))
     data=make_dataset(config,'test',full=True)
     expected_data=dataset_fingerprint(data)
+    policy=config['evaluation'].get('arithmetic','default')
+    if actual['evaluation'].get('arithmetic','default')!=policy:
+        raise ValueError('Evaluation numerical execution condition changed')
+    if policy=='strict_fp32':
+        execution=meta['artifacts'].get('arithmetic',{})
+        expected={'policy':'strict_fp32','cudnn_allow_tf32':False,'matmul_allow_tf32':False,
+                  'cudnn_deterministic':True,'cudnn_benchmark':False,'deterministic_algorithms':True,
+                  'deterministic_warn_only':False,'float32_matmul_precision':'highest','cublas_workspace':':4096:8'}
+        if execution!=expected:
+            raise ValueError('Strict FP32 deterministic arithmetic evidence missing')
     if (meta['status']!='completed' or meta['profile']!='benchmark' or actual['profile']!='benchmark' or
         meta['method']!=config['method'] or actual['evaluation']['batch_size']!=batch_size or
         actual['evaluation'].get('split','test')!='test' or actual.get('attacks',[])!=expected_cases):

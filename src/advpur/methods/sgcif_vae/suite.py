@@ -31,6 +31,8 @@ def load_plan(path):
         raise ValueError('Full suite requires clean/PGD/AA at batch64 and batch1')
     if plan['scope']['test_count']!=2425 or plan['scope']['training_epochs']!=100 or not plan['scope']['preserve_bn']:
         raise ValueError('Full suite cannot substitute a reduced/smoke experiment')
+    if plan['scope'].get('evaluation_arithmetic')!='strict_fp32':
+        raise ValueError('Full suite fixes strict FP32 deterministic evaluation arithmetic')
     for model in models:
         cfg=load_config(model['config'])
         if cfg['method']!='sgcif_vae' or cfg['profile']!='benchmark' or any(v is not None for v in cfg['limits'].values()):
@@ -189,13 +191,18 @@ class Suite:
         job=self.state['jobs'].setdefault(job_id,{})
         output=self.root/'cache_validation'/f'{name}_b{batch}.json'
         checkpoint=self.state['models'][name]['training_audit']['checkpoint']
+        if job.get('status')=='completed' and job.get('sha256')!=file_hash(output):
+            raise ValueError('Previously audited numerical validation report changed')
         if job.get('status')!='completed':
             command=[sys.executable,'-X','utf8',str(ROOT/'scripts/sgcif_vae/validate_attack_cache.py'),
                      '--config',model['config'],'--checkpoint',checkpoint,'--batch-size',str(batch),
                      '--device',self.device,'--output',str(output)]
+            command+=['--arithmetic',self.plan['scope']['evaluation_arithmetic']]
             self._child(job_id,command)
         report=json.loads(output.read_text(encoding='utf-8'))
-        if (not report['passed'] or report['checkpoint_sha256']!=self.state['models'][name]['training_audit']['checkpoint_sha256'] or
+        if (not report['passed'] or not report.get('source_valid') or not report.get('validation_complete') or
+                report.get('tested_class_indices')!=list(range(10)) or
+                report['checkpoint_sha256']!=self.state['models'][name]['training_audit']['checkpoint_sha256'] or
                 report['cache_source_sha256']!=file_hash(ROOT/'src/advpur/methods/sgcif_vae/attack_cache.py')):
             raise ValueError('Numerical cache validation is missing or stale')
         job.update(status='completed',report=str(output),sha256=file_hash(output));self.save()
@@ -208,11 +215,15 @@ class Suite:
         overlays={'clean':'configs/sgcif_vae/eval_clean.yaml','pgd8':'configs/sgcif_vae/eval_pgd8.yaml',
                   'aa_rand8':'configs/sgcif_vae/eval_aa_optimized.yaml','square8':'configs/sgcif_vae/eval_square_optimized.yaml',
                   'source':'configs/sgcif_vae/released_eval.yaml'}
-        sets=['sgcif_vae.checkpoint='+checkpoint,'device='+self.device,'evaluation.batch_size='+str(batch)]
+        sets=['sgcif_vae.checkpoint='+checkpoint,'device='+self.device,'evaluation.batch_size='+str(batch),
+              'evaluation.arithmetic='+self.plan['scope']['evaluation_arithmetic']]
         if stage in {'aa_rand8','square8'}:
             path,report=self.validation(model,batch)
             sets+=['sgcif_vae.attack_optimization.validation_report='+str(path),
-                   'sgcif_vae.attack_optimization.encoded_companions='+str(report['encoded_companions_valid']).lower()]
+                   'sgcif_vae.attack_optimization.encoded_companions='+str(report['encoded_companions_valid']).lower(),
+                   'sgcif_vae.attack_optimization.deterministic_vjp='+str(stage=='aa_rand8' and report['deterministic_vjp_valid']).lower()]
+            if not report['encoded_companions_valid'] and not (stage=='aa_rand8' and report['deterministic_vjp_valid']):
+                sets+=['reproduction.attack_execution=original_full_source_validated_fallback']
         cfg=load_config(model['config'],sets,overlays=[overlays[stage]])
         if stage!='source' and any(c['norm']!='linf' or c['epsilon']!=self.plan['scope']['primary_epsilon'] for c in cfg['attacks']):
             raise ValueError('Uniform comparison threat must remain Linf 8/255')
@@ -239,11 +250,13 @@ class Suite:
     def reference(self):
         job_id='reference_undefended';job=self.state['jobs'].setdefault(job_id,{})
         path=self.plan['reference_config'];batch=self.plan['reference_batch']
-        cfg=load_config(path,['device='+self.device,'evaluation.batch_size='+str(batch)])
+        cfg=load_config(path,['device='+self.device,'evaluation.batch_size='+str(batch),
+                              'evaluation.arithmetic='+self.plan['scope']['evaluation_arithmetic']])
         if job.get('status')=='completed': run=job['audit']['run']
         else:
             command=[sys.executable,'-X','utf8',str(ROOT/'run.py'),'evaluate','--config',path,
-                     '--set','device='+self.device,'--set','evaluation.batch_size='+str(batch)]
+                     '--set','device='+self.device,'--set','evaluation.batch_size='+str(batch),
+                     '--set','evaluation.arithmetic='+self.plan['scope']['evaluation_arithmetic']]
             run=self._child(job_id,command)['run']
         baseline_sha=file_hash(resolve_path(cfg['classifier']['checkpoint']))
         if baseline_sha!=cfg['resources']['classifier_sha256']:
@@ -280,7 +293,11 @@ class Suite:
 
     def execute(self):
         with controller_lock(self.root/'controller.lock'),keep_system_awake():
-            self._freeze();self.state['controller_process']=process_token(os.getpid());self.state['status']='running';self.save()
+            self._freeze()
+            if self.state.get('error'):
+                self.state.setdefault('error_history',[]).append({'job':self.state.get('current_job'),
+                    'error':self.state.pop('error'),'restarted_at':datetime.now().astimezone().isoformat()})
+            self.state['controller_process']=process_token(os.getpid());self.state['status']='running';self.save()
             try:
                 # Finish/adopt the active main training before launching another GPU job.
                 for model in self.plan['models'][:2]: self.training(model)
