@@ -4,7 +4,7 @@
 
 通用接口已扩展至 CIFAR-10、RGB/灰度图像目录和多分类器配置，参见[通用接口与配置实验指南](通用接口与配置实验指南.md)。本文迁移包仍专用于 MSTAR；CIFAR 数据与相应分类器另行准备，可在同一个 paths.local.yaml 中配置各自独立的路径。
 
-2026-11-14新增SGCIF-VAE，见[方法与服务器命令](../methods/sgcif_vae/README.md)。从头训练只需当前MSTAR数据，配套ResNet从头联合训练；作者AT/TR权重由`python -X utf8 scripts/sgcif_vae/fetch_weights.py`另下载。优先batch64来源对齐，batch1为补充，保留原BN。其正式100轮训练尚未完成。
+2026-11-14新增SGCIF-VAE，见[方法与服务器命令](../methods/sgcif_vae/README.md)。从头训练只需当前MSTAR数据，配套ResNet从头联合训练；作者AT/TR权重由`python -X utf8 scripts/sgcif_vae/fetch_weights.py`另下载。优先batch64来源对齐，batch1为补充，保留原BN。本机已完成AT原尺寸100轮和全测试集干净评估；TR完整训练与测试集强攻击尚未完成，见[训练记录](../methods/sgcif_vae/本机训练记录_2026-11-14.md)。
 
 ## 1. 克隆后还缺什么
 
