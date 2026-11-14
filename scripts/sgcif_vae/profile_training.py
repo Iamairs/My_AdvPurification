@@ -74,7 +74,8 @@ def profile(config, *, batch_size, batches, device):
                     'sample_ids': list(ids), 'peak_allocated_bytes': torch.cuda.max_memory_allocated(device)}
             report['batches'].append(item)
             print(json.dumps(item, ensure_ascii=False), flush=True)
-            del loss, logits, adversarial, x, y
+            # Match train.py's tensor lifetimes, including the TR auxiliary logits
+            # that remain alive until the next iteration assigns its new output.
         report.update(status='passed', stage='finished')
     except (torch.OutOfMemoryError, RuntimeError, FloatingPointError) as error:
         report.update(status='out_of_memory' if isinstance(error, torch.OutOfMemoryError) else 'failed',
