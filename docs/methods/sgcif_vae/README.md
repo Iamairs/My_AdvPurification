@@ -116,7 +116,7 @@ python -X utf8 scripts/sgcif_vae/evaluate.py --config configs/sgcif_vae/mstar_at
 python -X utf8 scripts/sgcif_vae/evaluate.py --config configs/sgcif_vae/mstar_at.yaml --set sgcif_vae.checkpoint=/data/at_run/checkpoints/best.pt --overlay configs/sgcif_vae/eval_batch1.yaml
 ```
 
-上面依次是续训、PGD阶段、含AA的完整默认评估、batch1补充。Unix与PowerShell均可单行执行，路径带空格时给整个`key=value`参数加引号。本机RTX3050 Laptop 4GB已实测完成AT原尺寸、FP32、batch64完整100轮，耗时约93分28秒；TR资源需求需另外核验。多组训练与强攻击可放到服务器运行。原滑窗展开本身占用较大，不能通过偷偷分成小batch累积梯度来代替，因为BN和HSIC会改变。
+上面依次是续训、PGD阶段、含AA的完整默认评估、batch1补充。Unix与PowerShell均可单行执行，路径带空格时给整个`key=value`参数加引号。本机RTX3050 Laptop 4GB已实测完成AT/TR原尺寸、FP32、batch64各100轮，分别耗时约93分28秒、95分49秒。多组训练与强攻击可放到服务器运行。原滑窗展开本身占用较大，不能通过偷偷分成小batch累积梯度来代替，因为BN和HSIC会改变。
 
 **作者发布权重独立检查：**
 
@@ -161,4 +161,4 @@ checkpoints/sgcif_vae/pretrained/
 
 xi的原始张量以`__raw_xi.pt`保存；PNG仅作截断显示，分类始终使用原始xi。可视化入口复用公共三图并排展示，图像亮度不能替代原始张量审计。数据、权重、输出与第三方checkout均不提交Git。
 
-已完成来源数学一致性、AT/TR损失、原生训练与恢复、原生/作者权重接口、完整链PGD/AA、批语义、配置/脚本/矩阵/产物接入，以及AT完整100轮训练和batch64/batch1全测试集干净评估。当前未完成：TR完整训练、全测试集强攻击、作者原图预处理对齐、针对离散选择的更多自适应攻击、VGG/EOC/其他数据集及混合对抗训练。这些边界分别保留，不能把干净准确率或软件验证当作完整鲁棒性结论。
+已完成来源数学一致性、AT/TR损失、原生训练与恢复、原生/作者权重接口、完整链PGD/AA、批语义、配置/脚本/矩阵/产物接入，以及发布AT/TR各100轮训练和AT的batch64/batch1全测试集干净评估。完整实验队列已启动。当前未完成：其余补充训练、全测试集强攻击及完整报告。作者原图预处理对齐、进一步的自适应攻击、VGG/EOC/其他数据集及混合对抗训练是另行声明的外部资源限制或扩展范围，不属于当前MSTAR SOC六模型实验矩阵。不能把干净准确率或软件验证当作完整鲁棒性结论。
