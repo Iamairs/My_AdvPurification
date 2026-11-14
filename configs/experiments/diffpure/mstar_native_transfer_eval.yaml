@@ -1,0 +1,43 @@
+extends:
+- configs/experiments/diffpure/mstar_native_eval.yaml
+
+evaluation:
+  attack_source_run: outputs/rrpd/mstar_soc/resnet18/evaluate/2026-11-12/benchmark__s20261103__101204_8a53c9a1
+
+attacks:
+- name: pgd_ce_classifier_transfer
+  algorithm: pgd
+  target: classifier
+  gradient: exact
+  norm: linf
+  epsilon: 0.03137254901960784
+  step_size: 0.00784313725490196
+  steps: 100
+  eot: 1
+  restarts: 2
+  random_start: true
+  loss: ce
+- name: pgd_margin_classifier_transfer
+  algorithm: pgd
+  target: classifier
+  gradient: exact
+  norm: linf
+  epsilon: 0.03137254901960784
+  step_size: 0.00784313725490196
+  steps: 100
+  eot: 1
+  restarts: 2
+  random_start: true
+  loss: margin
+
+reproduction:
+  status: mstar_target_domain_transfer_evaluation
+  variant: diffpure_native_mstar_128_gray_ddpm_prior_same_saved_transfer_attacks
+  prior_training_domain: MSTAR
+  target_domain: MSTAR
+  domain_adaptation: train_from_scratch
+  mstar_diffusion_training: true
+  notes:
+  - The native prior checkpoint is selected by validation DSM loss from MSTAR train/val only.
+  - The two saved attack sets are the same audited classifier-transfer inputs used by the ImageNet prior baseline.
+  - No adaptive attack against the native DiffPure chain is run in this experiment.

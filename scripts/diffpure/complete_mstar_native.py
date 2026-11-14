@@ -1,0 +1,242 @@
+"""Finish an existing MSTAR prior run, select strength on val, then audit full test.
+
+Never restarts training or reads test metrics to select a purification strength.
+Run under cv_env; --gpu controls the physical GPU visible to child evaluations.
+"""
+from __future__ import annotations
+
+import argparse
+import copy
+import ctypes
+from ctypes import wintypes
+from datetime import datetime, timezone
+import json
+import math
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+
+import torch
+import yaml
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / 'src'))
+from advpur.common.artifacts import atomic_json, file_hash
+from advpur.common.config import load_config, resolve_path, validate_config
+from advpur.common.data import dataset_fingerprint, make_dataset
+from advpur.common.models.diffusion import load_diffusion
+
+
+def require(value, message):
+    if not value:
+        raise ValueError(message)
+
+
+def read_json(path):
+    return json.loads(path.read_text(encoding='utf-8-sig'))
+
+
+def wait_training(pid, run):
+    if read_json(run / 'metadata.json')['status'] == 'completed':
+        return
+    require(os.name == 'nt' and pid > 0, 'Live Windows training PID required for this waiter')
+    kernel = ctypes.WinDLL('kernel32', use_last_error=True)
+    kernel.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+    kernel.OpenProcess.restype = wintypes.HANDLE
+    kernel.WaitForSingleObject.argtypes = [wintypes.HANDLE, wintypes.DWORD]
+    kernel.WaitForSingleObject.restype = wintypes.DWORD
+    kernel.CloseHandle.argtypes = [wintypes.HANDLE]
+    handle = kernel.OpenProcess(0x100000, False, pid)
+    require(handle, f'Training handle {pid} unavailable; refusing to restart')
+    try:
+        while True:
+            result = kernel.WaitForSingleObject(handle, 60000)
+            if result == 0:
+                return
+            require(result == 258, f'Training wait failed: {result}')
+    finally:
+        kernel.CloseHandle(handle)
+
+
+def audit_training(run, destination):
+    meta = read_json(run / 'metadata.json')
+    config = yaml.safe_load((run / 'config.resolved.yaml').read_text(encoding='utf-8-sig'))
+    require(meta['status'] == 'completed' and meta['method'] == 'diffpure'
+            and meta['task'] == 'train_diffusion', 'Require completed DiffPure prior training')
+    require(config['profile'] == 'benchmark' and config['diffusion']['checkpoint'] is None,
+            'Require native benchmark training from scratch')
+    require(config['reproduction']['prior_training_domain'] == 'MSTAR', 'Wrong training domain')
+    fingerprints = {split: dataset_fingerprint(make_dataset(config, split)) for split in ('train', 'val')}
+    for split, count in (('train', 2334), ('val', 413)):
+        require(fingerprints[split] == meta['artifacts']['data_' + split], 'Training data changed')
+        require(fingerprints[split]['count'] == fingerprints[split]['full_count'] == count,
+                'Full train/val split required')
+    steps = int(config['training']['max_steps'])
+    require(steps == 200000 and meta['artifacts']['training_result']['steps'] == steps,
+            'Full 200000-step training required')
+    logs = [json.loads(line) for line in (run / 'logs/metrics.jsonl').read_text(encoding='utf-8').splitlines()]
+    validations = [row for row in logs if 'validation_loss' in row]
+    require(validations and validations[-1]['step'] == steps, 'Final validation missing')
+    best_loss = min(row['validation_loss'] for row in validations)
+    checkpoint_records = {}
+    for name in ('best', 'last'):
+        path = run / 'checkpoints' / (name + '.pt')
+        payload = torch.load(path, map_location='cpu', weights_only=True)
+        require(payload['format'] == 'advpur_diffusion_v1' and payload['method'] == 'diffpure'
+                and payload['run_id'] == meta['run_id'] and payload['training_task'] == 'train_diffusion',
+                'Checkpoint provenance differs')
+        require(payload['data_fingerprint'] == fingerprints['train']
+                and payload['validation_fingerprint'] == fingerprints['val']
+                and payload['reference_fingerprint'] is None, 'Checkpoint data differs')
+        require(payload['model_config'] == config['diffusion']['model'], 'Checkpoint architecture differs')
+        require(math.isclose(payload['best_validation_loss'], best_loss), 'Best validation loss differs')
+        require(name != 'last' or payload['step'] == steps, 'Last checkpoint incomplete')
+        require(any(row['step'] == payload['step'] and math.isclose(row['validation_loss'], best_loss)
+                    for row in validations) if name == 'best' else True, 'Best checkpoint selection differs')
+        for key in ('state_dict', 'ema_state_dict'):
+            require(payload[key] and all(torch.isfinite(t).all().item() for t in payload[key].values()),
+                    'Non-finite model tensors')
+        checkpoint_records[name] = {'path': str(path), 'sha256': file_hash(path), 'step': payload['step']}
+        del payload
+    # Strict loading exercises both architecture identity and the EMA state selected for inference.
+    probe = copy.deepcopy(config)
+    probe['diffusion']['checkpoint'] = checkpoint_records['best']['path']
+    model, _, _ = load_diffusion(probe, 'cpu')
+    del model
+    report = {'status': 'passed', 'training_run': str(run), 'steps': steps,
+              'best_validation_loss': best_loss, 'checkpoints': checkpoint_records,
+              'fingerprints': fingerprints, 'validation_checks': len(validations)}
+    atomic_json(destination / 'training_audit.json', report)
+    return report
+
+
+def execute(arguments, log, env):
+    with log.open('w', encoding='utf-8') as stream:
+        subprocess.run([sys.executable, '-X', 'utf8', *arguments], cwd=ROOT, env=env,
+                       stdout=stream, stderr=subprocess.STDOUT, check=True)
+
+
+def evaluate_config(config, name, destination, env, expected_count, transfer=False):
+    validate_config(config)
+    path = destination / (name + '.yaml')
+    path.write_text(yaml.safe_dump(config, allow_unicode=True, sort_keys=False), encoding='utf-8')
+    log = destination / (name + '.log')
+    execute(['run.py', 'evaluate', '--config', str(path)], log, env)
+    directories = [line[8:] for line in log.read_text(encoding='utf-8').splitlines() if line.startswith('RUN_DIR=')]
+    require(len(directories) == 1, 'Missing unique evaluation run')
+    run = resolve_path(directories[0])
+    meta = read_json(run / 'metadata.json')
+    summary = read_json(run / 'metrics/summary.json')
+    require(meta['status'] == 'completed' and summary['count'] == expected_count, 'Incomplete evaluation')
+    require(meta['artifacts']['data']['count'] == meta['artifacts']['data']['full_count'] == expected_count,
+            'Limited evaluation refused')
+    execute(['scripts/common/audit_evaluation_records.py', '--run', str(run)],
+            destination / (name + '_records_audit.log'), env)
+    if transfer:
+        execute(['scripts/diffpure/audit_transfer_run.py', '--run', str(run)],
+                destination / (name + '_transfer_audit.log'), env)
+    return {'run': str(run), 'summary': summary, 'summary_sha256': file_hash(run / 'metrics/summary.json')}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--training-run', required=True)
+    parser.add_argument('--training-pid', type=int, default=0)
+    parser.add_argument('--gpu', default='0')
+    parser.add_argument('--audit-only', action='store_true')
+    args = parser.parse_args()
+    torch.set_num_threads(2)
+    training = resolve_path(args.training_run)
+    destination = resolve_path('outputs/diffpure/pipelines') / datetime.now().strftime('native_%Y%m%d_%H%M%S_%f')
+    destination.mkdir(parents=True, exist_ok=False)
+    shutil.copyfile(__file__, destination / 'pipeline_source.py')
+    state = {'status': 'waiting_for_training', 'training_run': str(training), 'training_pid': args.training_pid,
+             'gpu': args.gpu, 'started_at': datetime.now(timezone.utc).isoformat(),
+             'protocol': {'sampler': 'ddpm', 'strengths': [20, 40, 80, 120], 'prediction_repeats': 1,
+                          'selection': 'max validation empirical_union_accuracy; tie clean_accuracy; tie lower noise_steps',
+                          'val_count': 413, 'test_count': 2425, 'adaptive_attacks': False},
+             'validation_runs': []}
+    def save():
+        atomic_json(destination / 'pipeline.json', state)
+    save()
+    print('PIPELINE_DIR=' + str(destination), flush=True)
+    env = dict(os.environ, CUDA_VISIBLE_DEVICES=args.gpu, PYTHONUTF8='1')
+    try:
+        # Freeze the evaluation template now, before waiting hours for training.
+        template = load_config('configs/experiments/diffpure/mstar_native_transfer_eval.yaml')
+        (destination / 'evaluation_template.yaml').write_text(
+            yaml.safe_dump(template, allow_unicode=True, sort_keys=False), encoding='utf-8')
+        state['evaluation_template_sha256'] = file_hash(destination / 'evaluation_template.yaml')
+        save()
+        if not args.audit_only:
+            wait_training(args.training_pid, training)
+        state['training_audit'] = audit_training(training, destination)
+        if args.audit_only:
+            state['status'] = 'audit_completed'
+            return
+        config = copy.deepcopy(template)
+        config['diffusion']['checkpoint'] = state['training_audit']['checkpoints']['best']['path']
+        config['device'] = 'cuda:0'
+        config['evaluation']['split'] = 'val'
+        # Build val attacks once on the frozen base classifier; every candidate reuses these exact pixels.
+        source = copy.deepcopy(config)
+        source['method'] = 'shared'
+        source['evaluation'].update(attack_source_run=None, save_adversarial_tensors=True, batch_size=16)
+        source['reproduction'] = {'status': 'mstar_validation_classifier_transfer_source'}
+        state['status'] = 'building_validation_attacks'
+        save()
+        state['validation_attack_source'] = evaluate_config(source, 'val_attack_source', destination, env, 413)
+        save()
+        config['evaluation']['attack_source_run'] = state['validation_attack_source']['run']
+        for strength in state['protocol']['strengths']:
+            state['status'] = 'validating_strength_' + str(strength)
+            save()
+            candidate = copy.deepcopy(config)
+            candidate['purification'].update(noise_steps=strength, sampling_steps=strength)
+            candidate['reproduction']['status'] = 'mstar_validation_strength_selection'
+            result = evaluate_config(candidate, 'val_t' + str(strength), destination, env, 413, transfer=True)
+            result['noise_steps'] = strength
+            state['validation_runs'].append(result)
+            save()
+        winner = max(state['validation_runs'], key=lambda row: (row['summary']['empirical_union_accuracy'],
+                     row['summary']['clean_accuracy'], -row['noise_steps']))
+        state['selected_noise_steps'] = winner['noise_steps']
+        state['selection_frozen_at'] = datetime.now(timezone.utc).isoformat()
+        state['status'] = 'evaluating_full_test'
+        save()
+        final = copy.deepcopy(template)
+        final['device'] = 'cuda:0'
+        final['diffusion']['checkpoint'] = state['training_audit']['checkpoints']['best']['path']
+        final['purification'].update(noise_steps=winner['noise_steps'], sampling_steps=winner['noise_steps'])
+        final['reproduction']['validation_selection'] = {
+            'report': str(destination / 'pipeline.json'), 'noise_steps': winner['noise_steps'],
+            'criterion': state['protocol']['selection'], 'validation_run': winner['run']}
+        state['test_result'] = evaluate_config(final, 'test_selected', destination, env, 2425, transfer=True)
+        require(file_hash(resolve_path(final['diffusion']['checkpoint'])) ==
+                state['training_audit']['checkpoints']['best']['sha256'], 'Selected prior changed')
+        state['status'] = 'completed'
+        result = state['test_result']['summary']
+        lines = ['# MSTAR 目标域 DiffPure-DDPM 全量评估', '',
+                 f'- 训练：`{training}`；200000步，EMA，train=2334、val=413。',
+                 f'- 验证集选定净化强度：{winner["noise_steps"]}；测试集未参与选择。',
+                 '- 原生128×128单通道输入；每图一次随机预测；完整测试集2425张。',
+                 '- 迁移攻击针对基础分类器；未运行完整防御链自适应攻击。', '',
+                 '| 输入 | 正确数 | 准确率 |', '| --- | ---: | ---: |',
+                 f'| clean | {result["clean_correct"]}/2425 | {result["clean_accuracy"]:.6%} |']
+        for name, values in result['attacks'].items():
+            lines.append(f'| {name} | {values["correct"]}/2425 | {values["accuracy"]:.6%} |')
+        lines += ['', f'- 完整run：`{state["test_result"]["run"]}`。',
+                  '- 训练检查点、全量记录和保存攻击来源审计通过；这属于目标域工程变体，不是原论文数值复现。', '']
+        (destination / 'results.md').write_text('\n'.join(lines), encoding='utf-8')
+    except BaseException as error:
+        state.update(status='failed', error=str(error))
+        raise
+    finally:
+        state['updated_at'] = datetime.now(timezone.utc).isoformat()
+        save()
+
+
+if __name__ == '__main__':
+    main()

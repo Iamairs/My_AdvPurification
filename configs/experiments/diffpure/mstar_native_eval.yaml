@@ -1,0 +1,35 @@
+extends:
+- configs/experiments/diffpure/mstar_native_train.yaml
+
+profile: benchmark
+experiment_mode: full_system
+diffusion:
+  checkpoint: outputs/diffpure/mstar_soc/resnet18/train_diffusion/2026-11-14/benchmark__s20261114__122559_595ed8c4/checkpoints/best.pt
+  use_ema: true
+purification:
+  sampler: ddpm
+  noise_steps: 80
+  sampling_steps: 80
+  rounds: 1
+  gradient_checkpointing: false
+  gray_output: first
+  resize_to_model: false
+evaluation:
+  split: test
+  batch_size: 8
+  prediction_repeats: 1
+  save_samples: 0
+  save_adversarial_tensors: false
+  attack_source_run: null
+attacks: []
+reproduction:
+  status: mstar_target_domain_evaluation
+  variant: diffpure_native_mstar_128_gray_ddpm_prior
+  prior_training_domain: MSTAR
+  target_domain: MSTAR
+  domain_adaptation: train_from_scratch
+  mstar_diffusion_training: true
+  notes:
+  - The checkpoint is selected by validation DSM loss from MSTAR train/val only.
+  - The MSTAR test split is used once for this independent clean evaluation.
+  - This is a target-domain engineering variant, not a claim of exact NVlabs paper reproduction.
