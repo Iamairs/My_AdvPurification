@@ -1,0 +1,4 @@
+# Overlay for clean inference diagnostics only, not adversarial robustness.
+attacks: []
+reproduction:
+  evaluation_condition: clean_inference_diagnostic

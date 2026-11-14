@@ -1,0 +1,10 @@
+extends: configs/sgcif_vae/paper_objective_at.yaml
+classifier:
+  name: sgcif_vae_resnet18_paper_tr
+sgcif_vae:
+  objective_settings:
+    variant: tr
+sgcif_training:
+  lr: 0.00005
+reproduction:
+  variant: sgcif_vae_paper_objective_tr_train16_eval8_batch64

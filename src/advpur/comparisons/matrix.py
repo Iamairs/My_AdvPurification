@@ -28,7 +28,7 @@ def expand_matrix(spec):
             raise ValueError('Case names must be unique safe directory names')
         names.add(name)
         task = case.get('task', spec.get('task', 'evaluate'))
-        if task not in {'evaluate', 'verify_resources', 'train_classifier', 'train_diffusion', 'train_expert', 'build_expert_data', 'build_references', 'train_augmented_classifier'}:
+        if task not in {'evaluate', 'verify_resources', 'train_classifier', 'train_diffusion', 'train_expert', 'build_expert_data', 'build_references', 'train_augmented_classifier', 'train_sgcif'}:
             raise ValueError('Unsupported matrix task')
         if task == 'train_expert' and case.get('role') not in {'clean', 'adversarial', 'purified'}:
             raise ValueError('Expert matrix case requires role')
@@ -40,7 +40,8 @@ def expand_matrix(spec):
             allowed = {'shared': {'evaluate', 'verify_resources', 'train_classifier'},
                        'diffpure': {'evaluate', 'train_diffusion'},
                        'rrpd': {'evaluate', 'train_diffusion', 'train_expert', 'build_expert_data'},
-                       'sar_adp': {'evaluate', 'train_diffusion', 'build_references', 'train_augmented_classifier'}}
+                       'sar_adp': {'evaluate', 'train_diffusion', 'build_references', 'train_augmented_classifier'},
+                       'sgcif_vae': {'evaluate', 'train_sgcif'}}
             if task not in allowed[config['method']]:
                 raise ValueError(f'Matrix task {task} is not available for {config["method"]}')
             if task == 'train_diffusion' and config.get('diffusion', {}).get('backend') == 'score_sde':

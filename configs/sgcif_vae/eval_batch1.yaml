@@ -1,0 +1,5 @@
+# Overlay only. Keep the selected AT/TR/objective configuration unchanged.
+evaluation:
+  batch_size: 1
+reproduction:
+  evaluation_condition: batch1_supplement_original_bn_preserved

@@ -13,5 +13,23 @@
     "sha256": null,
     "architecture": "OpenAI_256_unconditional",
     "provenance": "Official URL from pinned DiffPure README; publisher checksum not provided here, local download digest is recorded"
+  },
+  "sgcif_vae_resnet_at": {
+    "url": "https://drive.google.com/file/d/1Pc6cgTPzAs22y9Pe2F_lWGrma-Dt8hEt/view",
+    "google_drive_id": "1Pc6cgTPzAs22y9Pe2F_lWGrma-Dt8hEt",
+    "path": "checkpoints/sgcif_vae/pretrained/resnet18_at.pth",
+    "sha256": "54fc8f3c515fe9f34dca67992cf88979698a8e6bad17de45f8135ff3011e40fc",
+    "architecture": "original_SG_VGNN_d128_z2048_ResNet18",
+    "source_commit": "11125c64f9183fceac7ed51ecb577d4896cd53b1",
+    "provenance": "Author README ResNet-18 AT/TR row; author preprocessing and exact epoch not yet established for local MSTAR v3"
+  },
+  "sgcif_vae_resnet_tr": {
+    "url": "https://drive.google.com/file/d/14gwesFDkg3bCHWtmzLegLgykHj8OsVIP/view",
+    "google_drive_id": "14gwesFDkg3bCHWtmzLegLgykHj8OsVIP",
+    "path": "checkpoints/sgcif_vae/pretrained/resnet18_tr.pth",
+    "sha256": "fccd99a4b7ba7ef5d6bc980d1fdf7ec17268da371f58ee7354dbcce74dc9b531",
+    "architecture": "original_SG_VGNN_d128_z2048_ResNet18",
+    "source_commit": "11125c64f9183fceac7ed51ecb577d4896cd53b1",
+    "provenance": "Author README ResNet-18 AT/TR row; author preprocessing and exact epoch not yet established for local MSTAR v3"
   }
 }

@@ -1,0 +1,11 @@
+extends: configs/sgcif_vae/mstar_tr.yaml
+classifier:
+  name: sgcif_vae_official_resnet18_tr
+sgcif_vae:
+  checkpoint: checkpoints/sgcif_vae/pretrained/resnet18_tr.pth
+  checkpoint_format: official
+  sha256: fccd99a4b7ba7ef5d6bc980d1fdf7ec17268da371f58ee7354dbcce74dc9b531
+reproduction:
+  variant: sgcif_vae_author_checkpoint_tr_local_v3_eval8_batch64
+  status: author_checkpoint_alignment_local_data
+  checkpoint_selection: author_published_checkpoint_epoch_unspecified

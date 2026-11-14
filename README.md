@@ -1,6 +1,8 @@
 # SAR 对抗净化实验工程
 
-实现 `diffpure`、`rrpd`、`sar_adp` 的训练、净化、完整链攻击、结果记录与比较。公共实现与各方法的源码、配置、脚本、测试及产物分别组织。复用 My_AdvDetect 的 MSTAR 与基础分类器，原项目只读。
+实现 `diffpure`、`rrpd`、`sar_adp`、`sgcif_vae` 的训练、净化、完整链攻击、结果记录与比较。公共实现与各方法的源码、配置、脚本、测试及产物分别组织。复用 My_AdvDetect 的 MSTAR 与基础分类器，原项目只读。SGCIF-VAE完整系统保留原配套分类器从头联合训练。
+
+**2026-11-14：新增[SGCIF-VAE复现与服务器指南](docs/methods/sgcif_vae/README.md)。** 按用户确认，优先batch64发布实现对齐，保留原BN；batch1单列补充。AT/TR、train16/train8、发布损失/论文目标分别命名；已取得并核验作者AT/TR权重。尚未完成当前v3数据上的100轮正式训练或论文数值复现。
 
 **2026-11-09 已迁移至修正解码后的 MSTAR v3 sqrt 显示数据和新版 ResNet-18。** 当前完整测试集复核为 **2152/2425 = 88.7423%**。旧 v1 数据的 91.8351% 已撤回，旧缓存、参考图和训练权重不得混用。详见[资源更新与清理记录](docs/common/资源迁移与清理_2026-11-09.md)。
 
@@ -43,6 +45,7 @@ python -X utf8 scripts/common/verify_resources.py --config configs/common/verify
 | DiffPure score | `configs/experiments/diffpure/sde_score.yaml` | 单独准备官方 NCSN++ checkpoint 与 EMA |
 | RRPD | `configs/experiments/rrpd/released_staged.yaml` | 官方扩散先验、生成离线对抗/净化数据、分别训练专家 |
 | SAR-ADP | `configs/experiments/sar_adp/trans_sar.yaml` | 已有 TransSAR 教师；仍需在新版数据上生成参考、训练扩散与增强分类器 |
+| SGCIF-VAE | `configs/sgcif_vae/mstar_at.yaml`、`mstar_tr.yaml` | 当前MSTAR v3上从头联合训练；作者权重可单独下载检查，原BN保留 |
 
 ```bash
 python scripts/common/fetch_weights.py --asset guided_diffusion_256
@@ -69,7 +72,7 @@ data/derived/<method>/<dataset>/<recipe_hash>/
 checkpoints/<method>/pretrained/
 ```
 
-方法为 `diffpure / rrpd / sar_adp`，公共资源核验为 `shared`。RRPD 专家另按任务分目录。运行保存解析配置、源码/资源哈希、随机状态、日志、权重、逐样本指标和图像；比较报告进入 `outputs/comparisons/`。
+方法为 `diffpure / rrpd / sar_adp / sgcif_vae`，公共资源核验为 `shared`。SGCIF-VAE配置独立位于 `configs/sgcif_vae/`。RRPD 专家另按任务分目录。运行保存解析配置、源码/资源哈希、随机状态、日志、权重、逐样本指标和图像；比较报告进入 `outputs/comparisons/`。
 
 MSTAR 输入为 128×128 单通道 [0,1] PNG；通用接口另支持 RGB，尺寸和通道由配置声明。分类器归一化仅执行一次。数字攻击固定 L∞=8/255；完整链保留输入梯度，随机防御使用 EOT，并集统计包含正常误分类。协议见[公共实验协议](docs/common/实验协议.md)。
 

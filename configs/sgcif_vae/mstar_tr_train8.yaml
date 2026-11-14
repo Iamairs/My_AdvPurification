@@ -1,0 +1,8 @@
+extends: configs/sgcif_vae/mstar_tr.yaml
+classifier:
+  name: sgcif_vae_resnet18_tr_train8
+sgcif_training:
+  attack:
+    epsilon: 0.03137254901960784
+reproduction:
+  variant: sgcif_vae_released_tr_train8_eval8_batch64

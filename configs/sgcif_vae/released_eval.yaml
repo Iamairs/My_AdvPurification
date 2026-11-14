@@ -1,0 +1,22 @@
+# Overlay for author-checkpoint alignment; deliberately separate from unified eval8.
+evaluation:
+  batch_size: 64
+reproduction:
+  evaluation_condition: author_released_pgd16_32_batch64_local_data
+attacks:
+- name: released_pgd10_16
+  algorithm: sgcif_released_pgd
+  target: defence
+  gradient: exact
+  batch_semantics: joint_batch
+  norm: linf
+  epsilon: 0.06274509803921569
+  steps: 10
+- name: released_pgd30_32
+  algorithm: sgcif_released_pgd
+  target: defence
+  gradient: exact
+  batch_semantics: joint_batch
+  norm: linf
+  epsilon: 0.12549019607843137
+  steps: 30

@@ -1,0 +1,7 @@
+name: sgcif_vae_at_tr_train16
+task: train_sgcif
+cases:
+- name: released_at
+  config: configs/sgcif_vae/mstar_at.yaml
+- name: released_tr
+  config: configs/sgcif_vae/mstar_tr.yaml

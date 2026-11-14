@@ -1,0 +1,12 @@
+extends: configs/sgcif_vae/mstar_at.yaml
+classifier:
+  name: sgcif_vae_resnet18_paper_at
+sgcif_vae:
+  objective_settings:
+    objective: paper_objective
+sgcif_training:
+  lr: 0.0002
+reproduction:
+  variant: sgcif_vae_paper_objective_at_train16_eval8_batch64
+  status: paper_objective_interpretation_not_author_training_graph
+  interpretation: unprojected_sampled_latent_and_paper_gaussian_kernel; released_KL_reduction_retained_as_explicit_assumption

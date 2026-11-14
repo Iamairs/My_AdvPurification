@@ -4,6 +4,8 @@
 
 通用接口已扩展至 CIFAR-10、RGB/灰度图像目录和多分类器配置，参见[通用接口与配置实验指南](通用接口与配置实验指南.md)。本文迁移包仍专用于 MSTAR；CIFAR 数据与相应分类器另行准备，可在同一个 paths.local.yaml 中配置各自独立的路径。
 
+2026-11-14新增SGCIF-VAE，见[方法与服务器命令](../methods/sgcif_vae/README.md)。从头训练只需当前MSTAR数据，配套ResNet从头联合训练；作者AT/TR权重由`python -X utf8 scripts/sgcif_vae/fetch_weights.py`另下载。优先batch64来源对齐，batch1为补充，保留原BN。其正式100轮训练尚未完成。
+
 ## 1. 克隆后还缺什么
 
 GitHub 保存源码、配置模板、测试、文档及第三方来源清单。以下资源需要另行准备：
@@ -13,7 +15,8 @@ GitHub 保存源码、配置模板、测试、文档及第三方来源清单。�
 | MSTAR v3 PNG、转换清单、归一化信息 | 本机已有，5172 张，train/val/test=2334/413/2425 | 单独传输本次生成的资源 ZIP |
 | 新版基础 ResNet-18 | 本机已有，完整测试集 2152/2425 | 同一个资源 ZIP |
 | TransSAR 发布教师权重 | 本机已有且已核验 | ZIP 内包含，也可运行下载脚本 |
-| 原始 DiffPure / RRPD / guided-diffusion / SAR-CAM / TransSAR / AutoAttack 源码 | 固定六个 commit | 运行 `fetch_sources.py` 恢复，保留原许可证 |
+| 原始 DiffPure / RRPD / guided-diffusion / SAR-CAM / TransSAR / AutoAttack / SGCIF-VAE 源码 | 固定七个 commit | 运行 `fetch_sources.py` 恢复，保留原许可证 |
+| SGCIF-VAE作者AT/TR权重 | 已下载并严格加载；不等于当前v3数据适配模型 | 独立`sgcif_vae/fetch_weights.py`及official配置 |
 | guided 256 官方扩散先验 | 本机尚未下载 | `fetch_weights.py --asset guided_diffusion_256` |
 | DiffPure NCSN++ 官方 checkpoint | 本机尚未下载，仅 score 分支需要 | 按官方 README 单独获取 |
 | RRPD 对抗专家和净化专家 | 没有新版数据上的正式训练权重 | 在服务器生成离线数据后训练 |
