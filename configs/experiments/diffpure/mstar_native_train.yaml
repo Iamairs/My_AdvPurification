@@ -1,0 +1,64 @@
+extends:
+- configs/methods/diffpure/base.yaml
+profile: benchmark
+device: cuda:0
+seed: 20261114
+experiment_mode: native_mstar_training
+diffusion:
+  checkpoint: null
+  use_ema: true
+  model:
+    image_size: 128
+    in_channels: 1
+    model_channels: 64
+    num_res_blocks: 2
+    channel_mult: [1, 1, 2, 3, 4]
+    attention_resolutions: [16, 8]
+    num_heads: 1
+    num_head_channels: -1
+    dropout: 0.0
+    learn_sigma: true
+    diffusion_steps: 1000
+    noise_schedule: linear
+    rescale_timesteps: false
+    rescale_learned_sigmas: false
+    use_scale_shift_norm: true
+    resblock_updown: false
+    use_new_attention_order: false
+purification:
+  sampler: ddpm
+  noise_steps: 80
+  sampling_steps: 80
+  rounds: 1
+  gradient_checkpointing: true
+  gray_output: first
+  resize_to_model: false
+training:
+  max_steps: 200000
+  batch_size: 2
+  lr: 0.0001
+  weight_decay: 0.0
+  ema_decay: 0.9999
+  grad_clip: 1.0
+  amp: false
+  save_every: 1000
+  log_every: 10
+  resume: null
+evaluation:
+  split: test
+  batch_size: 2
+  prediction_repeats: 1
+  save_samples: 0
+  save_adversarial_tensors: false
+attacks: []
+reproduction:
+  status: mstar_target_domain_training
+  variant: diffpure_native_mstar_128_gray_ddpm_prior
+  prior_training_domain: MSTAR
+  target_domain: MSTAR
+  domain_adaptation: train_from_scratch
+  mstar_diffusion_training: true
+  notes:
+  - Train only on the MSTAR v3 train split and select checkpoints using the val split.
+  - Test data is reserved for a later independent DiffPure evaluation.
+  - This is a target-domain DiffPure variant, distinct from the official ImageNet prior transfer baseline.

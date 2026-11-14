@@ -58,8 +58,14 @@ attacks:
 reproduction:
   status: mstar_transfer_baseline_with_explicit_sar_adaptation
   variant: diffpure_guided_vpsde_mstar_same_attacks_as_rrpd
+  prior_training_domain: ImageNet
+  target_domain: MSTAR
+  domain_adaptation: none
+  validity: cross_domain_transfer_baseline_only
+  mstar_diffusion_training: false
   notes:
   - Official OpenAI unconditional 256x256 guided-diffusion prior with original VP-SDE wrapper.
+  - The prior was trained on natural-image ImageNet data; it was not trained or fine-tuned on MSTAR.
   - Full MSTAR v3 test set; repeat grayscale to RGB, resize to 256, then restore first channel to 128.
   - noise_steps=150 follows the upstream ImageNet guided-SDE setting; it is not MSTAR-tuned.
   - Reuse the exact audited RRPD full-test base-classifier CE/margin PGD tensors for paired method comparison.
