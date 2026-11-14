@@ -1,0 +1,101 @@
+extends:
+- configs/paths.example.yaml
+- configs/datasets/mstar_v3.yaml
+method: sgcif_vae
+profile: benchmark
+seed: 666
+device: auto
+cpu_threads: 4
+workers: 0
+allow_untrained: false
+limits:
+  train: null
+  val: null
+  test: null
+experiment_mode: full_system
+classifier:
+  name: sgcif_vae_resnet18_at
+  architecture: sgcif_vae_joint_resnet18
+  checkpoint: null
+  in_channels: 1
+  image_size: 128
+sgcif_vae:
+  checkpoint: null
+  checkpoint_format: native
+  sha256: null
+  model:
+    d: 128
+    z: 2048
+  objective_settings:
+    variant: at
+    objective: released
+    alpha: 0.1
+    beta: 1.0
+    lam: 0.1
+sgcif_training:
+  epochs: 100
+  batch_size: 64
+  lr: 0.0005
+  betas: [0.5, 0.9]
+  lr_step: 50
+  lr_gamma: 0.1
+  resume: null
+  validation_batch_size: 64
+  attack:
+    epsilon: 0.06274509803921569
+    steps: 10
+  validation_attack:
+    epsilon: 0.03137254901960784
+    steps: 10
+evaluation:
+  split: test
+  batch_size: 64
+  prediction_repeats: 1
+  save_samples: 4
+  save_adversarial_tensors: true
+  resume_from: null
+visualization:
+  source_run: null
+reproduction:
+  variant: sgcif_vae_released_at_train16_eval8_batch64
+  status: implementation_alignment_on_local_mstar_v3
+  checkpoint_selection: validation_pgd8
+  inference: original_bn_eval_mu_no_clamp
+attacks:
+- name: pgd_ce_joint8
+  algorithm: pgd
+  target: defence
+  gradient: exact
+  batch_semantics: joint_batch
+  norm: linf
+  epsilon: 0.03137254901960784
+  step_size: 0.00784313725490196
+  steps: 100
+  eot: 1
+  restarts: 2
+  random_start: true
+  loss: ce
+- name: pgd_margin_joint8
+  algorithm: pgd
+  target: defence
+  gradient: exact
+  batch_semantics: joint_batch
+  norm: linf
+  epsilon: 0.03137254901960784
+  step_size: 0.00784313725490196
+  steps: 100
+  eot: 1
+  restarts: 2
+  random_start: true
+  loss: margin
+- name: aa_rand_fixed_cohort8
+  algorithm: autoattack
+  target: defence
+  gradient: exact
+  batch_semantics: individual_fixed_clean_companions
+  norm: linf
+  epsilon: 0.03137254901960784
+  version: rand
+  iterations: 100
+  eot: 20
+  restarts: 1

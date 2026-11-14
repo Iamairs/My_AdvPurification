@@ -99,7 +99,43 @@ def validate_config(config: dict) -> None:
         raise ValueError('Classifier and dataset channels differ')
     if classifier.get('image_size') and int(classifier['image_size']) != int(dataset['image_size']) and not classifier.get('resize_input', False):
         raise ValueError('Classifier/dataset sizes differ; explicitly configure classifier.resize_input')
-    if config['method'] != 'shared':
+    if config['method'] == 'sgcif_vae':
+        if channels != 1 or int(dataset['image_size']) != 128 or dataset.get('type', 'mstar') != 'mstar':
+            raise ValueError('SGCIF-VAE first stage requires MSTAR grayscale 128x128')
+        if config.get('experiment_mode', 'full_system') != 'full_system':
+            raise ValueError('SGCIF-VAE requires its original jointly trained full system')
+        cfg = config['sgcif_vae']
+        if cfg.get('checkpoint_format', 'native') not in {'native', 'official'}:
+            raise ValueError('SGCIF-VAE checkpoint_format must be native or official')
+        if cfg.get('checkpoint_format') == 'official' and config.get('reproduction', {}).get('status') != 'author_checkpoint_alignment_local_data':
+            raise ValueError('Author checkpoint evaluation must explicitly be labelled author_checkpoint_alignment_local_data')
+        objective = cfg['objective_settings']
+        if objective['variant'] not in {'at', 'tr'} or objective['objective'] not in {'released', 'paper_objective'}:
+            raise ValueError('SGCIF-VAE requires at/tr and released/paper_objective')
+        shape = cfg['model']
+        if int(shape['d']) < 8 or int(shape['d']) % 8 or int(shape['z']) < 2:
+            raise ValueError('SGCIF-VAE requires d divisible by 8 and z>=2')
+        if config['profile'] != 'smoke' and shape != {'d': 128, 'z': 2048}:
+            raise ValueError('Reduced SGCIF-VAE architecture is smoke only')
+        training = config['sgcif_training']
+        if min(int(training['batch_size']), int(training['validation_batch_size'])) < 2:
+            raise ValueError('SGCIF-VAE training/HSIC requires batches >=2; evaluation batch1 is supported')
+        if int(training['epochs']) < 1 or int(training['attack']['steps']) < 1 or int(training['validation_attack']['steps']) < 1:
+            raise ValueError('SGCIF-VAE epochs/attack steps must be positive')
+        if config['profile'] != 'smoke' and (int(training['batch_size']) != 64 or int(training['epochs']) != 100):
+            raise ValueError('Current formal SGCIF-VAE alignment uses 100 epochs and training batch64')
+        if int(config['evaluation']['batch_size']) < 1:
+            raise ValueError('Evaluation batch must be positive')
+        for case in config.get('attacks', []):
+            if case.get('gradient', 'exact') != 'exact' or case.get('target', 'defence') != 'defence':
+                raise ValueError('SGCIF-VAE baseline evaluation requires full-chain branchwise autograd')
+            algorithm = case.get('algorithm', 'pgd')
+            expected = 'individual_fixed_clean_companions' if algorithm == 'autoattack' else 'joint_batch'
+            if algorithm not in {'pgd', 'autoattack', 'sgcif_released_pgd'} or case.get('batch_semantics') != expected:
+                raise ValueError('SGCIF-VAE attack must explicitly declare batch_semantics=' + expected)
+            if algorithm == 'sgcif_released_pgd' and (case.get('norm') != 'linf' or int(case['steps']) < 1):
+                raise ValueError('Released SGCIF-VAE PGD alignment requires Linf and positive steps')
+    if config['method'] not in {'shared', 'sgcif_vae'}:
         shape = config.get('diffusion', {}).get('model', {})
         score_config = None
         if config.get('diffusion', {}).get('backend') == 'score_sde':
@@ -150,7 +186,7 @@ def load_config(path: str | Path, overrides: list[str] | None = None, overlays: 
     config = _interpolate(config)
     config["config_source"] = str(source)
     config['config_overlays'] = [str(resolve_path(p)) for p in overlays or []]
-    if config.get("method") not in {"shared", "diffpure", "rrpd", "sar_adp"}:
+    if config.get("method") not in {"shared", "diffpure", "rrpd", "sar_adp", "sgcif_vae"}:
         raise ValueError("Unknown method")
     if config.get("profile") not in {"smoke", "benchmark", "paper"}:
         raise ValueError("profile must be smoke, benchmark or paper")

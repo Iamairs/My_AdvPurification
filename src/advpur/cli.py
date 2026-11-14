@@ -7,7 +7,7 @@ import sys
 
 
 TASKS = ["verify_resources", "train_classifier", "train_diffusion", "train_expert", "finetune_dpm", "train_joint", "build_expert_data",
-         "build_references", "train_despeckler", "train_augmented_classifier", "evaluate", "visualize", "compare", "index", "doctor"]
+         "build_references", "train_despeckler", "train_augmented_classifier", "train_sgcif", "evaluate", "visualize", "compare", "index", "doctor"]
 
 
 def main(default_task=None, expected_method=None):
@@ -59,6 +59,7 @@ def main(default_task=None, expected_method=None):
         "diffpure": {"train_diffusion", "evaluate", "visualize"},
         "rrpd": {"train_diffusion", "train_expert", "finetune_dpm", "train_joint", "build_expert_data", "evaluate", "visualize"},
         "sar_adp": {"train_diffusion", "build_references", "train_despeckler", "train_augmented_classifier", "evaluate", "visualize"},
+        "sgcif_vae": {"train_sgcif", "evaluate", "visualize"},
     }
     if args.task not in allowed[config["method"]]:
         parser.error(f"Task {args.task} is not defined for {config['method']}")
@@ -105,6 +106,9 @@ def main(default_task=None, expected_method=None):
             elif args.task == "train_despeckler":
                 from .methods.sar_adp.teacher_training import train_teacher
                 train_teacher(config, run, device)
+            elif args.task == 'train_sgcif':
+                from .methods.sgcif_vae.train import train
+                train(config, run, device)
     finally:
         rebuild_indexes(resolve_path(config["paths"]["outputs"]))
 

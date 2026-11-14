@@ -78,6 +78,9 @@ def evaluate(config, run, device):
         metadata = json.loads((previous / "metadata.json").read_text(encoding="utf-8"))
         if metadata["artifacts"].get("evaluation_signature") != signature:
             raise ValueError("Evaluation resume requires identical data, weights, code and protocol")
+        for key, value in metadata['artifacts'].items():
+            if key.startswith('attack_implementation_'):
+                run.record(key, value)
         if info.get("diffusion", {}).get("untrained"):
             raise ValueError("Cannot resume evaluation with an untrained random model")
         for path in sorted((previous / "metrics/batches").glob("*.pt")):
@@ -115,12 +118,17 @@ def evaluate(config, run, device):
         clean_predictions = clean_logits.argmax(1)
         rows = [{"sample_id": sid, "label": int(y), "clean_prediction": int(p), "clean_correct": int(p == y), "all_attacks_correct": int(p == y)}
                 for sid, y, p in zip(ids, labels.cpu(), clean_predictions.cpu())]
+        if getattr(system, 'batch_coupled', False):
+            for i, row in enumerate(rows):
+                row.update(cohort_batch=batch_index, cohort_index=i, cohort_size=len(images))
         batch_attack_seconds = {}
         for case in cases:
             target = case.get("target", "defence")
             if target not in {"defence", "classifier"}:
                 raise ValueError("attack target must be defence or classifier")
             attack_model = None if saved_inputs else blind if target == "classifier" else system.attack_view(case.get("gradient", "exact"))
+            coupled = getattr(system, 'batch_coupled', False)
+            fixed_companions = coupled and case.get('algorithm', 'pgd') == 'autoattack'
             synchronize(device)
             started = time.perf_counter()
             if saved_inputs is not None:
@@ -129,24 +137,51 @@ def evaluate(config, run, device):
                 if config["method"] != "shared" and case.get("version", "rand") != "rand":
                     raise ValueError("Randomized purification requires the randomized AA preset")
                 from ..attacks.autoattack import autoattack
-                adversarial, description = autoattack(attack_model, images, labels, case, profile=config["profile"],
+                if fixed_companions:
+                    from ...methods.sgcif_vae.attacks import fixed_cohort_autoattack
+                    attack_fn = fixed_cohort_autoattack
+                else:
+                    attack_fn = autoattack
+                adversarial, description = attack_fn(attack_model, images, labels, case, profile=config["profile"],
                     seed=int(config["seed"]) + batch_index*1009, log_path=run.path / "logs" / (case["name"]+".log"))
                 run.record("attack_implementation_"+case["name"], description)
+            elif case.get('algorithm') == 'sgcif_released_pgd':
+                if config['method'] != 'sgcif_vae':
+                    raise ValueError('Released SGCIF PGD is a method-specific source alignment protocol')
+                from ...methods.sgcif_vae.source import modules
+                adversarial = modules().pgd.pgd(images, labels, attack_model, eps=float(case['epsilon']),
+                                                epochs=int(case['steps']), device=device).detach()
+                run.record('attack_implementation_'+case['name'], {
+                    'algorithm': 'original_sgcif_vae_pgd', 'batch_semantics': 'joint_batch',
+                    'selection': 'original final iterate; random start; CE; step=epsilon/steps'})
             elif case.get("algorithm", "pgd") == "pgd":
-                adversarial = pgd_eot(attack_model, images, labels, case)
+                if coupled:
+                    from ...methods.sgcif_vae.attacks import joint_pgd
+                    adversarial = joint_pgd(attack_model, images, labels, case)
+                    run.record('attack_implementation_'+case['name'], {
+                        'algorithm': 'joint_batch_pgd', 'batch_semantics': 'joint_batch',
+                        'selection': 'coherent full batch; prioritize total errors, then mean loss'})
+                else:
+                    adversarial = pgd_eot(attack_model, images, labels, case)
             else:
                 raise ValueError(f"Unknown attack algorithm {case.get('algorithm')}")
             synchronize(device)
             duration = 0.0 if saved_inputs is not None else time.perf_counter() - started
             batch_attack_seconds[case["name"]] = duration
             attack_seconds[case["name"]] += duration
-            predictions = mean_logits(system, adversarial, repeats).argmax(1)
+            if fixed_companions:
+                from ...methods.sgcif_vae.attacks import fixed_cohort_logits
+                predictions = fixed_cohort_logits(system, images, adversarial, repeats).argmax(1)
+            else:
+                predictions = mean_logits(system, adversarial, repeats).argmax(1)
             delta = adversarial - images
             if settings.get("save_adversarial_tensors", False):
                 destination = run.path / "adversarial" / case["name"]
                 destination.mkdir(parents=True, exist_ok=True)
                 torch.save({"sample_ids": list(ids), "images": adversarial.cpu(), "labels": labels.cpu(),
-                            "threat": case, "data_fingerprint": fingerprint}, destination / f"{batch_index:07d}.pt")
+                            "threat": case, "data_fingerprint": fingerprint,
+                            "clean_cohort": images.cpu() if coupled else None,
+                            "batch_semantics": case.get('batch_semantics', 'independent_examples')}, destination / f"{batch_index:07d}.pt")
             linf = delta.flatten(1).abs().amax(1)
             l2 = delta.flatten(1).norm(dim=1)
             for i, row in enumerate(rows):
@@ -159,7 +194,17 @@ def evaluate(config, run, device):
             if remaining > 0:
                 count = min(len(images), remaining)
                 with torch.no_grad():
-                    purified = system.purify(adversarial[:count])
+                    if fixed_companions:
+                        from ...methods.sgcif_vae.attacks import fixed_cohort_purify
+                        purified = fixed_cohort_purify(system, images, adversarial, count)
+                    else:
+                        # Preserve original companions even when exporting fewer images.
+                        purified = system.purify(adversarial)[:count] if coupled else system.purify(adversarial[:count])
+                if coupled:
+                    raw_path = run.path/'samples'/case['name']/f'{batch_index:07d}__raw_xi.pt'
+                    raw_path.parent.mkdir(parents=True, exist_ok=True)
+                    torch.save({'sample_ids': list(ids[:count]), 'xi': purified.cpu(),
+                                'note': 'Raw original xi. PNG is display-clipped only; logits use raw xi.'}, raw_path)
                 for i in range(count):
                     sid = ids[i].replace("/", "__").replace("\\", "__")
                     directory = run.path / "samples" / case["name"]
@@ -194,6 +239,11 @@ def evaluate(config, run, device):
                "peak_cuda_memory_bytes": torch.cuda.max_memory_allocated(device) if device.type == "cuda" else None,
                "profile": config["profile"], "metric_definition": "argmax of mean logits over fresh prediction_repeats; union includes clean and listed attacks",
                "classes": data.classes,
+               "batch_semantics": ({'clean': 'ordered manifest cohorts, no shuffle/padding/drop; final cohort may be smaller',
+                                    'nominal_batch_size': settings['batch_size'],
+                                    'attacks': {c['name']: c['batch_semantics'] for c in cases},
+                                    'union_note': 'Empirical union across recorded contexts: joint PGD cohorts and individual AA with fixed clean companions'}
+                                   if getattr(system, 'batch_coupled', False) else 'independent_examples'),
                "per_class": {c: {"count": sum(r["label"] == i for r in records),
                                    "clean_correct": sum(r["label"] == i and r["clean_correct"] for r in records)} for i, c in enumerate(data.classes)}}
     atomic_json(run.path / "metrics/summary.json", summary)

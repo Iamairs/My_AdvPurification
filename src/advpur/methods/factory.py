@@ -37,6 +37,9 @@ def make_purifier(config, device, trainable=False):
 def make_system(config, device, classes, dataset_info=None):
     dataset_info = dataset_info or {"manifest_sha256": config.get("resources", {}).get("manifest_sha256"),
                                    "dataset_version": config.get("dataset", {}).get("version")}
+    if config['method'] == 'sgcif_vae':
+        from .sgcif_vae.checkpoint import load_system
+        return load_system(config, device, classes, dataset_info)
     mode = config.get("experiment_mode", "full_system")
     if mode not in {"full_system", "purification_module"}:
         raise ValueError("experiment_mode must be full_system or purification_module")

@@ -1,0 +1,30 @@
+# Overlay for the PGD stage. Full default evaluation additionally includes AA.
+reproduction:
+  evaluation_condition: full_cohort_pgd8
+attacks:
+- name: pgd_ce_joint8
+  algorithm: pgd
+  target: defence
+  gradient: exact
+  batch_semantics: joint_batch
+  norm: linf
+  epsilon: 0.03137254901960784
+  step_size: 0.00784313725490196
+  steps: 100
+  eot: 1
+  restarts: 2
+  random_start: true
+  loss: ce
+- name: pgd_margin_joint8
+  algorithm: pgd
+  target: defence
+  gradient: exact
+  batch_semantics: joint_batch
+  norm: linf
+  epsilon: 0.03137254901960784
+  step_size: 0.00784313725490196
+  steps: 100
+  eot: 1
+  restarts: 2
+  random_start: true
+  loss: margin

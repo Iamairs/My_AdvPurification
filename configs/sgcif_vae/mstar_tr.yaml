@@ -1,0 +1,8 @@
+extends: configs/sgcif_vae/mstar_at.yaml
+classifier:
+  name: sgcif_vae_resnet18_tr
+sgcif_vae:
+  objective_settings:
+    variant: tr
+reproduction:
+  variant: sgcif_vae_released_tr_train16_eval8_batch64

@@ -46,5 +46,13 @@
     "path": "third_party/shared/autoattack",
     "license_file": "third_party/shared/autoattack/LICENSE",
     "modified": false
+  },
+  {
+    "name": "sgcif_vae",
+    "url": "https://github.com/jialinlvcn/SGCIF-VAE.git",
+    "commit": "11125c64f9183fceac7ed51ecb577d4896cd53b1",
+    "path": "third_party/sgcif_vae",
+    "license_file": "third_party/sgcif_vae/LICENSE",
+    "modified": false
   }
 ]

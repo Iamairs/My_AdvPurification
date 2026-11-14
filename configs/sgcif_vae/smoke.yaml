@@ -1,0 +1,40 @@
+extends: configs/sgcif_vae/mstar_at.yaml
+profile: smoke
+device: cpu
+cpu_threads: 2
+limits:
+  train: 4
+  val: 2
+  test: 2
+sgcif_vae:
+  model:
+    d: 8
+    z: 16
+sgcif_training:
+  epochs: 2
+  batch_size: 2
+  validation_batch_size: 2
+  attack:
+    steps: 1
+  validation_attack:
+    steps: 1
+evaluation:
+  batch_size: 2
+  save_samples: 1
+attacks:
+- name: pgd_ce_joint8_smoke
+  algorithm: pgd
+  target: defence
+  gradient: exact
+  batch_semantics: joint_batch
+  norm: linf
+  epsilon: 0.03137254901960784
+  step_size: 0.00784313725490196
+  steps: 1
+  eot: 1
+  restarts: 1
+  random_start: true
+  loss: ce
+reproduction:
+  variant: sgcif_vae_smoke_reduced_d8_z16
+  status: workflow_only_not_thesis_evidence
