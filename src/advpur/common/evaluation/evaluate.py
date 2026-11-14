@@ -56,10 +56,17 @@ def evaluate(config, run, device):
         blind, blind_info = load_classifier(base_classifier_path(config), device, data.classes, expected_data=fingerprint,
                                            settings=config.get('base_classifier', config['classifier']))
         run.record("blind_attack_classifier", blind_info)
+    saved_inputs = None
+    if settings.get('attack_source_run'):
+        from .saved_transfer import SavedTransferInputs
+        saved_inputs = SavedTransferInputs(settings['attack_source_run'], data, fingerprint, cases,
+                                          blind_info if blind is not None else {})
+        run.record('saved_transfer_source', saved_inputs.provenance)
     signature_config = copy.deepcopy(config)
     signature_config["evaluation"].pop("resume_from", None)
     signature_config.pop("config_source", None)
-    signature = json_hash({"config": signature_config, "data": fingerprint, "models": info, "code": run.meta["source_sha256"]})
+    signature = json_hash({"config": signature_config, "data": fingerprint, "models": info, "code": run.meta["source_sha256"],
+                           "saved_transfer": saved_inputs.provenance if saved_inputs else None})
     run.record("evaluation_signature", signature)
     records: list[dict] = []
     completed_batches = 0
@@ -113,10 +120,12 @@ def evaluate(config, run, device):
             target = case.get("target", "defence")
             if target not in {"defence", "classifier"}:
                 raise ValueError("attack target must be defence or classifier")
-            attack_model = blind if target == "classifier" else system.attack_view(case.get("gradient", "exact"))
+            attack_model = None if saved_inputs else blind if target == "classifier" else system.attack_view(case.get("gradient", "exact"))
             synchronize(device)
             started = time.perf_counter()
-            if case.get("algorithm", "pgd") == "autoattack":
+            if saved_inputs is not None:
+                adversarial = saved_inputs.batch(case['name'], images, labels, ids)
+            elif case.get("algorithm", "pgd") == "autoattack":
                 if config["method"] != "shared" and case.get("version", "rand") != "rand":
                     raise ValueError("Randomized purification requires the randomized AA preset")
                 from ..attacks.autoattack import autoattack
@@ -128,7 +137,7 @@ def evaluate(config, run, device):
             else:
                 raise ValueError(f"Unknown attack algorithm {case.get('algorithm')}")
             synchronize(device)
-            duration = time.perf_counter() - started
+            duration = 0.0 if saved_inputs is not None else time.perf_counter() - started
             batch_attack_seconds[case["name"]] = duration
             attack_seconds[case["name"]] += duration
             predictions = mean_logits(system, adversarial, repeats).argmax(1)
