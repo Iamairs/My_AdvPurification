@@ -105,6 +105,9 @@ def validate_config(config: dict) -> None:
         if config.get('experiment_mode', 'full_system') != 'full_system':
             raise ValueError('SGCIF-VAE requires its original jointly trained full system')
         cfg = config['sgcif_vae']
+        optimization=cfg.get('attack_optimization',{})
+        if config['profile']!='smoke' and any(optimization.get(k,False) for k in ('encoded_companions','deterministic_vjp')) and not optimization.get('validation_report'):
+            raise ValueError('Formal AA cache requires a numerical validation report for this checkpoint/device')
         if cfg.get('checkpoint_format', 'native') not in {'native', 'official'}:
             raise ValueError('SGCIF-VAE checkpoint_format must be native or official')
         if cfg.get('checkpoint_format') == 'official' and config.get('reproduction', {}).get('status') != 'author_checkpoint_alignment_local_data':

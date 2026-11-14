@@ -1,0 +1,20 @@
+# Overlay. Supply a checkpoint/device validation report before formal use.
+sgcif_vae:
+  attack_optimization:
+    encoded_companions: true
+    deterministic_vjp: true
+    validation_report: null
+reproduction:
+  attack_execution: numerically_validated_frozen_eval_cache
+attacks:
+- name: aa_rand_fixed_cohort8
+  algorithm: autoattack
+  target: defence
+  gradient: exact
+  batch_semantics: individual_fixed_clean_companions
+  norm: linf
+  epsilon: 0.03137254901960784
+  version: rand
+  iterations: 100
+  eot: 20
+  restarts: 1

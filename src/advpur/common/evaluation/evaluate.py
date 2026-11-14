@@ -6,6 +6,7 @@ import json
 import math
 from pathlib import Path
 import time
+import shutil
 
 import numpy as np
 from PIL import Image
@@ -65,8 +66,15 @@ def evaluate(config, run, device):
     signature_config = copy.deepcopy(config)
     signature_config["evaluation"].pop("resume_from", None)
     signature_config.pop("config_source", None)
+    optimization=config.get('sgcif_vae',{}).get('attack_optimization',{})
+    cache_validation=None
+    if any(optimization.get(k,False) for k in ('encoded_companions','deterministic_vjp')) and optimization.get('validation_report'):
+        report_path=resolve_path(optimization['validation_report'])
+        cache_validation={'path':str(report_path),'sha256':file_hash(report_path)}
+        run.record('attack_cache_validation',cache_validation)
     signature = json_hash({"config": signature_config, "data": fingerprint, "models": info, "code": run.meta["source_sha256"],
-                           "saved_transfer": saved_inputs.provenance if saved_inputs else None})
+                           "saved_transfer": saved_inputs.provenance if saved_inputs else None,
+                           'attack_cache_validation':cache_validation})
     run.record("evaluation_signature", signature)
     records: list[dict] = []
     completed_batches = 0
@@ -81,6 +89,8 @@ def evaluate(config, run, device):
         for key, value in metadata['artifacts'].items():
             if key.startswith('attack_implementation_'):
                 run.record(key, value)
+        if getattr(system, 'batch_coupled', False) and (previous/'metrics/aa_rows').is_dir():
+            shutil.copytree(previous/'metrics/aa_rows', run.path/'metrics/aa_rows', dirs_exist_ok=True)
         if info.get("diffusion", {}).get("untrained"):
             raise ValueError("Cannot resume evaluation with an untrained random model")
         for path in sorted((previous / "metrics/batches").glob("*.pt")):
@@ -129,12 +139,13 @@ def evaluate(config, run, device):
             attack_model = None if saved_inputs else blind if target == "classifier" else system.attack_view(case.get("gradient", "exact"))
             coupled = getattr(system, 'batch_coupled', False)
             fixed_companions = coupled and case.get('algorithm', 'pgd') == 'autoattack'
+            resumed_attack_seconds = 0.
             synchronize(device)
             started = time.perf_counter()
             if saved_inputs is not None:
                 adversarial = saved_inputs.batch(case['name'], images, labels, ids)
             elif case.get("algorithm", "pgd") == "autoattack":
-                if config["method"] != "shared" and case.get("version", "rand") != "rand":
+                if config["method"] not in {'shared','sgcif_vae'} and case.get("version", "rand") != "rand":
                     raise ValueError("Randomized purification requires the randomized AA preset")
                 from ..attacks.autoattack import autoattack
                 if fixed_companions:
@@ -142,8 +153,18 @@ def evaluate(config, run, device):
                     attack_fn = fixed_cohort_autoattack
                 else:
                     attack_fn = autoattack
+                extra = {}
+                if fixed_companions:
+                    extra = {'optimization': config.get('sgcif_vae', {}).get('attack_optimization', {}),
+                             'checkpoint_sha256': info['classifier']['sha256'],
+                             'manifest_sha256': fingerprint['manifest_sha256'],
+                             'journal_dir': run.path/'metrics/aa_rows'/case['name']/f'{batch_index:07d}',
+                             'journal_signature': json_hash({'evaluation': signature, 'batch': batch_index, 'sample_ids': list(ids)}),
+                             'progress': lambda done, total, reused: run.log(attack=case['name'], batch=batch_index,
+                                                                            completed_targets=done, cohort_size=total, reused_row=reused)}
                 adversarial, description = attack_fn(attack_model, images, labels, case, profile=config["profile"],
-                    seed=int(config["seed"]) + batch_index*1009, log_path=run.path / "logs" / (case["name"]+".log"))
+                    seed=int(config["seed"]) + batch_index*1009, log_path=run.path / "logs" / (case["name"]+".log"), **extra)
+                resumed_attack_seconds = float(description.get('resumed_attack_seconds', 0.))
                 run.record("attack_implementation_"+case["name"], description)
             elif case.get('algorithm') == 'sgcif_released_pgd':
                 if config['method'] != 'sgcif_vae':
@@ -166,7 +187,7 @@ def evaluate(config, run, device):
             else:
                 raise ValueError(f"Unknown attack algorithm {case.get('algorithm')}")
             synchronize(device)
-            duration = 0.0 if saved_inputs is not None else time.perf_counter() - started
+            duration = 0.0 if saved_inputs is not None else time.perf_counter() - started + resumed_attack_seconds
             batch_attack_seconds[case["name"]] = duration
             attack_seconds[case["name"]] += duration
             if fixed_companions:

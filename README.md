@@ -2,7 +2,7 @@
 
 实现 `diffpure`、`rrpd`、`sar_adp`、`sgcif_vae` 的训练、净化、完整链攻击、结果记录与比较。公共实现与各方法的源码、配置、脚本、测试及产物分别组织。复用 My_AdvDetect 的 MSTAR 与基础分类器，原项目只读。SGCIF-VAE完整系统保留原配套分类器从头联合训练。
 
-**2026-11-14：新增[SGCIF-VAE复现与服务器指南](docs/methods/sgcif_vae/README.md)。** 按用户确认，优先batch64发布实现对齐，保留原BN；batch1单列补充。AT/TR、train16/train8、发布损失/论文目标分别命名；已取得并核验作者AT/TR权重。尚未完成当前v3数据上的100轮正式训练或论文数值复现。
+**2026-11-14：新增[SGCIF-VAE复现与服务器指南](docs/methods/sgcif_vae/README.md)。** 按用户确认，优先batch64发布实现对齐，保留原BN；batch1单列补充。AT/TR、train16/train8、发布损失/论文目标分别命名；已取得并核验作者AT/TR权重。本机RTX3050 Laptop 4GB已完成当前v3数据上的AT原尺寸100轮训练，完整测试集干净准确率batch64=98.14%、batch1=97.40%；详见[本机训练记录](docs/methods/sgcif_vae/本机训练记录_2026-11-14.md)。TR完整训练及测试集强攻击尚未完成，不能称已完成论文数值复现。
 
 **2026-11-09 已迁移至修正解码后的 MSTAR v3 sqrt 显示数据和新版 ResNet-18。** 当前完整测试集复核为 **2152/2425 = 88.7423%**。旧 v1 数据的 91.8351% 已撤回，旧缓存、参考图和训练权重不得混用。详见[资源更新与清理记录](docs/common/资源迁移与清理_2026-11-09.md)。
 

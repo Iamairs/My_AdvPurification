@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import torch
 from torch import nn
+import time
 
 from ...common.attacks.pgd import loss_vector, mean_logits, project
 
@@ -30,6 +31,8 @@ def joint_pgd(model, x, labels, cfg):
             for _ in range(eot):
                 with torch.set_grad_enabled(iteration < steps):
                     logits = model(leaf)
+                    if not torch.isfinite(logits).all():
+                        raise FloatingPointError('Non-finite joint-batch prediction logits')
                     loss = loss_vector(logits, labels, cfg.get('loss', 'ce'))
                     if iteration < steps:
                         gradient += torch.autograd.grad(loss.sum(), leaf)[0].detach()/eot
@@ -47,6 +50,9 @@ def joint_pgd(model, x, labels, cfg):
         clean_score = (int(clean_logits.argmax(1).ne(labels).sum()), float(loss_vector(clean_logits, labels, cfg.get('loss', 'ce')).mean()))
         if clean_score > best_score:
             best = candidates[0].clone()
+    if (not torch.isfinite(best).all() or best.min() < 0 or best.max() > 1 or
+            (best-x).abs().max() > epsilon+2e-6):
+        raise AssertionError('Joint-batch PGD violated input range or threat budget')
     return best.detach()
 
 
@@ -63,7 +69,10 @@ class FixedCompanions(nn.Module):
         i = self.index
         for candidate in candidates:
             full = torch.cat((self.cohort[:i], candidate[None], self.cohort[i+1:]))
-            outputs.append(self.model(full)[i:i+1])
+            logits = self.model(full)
+            if not torch.isfinite(logits).all():
+                raise FloatingPointError('Non-finite full-cohort source logits')
+            outputs.append(logits[i:i+1])
         return torch.cat(outputs)
 
 
@@ -81,16 +90,70 @@ def fixed_cohort_purify(system, clean, candidates, count):
         return torch.cat(values)
 
 
-def fixed_cohort_autoattack(model, x, labels, cfg, *, profile, seed, log_path):
+def fixed_cohort_autoattack(model, x, labels, cfg, *, profile, seed, log_path,
+                            optimization=None, journal_dir=None, journal_signature=None, progress=None,
+                            checkpoint_sha256=None, manifest_sha256=None):
     from ...common.attacks.autoattack import autoattack
-    values = []
+    from .aa_journal import AAJournal
+    from .attack_cache import EncodedCohort, DeterministicVJPCache, _frozen_eval, _versions, verify_optimization
+    optimization = optimization or {}
+    system = getattr(model, 'system', model)
+    verify_optimization(optimization,system,x,profile,checkpoint_sha256,manifest_sha256)
+    journal = AAJournal(journal_dir, journal_signature, len(x)) if journal_dir is not None else None
+    values, prepared, resumed_seconds, resumed_rows, statistics = [], None, 0., 0, {}
     for i in range(len(x)):
-        view = FixedCompanions(model, x, i)
+        saved = journal.load(i, x[i:i+1], labels[i], cfg['epsilon']) if journal else None
+        if saved:
+            values.append(saved['adversarial'])
+            resumed_seconds += saved['seconds']
+            resumed_rows += 1
+            description = saved['description']
+            for key, number in description.get('cache_statistics', {}).items():
+                if isinstance(number, int):
+                    statistics[key] = statistics.get(key, 0)+number
+            if progress:
+                progress(i+1, len(x), True)
+            continue
+        started = time.perf_counter()
+        if optimization.get('encoded_companions', False) and len(x) > 1:
+            if prepared is None:
+                prepared = EncodedCohort(system, x)
+            view = prepared.target(i)
+        else:
+            view = FixedCompanions(model, x, i)
+        if optimization.get('deterministic_vjp', False):
+            from .model import SGCIFVAE
+            if not isinstance(system, SGCIFVAE):
+                raise TypeError('Deterministic EOT cache is validated only for the pinned frozen SGCIF-VAE eval graph')
+            _frozen_eval(system)
+            version = _versions(system)
+            def guard():
+                _frozen_eval(system)
+                if version != _versions(system):
+                    raise ValueError('Source model changed during deterministic attack')
+            view = DeterministicVJPCache(view, guard)
         path = log_path.with_name(log_path.stem+f'__row{i:03d}'+log_path.suffix)
         adv, description = autoattack(view, x[i:i+1], labels[i:i+1], cfg,
                                       profile=profile, seed=seed+i*100003, log_path=path)
+        description['evaluation_optimization'] = {
+            'encoded_companions': bool(prepared is not None),
+            'deterministic_vjp': bool(optimization.get('deterministic_vjp', False)),
+            'full_decoder_and_xi_bn_cohort_preserved': True,
+            'final_predictions': 're-evaluated by the unmodified source full cohort'}
+        if isinstance(view, DeterministicVJPCache):
+            description['cache_statistics'] = view.statistics()
+            for key, number in view.statistics().items():
+                if isinstance(number, int):
+                    statistics[key] = statistics.get(key, 0)+number
+        seconds = time.perf_counter()-started
+        if journal:
+            journal.save(i, adv, labels[i], seconds, description)
         values.append(adv)
+        if progress:
+            progress(i+1, len(x), False)
     description.update(batch_semantics='individual_fixed_clean_companions', cohort_size=len(x),
                        final_decision='Each row re-evaluated separately with its original clean companions; stacked candidates are not a joint adversarial batch',
-                       cost_note='One full cohort forward per target candidate; batch64 can be expensive')
+                       resumed_rows=resumed_rows, resumed_attack_seconds=resumed_seconds,
+                       cache_statistics=statistics,
+                       cost_note='Original complete-cohort final decisions; optional validated independent-branch/deterministic EOT caches only')
     return torch.cat(values), description

@@ -1,5 +1,6 @@
 from pathlib import Path
 import unittest
+import yaml
 
 import torch
 
@@ -41,7 +42,7 @@ class ModelTests(unittest.TestCase):
 
     def test_configs_and_batch1_overlay_preserve_training64(self):
         for file in (ROOT/'configs/sgcif_vae').glob('*.yaml'):
-            if file.stem not in {'eval_batch1', 'matrix_train', 'released_eval', 'eval_clean', 'eval_pgd8'}:
+            if 'extends' in yaml.safe_load(file.read_text(encoding='utf-8')):
                 cfg = load_config(file)
                 self.assertEqual(cfg['method'], 'sgcif_vae')
         cfg = load_config('configs/sgcif_vae/mstar_tr.yaml', overlays=['configs/sgcif_vae/eval_batch1.yaml'])
