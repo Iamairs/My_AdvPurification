@@ -8,7 +8,7 @@ import numpy as np
 from PIL import Image
 import torch
 
-from advpur.common.artifacts import seed_everything
+from advpur.common.artifacts import seed_everything, file_hash
 from advpur.common.config import load_config
 from advpur.common.data import make_dataset, dataset_fingerprint
 from advpur.common.evaluation.evaluate import evaluate
@@ -113,3 +113,9 @@ class TrainingTests(unittest.TestCase):
             self.assertEqual(result['empirical_union_accuracy'], second['empirical_union_accuracy'])
             self.assertEqual(result['attacks'], second['attacks'])
             self.assertIn('attack_implementation_aa_fixed_smoke', resumed_eval.meta['artifacts'])
+            for folder in ('adversarial', 'samples'):
+                artifacts = [p for p in (evaluation_run.path/folder).rglob('*') if p.is_file()]
+                self.assertTrue(artifacts)
+                for original in artifacts:
+                    restored = resumed_eval.path/original.relative_to(evaluation_run.path)
+                    self.assertEqual(file_hash(original), file_hash(restored))
