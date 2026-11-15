@@ -1,4 +1,4 @@
-"""Audit a completed DiffPure run that consumed saved classifier-transfer attacks."""
+"""Audit a completed DiffPure run or its shared classifier control on saved attacks."""
 import argparse
 import csv
 import json
@@ -23,7 +23,7 @@ def main():
     run = resolve_path(args.run)
     meta = json.loads((run / 'metadata.json').read_text(encoding='utf-8-sig'))
     config = yaml.safe_load((run / 'config.resolved.yaml').read_text(encoding='utf-8-sig'))
-    assert meta['status'] == 'completed' and meta['method'] == 'diffpure'
+    assert meta['status'] == 'completed' and meta['method'] in {'diffpure', 'shared'}
     data = make_dataset(config, config['evaluation'].get('split', 'test'))
     fingerprint = dataset_fingerprint(data)
     assert fingerprint == meta['artifacts']['data']
