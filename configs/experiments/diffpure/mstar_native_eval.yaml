@@ -8,8 +8,8 @@ diffusion:
   use_ema: true
 purification:
   sampler: ddpm
-  noise_steps: 80
-  sampling_steps: 80
+  noise_steps: 120
+  sampling_steps: 120
   rounds: 1
   gradient_checkpointing: false
   gray_output: first
@@ -31,5 +31,7 @@ reproduction:
   mstar_diffusion_training: true
   notes:
   - The checkpoint is selected by validation DSM loss from MSTAR train/val only.
+  - noise_steps=120 was selected on all 413 validation samples from candidates 20/40/80/120 before test evaluation.
+  - Selection maximizes the intersection accuracy of clean and the two classifier-transfer attacks, then clean accuracy, then smaller noise_steps.
   - The MSTAR test split is used once for this independent clean evaluation.
   - This is a target-domain engineering variant, not a claim of exact NVlabs paper reproduction.
