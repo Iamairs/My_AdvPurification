@@ -30,6 +30,11 @@ def write_report(state,plan,directory,*,require_complete=True):
     if require_complete and missing:
         raise ValueError('Full experiment report still lacks: '+', '.join(missing))
     rows=[];per_class=[]
+    attack_columns=[('pgd_ce','pgd8','pgd_ce_joint8_correct','PGD-CE'),
+                    ('pgd_margin','pgd8','pgd_margin_joint8_correct','PGD-margin'),
+                    ('aa_rand','aa_rand8','aa_rand_fixed_cohort8_correct','AA rand')]
+    if 'square8' in plan['evaluation_stages']:
+        attack_columns.append(('square','square8','square_fixed_cohort8_correct','Square'))
     for model in plan['models']:
         name=model['id']
         for batch in plan['evaluation_batches']:
@@ -40,9 +45,8 @@ def write_report(state,plan,directory,*,require_complete=True):
             for stage,samples in stages.items():
                 if [r['sample_id'] for r in samples]!=ids or [r['clean_prediction'] for r in samples]!=[r['clean_prediction'] for r in base]:
                     raise ValueError('Conditions differ across stages; cannot merge empirical unions')
-            columns={'pgd_ce':'pgd_ce_joint8_correct','pgd_margin':'pgd_margin_joint8_correct','aa_rand':'aa_rand_fixed_cohort8_correct','square':'square_fixed_cohort8_correct'}
-            correct={key:[int(r[column]) for r in stages['pgd8' if key.startswith('pgd') else 'square8' if key=='square' else 'aa_rand8']] for key,column in columns.items()}
-            union=[int(r['clean_correct']) & correct['pgd_ce'][i] & correct['pgd_margin'][i] & correct['aa_rand'][i] & correct['square'][i] for i,r in enumerate(base)]
+            correct={key:[int(r[column]) for r in stages[stage]] for key,stage,column,_ in attack_columns}
+            union=[int(r['clean_correct']) & int(all(values[i] for values in correct.values())) for i,r in enumerate(base)]
             clean=[int(r['clean_correct']) for r in base];clean_count=sum(clean)
             row={'model':name,'batch_size':batch,'count':len(base),
                  'clean_accuracy':clean_count/len(base),
@@ -73,15 +77,16 @@ def write_report(state,plan,directory,*,require_complete=True):
            '发布损失为主，train8单列；paper_objective是保留KL归约假设的论文目标解释版，不等于作者精确训练图。','',
            '本表统一采用严格FP32与确定性CUDA算子：禁用TF32，cuDNN deterministic，确定性算法和固定CUBLAS工作区；各运行记录实际数值设置。此前默认GPU数值设置的阶段结果单独保留，不混入本表。训练保持原发布配置。','',
            '统一攻击：L∞=8/255，PGD-CE/margin各100步、2次重启、步长2/255；eval取mu，PGD EOT=1。',
-           '官方AA rand为APGD-CE/DLR、100步、EOT20、1次重启；另外单列官方Square-only、5000查询的无梯度检查。等价缓存仅在当前权重/设备/代码数值核验通过后启用；不修改逻辑攻击预算。',
+           '官方AA rand为APGD-CE/DLR、100步、EOT20、1次重启。'+('另外单列官方Square-only、5000查询的无梯度检查。' if 'square8' in plan['evaluation_stages'] else '')+'等价缓存仅在当前权重/设备/代码数值核验通过后启用；不修改逻辑攻击预算。',
            'batch64 PGD保留完整批候选；AA逐图固定其余干净陪同样本，最终决策使用未经缓存改写的原完整模型。batch1单列补充。',
            '并集包含干净错误与各攻击结果，batch64并集跨上述已声明的攻击条件；它不是认证鲁棒率，也不能与不同条件的历史结果直接合表。','']
     lines+=['各攻击列均按“干净正确且攻击后正确”统计，避免把攻击恰好修正原误分类计成鲁棒性。原始攻击后准确率与仅在干净正确样本上计算的ASR另外保存在results.csv；ASR分母为零时记为空值。','']
     for batch in plan['evaluation_batches']:
-        lines += [f'## batch{batch}结果','', '| 模型 | 干净 | PGD-CE | PGD-margin | AA rand | Square | 经验并集 |', '|---|---:|---:|---:|---:|---:|---:|']
+        labels=['模型','干净',*[label for _,_,_,label in attack_columns],'经验并集']
+        lines += [f'## batch{batch}结果','', '| '+' | '.join(labels)+' |', '|---|'+'---:|'*(len(labels)-1)]
         for row in rows:
             if row['batch_size']==batch:
-                values=[row[k]*100 for k in ('clean_accuracy','pgd_ce_accuracy','pgd_margin_accuracy','aa_rand_accuracy','square_accuracy','empirical_union_accuracy')]
+                values=[row[k]*100 for k in ('clean_accuracy',*[key+'_accuracy' for key,_,_,_ in attack_columns],'empirical_union_accuracy')]
                 lines.append('| '+row['model']+' | '+' | '.join(f'{value:.4f}%' for value in values)+' |')
         lines.append('')
     lines+=['## 来源口径与无防御参考','']
@@ -132,11 +137,11 @@ def write_report(state,plan,directory,*,require_complete=True):
             lines+=['## 训练诊断图','','![训练曲线](training_curves.png)','']
         if rows:
             fig,axes=plt.subplots(2,1,figsize=(13,8),layout='constrained')
-            metrics=('clean_accuracy','pgd_ce_accuracy','pgd_margin_accuracy','aa_rand_accuracy','square_accuracy','empirical_union_accuracy')
+            metrics=('clean_accuracy',*[key+'_accuracy' for key,_,_,_ in attack_columns],'empirical_union_accuracy')
             for ax,batch in zip(axes,plan['evaluation_batches']):
                 selected=[r for r in rows if r['batch_size']==batch]
                 for j,key in enumerate(metrics):
-                    ax.bar([i+(j-2.5)*.13 for i in range(len(selected))],[r[key]*100 for r in selected],width=.12,label=key.removesuffix('_accuracy'))
+                    ax.bar([i+(j-(len(metrics)-1)/2)*.13 for i in range(len(selected))],[r[key]*100 for r in selected],width=.12,label=key.removesuffix('_accuracy'))
                 ax.set_xticks(range(len(selected)),[r['model'] for r in selected],rotation=10,fontsize=7)
                 ax.set_ylim(0,103);ax.set_ylabel('Accuracy (%)');ax.set_title(f'Batch {batch} / Linf 8/255');ax.grid(axis='y',alpha=.2)
             axes[0].legend(ncol=5,fontsize=8)

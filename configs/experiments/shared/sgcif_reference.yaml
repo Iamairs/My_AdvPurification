@@ -37,12 +37,3 @@ attacks:
   iterations: 100
   eot: 20
   restarts: 1
-- name: square_only8
-  algorithm: autoattack
-  target: defence
-  gradient: exact
-  norm: linf
-  epsilon: 0.03137254901960784
-  version: standard
-  attacks_to_run: [square]
-  queries: 5000
