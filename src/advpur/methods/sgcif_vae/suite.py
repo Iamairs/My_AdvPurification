@@ -27,8 +27,15 @@ def load_plan(path):
     models=plan['models']; ids=[m['id'] for m in models]
     if set(ids)!=REQUIRED_MODELS or len(ids)!=6 or any(not re.fullmatch(r'[\w.-]+',name) for name in ids):
         raise ValueError('Full suite must retain all six confirmed model variants')
-    if plan['evaluation_batches']!=[64,1] or plan['evaluation_stages']!=['clean','pgd8','aa_rand8','square8']:
+    expected_stages=['clean','pgd8','aa_rand8']
+    if plan['scope'].get('include_square',False):
+        expected_stages.append('square8')
+    if plan['evaluation_batches']!=[64,1] or plan['evaluation_stages']!=expected_stages:
         raise ValueError('Full suite requires clean/PGD/AA at batch64 and batch1')
+    reference=load_config(plan['reference_config'])
+    if not plan['scope'].get('include_square',False) and any(
+            case.get('attacks_to_run')==['square'] for case in reference['attacks']):
+        raise ValueError('Square is disabled in this suite, including its reference baseline')
     if plan['scope']['test_count']!=2425 or plan['scope']['training_epochs']!=100 or not plan['scope']['preserve_bn']:
         raise ValueError('Full suite cannot substitute a reduced/smoke experiment')
     if plan['scope'].get('evaluation_arithmetic')!='strict_fp32':
@@ -209,6 +216,8 @@ class Suite:
         return output,report
 
     def evaluation(self, model, stage, batch):
+        if stage=='square8' and not self.plan['scope'].get('include_square',False):
+            raise ValueError('Square is disabled by the experiment scope')
         name=model['id'];job_id=f'{name}__{stage}_b{batch}'
         job=self.state['jobs'].setdefault(job_id,{})
         checkpoint=self.state['models'][name]['training_audit']['checkpoint']

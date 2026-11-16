@@ -25,16 +25,23 @@ class SuiteTests(unittest.TestCase):
     def test_plan_covers_all_models_conditions_and_mandatory_attacks(self):
         plan=load_plan('configs/sgcif_vae/complete_suite.yaml')
         jobs=required_jobs(plan)
-        self.assertEqual(len(jobs),72)
+        self.assertEqual(len(jobs),60)
+        self.assertFalse(any('square' in job for job in jobs))
+        reference=load_config(plan['reference_config'])
+        self.assertFalse(any(case.get('attacks_to_run')==['square'] for case in reference['attacks']))
         for model in plan['models']:
             for batch in (64,1):
-                for stage in ('clean','pgd8','aa_rand8','square8'):
+                for stage in ('clean','pgd8','aa_rand8'):
                     self.assertIn(f'{model["id"]}__{stage}_b{batch}',jobs)
         with tempfile.TemporaryDirectory() as temp:
             p=Path(temp)/'plan.yaml'
             broken=dict(plan);broken['models']=plan['models'][:-1]
             p.write_text(yaml.safe_dump(broken),encoding='utf-8')
             with self.assertRaisesRegex(ValueError,'all six'):
+                load_plan(p)
+            broken=dict(plan);broken['evaluation_stages']=[*plan['evaluation_stages'],'square8']
+            p.write_text(yaml.safe_dump(broken),encoding='utf-8')
+            with self.assertRaisesRegex(ValueError,'clean/PGD/AA'):
                 load_plan(p)
             with self.assertRaisesRegex(ValueError,'still lacks'):
                 write_report({'jobs':{},'models':{}},plan,Path(temp)/'report')
@@ -62,7 +69,9 @@ class SuiteTests(unittest.TestCase):
                 'checkpoint':str(Path(temp)/'best.pt'),'checkpoint_sha256':'fixture'}}
             result={'run':str(Path(temp)/'run'),'metadata_sha256':'fixture',
                     'per_sample_sha256':'fixture','tensor_artifacts':[]}
-            for stage in ('aa_rand8','square8'):
+            with self.assertRaisesRegex(ValueError,'Square is disabled'):
+                suite.evaluation(model,'square8',64)
+            for stage in ('aa_rand8',):
                 with patch.object(suite,'validation',return_value=(Path(temp)/'validation.json',{
                     'encoded_companions_valid':False,'deterministic_vjp_valid':False})):
                     with patch.object(suite,'_child',return_value={'run':result['run']}):
@@ -158,3 +167,6 @@ class SuiteTests(unittest.TestCase):
             self.assertEqual(float(row['pgd_ce_accuracy']),0.)
             self.assertEqual(float(row['pgd_ce_asr_on_clean']),1.)
             self.assertEqual(float(row['empirical_union_accuracy']),0.)
+            self.assertNotIn('square_accuracy',row)
+            self.assertNotIn('Square',(root/'report/report.md').read_text(encoding='utf-8'))
+            self.assertFalse(any('square' in name for name in result['missing_jobs']))

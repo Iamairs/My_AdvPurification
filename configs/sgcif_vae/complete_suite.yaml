@@ -15,7 +15,7 @@ models:
 - id: paper_objective_tr_train16
   config: configs/sgcif_vae/paper_objective_tr.yaml
 evaluation_batches: [64, 1]
-evaluation_stages: [clean, pgd8, aa_rand8, square8]
+evaluation_stages: [clean, pgd8, aa_rand8]
 reference_config: configs/experiments/shared/sgcif_reference.yaml
 reference_batch: 64
 scope:
@@ -27,3 +27,4 @@ scope:
   preserve_bn: true
   paper_objective_is_interpretation: true
   evaluation_arithmetic: strict_fp32
+  include_square: false
