@@ -1,0 +1,957 @@
+# 原文完整文字提取｜Diffbias_Harnessing diffusion models’ prediction bias for adversarial patch.pdf
+# 注意：此文档仅用于对照和检索，数学公式/双栏需以 PDF 图像为准。
+
+
+
+========== PDF 第 1 页 ==========
+
+                                                     Neurocomputing 676 (2026) 133009
+
+
+                                                  Contents lists available at ScienceDirect
+
+                            Neurocomputing
+
+
+                                     journal homepage: www.elsevier.com/locate/neucom
+
+
+
+Diffbias: Harnessing diffusion models’ prediction bias for adversarial patch
+defense
+Xudong Ye a, Qi Zhang b, c,∗, Yapeng Wang a, Xu Yang a, Zuobin Ying b iD, Jingzhang Sun d,
+Qi Zhong b, Xia Du c, e,∗∗
+
+a Faculty of Applied Sciences, Macao Polytechnic University, Macao, China
+b Faculty of Data Science, City University of Macau, Macau, SAR, China
+c Xiamen Software Supply Chain Security Public Technology Service-Platform, Xiamen 361024, China
+d School of Cyberspace Security, Hainan University, Haikou 570228, China
+e School of Computer and Information Engineering, Xiamen University of Technology, Xiamen, 361024, China
+
+
+
+A R T I C L E   I N F O           A B S T R A C T
+
+
+Communicated by S. Wang                           Adversarial patches pose a significant and real threat to deep neural networks, capable of inducing misclassifi­
+                                                   cation in realistic physical scenarios. Developing reliable and robust defense methods against these attacks is a
+                                                            critical application, and current research remains unsatisfactory. In this paper, we propose a novel framework
+Keywords:
+Diffusion model                                      that exploits the fact that unnatural perturbations introduced by adversarial patches can produce prediction bi­
+Adversarial attack                                    ases significantly different from those of clean images during denoising. In the localization stage, our method
+Object detection                                     focuses on the critical denoising steps through an adaptive temporal sampling strategy and introduces an en­
+Adversarial defense                                ergy metric that fuses kinetic and potential energy to quantify the degree of anomaly in the denoised trajectory.
+                                               Furthermore, by combining this with the adaptive similarity weighting mechanism and the striding trajectory
+                                                  consistency analysis, our method effectively suppresses the interference of background noise, so as to achieve
+                                                 accurate locking of the patch area. In the restoration phase, the same diffusion model is applied to the patch
+                                                 region to restore the original visual content and integrity. This two-stage architecture shares a unified diffusion
+                                              model, enabling the localization and inpainting processes to enhance the overall defense performance through
+                                                 information complementarity. Extensive experiments on the INRIA, COCO2017, and APRICOT datasets show
+                                                    that our approach achieves state-of-the-art detection performance under both digital and physical attack types
+                                               without compromising the recognition accuracy of clean images.
+
+
+
+
+1 . Introduction                                                 methods and adversarial patches have become a significant threat.
+                                                                      Unlike subtle global image perturbations, adversarial patches [3–5] are
+   In recent years, deep learning has achieved remarkable success in
+                                                                             localized and usually visually conspicuous patterns that can actually be
+computer vision tasks, including image classification, object detection,
+                                                                          printed and placed in the real world to deceive detection systems. The
+and semantic segmentation, driving the development of transformative
+                                                                    consequences of such attacks are extremely serious. For instance (Fig. 1),
+applications ranging from medical diagnosis to autonomous driving.
+                                                                   a malicious patch applied to a stop sign [6] or to a person [7,8] could
+The main capability of deep learning lies in its ability to learn and
+                                                                      cause autonomous vehicles to misjudge their targets, thereby triggering
+self-optimize, enabling it to handle large-scale data and complex tasks,
+                                                                           catastrophic safety failures. This elevates the threat from a purely digital
+thereby exerting a profound impact on human society. Despite the im­
+                                                                    concern to a tangible physical danger.
+pressive performance of deep learning in computer vision tasks, it still
+                                                                The main defense strategies against adversarial attacks can be classi­
+faces significant challenges. Adversarial examples [1,2] indicate that
+                                                                                fied into the following categories: methods based on adversarial training
+carefully designed, imperceptible perturbations can cause high-precision
+                                                                        [2] and certified defenses [9,10], which obtain theoretical guarantees by
+classifiers to make incorrect predictions. In the physical world, attack
+
+
+
+ ∗Corresponding author at: Faculty of Data Science, City University of Macau, Macau, SAR, China.
+ ∗∗Corresponding author at: Xiamen Software Supply Chain Security Public Technology Service-Platform, Xiamen 361024, China.
+    Email addresses: P2525593@mpu.edu.mo (X. Ye), qizhang@cityu.edu.mo (Q. Zhang), yapengwang@mpu.edu.mo (Y. Wang), xuyang@mpu.edu.mo (X. Yang),
+zbying@cityu.edu.mo (Z. Ying), jingzhangsun@hainanu.edu.cn (J. Sun), qizhong@cityu.edu.mo (Q. Zhong), duxia@xmut.edu.cn (X. Du).
+
+https://doi.org/10.1016/j.neucom.2026.133009
+Received 20 October 2025; Received in revised form 30 January 2026; Accepted 6 February 2026
+Available online 9 February 2026
+0925-2312/© 2026 Elsevier B.V. All rights are reserved, including those for text and data mining, AI training, and similar technologies.
+
+
+========== PDF 第 2 页 ==========
+
+X. Ye, Q. Zhang, Y. Wang et al.                                                                                                            Neurocomputing 676 (2026) 133009
+
+                                                                have shown that diffusion models [19–21] have become one of the
+                                                                most popular generative models, not only due to their efficient im­
+                                                                   age restoration and inference capabilities, but also because they can
+                                                                 enhance adversarial robustness by purifying the input data. However,
+                                                                        the standard purification methods [22] face a fundamental trade-off:
+                                                                             high-intensity noise is sufficient to remove adversarial perturbations
+                                                                     but easily damages the semantic structure of the image; low-intensity
+                                                                          noise is insufficient to effectively eliminate threats. Based on this, the
+                                                                         Diffender [18] method discovered a key phenomenon: in a specific
+                                                                          noise range, adversarial patches exhibit significantly higher instabil­
+                                                                                       ity compared to the stable background. Although the method attempts
+                                                                             to identify anomalous regions by means of semantic guidance mecha­
+                                                                         nisms, its detection is highly dependent on a clear and distinguishable
+                                                                     semantic structure of the context; once patches are embedded in seman­
+                                                                                      tically ambiguous areas, texturally complex regions, or locations near
+                                                                              target boundaries, the defense performance degrades rapidly, and this
+                                                                dependency constitutes a core limitation of its methodology.
+                                                              To address the limitation of determining patch localization relyingFig. 1. Visualization of the two-stage Diffbias defense framework against ad­
+versarial patch attacks. The left picture shows the input image with the attack    on semantic information guidance, our defense method shifts from re­
+patch. (a) The original, clean input image. (b) and (d) An example of an ad­     lying on semantic consistency to leveraging the bias of the diffusion
+versarial patch designed to attack object detection models. (c) The first stage of    model in predicting noise generation. As demonstrated in Fig. 2, by mea­
+our defense framework is where a white mask is generated to accurately locate     suring the quantifiable differences between the noise predicted by the
+the adversarial patch. (e) The second stage, showing the restored image after     diffusion model during the reverse process and the real Gaussian noise
+our framework successfully removes the patch’s influence, results in an accu­     injected during the forward process, we are able to effectively identify
+rate image that can be correctly classified by the model. Our proposed Diffbias     the anomalies triggered by patches. It can be observed that adversarial
+framework effectively counters adversarial patch attacks by achieving accurate                                                                       patches are optimized to maximize detection error, and the pixel dis­
+patch localization and robust image restoration.
+                                                                              tribution exhibits extremely low probability density within the natural
+                                                               image distribution. When the diffusion model encounters these strongly
+conducting targeted training against specific attack patterns. However,     out-of-distribution (OOD) structures during the reverse process, it at­
+their defense mechanisms overly rely on predefined attack assump­     tempts to force them back to the nearest natural manifold. This adversar­
+tions and exhibit significant generalization limitations when facing      ial effect manifests as a significant change in predicted noise, deviating
+diverse patch variants in real scenarios. Preprocessing-based methods     substantially from the actual added Gaussian noise. We discovered that
+[11,12] attempt to disrupt adversarial noise through image restora­      utilizing this noise prediction bias serves as a robust signal to achieve
+tion or smoothing processes, but the reconstruction process is prone to     accurate localization of adversarial patches. Based on this discovery, by
+producing visual artifacts, resulting in decreased image fidelity and re­    combining localization and reconstruction, we achieve state-of-the-art
+duced recognition performance. More critically, these methods generally     defense performance without relying on potentially corrupted semantic
+have the problem of gradient obfuscation and are difficult to handle     context or prior patch pattern knowledge.
+enhanced patches with adaptive attack capabilities. In the direction       The main limitation of current semantic-guided defense methods lies
+of localization and detection [13–18], existing technologies encounter     in their reliance on clear contextual cues. When adversarial patches are
+three limitations: The methods based on denoising are only effective for     located in ambiguous or complex semantic areas, the defense perfor­
+early noise-type patches and cannot handle adversarial examples with    mance will sharply decline. To address this issue, we propose a novel
+natural semantic content; schemes relying on external segmenters are     two-stage defense method called Diffbias, which utilizes a diffusion
+limited by the diversity of attack patterns in the training data, and the de­    model to defend against adversarial patches. In the localization phase,
+tection success rate for unseen patch types significantly decreases; while     the method treats the adversarial patch as an OOD anomaly and em­
+the methods based on entropy not only require pre-assuming the data     ploys an adaptive time-step sampling strategy to focus computational
+distribution, but also have a training dependency problem in the shape     resources on the early denoising phase, where the denoising trajectory
+reconstruction process.                                                   deviation is most pronounced, and the rate of trajectory correction is
+   To overcome these limitations, researchers have recently turned to    most drastic. By analyzing the noise prediction residuals and combining
+the powerful generative capabilities of diffusion models. Many studies    them with a physically inspired fusion energy metric and second-order
+
+
+
+
+
+Fig. 2. An adversarial patch localization method based on noise prediction errors of a diffusion model. This method treats adversarial patches as OOD anomalies.
+The noise prediction bias of the diffusion model in clean image regions is smaller than that in adversarial patch regions. This high bias can be used for direct patch
+location, enabling accurate patch segmentation and the generation of a localization mask. Subsequently, the adversarial region is reconstructed using the mask to
+align with the context.
+
+                                                                        2
+
+
+========== PDF 第 3 页 ==========
+
+X. Ye, Q. Zhang, Y. Wang et al.                                                                                                            Neurocomputing 676 (2026) 133009
+
+trajectory consistency analysis, we are able to capture the dynamically      digital Watermarking [30] based on saliency anomalies, and the entropy
+unstable signals induced by the patches, thus pinpointing the patch     detection mechanism in Jedi [17]. Although these methods are model-
+boundaries and generating binary masks. In the restoration phase, the     independent, their strong prior dependence on patch features makes
+method seamlessly removes the corrupted visual content by perform­    them difficult to handle patches with natural textures. The second ap­
+ing controlled conditional generation in the patch region, removing    proach is model structure optimization, such as adding a patch detection
+adversarial effects and ensuring that the restored image can be correctly    branch to YOLO [31] or suppressing adversarial features through the
+recognized by the target detector.                               APE module [32], but these kinds of architecture-specific improvements
+   In summary, our contributions are as follows:                          are often difficult to generalize to other detectors.
+                                                                               In  contrast,  verifiable robustness defense aims to provide  for­
+   1) We propose a novel adversarial patch detection mechanism. This    mal security guarantees. The partition authentication mechanisms of
+     method is the first to utilize the inherent noise prediction bias     DetectorGuard [9] and ObjectSeeker [10] are capable of provably de­
+      generated by the diffusion model during the denoising process     fending against worst-case attacks. Despite their theoretical strength,
+       as a detection signal, achieving precise detection of adversarial     these methods have obvious limitations: if the detection service needs
+      patches without the need for any external detectors.                 to be suspended when an attack occurs, this may compromise the func­
+   2) Diffbias simplifies the defense pipeline by using the same dif­     tional integrity, and it is difficult to effectively scale to large areas or
+       fusion architecture for both localization and restoration, signif­     scenarios with multiple collaborative patches.
+       icantly reducing system complexity.                              The emerging generative defense restructures the problem as active
+   3) Extensive benchmarking demonstrates that Diffbias outperforms     inpainting rather than passive detection, showing significant potential.
+       existing defenses against both digital and physical patch at­    These methods utilize generative models to reconstruct damaged im­
+       tacks. It maintains high generalization across diverse datasets    age regions. For instance, SAC [15] combines a segmentation network
+     and object detectors without degrading performance on clean,    with morphological inpainting algorithms, while other frameworks use
+       non-adversarial images.                                             pre-trained diffusion models to achieve high-fidelity semantic inpainting
+                                                                         [18,22,33,34]. PAD [35] and other schemes further achieve attack-
+                                                                    independent defense by identifying physical invariant features such as
+2 . Related work
+                                                                boundary continuity. Generative defense focuses on inpainting, which
+2.1. Adversarial patch attacks                                                            is expected to provide more universal protection, but it still faces sig­
+                                                                                nificant challenges: the high computational cost and inference latency
+   Adversarial patch attacks represent a distinct class of physically                                                                              of diffusion models hinder real-time deployment, and imperfect recon­
+realizable perturbations, characterized by applying high-magnitude,                                                                              struction may lead to visual artifacts or semantic ambiguity, thereby
+structured noise to spatially localized image regions. This attack method                                                                       causing downstream detection failures. How to balance robustness and
+was initially proposed in the field of image classification [3,5], and                                                                     computational efficiency remains an area that needs to be addressed in
+studies have shown that a single universal patch can cause the classi­                                                                            research.
+fier to misjudge a large number of different images [3]. Once printed
+and affixed to real-world surfaces, they manifest as tangible security                                                          3. Methodology
+breaches within deployed AI ecosystems. Subsequent research has ex­
+tended such attacks from classification tasks to more complex computer       The diffusion model’s ability to detect adversarial patches stems
+vision tasks, especially in the field of object detection [4,23]. The at­     primarily from its accurate modeling of the natural image distribu­
+tack targets are diverse, including suppressing object detections, forcing      tion. Unlike typical anomalous or damaged images, adversarial patches
+misclassifications, or inducing bounding box localization bias. Unlike     are specifically designed and optimized by attackers to mislead the
+subtle global perturbations, the main threat of patch attacks lies in     target detection model. This design causes their pixel distribution to
+their real-world effectiveness: by printing patches on the surface of ob­     deviate significantly from that of a natural image, creating unnatural
+jects such as clothing or signs, they can effectively breach the system     high-frequency textures. During the iterative denoising process of the
+in the real world [7,24–28]. To enhance the threat, recent methods     diffusion model, changes in normal image regions are typically relatively
+have even employed generative models to create patches with natural-     stable, while adversarial patch regions cause significant fluctuations in
+looking textures [29], making them less perceptible to the human eye.     prediction results, accompanied by sudden energy spikes. Analyzing
+Because they can be implemented by manipulating only a small area,     these anomalous dynamics serves as a key basis for distinguishing
+this localized nature makes them a significant and practical security     adversarial attacks from other interferences.
+threat.                                              We propose Diffbias, a two-stage defense framework based on a pre-
+   This risk is particularly serious in safety-critical fields. For instance,     trained conditional diffusion model, which addresses adversarial patches
+strategically designed stop sign stickers in autonomous driving scenarios    through a detection-then-inpainting approach. The first stage analyzes
+may cause the vehicle perception system to misidentify them as speed     energy anomalies in the noise prediction trajectory to locate adversarial
+limit signs or completely ignore them, thereby leading to catastrophic     patches and generates a binary mask to isolate them. The second stage
+safety accidents. Similarly, such attacks can target human detection sys­     uses the same diffusion model to inpaint the masked regions, restoring
+tems; attackers can wear T-shirts with adversarial designs to achieve     the original visual content. The entire process is completed by a single
+an invisibility cloak effect, thereby evading monitoring systems and    U-Net structure for detection and inpainting, eliminating the need for
+breaching security measures [7,25].                                       separate detection and inpainting modules found in traditional designs.
+                                                               As illustrated in Fig. 3, the next section will detail the Diffbias pipeline.
+2.2. Defenses against patch attacks
+                                                                         3.1. Patch localization
+   The research on adversarial patch defense for object detection has
+mainly progressed along three directions: empirical defenses, certified     3.1.1. Adaptive time sampling
+robustness, and the recently emerging generative defense.                 The denoising process of the diffusion model is inherently tempo­
+   Empirical defenses, as the most common method, focus on practi­      rally non-uniform because different time steps exhibit coarse-to-fine
+cal effects but lack theoretical guarantees. This category employs two     feature reconstruction properties. This temporal heterogeneity suggests
+primary approaches. The first approach is data preprocessing, which     that sampling all time steps uniformly is suboptimal because not all steps
+applies transformations to the input space to eliminate the influence of     are equally informative for anomaly detection. Therefore, we abandon
+patches. Representative works include Local Gradient Smoothing [16],    uniform sampling and instead select a subset of the most discriminative
+
+                                                                        3
+
+
+========== PDF 第 4 页 ==========
+
+X. Ye, Q. Zhang, Y. Wang et al.                                                                                                            Neurocomputing 676 (2026) 133009
+
+
+
+
+
+Fig. 3. Schematic of the Diffbias two-stage defense framework. The core of the approach lies in the significant error induced in the adversarial patch noise prediction
+task. To accurately patch this error, we first employ an adaptive timestep sampling module that focuses computation on the key steps that are most prone to high
+trajectory energies, thereby generating an accurate localization heat map to determine the location of the localized patches. Subsequently, a diffusion model is utilized
+for directional reconstruction of the masked region guided by contextual information to recover the original visual content.
+
+
+
+time steps. To this end, we introduce the strategy of diffusion ampli­     Since adversarial patches typically rely on unnatural high-frequency
+tude A(𝑡). Following [36], this metric guides sampling by quantifying     patterns to carry out attacks, their feature distribution can seriously de­
+the relative rate of change of the signal-to-noise ratio (SNR) at a given     viate from the natural image manifold learned by the diffusion model.
+time step and helps us filter out a subset of the most discriminative time     Therefore, during the critical stage when the model attempts to restore
+steps.                                                           image details using prior knowledge, adversarial patches trigger the
+   The diffusion amplitude is defined as:                                   strongest prediction conflict, leading to the appearance of abnormally
+                                                                     high energy peaks. In contrast, in other phases of the diffusion process,
+                                                                       high-frequency details are often masked by noise, making this distri­A(𝑡) = |||SNR(𝑡) −SNR(𝑡−1)||| .                                        (1)     bution difference relatively indistinguishable. By focusing on the stage          SNR(𝑡−1)
+                                                              where the most significant SNR change occurs, we can maximize the
+   As shown in Fig. 4, the experimental analysis shows that the diffusion     capture of such distribution conflicts, thereby significantly improving
+amplitude is significantly non-uniform. The peak appearing early in the     detection.
+diffusion process indicates that the rate of change of SNR is most dras­       Our empirical results further validate this hypothesis. Accordingly,
+tic in this interval. This stage corresponds to the reconstruction process     as shown in Fig. 4(b), our main detection signal is also the strongest and
+of image high-frequency details and fine textures, which is the region    most discriminative at this same early stage. This consistent alignment
+with the highest information density in image restoration. This finding     confirms that the timesteps with the highest rate of change are indeed
+provides solid theoretical support for our adaptive sampling strategy.     the most effective for anomaly detection.
+
+
+
+
+
+Fig. 4. The rationality and effectiveness of the adaptive sampling strategy. (a) The noise diffusion amplitude exhibits a highly uneven distribution across different
+time steps, with a significant peak in the early stage. This phenomenon verifies the effectiveness of the adaptive sampling method and allows for focusing on the
+adversarial patch region. (b) The maximum energy peak of the main detection signal also reaches its strongest and most discriminative value in this early stage, thus
+verifying the correctness of our strategy.
+
+
+                                                                        4
+
+
+========== PDF 第 5 页 ==========
+
+X. Ye, Q. Zhang, Y. Wang et al.                                                                                                            Neurocomputing 676 (2026) 133009
+
+   With this strategy, we dynamically select the most informative subset     that respectively control the contribution weights of static prediction
+{𝑡1, 𝑡2, … , 𝑡𝑁} from the entire time series [0, 𝑇], where 𝑁≪𝑇. This not     error, kinetic energy, and potential energy. The original prediction er­
+only significantly reduces the computational cost of subsequent energy     ror 𝐸𝑝𝑟𝑒𝑑  is susceptible to interference from complex backgrounds in
+calculations, but also improves the SNR of the detection by focusing     datasets, such as high-frequency texture details often being misclassified
+computational resources on key frames that are most likely to reveal     as anomalies. To enhance localization robustness in complex back­
+anomalies.                                                         grounds and mitigate false positives caused by prediction variance, we
+                                                                    propose an adaptive similarity weighting mechanism based on dynamic
+3.1.2 . Patch-based fused energy metric                                          local attention:
+   Usually, adversarial patches only cover 5%–10% of the entire im­
+age. If an entire image is analyzed, it may lead to the dilution of the     𝑤sim(𝑡𝑖) = 1 −cos(𝜖, 𝜖𝜃),                                              (5)
+feature distribution in the benign areas. To avoid this information over­
+                                                              where 𝜖 is the sampled gaussian noise, and the 𝜖𝜃  is the noise pre­
+load, we will refine the analysis granularity from the entire image to the
+                                                                             diction corresponding to the model  𝜖𝜃(𝑥𝑡𝑖, 𝑡𝑖). This weighting helpslocal level. By dividing the image into a series of overlapping blocks,
+                                                                         adaptively adjust the contributions of different regions within the at­
+we achieve precise capture and fine-grained analysis of local anomalies,
+                                                                           tention mechanism, thereby suppressing background interference while
+thus enabling accurate localization of adversarial patches.
+                                                                      maintaining focus on adversarial anomalies. This weight modulates the
+   Based on this block-based strategy, we independently input each
+                                                                        fused energy based on the model’s confidence, with no manual tuning
+block into the diffusion model and identify anomalies by observing its
+                                                                            required. When the model accurately predicts noise in normal image
+trajectory dynamics during the reverse denoising process. When the dif­
+                                                                         blocks (cos(𝜖, 𝜖𝜃) →1), 𝑤sim the weight approaches zero, effectively sup­
+fusion model processes non-natural adversarial content, the denoising
+                                                                           pressing the energy signal. Conversely, in poorly predicted anomalous
+task often exhibits significant uncertainty. The most direct measure of
+                                                                          regions (cos(𝜖, 𝜖𝜃) ≪1), 𝑤sim is amplified, enhancing anomalous en­
+this uncertainty is the prediction error. From a geometric perspective,
+                                                                      ergy features. This adaptive weighting mechanism ensures our metric
+the fundamental reason for this uncertainty lies in the fact that adver­
+                                                                      maintains maximum sensitivity to the model’s most uncertain regions.
+sarial content is usually located outside the data manifold learned by the
+                                                              To tune the weights of different energy terms for the detection task,
+model; the diffusion model follows a continuous manifold path and grad­
+                                                     we randomly selected 10% of the training data as an independent vali­
+ually updates through progressive denoising to map high-dimensional
+                                                                        dation set. This set includes both original clean images and adversarial
+noise back to the target data distribution. When the starting point
+                                                                    samples generated using adversarial patches. By performing a systematic
+deviates from this path, the denoising update of the model loses its ba­
+                                                                            grid search on the validation set, we determined the optimal config­
+sis, leading to an increase in the prediction error and trajectory error,
+                                                                          uration of the hyperparameters, with the core objective of minimizing
+which quantifies the discrepancy between the ground-truth noise 𝜖 and
+                                                                                    false positives in benign regions while maximizing the localization accu­
+the model’s predicted noise 𝜖𝜃 at a given time step 𝑡𝑖. We define this                                                                       racy of the adversarial patches. Under this setting, the choice of energy
+foundational metric as:
+                                                                     weights directly affects the variations caused by patches during the
+                                                                       denoising process. When the weights are properly adjusted, the fused
+𝐸pred(𝑡𝑖) =∥𝜖−𝜖𝜃(𝑥𝑡𝑖, 𝑡𝑖) ∥22,                                          (2)                                                                    energy curve shows clearer fluctuations across diffusion steps instead
+However, the 𝐸pred error only quantifies the instantaneous deviation of     of remaining smooth or monotonic. These fluctuations make the dif­
+a single denoising step, which is essentially a static snapshot and cannot     ferences between normal regions and adversarial patch regions more
+capture the dynamic instability caused by the failure of predictions over     noticeable, allowing small irregular changes caused by the patches to
+the entire time axis. Therefore, to construct a more robust and com­    accumulate over time. Therefore, by appropriately adjusting the energy
+prehensive metric system, we model the inverse process as a physical     weights, trajectory consistency can more sensitively capture and amplify
+system and decompose the impact of the core prediction error into two     the abnormal trajectories caused by adversarial patches.
+complementary dynamic components: analogous to kinetic energy, the
+                                                                            3.1.3 . Trajectory consistency analysis
+𝐸𝑘, and the potential energy 𝐸𝑝 in physics.
+                                                                     Although the fusion energy index can effectively capture abnormal   The  kinetic energy, 𝐸𝑘, measures the magnitude  of  trajectory
+                                                                                   signals, relying solely on instantaneous energy values is likely to lead tochanges. When adversarial image noise causes prediction failures, it
+                                                                                    false alarms. This is because some OOD natural samples will also produceforces the model to make substantial random corrections, resulting in
+                                                                                 significant prediction errors in the process of denoising. However, we ob­high kinetic energy. In contrast, benign regions produce smooth, stable
+                                                                          serve that there is an obvious difference in evolutionary mode betweentrajectories with low kinetic energy. The potential energy, 𝐸𝑝, measures
+                                                                        the two: the naturally abnormal denoising trajectory usually presents athe degree of deviation between the current state and the target pre­
+                                                              smooth and gradual energy attenuation, and its path follows a smoothdiction. High prediction uncertainty implies that the denoising path
+                                                                     curve of monotonically decreasing, where the second-order derivativelacks a clear direction, causing the current state to deviate signifi­
+                                                                    remains near zero. In contrast, confrontational patches will destroy thecantly from the optimal reconstruction path, which is manifested as a
+                                                                    manifold structure, resulting in non-monotonous violent oscillations ofhigh-potential-energy state.
+                                                                    energy between diffusion steps. To distinguish between these two situa­   These components are formally defined as:
+                                                                                    tions, we introduced the trajectory consistency score 𝐶traj based on the
+𝐸𝑘(𝑡𝑖) =∥𝑥𝑡𝑖−𝑥𝑡𝑖−1 ∥22   and  𝐸𝑝(𝑡𝑖) =∥𝑥𝑡𝑖−̂𝑥0|𝑡𝑖−1 ∥22,               (3)     second-order difference of the energy sequence. By using the extremely
+                                                                                sensitive characteristics of the second-order difference to mutations, our
+here,  𝑥𝑡𝑖 and  𝑥𝑡𝑖−1  represent the noisy image states at consecutive    method can effectively filter out the natural anomalies that only show
+timesteps 𝑡𝑖 and 𝑡𝑖−1, respectively. The term ̂𝑥0|𝑡𝑖−1 denotes the predicted     the first-order trend and accurately locate the confrontation area with
+clean image derived from the state 𝑥𝑡𝑖−1.                                  high-frequency oscillation characteristics.
+   To integrate these static and dynamic indicators into a unified        Following the temporal structure of the diffusion process, we com­
+anomaly score, we also introduce the direct prediction error and thereby     pute the trajectory consistency score by measuring the standard de­
+propose the fusion energy function:                                         viation of the second-order differences of the fused energy sequence.
+            (                             )               The standard deviation of the second-order differences reflects how
+Lfused = 𝑤sim(𝑡𝑖)  𝛼⋅||𝜖−𝜖𝜃(𝑥𝑡𝑖, 𝑡𝑖)||2 + 𝛽⋅𝐸𝑘(𝑡) + 𝛾⋅𝐸𝑝(𝑡)   ,         (4)     abruptly the energy values change over time. Blocks with stable denois­
+                                                                         ing behavior tend to produce small values, whereas blocks affected by
+which measures the discrepancy between the ground-truth noise and     adversarial perturbations show larger variations. This score is calculated
+the model’s prediction. Here, 𝛼, 𝛽, 𝛾 are balancing hyperparameters    from the time series of fused energy {𝐸fused(𝑡1), 𝐸fused(𝑡2), … , 𝐸fused(𝑡𝑁)}
+
+                                                                        5
+
+
+========== PDF 第 6 页 ==========
+
+X. Ye, Q. Zhang, Y. Wang et al.                                                                                                            Neurocomputing 676 (2026) 133009
+
+
+
+
+
+Fig. 5. Principles of detection metric design and statistical separability validation. (a) Aggregated energy values distinctly separate adversarial patches from normal
+regions; (b) The long-tail distribution characteristic of trajectory consistency scores provides unique identification signals for adversarial patches.
+
+
+
+for each patch. We compute the standard deviation of the second-        In the restoration phase, U-Net performs standard conditional image
+order differences of the energy sequence, which effectively measures     inpainting tasks. The model takes a noisy image 𝑋𝑡 and its correspond­
+the jerkiness of the energy profile:                                        ing timestep 𝑡 as input. The timestep 𝑡 is first processed by a timestep
+                                                                          conditional embedding network, which uses sinusoidal encoding, a SiLU
+𝐶traj =       Std (𝐷abs(𝐸fused, 𝑡𝑖)) ,                                         (6)     activation, and a fully connected (FC) layer to create an embedding         𝑡𝑖∈𝑇𝑠
+                                                                              vector. This vector is then broadcast to all Conditional Residual Blocks
+where 𝐷𝑎𝑏𝑠 is the fluctuation intensity score, defined as:                   within the U-Net, modulating the network’s behavior based on the cur­
+                                                                            rent stage of the diffusion process. Each ResBlock contains a sequence
+𝐷abs(𝐸fused, 𝑡𝑖) =   ||| (𝐸fused(𝑡𝑖) −𝐸fused(𝑡𝑖−1)) −(𝐸fused(𝑡𝑖−1) −𝐸fused(𝑡𝑖−2))||| .       of convolution, group normalization, and SiLU activation. Furthermore,
+                                                                     (7)                                                                        the QKV attention mechanism is integrated into the model’s bottle­
+  We observe that regions with smooth energy value changes tend    neck to capture long-range spatial dependencies in the feature maps.
+to produce scores close to zero, while regions affected by adversarial    The model ensures seamless texture and color integration by fusing
+patches show significant fluctuations. As illustrated in Fig. 5, the final     multi-scale features through skip connections, enhancing spatial con­
+score distribution exhibits a clear separation. Although the aggregated     sistency with attention mechanisms, and adjusting feature distributions
+energy values in Fig. 5(a) already show partial separation, the trajec­     via conditional embeddings to ensure seamless texture and color inte­
+tory consistency scores in Fig. 5(b) display a more pronounced skewed     gration between the inpainted regions and the global image, as shown in
+distribution, with a small number of samples forming a long tail. This     Fig. 6.
+phenomenon amplifies the separation between normal and abnormal re­        This unified architecture is the cornerstone of our Diffbias frame­
+gions, making threshold selection more straightforward. In practice, this    work, designed to perform both tasks in a cohesive and efficient manner.
+allows us to achieve high recall while keeping the false positive rate low.    The U-Net architecture is employed to achieve two consecutive tasks:
+   During the final localization stage, the trajectory consistency scores     detection and restoration, effectively defending against patch attacks.
+are fused into a pixel-level mask. The scores are first projected back     Pre-trained on large-scale image restoration tasks, U-Net gains an in-
+to the image space to form a heatmap, where abnormal regions appear    depth understanding of the distribution and statistical properties of
+with higher intensity. A threshold is then determined based on the global     natural images, eliminating the traditional pipeline design that uses
+statistics of the heatmap, and a binary mask is generated accordingly.     separate detectors and restorers.
+The adversarial patch is finally localized within the highlighted regions
+of the mask.                                                4 . Experimental
+
+3.2 . Image restoration                                                     4.1 . Experimental settings
+
+   After obtaining the precise mask for the adversarial patch, we pro­        Datasets. All experiments are conducted on a server with eight
+ceed to the inpainting stage. The goal of this stage is to remove the patch    GeForce RTX 4090 GPUs. For the base dataset, we conducted ex­
+and restore the occluded background content. The method not only elim­     periments on the INRIA Person Dataset [37], a pedestrian detection
+inates the adversarial effects but also considers the overall quality and    benchmark with 614 training and 288 testing images. The large-scale
+coherence of the image. We combine the patch mask and the 𝑥adv ob­   COCO 2017 dataset [38] contains approximately 118,000 training and
+tained from the previous step as input to the conditional diffusion model    5000 validation images across 80 object categories. The APRICOT [39]
+to obtain the restored image 𝑥rec. The core model adopts an encoder-     dataset comprises 1011 high-resolution photographs of physical adver­
+decoder-based U-Net architecture, integrating residual blocks, attention      sarial patches captured in a wide range of real-world environments. Each
+mechanisms, and conditional embeddings.                               patch is specifically designed to trigger a false-positive detection of a
+   During the detection phase, the U-Net is used to analyze the dynamic     non-existent object from one of 10 target categories.
+stability of input images in a reverse denoising process. Unlike the       Object Detectors and U-Net model. For object detectors, we evalu­
+generation-oriented inference in the restoration phase, we extract the     ate YOLOv3 [40], YOLOv5 [41] and Faster-RCNN [42] to assess model
+evolutionary characteristics of its internal states to localize anomalies.      robustness on validation images. For the specialized task on INRIA, we
+
+                                                                        6
+
+
+========== PDF 第 7 页 ==========
+
+X. Ye, Q. Zhang, Y. Wang et al.                                                                                                            Neurocomputing 676 (2026) 133009
+
+
+
+
+
+Fig. 6. Architecture of the Conditional U-Net. The model processes a noisy input, 𝑋t, conditioned on the timestep 𝑡. The timestep is converted into an embedding via
+a dedicated network and then broadcast to all Conditional Residual Blocks (ResBlocks) to guide the denoising process. The architecture features ResBlocks composed
+of Convolution, GroupNorm, and SiLU layers, with a QKV attention mechanism integrated into the bottleneck to capture global features.
+
+
+
+train all object detector models from scratch, while for general detection     4.2. Experimental results analysis
+on COCO, we employ official models with their pre-trained weights. For
+                                                                               In object detection tasks, mAP is a standard statistical metric based
+inpainting, we train our unified U-Net model for 200 epochs on large-
+                                                             on the area under the precision–recall curve and is commonly used to
+scale Places2 [43], ImageNet [44], and COCO datasets. These datasets
+                                                                measure overall detection performance. Following common practice, we
+contain millions of diverse scene images, enabling the model to learn
+                                                                   adopt mAP as the main metric to assess how detection models behave
+rich natural image priors.
+                                                                  under different adversarial patch settings. This metric allows us to ex­
+   Evaluation Metrics. The defense performance is measured by the ro­
+                                                              amine performance changes caused by adversarial perturbations and
+bustness of the object detectors. We report the mean Average Precision
+                                                                             to compare our method with current state-of-the-art defense methods
+(mAP) as our primary metric. All results are calculated at an Intersection
+                                                                  under the same conditions. Table 1 comprehensively lists experimen­
+over Union (IoU) threshold of 0.5. We also evaluate attack efficacy us­
+                                                                                         tal data comparing our method with existing baseline models on the
+ing the Attack Success Rate (ASR), following the criteria established in
+                                                               INRIA Person dataset, targeting adversarial patches of varying sizes and
+APRICOT [39]. An attack is deemed successful if it induces the object
+                                                                      formation methods.
+detector to generate at least one false-positive bounding box that satis­
+                                                                The experimental results show that the proposed method performs
+fies two conditions: (1) a confidence score exceeding 0.3, and (2) an IoU
+                                                                              consistently across both clean and adversarial settings. On clean images,
+of at least 0.1 with the adversarial patch. The ASR is then the fraction
+                                                                               Diffbias demonstrates exceptional lossless defense properties: maintain­
+of images for which this condition is met.
+                                                                         ing 96.0%, 96.0%, and 95.9% mAP on Faster R-CNN, YOLOv3, and
+   Adversarial attacks. To comprehensively evaluate the proposed
+                                                       YOLOv5 models, respectively. These results indicate that Diffbias does
+method’s defense capabilities against adversarial patch attacks, we as­
+                                                                      not noticeably degrade detection performance on clean inputs, in con­
+sess defense effectiveness against three adversarial patch types: DPatch
+                                                                                      trast to some preprocessing-based defenses such as JPEG compression,
+[4] for localized digital noise attacks, Adv. Patch [7] for printable
+                                                               which often reduce accuracy. Under adversarial attacks, unprotected
+physical-world attacks, and PGDPatch and MIMPatch for constrained
+                                                                 models suffer large performance drops, with mAP falling to 20–40%
+digital attacks. The attack images are shown in Fig. 6. For PGDPatch
+                                                        when facing diverse attacks like DPatch, Adv. Patch, PGD Patch, and
+specifically, we implemented a PGD [45] attack with perturbation
+                                                 MIM Patch. After applying Diffbias, the detection performance is suc­
+strength 𝜀=1.0 and step size 𝛼=0.05. We apply the same perturba­
+                                                                                 cessfully recovered to over 80%. Compared with Diffender and PAD,
+tion strength and step size in the MIM [46] attack with a decay factor
+                                                                               Diffbias maintains slightly higher and more stable performance across
+𝜇= 1. For both the DPatch and Adv. Patch attacks, patches were gener­
+                                                                                different attack settings. For example, under a 75×75 DPatch attack on
+ated through 200 iterations with a learning rate of 0.01. We evaluated
+                                                           YOLOv3, Diffbias achieves an mAP of 89.2%.
+patches of two sizes, 75 × 75 and 100 × 100 pixels, across all attack types.
+                                                  We also compare Diffbias with several existing defense mechanisms.
+For Adv. Patch, we further evaluated two placement strategies: random
+                                                                         Diffender provides a certain level of robustness by applying diffusion-
+positioning and fixed top-left placement across all test images, ensuring
+                                                                   based image restoration using a fixed threshold on latent differences.
+coverage of both stochastic and deterministic attack scenarios.
+                                                                However, this strategy relies on a global threshold, which is difficult
+   Comparison to the state-of-the-art. We selected three mainstream
+                                                                             to adapt to variations in patch strength and local image content, lim­
+adversarial patch defense methods representing different current tech­
+                                                                                   iting its effectiveness under stronger attacks. Traditional preprocessing
+nical approaches as our benchmarks. We compare our method with five
+                                                                   methods, such as LGS and JPEG, have lower computational costs, but
+state-of-the-art adversarial patch defenses: LGS [16], SAC [15], PAD
+                                                                                 their defense performance is limited. SAC is effective against localized
+[35], Diffender [18], and JPEG [11]. These defenses represent a di­
+                                                                          noise patterns, but its reliance on class-specific noise modeling increases
+verse set of strategies for mitigating adversarial patch attacks. For the
+                                                                        the risk of overfitting and reduces robustness to unseen attacks. In con­
+Diffender method, we use the text description “an image with adversar­
+                                                                                          trast, Diffbias identifies abnormal regions by analyzing noise prediction
+ial patch” to detect adversarial patches and “clean image” to restore the
+                                                                              residuals during the reverse diffusion process, enabling more accurate
+image.
+
+
+
+                                                                        7
+
+
+========== PDF 第 8 页 ==========
+
+X. Ye, Q. Zhang, Y. Wang et al.                                                                                                            Neurocomputing 676 (2026) 133009
+
+
+                 Table 1
+                  Defense effectiveness (mAP%) on the INRIA dataset against various adversarial patch attacks. Note that Diffbias maintains
+                   the highest detection performance across all detectors while effectively mitigating various patch attacks. The best results are
+                marked in bold, the second-best results are underlined, and the proposed method is highlighted in gray.
+
+
+
+
+
+Fig. 7. Qualitative visualization of the proposed defense pipeline against different attack types. The rows correspond to three attack methods: DPatch, PGDPatch,
+and Adv. Patch. The columns illustrate the step-by-step defense process: (1) Original Image, (2) Adversarial Image containing the patch, (3) Energy Map derived
+from noise prediction errors, (4) Generated Mask for localization, (5) Masked Image, and (6) Restored Image after inpainting. The results demonstrate that Diffbias
+accurately localizes and removes patches across various attack modalities.
+
+
+
+localization and targeted reconstruction. This design improves robust­     4.3. Inference efficiency analysis
+ness to different and previously unseen adversarial patch patterns. Fig. 7
+                                                                           Since Diffbias needs to run the diffusion models in both stages of
+provides visual examples of the localization results and reconstruction
+                                                                     patch localization and recovery phases, and relies on the multi-step
+behavior.
+
+
+                                                                        8
+
+
+========== PDF 第 9 页 ==========
+
+X. Ye, Q. Zhang, Y. Wang et al.                                                                                                            Neurocomputing 676 (2026) 133009
+
+                                                                                strategy, Diffbias only performs operations with a large amount of cal­
+                                                                            culations at the more critical stage of patch positioning, thus reducing
+                                                                     unnecessary iterations. This design reduces the average inference time to
+                                                                     1.79 s, which is about 1.4 times faster than Diffender, while still main­
+                                                                            taining 86.0% mAP. Although its inference speed is still slower than
+                                                                       non-generative methods such as JPEG, it needs to be combined with
+                                                                                 strategies such as keyframe selection when processing high-frame-rate
+                                                                      video streams. Among the generative defense methods, Diffbias provides
+                                                                  a more balanced choice between computational overhead and defense
+                                                                                       effect. All experiments were completed on NVIDIA GeForce RTX 4090
+                                                            GPU.
+
+
+                                                                         4.4. Generalization performance
+
+                                                                     Evaluation of Defense Performance on the COCO2017 Dataset:
+                                                                           In order to verify the generalization boundary of this method under vi­
+                                                                              sually complex real-world scenarios, we have systematically tested it on
+                                                                        the COCO 2017 validation set. The dataset is rich in semantic diversity,
+                                                                complex background occlusion, and contains 80 fine-grained categories.
+Fig. 8. Due to the use of diffusion models, Diffbias is not the fastest when       It is a standard experimental platform for evaluating the effectiveness of
+compared to non-generative methods. However, compared to other generative
+                                                                       defense strategies in non-ideal environments. We conducted a horizon­
+approaches,  it  still maintains a competitive inference efficiency and overall
+                                                                                         tal benchmark test on Diffbias and compared it with the existing defense
+operational speed.
+                                                               methods such as adversarial training, SAC, JPEG compression, and PAD.
+                                                                The clean column in the Table 2 confirms the powerful effective­
+sampling process, its computational cost is inevitably higher than that of     ness of the attacks themselves on an undefended Faster R-CNN, with
+simple preprocessing methods. Therefore, comparing the inference time   PGD and MIM attacks causing a drop in mAP to 14.4% and 14.2%, re­
+of Diffbias with other defense methods, especially at the speed level     spectively. While existing defense methods like JPEG and SAC provide
+with non-generative methods such as LGS and JPEG, is significant for    some mitigation, our method has always maintained a new state-of-
+evaluating its feasibility in actual deployment scenarios. Based on this      the-art. For example, against the PGD attack, our method achieves an
+consideration, we further analyzed the trade-offbetween inference time   mAP of 48.1%, which is significantly better than both JPEG and SAC.
+and defense performance of different defense methods to more com­     This represents a substantial 3.1 percentage point improvement over
+prehensively portray the performance of Diffbias in terms of efficiency     the next-best method. Similar trends have been observed in all types
+and security. All experiments are conducted on the INRIA dataset under     of attacks, including both 75×75 and 100×100 DPatch variants. This
+DPatch attack, and the computational efficiency is measured in terms     continuous advantage highlights the ability of our method to effectively
+of the average inference time of a single image. Fig. 8 gives the com­      offset adversarial disturbances even in complex scenes involving multi­
+parison results between different methods in terms of inference latency     ple objects and occlusion, while other defensive methods have limited
+and detection performance.  It can be seen from the results that JPEG      effects in such scenarios.
+and LGS have the fastest inference speed, with an average processing       Evaluation of Defense Performance on the APRICOT Dataset: In
+time of 0.005 s and 0.018 s respectively. However, because these meth­     order to further explore the generalization ability of our method under
+ods only rely on simple image transformation, their defense ability is     the OOD scenario, we conducted an experimental test on the APRICOT-
+limited, and it is difficult to maintain stable performance in the face of    Mask dataset [39]. In digital attack scenarios, the adversarial patches
+complex or high-intensity adversarial patches. In contrast, Diffender’s     are usually generated independently of the image semantics, resulting
+average inference time is about 2.89 s because it needs to perform a     in significant distributional discrepancies between their distribution fea­
+complete reverse diffusion denoising process, which is relatively limited     tures and natural images, leading to significant prediction deviations.
+in application scenarios with high real-time requirements. In the experi­    However, the physical world attack scene introduces more challeng­
+ment of fixed-time step sampling, we also observed a phenomenon: when     ing environmental problems: when the opposing adversarial patches are
+the running time of the diffusion process was extended to about 3 s,     printed on the physical objects, they are not only affected by nonlin­
+the detection performance did not continue to improve, but showed a     ear modulation such as light changes, perspective distortion and sensor
+downward trend. This shows that diffusion denoising cannot continu­     noise, but also cannot be isolated from the complex background chaotic
+ously improve the results by increasing the number of iterative steps.     environment. The inherent rich high-frequency textures and irregular
+Too many denoising steps may introduce additional uncertainty, weak­     object structures in real scenarios can easily lead to feature confusion,
+ening the difference between the adversarial area and the normal area,    which poses a serious challenge to the defense mechanism based on
+thus affecting the detection effect. By adopting an adaptive time step    anomaly detection.
+
+
+             Table 2
+              Defense effectiveness (mAP%) on the COCO 2017 dataset using Faster R-CNN. Results marked with ‘*’ are cited from [15]. Diffbias
+                consistently outperforms other defenses.(Best in bold, second-best underlined, ours in gray).
+
+
+
+
+
+                                                                        9
+
+
+========== PDF 第 10 页 ==========
+
+X. Ye, Q. Zhang, Y. Wang et al.                                                                                                            Neurocomputing 676 (2026) 133009
+
+   Although rare natural textures or complex geometries may introduce      this framework with four leading defense methods. The experimental
+random prediction errors during diffusion, their denoising trajectories     results show that this method achieved an ASR of 2.35%. Although
+are usually relatively stable. In contrast, due to their inherent unnat­      this value  is slightly higher than PAD and SAC, under the highly
+ural statistical characteristics, adversarial examples not only produce    complex physical variables of the APRICOT dataset, including patch
+high-amplitude prediction residuals, but also show violent trajectory     scale variability, extreme lighting, and multiple viewpoints, this re­
+oscillation in continuous diffusion time steps. Based on this finding,      sult still confirms the significant defense robustness of this method.
+we introduce trajectory consistency. By combining energy values with    Under real physical constraints, the detection ability  fully  verifies
+the trajectory consistency indicators, our method can effectively filter     the superiority of the model in distinguishing abnormal distributions.
+false alarms in the natural background and accurately identify the     Additionally, the qualitative analysis in Fig. 10 intuitively shows that
+real adversarial area. As shown in Fig. 9, we benchmarked against    even in complex background scenarios, our method can accurately
+
+
+
+
+
+Fig. 9. (a) Physical Attack Robustness: We report on the Targeted Attack Success Rate. In complex real-world scenarios, Diffbias effectively mitigates physical
+threats, achieving a low ASR comparable to aggressive occlusion methods and significantly outperforming the undefended baseline. (b) Defense against naturalistic
+patches: We evaluate detection mAP under attacks using semantically meaningful patterns. Diffbias achieves the state-of-the-art mAP, validating that our method
+can distinguish adversarial anomalies from natural object semantics, preserving detection capabilities where other methods struggle to differentiate patches from
+background context.
+
+
+
+
+
+Fig. 10. Qualitative comparison of patch localization and masking across different attack modalities. The top two rows display results on the APRICOT dataset,
+while the bottom two rows visualize defense against adaptive attacks. In complex physical scenes, bounding-box-based methods tend to over-mask the background or
+miss patch boundaries. In contrast, Diffbias achieves pixel-level precision, tightly adhering to the irregular shapes of physical patches. In the presence of naturalistic
+patches, our method demonstrates robust defense capabilities. Although PAD provides more comprehensive rectangular masking, Diffbias delivers precise localization,
+effectively identifying the core adversarial cues necessary for neutralization.
+
+                                                                        10
+
+
+========== PDF 第 11 页 ==========
+
+X. Ye, Q. Zhang, Y. Wang et al.                                                                                                            Neurocomputing 676 (2026) 133009
+
+locate and inpaint adversarial regions, thereby restoring detection     solid foundation for subsequent trajectory consistency analysis, and en­
+performance.                                                              sures the robustness of anomaly detection, while the restoration module
+   Evaluation of defense performance against naturalistic patches      is responsible for eliminating attack artifacts and restoring key semantic
+attack: The existing adversarial defense mechanisms often exhibit sig­     contexts. Together, two modules have jointly built an efficient defense
+nificant vulnerabilities under the white-box settings, where attackers can     loop.
+generate evasion patches by gradient descent after fully grasping the       Impact of patch restoration. We first evaluated the defense per­
+model’s gradient information, targeting specific defense logic. To rigor­    formance when deploying only the localization module. Under this
+ously evaluate the robustness of Diffbias against such adaptive attacks,     configuration, the system successfully blocked the input of confronta­
+this study deployed a comparative experiment based on the YOLOv8     tional image blocks through the masking mechanism, but did not carry
+detector [47]. Unlike traditional attacks that only optimize based on at­     out subsequent pixel-level reconstruction. As shown in Table 3, the strat­
+tack success rate, resulting in high-frequency noise residuals and obvious    egy achieved 76.5% mAP. Although this has been significantly improved
+visual artifacts, we introduced realistic adversarial patches constrained    compared with the undefended baseline model, simple occlusion will
+on the latent manifold of natural images. This attack method achieves     lead to local feature truncation. This information loss in the masked
+high visual camouflage by enhancing semantic consistency, significantly     regions easily covers up key target characteristics or contextual relation­
+reducing the space for the defense model to utilize OOD features for     ships. By introducing the reconstruction module, the complete model
+anomaly detection.                                                 can fill the covered area with semantic and coherent content, effectively
+   As shown in Figs. 9 and 10, although these realistic patches ef­     restore the integrity of visual information, and further improve the mAP
+fectively reduce the initial prediction residuals by mimicking natural     to 81.8%. This gain strongly validates the necessity of maintaining the
+statistical characteristics, Diffbias still maintains a 69.0% localization     semantic topological integrity of the image after eliminating adversarial
+accuracy. In contrast, other baseline methods experienced a nonlin­     perturbations.
+ear significant decline in performance when facing camouflage attacks       Impact of patch localization. We then evaluated system perfor­
+with reasonable semantics. However, we found that despite effectively    mance after removing the localization module. In this setting, global
+mitigating the performance degradation, a significant gap still exists     reconstruction method is applied without explicitly identifying adver­
+compared to the PAD method in terms of patch localization accuracy      sarial regions, which leads to a sharp drop in mAP to 40.8%. This
+and completeness. The reason our method outperforms others in terms    performance decline is mainly due to the lack of targeted processing:
+of mAP is its ability to effectively restore semantic information. The       first, reconstruction of non-confrontational areas will change the useful
+defense advantage of Diffbias does not stem from simple feature filter­     high-frequency details in the original image and introduce additional
+ing, but is based on the consistency analysis of diffusion trajectories:     reconstruction artifacts, which will have a negative impact on the de­
+although adaptive patches can deceive the detector by optimizing the      tector; second, the generation model that lacks spatial guidance cannot
+static pixel distribution, during the noise prediction process, the gradi­     effectively aggregate contextual information, resulting in difficulty in
+ent information embedded to maintain the adversarial nature inevitably     accurately inpainting the actually damaged area. Compared with the
+disrupts the smoothness of natural image generation, triggering dynamic    81.8% mAP of the complete model, this huge performance gap highlights
+oscillations. Our second-order differential measure precisely captures     the key role of the positioning module—by guiding the reconstruction
+this microscopic-level trajectory jittering sensitively, effectively block­     process to the confrontation area, it enables the costly denoising pro­
+ing the penetration of advanced camouflage attacks, thereby ensuring     cess to focus on the relevant areas, thus helping to balance detection
+the reliability of the model in the adversarial environment.                accuracy and computing efficiency.
+                                                                Impact of adaptive similarity weighting. We further investigated
+4.5 . Ablation study                                                                          its role as a dynamic attention mechanism. As shown in Table 3, re­
+                                                             moving this weight factor leads to a significant performance decline,
+   To deeply analyze the independent contributions of patch localiza­    with mAP dropping sharply from 81.8% to 64.2%. This empirical de­
+tion and patch restoration within the framework. We have conducted a     cline highlights the crucial role of this component in distinguishing
+series of systematic ablation experiments in the evaluation environment     real threats from environmental noise. The reason for this is that high-
+of YOLOv5 under Dpatch attacks. The data in Table 3 shows that the     frequency background texture images, due to their high information
+integration of these two modules is not merely a simple performance im­     entropy, generate high baseline prediction residuals even without adver­
+provement, but rather a significant synergistic effect. The effectiveness      sarial perturbations. Without this regulatory mechanism, these natural
+of the localization module primarily stems from its adaptive similar­     but out-of-distribution features produce excessive energy noise, inter­
+ity weights, which function as an efficient dynamic spatial filter, that     fering with the detection logic and causing the system to misjudge the
+decomposes the prediction error into amplitude and direction com­    complex background as an adversarial region.
+ponents: it not only suppresses high-frequency background noise, but       The  introduction  of 𝑤𝑠𝑖𝑚  effectively  suppresses such signals—
+also selectively amplifies the signal features and characteristics against     although complex backgrounds generate high residuals, the diffusion
+anomalies. This mechanism significantly improves the SNR, provides a
+
+
+             Table 3
+             Comprehensive ablation study on defense components. We report the Detection mAP (%). Note that Restoration Only implies global
+               processing without localization guidance. Ours achieves the best performance (Highlighted in gray).
+
+
+
+
+
+                                                                        11
+
+
+========== PDF 第 12 页 ==========
+
+X. Ye, Q. Zhang, Y. Wang et al.                                                                                                            Neurocomputing 676 (2026) 133009
+
+model’s prediction still remains semantically aligned with the true value,    Qi Zhong: Validation, Investigation, Formal analysis. Xia Du: Writing –
+indicating a stable prediction state; while adversarial patches will dis­     review & editing, Supervision, Software, Project administration.
+rupt the semantic manifold, causing directional deviations in noise
+predictions. Through this weighted mechanism, Diffbias selectively at­    Declaration of competing interest
+tenuates the response of stable high-frequency backgrounds, while
+                                                                The authors declare that they have no known competing financial
+amplifying the signal of the adversarial region. The distribution in
+                                                                                  interests or personal relationships that could have appeared to influence
+Fig. 5(a) shows: the peak on the left is suppressed to a lower level, clearly
+                                                                        the work reported in this paper.
+separated from the right peak; without 𝑤𝑠𝑖𝑚, the left peak will shift to
+the right and overlap with the adversarial signal. Therefore, 𝑤𝑠𝑖𝑚 can    Acknowledgements
+eliminate background interference and achieve more accurate trajectory
+consistency measurement.                                                   This work was supported in part by NSFC-FDCT under its Joint
+                                                                                   Scientific Research Project Fund (Grant No. 0004/2025/AFJ), China &
+5 . Conclusion                                              Macau S.A.R, in part by the grant from FDCT-MOST (0018/2025/AMJ)
+                                                              and Macao Polytechnic University (RP/FCA-01/2025), and in part by
+   This study proposes a new adversarial patch defense framework
+                                                                        the Xiamen Software Supply Chain Security Public Technology Service
+called Diffbias, which uses a single unified diffusion model to achieve
+                                                                       Platform (No. 3502Z20231042) under Grant GYL2025007. MPU and
+patch detection and inpainting. The key intuition behind Diffbias is that
+                                                       FDCT (MPU Submission Code: fca.d78e.90ad.3) have significantly con­
+the adversarial patch, as an anomaly, will cause significant and quantifi­
+                                                                            tributed to the quality and impact of our research findings.
+able prediction deviations in the process of the diffusion model’s noise
+prediction. Diffbias reflects the difficulty of generating anomalous con­
+                                                             Data availability statement
+tent by quantifying the trajectory energy of the model’s noise prediction
+error at each time step, and utilizes the second-order time derivative       The data supporting the results of this study are publicly available.
+as an indicator of trajectory consistency to build a complete anomaly     This research is based on three publicly sourced datasets: the INRIA
+analysis system. In order to efficiently analyze the diffusion trajectory,    Person dataset, accessible at http://pascal.inrialpes.fr/data/human/;
+the framework adopts an adaptive sampling strategy inspired by physics     the COCO 2017 dataset, accessible at https://cocodataset.org/#home;
+to prioritize the critical time steps with large changes in the signal-    and the APRICOT dataset, accessible at https://adversarial-vision-
+to-noise ratio. By aggregating these indicators, Diffbias can generate     challenge.org/apricot.html. No new data were generated during this
+high-resolution abnormal heatmaps, so as to achieve accurate localiza­     study.
+tion of adversarial image blocks. Experiments on the INRIA dataset show
+that even in the face of strong adaptive attacks, the method can maintain    References
+stable detection performance while maintaining high recognition accu­         [1] C. Szegedy, W. Zaremba, I. Sutskever, J. Bruna, D. Erhan, I. Goodfellow, et al.,
+racy for benign images. Comprehensive experimental results show that              Intriguing properties of neural networks, in: International Conference on Learning
+Diffbias is superior to the current state-of-the-art methods in multiple             Representations (ICLR), 2014.
+                                                                                             [2]  I.J. Goodfellow, J. Shlens, C. Szegedy, Explaining and harnessing adversarial
+datasets, multiple attack methods and target detectors.                               examples, in: International Conference on Learning Representations (ICLR), 2015.
+   Despite the above progress, our framework still has some limitations.         [3] T.B. Brown, D. Mané, A. Roy, M. Abadi, J. Gilmer, Adversarial patch, arXiv preprint
+First of all, despite the adaptive sampling strategy, the computational            arXiv:1712.09665, 2017.
+                                                                                             [4] X. Liu, H. Yang, Z. Liu, L. Song, H. Li, Y. Chen, Dpatch: an adversarial patch attack
+cost of the diffusion model denoising process is still much higher than           on object detectors, in: AAAI Workshop on Artificial Intelligence Safety (SafeAI),
+that of the lightweight preprocessing method, which poses a major            2019.
+challenge to the edge computing scenario with  strict real-time re­         [5] D. Karmon, D. Zoran, Y. Goldberg, Lavan: localized and visible adversarial noise,
+                                                                                                                       in: International Conference on Machine Learning, PMLR, 2018, pp. 2507–2515.
+quirements. Future work will explore the acceleration of calculation                                                                                             [6] D. Song, K. Eykholt, I. Evtimov, E. Fernandes, B. Li, A. Rahmati, et al., Physical
+through latent diffusion models or model distillation. Secondly, ex­              adversarial examples for object detectors, in: 12th USENIX Workshop on Offensive
+tremely small or transparent adversarial image blocks may produce             Technologies (WOOT 18), 2018.
+too weak OOD signals, which may escape detection. In addition, the         [7]  S. Thys, W. Van Ranst, T. Goedemé, Fooling automated surveillance cameras:
+                                                                                                       adversarial patches to attack person detection, in: Proceedings of the IEEE/CVF
+trajectory consistency in practical applications depends on the fine hy­            Conference on Computer Vision and Pattern Recognition Workshops, 2019, pp. 0.
+perparameter tuning of the validation set. Its universality fundamentally         [8] D. Zhou, H. Qu, N. Wang, C. Peng, Z. Ma, X. Yang, et al., Fooling human detectors
+depends on a core assumption: adversarial disturbance will inevitably              via robust and visually natural adversarial patches, Neurocomputing 616 (2025)
+                                                                                       128915.
+lead to significant instability in the denoising path. This hypothesis         [9] C. Xiang, P. Mittal, Detectorguard: provably securing object detectors against lo­
+may be challenged in extremely complex natural texture scenarios.              calized patch hiding attacks, in: Proceedings of the 2021 ACM SIGSAC Conference
+Finally, although our method shows the robustness of the current main­           on Computer and Communications Security, 2021, pp. 3177–3196.
+                                                                                       [10] C. Xiang, A. Valtchanov, S. Mahloujifar, P. Mittal, Objectseeker: certifiably robust
+stream naturalistic patch attacks, we acknowledge that, theoretically,              object detection against patch hiding attacks via patch-agnostic masking, in: 2023
+an adaptive attacker could optimize specifically for minimized trajec­            IEEE Symposium on Security and Privacy (SP), IEEE, 2023, pp. 1329–1347.
+tory anomalies—trying to align the disturbance along the manifold of       [11] G.K. Dziugaite, Z. Ghahramani, D.M. Roy, A study of the effect of jpg compression
+                                                                                  on adversarial images, arXiv preprint arXiv:1608.00853, 2016.
+the diffusion model. Exploring the game-theoretic defense mechanism or       [12] C. Xie, Z. Zhang, Y. Zhou, S. Bai, J. Wang, Z. Ren, et al., Improving transferabil­
+verifying the robustness of such manifold alignment attacks is a crucial                ity of adversarial examples with input diversity, in: Proceedings of the IEEE/CVF
+research direction in the future.                                                        Conference on Computer Vision and Pattern Recognition, 2019, pp. 2730–2739.
+                                                                                       [13] N. Bunzel, A. Siwakoti, G. Klause, Adversarial patch detection and mitigation by
+                                                                                                    detecting high entropy regions, in: 2023 53rd Annual IEEE/IFIP International
+CRediT authorship contribution statement                                         Conference on Dependable Systems and Networks Workshops (DSN-W), IEEE,
+                                                                                          2023, pp. 124–128.
+  Xudong Ye: Conceptualization of this study, Methodology, Software,       [14] P.-H. Chiang, C.-S. Chan, S.-H. Wu, Adversarial pixel masking: a defense against
+Writing –  original  draft. Qi Zhang: Writing – review &  editing,             physical attacks for pre-trained object detectors, in: Proceedings of the 29th ACM
+Supervision, Software, Project administration. Yapeng Wang: Software,              International Conference on Multimedia, 2021, pp. 1856–1865.
+                                                                                       [15]  J. Liu, A. Levine, C.P. Lau, R. Chellappa, S. Feizi, Segment and complete: defend­
+Resources, Data  curation. Xu Yang: Writing – review &  editing,             ing object detectors against adversarial patch attacks with robust patch detection,
+Software, Data curation. Zuobin Ying: Resources, Investigation, Data                in: Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern
+curation. Jingzhang Sun: Validation, Investigation, Formal analysis.             Recognition, 2022, pp. 14973–14982.
+
+
+
+
+                                                                        12
+
+
+========== PDF 第 13 页 ==========
+
+X. Ye, Q. Zhang, Y. Wang et al.                                                                                                            Neurocomputing 676 (2026) 133009
+
+
+ [16] M. Naseer, S. Khan, F. Porikli, Local gradients smoothing: defense against localized       [44] O. Russakovsky, J. Deng, H. Su, J. Krause, S. Satheesh, S. Ma, et al., Imagenet Large
+       adversarial attacks, in: 2019 IEEE Winter Conference on Applications of Computer             Scale Visual Recognition Challenge, 2015.
+       Vision (WACV), IEEE, 2019, pp. 1300–1307.                                        [45] A. Madry, A. Makelov, L. Schmidt, D. Tsipras, A. Vladu, Towards deep learning
+ [17] B. Tarchoun, A. Ben Khalifa, M.A. Mahjoub, N. Abu-Ghazaleh, I. Alouani, Jedi:            models resistant to adversarial attacks, in: International Conference on Learning
+       entropy-based localization and removal of adversarial patches, in: Proceedings of             Representations, 2018.
+       the IEEE/CVF Conference on Computer Vision and Pattern Recognition, 2023, pp.       [46] Y. Dong, F. Liao, T. Pang, H. Su, J. Zhu, X. Hu, et al., Boosting adversarial attacks
+      4087–4095.                                                                          with momentum, in: Proceedings of the IEEE Conference on Computer Vision and
+ [18] C. Kang, Y. Dong, Z. Wang, S. Ruan, Y. Chen, H. Su, et al., Diffender: diffusion-based             Pattern Recognition, 2018, pp. 9185–9193.
+       adversarial defense against patch attacks, in: European Conference on Computer       [47] G. Jocher, A. Chaurasia, J. Qiu, Ultralytics YOLO, 2023, https://github.com/
+       Vision, Springer, 2024, pp. 130–147.                                                                ultralytics/ultralytics (Accessed: 20 May 2024).
+ [19]  J. Sohl-Dickstein, E. Weiss, N. Maheswaranathan, S. Ganguli, Deep unsupervised
+       learning using nonequilibrium Thermodynamics, in: International Conference on
+      Machine Learning, PMLR, 2015, pp. 2256–2265.                          Author biography
+ [20]  J. Song, C. Meng, S. Ermon, Denoising diffusion implicit models, in: International
+       Conference on Learning Representations (ICLR), 2021.                                             Xudong Ye  is currently pursuing the Ph.D. degree with
+ [21]  J. Ho, A. Jain, P. Abbeel, Denoising diffusion probabilistic models, Adv. Neural Inf.                           Macao Polytechnic University. His research interests lie in
+       Process. Syst. 33 (2020) 6840–6851.                                                                                adversarial machine learning and generative models, par­
+ [22] W. Nie, B. Guo, Y. Huang, C. Xiao, A. Vahdat, A. Anandkumar, Diffusion models                                      ticularly in adversarial attacks on object detectors and the
+        for adversarial purification, in: Proceedings of the 39th International Conference                                    security of diffusion models.
+      on Machine Learning (ICML), volume 162 of Proceedings of Machine Learning
+       Research, 2022, pp. 16231–16254.
+ [23] C. Yang, A. Kortylewski, C. Xie, Y. Cao, A. Yuille, Patchattack: a black-box texture-
+      based attack with reinforcement learning, in: European Conference on Computer
+       Vision, Springer, 2020, pp. 681–698.
+ [24]  S.-T. Chen, C. Cornelius, J. Martin, D.H. Chau, Shapeshifter: robust physical ad­
+        versarial attack on faster r-cnn object detector, in: Joint European Conference                            Qi Zhang received his Ph.D. degree in computer science from
+      on Machine Learning and Knowledge Discovery in Databases, Springer, 2018, pp.                                 the University of Macau, Macau, China, in 2023. He is cur­
+      52–68.                                                                                                                rently an Assistant Professor with the Faculty of Data Science,
+ [25] Z. Wu, S.-N. Lim, L.S. Davis, T. Goldstein, Making an invisibility cloak: real world                                  City University of Macau, Macau, China. His research in­
+       adversarial attacks on object detectors, in: European Conference on Computer                                      terests include machine learning, smart healthcare, pattern
+       Vision, Springer, 2020, pp. 1–17.                                                                                    recognition, and image processing.
+ [26] K. Xu, G. Zhang, S. Liu, Q. Fan, M. Sun, H. Chen, et al., Adversarial t-shirt! evading
+       person detectors in a physical world, in: European Conference on Computer Vision,
+       Springer, 2020, pp. 665–681.
+ [27] Y. Zhao, H. Zhu, R. Liang, Q. Shen, S. Zhang, K. Chen, Seeing isn’t believ­
+        ing: towards more robust adversarial attack against real world object detec­
+        tors, in: Proceedings of the 2019 ACM SIGSAC Conference on Computer and                          Yapeng Wang received a B.Eng. in Telecommunication
+      Communications Security, 2019, pp. 1989–2004.                                                              Engineering and a B.Sc. in Computer and Its Applications
+ [28] X. Du, C.-M. Pun, J. Zhou, Efficient physical image attacks using adversarial fast                             from North China Electric Power University, China in 1998,
+      autoaugmentation methods, Knowl.-Based Syst. 304 (2024) 112576.                                              received an M.Sc. in Internet Computing (2002) and a Ph.D.
+ [29] M. Kang, D. Song, B.  Li, Diffattack: evasion attacks against diffusion-based                                    in Electronic Engineering (2007), both from Queen Mary
+       adversarial  purification, Adv. Neural  Inf.  Process.  Syst. 36 (2023) 73919–                                  University of London, UK. He joined the Faculty of Applied
+      73942.                                                                                                              Sciences, Macao Polytechnic University in 2021 as an asso­
+ [30]  J. Hayes, On  visible  adversarial  perturbations &  digital watermarking,  in:                                     ciate professor. His current research interests include applied
+       Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition                                         artificial intelligence, wireless communications, automatic
+      Workshops, 2018, pp. 1597–1604.                                                                          speech recognition, nature language processing, medical im­
+ [31] N. Ji, Y. Feng, H. Xie, X. Xiang, N. Liu, Adversarial yolo: defense human detection                              age analysis, machine learning etc.
+       patch attacks via detecting adversarial patches, arXiv preprint arXiv:2103.08860,
+      2021.
+ [32] T. Kim, Y. Yu, Y.M. Ro, Defending physical adversarial attack on object detection                        Xu  Yang  received  a  B.Eng.  in  Telecommunication
+       via adversarial patch-feature energy, in: Proceedings of the 30th ACM International                                Engineering from  University  of  Electronic  Science and
+       Conference on Multimedia, 2022, pp. 1905–1913.                                                          Technology of China in 1997, an M.Sc. in E-commerce
+ [33] C. Yuan, J. Pang, J. Fei, X. Li, Z. Xia, At-diff: an adversarial diffusion model                                Engineering (2003) and a Ph.D. in Electronic Engineering
+        for unrestricted adversarial examples generation, Knowl.-Based  Syst. (2025)                                 (2009), both from Queen Mary University of London, UK. She
+      113645.                                                                                                        joined the Faculty of Applied Sciences, Macao Polytechnic
+ [34] M. Pawlicki, A. Pawlicka, R. Kozik, M. Choraś, A meta-survey of adversar­                                  University  in 2013  as a  lecturer. Her current research
+         ial attacks against artificial intelligence algorithms, including diffusion models,                                     interests include wireless communications, medical image
+      Neurocomputing (2025) 131231.                                                                                        analysis, machine learning, AI applications etc.
+ [35]  L. Jing, R. Wang, W. Ren, X. Dong, C. Zou, Pad: patch-agnostic defense against ad­
+        versarial patch attacks, in: Proceedings of the IEEE/CVF Conference on Computer
+       Vision and Pattern Recognition, 2024, pp. 24472–24481.                                               Zuobin Ying received the PhD degree in computer architec­
+ [36] A.Q. Nichol, P. Dhariwal, Improved denoising diffusion probabilistic models, in:                                   ture from Xidian University, Xi’an, China, in 2016. From 2019
+       International Conference on Machine Learning, PMLR, 2021, pp. 8162–8171.                                        to 2021, he was with the Nanyang Technological University
+ [37] N. Dalal, B. Triggs, Histograms of oriented gradients for human detection, in: 2005                                    of Singapore as a research fellow. Now, he is an associate
+      IEEE Computer Society Conference on Computer Vision and Pattern Recognition                                  professor with the Faculty of Data Science, City University of
+       (CVPR’05), vol. 1, IEEE, 2005, pp. 886–893.                                                            Macau, Macau, China. His research interests include feder­
+ [38] T.-Y. Lin, M. Maire, S. Belongie, J. Hays, P. Perona, D. Ramanan, et al., Microsoft                                 ated learning, applied cryptography, Blockchain.
+     COCO: common objects in context, in: European Conference on Computer Vision,
+       Springer, 2014, pp. 740–755.
+ [39] A. Braunegg, A. Chakraborty, M. Krumdick, N. Lape, S. Leary, K. Manville, et al.,
+       Apricot: a Dataset of Physical Adversarial Attacks on Object Detection, 2020.
+                                                                                                      Jingzhang Sun received the PhD degree in electrical and
+ [40]  J. Redmon, A. Farhadi, Yolov3: an incremental improvement, arXiv preprint
+                                                                                                         computer engineering from the University of Macau, Macau
+       arXiv:1804.02767, 2018.
+                                                                                                        SAR, in 2022. He is currently an associate professor with the
+ [41] G. Jocher, A. Chaurasia, A. Stoken, J. Borovec, Y. Kwon, K. Michael, et  al.,
+                                                                                                                School of Cyberspace Security, Hainan University, Haikou,
+       Ultralytics/yolov5: v6. 2-yolov5 classification models, Apple m1, reproducibility,
+                                                                                                                   China. His research interests include image processing, deep
+       clearml and deci. AI integrations, Zenodo, 2022.
+                                                                                                                              learning, and information security.
+ [42]  S. Ren, K. He, R. Girshick, J. Sun, Faster r-cnn: towards real-time object detection
+       with region proposal networks, Adv. Neural Inf. Process. Syst. 28 (2015).
+ [43] B. Zhou, A. Lapedriza, A. Khosla, A. Oliva, A. Torralba, Places: a 10 million im­
+      age database for scene recognition, IEEE Trans. Pattern Anal. Mach. Intell. 40 (6)
+       (2017) 1452–1464.
+
+
+
+
+
+                                                                        13
+
+
+========== PDF 第 14 页 ==========
+
+X. Ye, Q. Zhang, Y. Wang et al.                                                                                                            Neurocomputing 676 (2026) 133009
+
+
+                       Qi Zhong received the B.S. degree in mathematics and ap­                              Xia Du received the B.S. degree in communication from
+                             plied mathematics from Nanchang Hang Kong University,                              Zhuhai College of Jilin University, Zhuhai, China, in 2015,
+                        Nanchang, China, in 2014, and the M.E. degree in mathe­                            and the Ph.D. degree in computer and information science
+                           matics from the Guilin University of Electronic Technology,                             from the University of Macau, Macau, China. He is currently
+                             Guilin,  China,  in  2017. and  her PhD  in  Information                              a Lecturer with the Department of Computer and Information
+                         Technology from Deakin University in Australia in 2023. She                                 Engineering, Xiamen University of Technology. His research
+                                    is currently an Assistant Professor with the Faculty of Data                                     interests focus on security and privacy in machine learning.
+                            Science, City University of Macau, Macau, China. Her re­
+                           search interests include data privacy and machine learning
+                              security.
+
+
+
+
+
+                                                                        14

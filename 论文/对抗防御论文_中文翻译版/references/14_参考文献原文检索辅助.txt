@@ -1,0 +1,186 @@
+这份文件是英文书目页的 PDF 原生文本提取，仅辅助关键词检索。双栏顺序可能不正确；引用前请核对原始 PDF。
+
+===== 原论文第 10 页 =====
+References
+
+Anish Athalye, Nicholas Carlini, and David Wagner. Obfuscated gradients give a false sense of
+   security: Circumventing defenses to adversarial examples. In International conference on machine
+  learning, pp. 274–283. PMLR, 2018.
+
+Nicholas Carlini, Anish Athalye, Nicolas Papernot, Wieland Brendel, Jonas Rauber, Dimitris Tsipras,
+  Ian Goodfellow, Aleksander Madry, and Alexey Kurakin. On evaluating adversarial robustness.
+  arXiv preprint arXiv:1902.06705, 2019.
+
+Nicholas Carlini, Florian Tramer, Krishnamurthy Dj Dvijotham, Leslie Rice, Mingjie Sun, and J Zico
+   Kolter. (certified!!) adversarial robustness for free! arXiv preprint arXiv:2206.10550, 2022.
+
+Jeremy Cohen, Elan Rosenfeld, and Zico Kolter. Certified adversarial robustness via randomized
+  smoothing. In international conference on machine learning, pp. 1310–1320. PMLR, 2019.
+
+Francesco Croce and Matthias Hein. Reliable evaluation of adversarial robustness with an ensemble
+  of diverse parameter-free attacks. In International conference on machine learning, pp. 2206–2216.
+  PMLR, 2020.
+
+Francesco Croce, Maksym Andriushchenko, Vikash Sehwag, Edoardo Debenedetti, Nicolas Flam-
+  marion, Mung Chiang, Prateek Mittal, and Matthias Hein. Robustbench: a standardized adversarial
+  robustness benchmark. arXiv preprint arXiv:2010.09670, 2020.
+
+Jia Deng, Wei Dong, Richard Socher, Li-Jia Li, Kai Li, and Li Fei-Fei. Imagenet: A large-scale
+   hierarchical image database. In 2009 IEEE conference on computer vision and pattern recognition,
+  pp. 248–255. Ieee, 2009.
+
+Prafulla Dhariwal and Alexander Nichol. Diffusion models beat gans on image synthesis. Advances
+   in neural information processing systems, 34:8780–8794, 2021.
+
+Gavin Weiguang Ding, Luyu Wang, and Xiaomeng Jin. AdverTorch v0.1: An adversarial robustness
+  toolbox based on pytorch. arXiv preprint arXiv:1902.07623, 2019.
+
+Nic Ford, Justin Gilmer, Nicolas Carlini, and Dogus Cubuk. Adversarial examples are a natural
+  consequence of test error in noise. arXiv preprint arXiv:1901.10513, 2019.
+
+Yue Gao, Ilia Shumailov, Kassem Fawaz, and Nicolas Papernot. On the limitations of stochastic
+  pre-processing defenses. Advances in Neural Information Processing Systems, 35:24280–24294,
+  2022.
+
+Ian J Goodfellow, Jonathon Shlens, and Christian Szegedy. Explaining and harnessing adversarial
+  examples. arXiv preprint arXiv:1412.6572, 2014.
+
+Shixiang Gu and Luca Rigazio. Towards deep neural network architectures robust to adversarial
+  examples. arXiv preprint arXiv:1412.5068, 2014.
+
+Martin Heusel, Hubert Ramsauer, Thomas Unterthiner, Bernhard Nessler, and Sepp Hochreiter. Gans
+   trained by a two time-scale update rule converge to a local nash equilibrium. Advances in neural
+  information processing systems, 30, 2017.
+
+Jonathan Ho, Ajay Jain, and Pieter Abbeel. Denoising diffusion probabilistic models. Advances in
+  neural information processing systems, 33:6840–6851, 2020.
+
+Yifei Huang, Yaodong Yu, Hongyang Zhang, Yi Ma, and Yuan Yao. Adversarial robustness of
+   stabilized neural ode might be from obfuscated gradients. In Joan Bruna, Jan Hesthaven, and
+  Lenka Zdeborova (eds.), Proceedings of the 2nd Mathematical and Scientific Machine Learning
+  Conference, volume 145 of Proceedings of Machine Learning Research, pp. 497–515. PMLR,
+  16–19 Aug 2022.
+
+Zahra Kadkhodaie, Florentin Guth, Eero P Simoncelli, and Stéphane Mallat. Generalization in diffu-
+  sion models arises from geometry-adaptive harmonic representations. In The Twelfth International
+  Conference on Learning Representations, 2024.
+
+
+                                       10
+
+===== 原论文第 11 页 =====
+Alex Krizhevsky and Geoffrey Hinton.  Learning multiple layers of features from tiny images.
+  Technical report, University of Toronto, 2009.
+
+Minjong Lee and Dongwoo Kim. Robust evaluation of diffusion-based adversarial purification. In
+  Proceedings of the IEEE/CVF International Conference on Computer Vision, pp. 134–144, 2023.
+
+Xiao Li, Wenxuan Sun, Huanran Chen, Qiongxiu Li, Yining Liu, Yingzhe He, Jie Shi, and Xiaolin
+  Hu. Adbm: Adversarial diffusion bridge model for reliable adversarial purification. International
+  Conference on Learning Representations, 2025.
+
+Fangzhou Liao, Ming Liang, Yinpeng Dong, Tianyu Pang, Xiaolin Hu, and Jun Zhu. Defense against
+  adversarial attacks using high-level representation guided denoiser. In Proceedings of the IEEE
+  conference on computer vision and pattern recognition, pp. 1778–1787, 2018.
+
+Guang Lin, Zerui Tao, Jianhai Zhang, Toshihisa Tanaka, and Qibin Zhao. Robust diffusion models
+   for adversarial purification. arXiv preprint arXiv:2403.16067, 2024.
+
+Aleksander Madry, Aleksandar Makelov, Ludwig Schmidt, Dimitris Tsipras, and Adrian Vladu.
+  Towards deep learning models resistant to adversarial attacks. arXiv preprint arXiv:1706.06083,
+  2017.
+
+Weili Nie, Brandon Guo, Yujia Huang, Chaowei Xiao, Arash Vahdat, and Animashree Anandkumar.
+  Diffusion models for adversarial purification. In International Conference on Machine Learning,
+  pp. 16805–16827. PMLR, 2022.
+
+Tianyu Pang, Xiao Yang, Yinpeng Dong, Hang Su, and Jun Zhu. Bag of tricks for adversarial training.
+  In International Conference on Learning Representations, 2020.
+
+Nicolas Papernot, Patrick McDaniel, Ian Goodfellow, Somesh Jha, Z Berkay Celik, and Ananthram
+  Swami. Practical black-box attacks against machine learning. In Proceedings of the 2017 ACM on
+  Asia conference on computer and communications security, pp. 506–519, 2017.
+
+Jonas Rauber, Roland Zimmermann, Matthias Bethge, and Wieland Brendel. Foolbox native: Fast
+   adversarial attacks to benchmark the robustness of machine learning models in pytorch, tensorflow,
+  and jax. Journal of Open Source Software, 5(53):2607, 2020. doi: 10.21105/joss.02607. URL
+  https://doi.org/10.21105/joss.02607.
+
+Hadi Salman, Mingjie Sun, Greg Yang, Ashish Kapoor, and J Zico Kolter. Denoised smoothing: A
+  provable defense for pretrained classifiers. Advances in Neural Information Processing Systems,
+  33:21945–21957, 2020.
+
+Pouya Samangouei, Maya Kabkab, and Rama Chellappa.  Defense-gan: Protecting classifiers
+  against adversarial attacks using generative models. In International Conference on Learning
+  Representations, 2018.
+
+Lukas Schott, Jonas Rauber, Matthias Bethge, and Wieland Brendel. Towards the first adversarially
+  robust neural network model on mnist. arXiv preprint arXiv:1805.09190, 2018.
+
+Maximilian Seitzer.  pytorch-fid: FID Score for PyTorch.  https://github.com/mseitzer/
+  pytorch-fid, August 2020. Version 0.3.0.
+
+Ali Shafahi, Mahyar Najibi, Mohammad Amin Ghiasi, Zheng Xu, John Dickerson, Christoph Studer,
+  Larry S Davis, Gavin Taylor, and Tom Goldstein. Adversarial training for free! Advances in
+  Neural Information Processing Systems, 32, 2019.
+
+Changhao Shi, Chester Holtz, and Gal Mishne.  Online adversarial purification based on self-
+  supervision. arXiv preprint arXiv:2101.09387, 2021.
+
+Jiaming Song, Chenlin Meng, and Stefano Ermon. Denoising diffusion implicit models. In Interna-
+   tional Conference on Learning Representations, 2020a.
+
+Yang Song, Taesup Kim, Sebastian Nowozin, Stefano Ermon, and Nate Kushman. Pixeldefend: Lever-
+  aging generative models to understand and defend against adversarial examples. In International
+  Conference on Learning Representations, 2018.
+
+
+                                       11
+
+===== 原论文第 12 页 =====
+Yang Song, Jascha Sohl-Dickstein, Diederik P Kingma, Abhishek Kumar, Stefano Ermon, and Ben
+  Poole. Score-based generative modeling through stochastic differential equations. In International
+  Conference on Learning Representations, 2020b.
+
+Jiachen Sun, Jiongxiao Wang, Weili Nie, Zhiding Yu, Zhuoqing Mao, and Chaowei Xiao. A critical
+   revisit of adversarial robustness in 3d point cloud recognition with diffusion-driven purification.
+  2023.
+
+Christian Szegedy, Wojciech Zaremba, Ilya Sutskever, Joan Bruna, Dumitru Erhan, Ian Goodfellow,
+  and Rob Fergus. Intriguing properties of neural networks. arXiv preprint arXiv:1312.6199, 2013.
+
+Florian Tramèr, Alexey Kurakin, Nicolas Papernot, Ian Goodfellow, Dan Boneh, and Patrick Mc-
+  Daniel. Ensemble adversarial training: Attacks and defenses. In International Conference on
+  Learning Representations, volume 1, pp. 2, 2018.
+
+Jinyi Wang, Zhaoyang Lyu, Dahua Lin, Bo Dai, and Hongfei Fu. Guided diffusion model for
+   adversarial purification. arXiv preprint arXiv:2205.14969, 2022.
+
+Yisen Wang, Xingjun Ma, James Bailey, Jinfeng Yi, Bowen Zhou, and Quanquan Gu. On the
+  convergence and robustness of adversarial training. arXiv preprint arXiv:2112.08304, 2021.
+
+Zhou Wang, Alan C Bovik, Hamid R Sheikh, and Eero P Simoncelli. Image quality assessment: from
+   error visibility to structural similarity. IEEE transactions on image processing, 13(4):600–612,
+  2004.
+
+Shutong Wu, Jiongxiao Wang, Wei Ping, Weili Nie, and Chaowei Xiao. Defending against adversarial
+  audio via diffusion model. In The Eleventh International Conference on Learning Representations,
+  2022.
+
+Chaowei Xiao, Zhongzhu Chen, Kun Jin, Jiongxiao Wang, Weili Nie, Mingyan Liu, Anima Anand-
+  kumar, Bo Li, and Dawn Song. Densepure: Understanding diffusion models for adversarial
+  robustness. In The Eleventh International Conference on Learning Representations, ICLR 2023,
+  Kigali, Rwanda, May 1-5, 2023, 2023.
+
+Dong Yin, Raphael Gontijo Lopes, Jon Shlens, Ekin Dogus Cubuk, and Justin Gilmer. A fourier
+  perspective on model robustness in computer vision. Advances in Neural Information Processing
+  Systems, 32, 2019.
+
+Jongmin Yoon, Sung Ju Hwang, and Juho Lee. Adversarial purification with score-based generative
+  models. In International Conference on Machine Learning, pp. 12062–12072. PMLR, 2021.
+
+
+
+
+
+                                       12

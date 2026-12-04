@@ -1,0 +1,820 @@
+# 原文完整文字提取｜Defending against adversarial attacks via an Adaptive Guided Denoising Diffusion Model.pdf
+# 注意：此文档仅用于对照和检索，数学公式/双栏需以 PDF 图像为准。
+
+
+
+========== PDF 第 1 页 ==========
+
+                                                                    J. Vis. Commun. Image R. 112 (2025) 104584
+
+
+                                                 Contents lists available at ScienceDirect
+
+                                  J. Vis. Commun. Image R.
+
+
+                                            journal homepage: www.elsevier.com/locate/jvci
+
+
+Full length article
+
+Defending against adversarial attacks via an Adaptive Guided Denoising
+Diffusion model$
+Yanlei Wei a,1, Yongping Wang b,1, Xiaolin Zhang a,∗, Jingyu Wang a, Lixin Liu a,c
+
+a School of Digital and Intelligent Industry, Inner Mongolia University of Science and Technology, Baotou, 014010, China
+b School of Automation and Electrical Engineering, Inner Mongolia University of Science and Technology, Baotou, 014010, China
+c School of Information, Renmin University of China, Beijing, 100872, China
+
+
+A R T I C L E   I N F O            A B S T R A C T
+
+
+Dataset link: https://huggingface.co/datasets/I        The emergence of a large number of adversarial samples has exposed the vulnerabilities of Deep Neural
+LSVRC/imagenet-1k, https://image-net.org/ch        Networks (DNNs). With the rise of diffusion models, their powerful denoising capabilities have made them
+allenges/LSVRC/2012                            a popular strategy for adversarial defense. The defense capability of diffusion models is effective against
+                                               simple adversarial attacks; however, their effectiveness diminishes when facing more sophisticated and complexKeywords:
+Adversarial attacks                                     attacks. To address this issue, this paper proposes a method called Adaptive Guided Denoising Diffusion
+Adversarial samples                            (AGDD), which can effectively defend against adversarial attacks. Specifically, we first apply a small noise
+Diffusion models                                   perturbation to the given adversarial samples, performing the forward diffusion process. Then, in the reverse
+Adversarial defense                                denoising phase, the diffusion model is guided by the adaptive guided formula 𝑔𝐴𝐺 to perform denoising. At
+Robustness                                        the same time, the adaptive guided formula 𝑔𝐴𝐺  is adjusted according to the adaptive matrix 𝐺𝑡 and the
+                                                    residual  𝑟𝑡. Additionally, we introduced a momentum factor 𝑚 to further optimize the denoising process,
+                                              reduce the oscillations caused by gradient variations, and enhance the stability and convergence of the
+                                                 optimization process. Through AGDD, the denoised images accurately reconstruct the characteristics of the
+                                                     original observations  (i.e., the unperturbed images) and exhibit strong robustness and adaptability across
+                                                   diverse noise conditions. Extensive experiments on the ImageNet dataset using Convolutional Neural Networks
+                                         (CNN) and Vision Transformer (ViT) architectures demonstrate that the proposed method exhibits superior
+                                                 robustness against adversarial attacks, with classification accuracy reaching 87.4% for CNN and 85.9% for
+                                                  ViT, surpassing other state-of-the-art defense techniques.
+
+
+
+1. Introduction                                                           robustness. They disrupt attack patterns while preserving the model’s
+                                                                                   ability to recognize legitimate inputs. Unlike adversarial training, they
+   Although DNNs have achieved significant breakthroughs in the field    do not require changes to the classifier or retraining. However, they
+of computer vision [1,2], recent studies reveal that they are highly    may introduce slight artifacts or degrade input quality, which can affect
+vulnerable to adversarial samples, which are specially crafted inputs    model performance. Although existing defense methods can mitigate
+designed to deceive models [3]. Attackers can mislead DNN models by    some adversarial attacks, they struggle with adaptive attacks, where
+introducing subtle perturbations into input images, posing significant     attackers adjust their strategies based on the defense. The major chal-
+challenges to real-world security applications [4,5]. While adversarial                                                                       lenge is how to enhance the model’s robustness against adaptive attacks
+training [6], which involves incorporating adversarial samples during                                                                     while maintaining computational efficiency.
+training, can enhance model robustness against specific attacks,  it                                                                      Recent studies have shown that diffusion models [10,11], as power-
+incurs substantial computational overhead, and retraining deployed
+                                                                                     ful generative models, have surpassed GANs [12] in image processing
+models to defend against new attacks is often costly and impractical
+                                                                                  tasks. Denoising Diffusion Probabilistic Models (DDPMs) incorporate
+in real-world scenarios. In response to these challenges, input trans-
+                                                                    Gaussian noise through forward diffusion and reverse denoising, high-
+formation and feature distillation defense methods [7–9] have been
+                                                                               lighting the importance of iterative denoising in image restoration.
+proposed as an alternative approach. These methods utilize preprocess-
+                                                                          Diffusion-based Plug-and-Play Image Restoration (DiffPIR) [13] excels
+ing to mitigate the impact of adversarial samples and improve model
+
+
+
+ $
+    This paper has been recommended for acceptance by Zicheng Liu.
+  ∗Corresponding author.
+     E-mail address: zhangxl_imust@163.com (X. Zhang).
+   1 These authors contributed equally to this work.
+
+https://doi.org/10.1016/j.jvcir.2025.104584
+Received 24 December 2024; Received in revised form 18 June 2025; Accepted 10 September 2025
+Available online 17 September 2025
+1047-3203/© 2025 Elsevier Inc. All rights are reserved, including those for text and data mining, AI training, and similar technologies.
+
+
+========== PDF 第 2 页 ==========
+
+Y. Wei et al.                                                                                            Journal of Visual Communication and Image Representation 112 (2025) 104584
+
+at purifying adversarial samples, removing small perturbations, and     surpasses current leading defense techniques, as shown in Fig. 1,
+restoring high perceptual quality. However, DiffPIR has high compu-     achieving high-quality image reconstruction and exceptional defense
+tational complexity, slow inference speed, and limited effectiveness      capabilities.
+against complex or adaptive attacks, as it relies on accurate assump-
+tions about the noise model. Methods like ‘‘Plug-and-Play’’ (PnP) and             • We propose a novel defense method AGDD, The method not only
+‘‘Regularization by Denoising’’ (RED) [14–17] enhance the realism of           effectively purifies adversarial samples and generates high-quality
+generated data, guiding denoising iterations to restore images close to          images, but also restores as much image detail as possible during
+their original form [18,19]. The reverse denoising with back-projection          the denoising process, ensuring that the final images are clear and
+(BP) [20] guidance, initially proposed in PnP, has been a promising         have high visual effect.
+strategy in DDPMs [19,20], but  it still faces challenges with adver-             • We incorporate the adaptive guidance formula 𝑔𝐴𝐺 into the re-
+sarial samples. However, BP and pseudoinverse methods [18] have          verse denoising process to optimize each iterations estimation
+limitations in handling adversarial samples. Their high computational           of the initial denoised image  ̂𝑥(𝑡)0  . Then, we combine the initial
+cost, particularly with high-dimensional data, makes real-time imple-          denoised image  ̂𝑥(𝑡)0  with the estimated clean image  ̄𝑥(𝑡)0  through
+mentation difficult. While effective against simple noise, their per-         weighted addition using the momentum factor 𝑚, ensuring a
+formance declines with complex adversarial attacks, often resulting         smoother denoising process.
+in information loss that affects both image quality and model accu-             • We conducted experiments on the ImageNet dataset using two
+racy. DifFilter [21] is an adversarial purification method that utilizes            classifier architectures: CNN and ViT. The results demonstrate
+diffusion models to filter out adversarial noise.  It employs forward           that our method outperforms current state-of-the-art defense tech-
+diffusion with infinite noise scales, allowing perturbations to evolve          niques in robustness, effectively defending against advanced ad-
+through stochastic differential equations while preserving the clean           versarial attacks.
+semantics of the image. The method accelerates denoising through
+efficient sampling, making  it effective against adaptive and black-                                                                           2. Related work
+box attacks while enhancing defense robustness. GAD [22] uses a
+conditional generative diffusion model to purify adversarial samples
+                                                                                 2.1. Adversarial attack
+by learning the distribution of clean data.  It is model-agnostic and
+enhances both defense performance and image quality, providing a
+                                                                    Input Transformation-based Attacks: DIM [22] enhances adver-
+robust solution to adversarial attacks while preserving high-quality
+                                                                                    sarial sample diversity by resizing and padding the input image, im-
+sample purification. Although DifFilter and GAD perform well in pu-
+                                                                     proving transferability. SIM [23] computes gradients at multiple scales
+rifying adversarial samples, they are computationally expensive, have                                       1
+                                                                    with a scaling factor of  ( 2)𝑖, making attacks more effective acrosslong processing times, and may be limited in their ability to handle
+                                                                     models. TIM [24] applies small translations and approximates the gra-
+complex or novel attacks. Additionally, their scalability for large-scale
+                                                                                dient, reducing model and resolution dependence. Admix [25] blends
+applications is poor.
+                                                                        the input image with others, ensuring robust adversarial samples that
+   To address the problem above, this paper proposes a new de-
+                                                                       deceive different models. SIA [26] applies varying transformations to
+fense method called AGDD to enhance robustness and accuracy against
+                                                                                local image regions, enhancing diversity while preserving the overall
+adversarial attacks. Specifically, we first apply forward diffusion to
+                                                                             structure of adversarial samples.
+the adversarial samples by progressively adding Gaussian noise. After
+                                                                    Gradient-based Attacks: FGSM [27] generates adversarial samplesreaching the predetermined number of iterations, we perform reverse
+                                                              by perturbing the input image in the direction of the gradient ofdenoising on the adversarial samples containing Gaussian noise. In each
+                                                                        the loss function. MI-FGSM [28] improves FGSM by incorporating
+iteration of the denoising process, we first calculate the residual  𝑟𝑡
+                                                         momentum, which helps to overcome local minima and enhance trans-between the noise image generated through forward diffusion and the
+                                                                                      ferability. VMI-FGSM and VNI-FGSM [29] further enhance the methodtarget image and dynamically adjust the adaptive factor 𝜑𝑡 based on the
+                                                              by incorporating gradient variance, stabilizing updates, and increasingmagnitude of the residual 𝑟. Subsequently, the residual 𝑟𝑡, the adaptive
+factor 𝜑𝑡, and the initialized adaptive matrix 𝐺𝑇 are used to dynam-      transferability. GRA [30] calculates cosine similarity between gradients
+ically generate the adaptive guided formula 𝑔𝐴𝐺, thereby enhancing    and adjusts the step size dynamically based on direction changes,
+the flexibility and precision of the denoising process. Next, we use the     boosting the robustness and transferability of adversarial samples.
+adaptive guided formula 𝑔𝐴𝐺 to compute the initial denoised image ̂𝑥(𝑡)0
+and then use the momentum factor 𝑚 (The momentum factor 𝑚 reduces     2.2. Adversarial defense
+oscillations caused by noise variations, making the denoising path
+smoother.) to weight and combine the estimated clean image 𝑥(𝑡)0 and        Adversarial Training: Goodfellow et al. [27] proposed adversarial
+the initial denoised image ̂𝑥(𝑡)0  , resulting in the weighted denoised image     training, which enhances model robustness by introducing adversarial
+̄𝑥(𝑡) 0  . Finally, the weighted denoised image  ̄𝑥(𝑡)0  is used to compute the    samples with small perturbations during training. Tramèr et al. [6]
+predicted noise, which is then substituted into the denoising formula     introduced Ensemble Adversarial Training (EAT), which improves ad-
+to generate the denoised image 𝑥𝑡−1 after one iteration. By repeating     versarial sample transferability by generating samples from multi-
+this denoising process, the final purified image 𝑥0 is obtained. Through     ple models and incorporating them into the training process. EAT
+the above steps, AGDD gradually reduces noise in the image with     helps the target model defend against a broader range of attacks.
+each iteration, enhancing image clarity while improving the algorithm’s     Applications of EAT include the use of ens3-adv-Inception-v3 (Inc-
+stability and resistance to interference under various noise conditions      v3𝑒𝑛𝑠3), ens4-Inception-v3 (Inc-v3𝑒𝑛𝑠4), and ens-adv-Inception-ResNet-
+and adversarial attacks. Similar to the BP method, the adaptive guided    v2 (IncRes-v2𝑒𝑛𝑠), which enhance transferability and robustness, es-
+formula 𝑔𝐴𝐺 provides the advantage of rapid convergence in the initial     pecially in black-box attack scenarios where the attacker has limited
+iteration phase, ensuring effective noise reduction with each iteration.    knowledge of the target model.
+As the iterations progress, the process gradually stabilizes, resulting in       Input Transformation and Feature Distillation Defenses: Several
+the generation of natural, high-quality images.                             studies have proposed alternative defense strategies against adversarial
+  We conducted extensive experiments on the ImageNet dataset using     attacks. Liao et al. [7] introduce feature distillation (FD), where in-
+two types of model architectures: CNN and ViT. The results demon-     termediate feature representations guide the model to focus on more
+strate that our method exhibits superior robustness against input trans-     robust patterns, reducing adversarial perturbations. Xu et al. [8] pro-
+formation and momentum-based attacks.  Its denoising performance     pose bit depth reduction (Bit-Red), which weakens small adversarial
+
+                                                                        2
+
+
+========== PDF 第 3 页 ==========
+
+Y. Wei et al.                                                                                            Journal of Visual Communication and Image Representation 112 (2025) 104584
+
+
+
+
+
+Fig. 1. DiffPIR, DifFilter, GAD, and AGDD were used to compare the defense effectiveness against various attack methods, including FGSM, MI-FGSM, VMI-FGSM,
+VNI-FGSM, Admix, GRA, and SIA. Purified images corresponding to each method were generated to illustrate the results.
+
+
+perturbations by quantizing pixel values, effectively neutralizing at-        Iterative Denoising and  Back-Projection (IDBP)  for Image
+tacks without degrading image quality. Cohen et al. [9] suggest ran-     Restoration:  The  IDBP  [15]  method  updates  the  result  by
+domized smoothing (RS), which adds random noise during inference to     back-projecting the denoised image 𝑥(𝑡)0  into the subspace defined by
+smooth the decision boundary, providing formal robustness guarantees   {𝑥∶𝐴𝑥= 𝑦}. The update rule is given by:
+by making the model less sensitive to small input perturbations.                                                                                 𝑥𝑡−1 = 𝑥(𝑡)0 −𝐴†(𝐴𝑥(𝑡)0 −𝑦)                                            (4)
+                                                           Where 𝐴† denotes the pseudoinverse of matrix 𝐴. When 𝐴 has near-zero2.3. PnP and IDBP for image denoising
+                                                                            singular values, replacing 𝐴† with its regularized version 𝐴𝑇(𝐴𝐴𝑇+
+                                                                        𝛾𝐼𝑚)−1 improves stability and performance, especially in low-noise
+   Traditional Denoising and PnP:  Traditional methods estimate
+                                                                            conditions. This BP step is equivalent to a gradient update and has
+the denoised image 𝑥𝑝𝑢𝑟 by minimizing a composite objective function,                                                                been shown to improve performance and reduce errors in low-noise
+consisting of a data-fidelity term 𝑙(𝑥; 𝑦) and a regularization term 𝑠(𝑥).     scenarios.
+The data-fidelity term ensures consistency with the input data, while
+the regularization term imposes prior assumptions to prevent overfit-     2.4. Denoising diffusion models
+ting. In contrast, PnP replaces the regularization term with a general
+denoiser 𝐷(⋅; 𝜎𝑡), where 𝜎𝑡 represents the denoising strength parameter.       Based on the score-based framework of Stochastic Differential Equa-
+By utilizing complex pre-trained models, such as DNN, PnP significantly     tions (SDE) [11]. With the specific choices of 𝑓(𝑥, 𝑡) = −12𝛽(𝑡)𝑥 and                                                                                                       1 √
+improves performance over traditional methods.                             𝑔(𝑥, 𝑡) =       𝛽(𝑡), we derive the forward and reverse SDEs, which
+                                                                                                       2
+   PnP adopts an iterative approach, where the denoising model is first     represent the continuous versions of the diffusion process in DDPM. A
+applied to the image 𝑥(𝑡)0  , i.e., 𝑥(𝑡)0 = 𝐷(𝑥𝑖; 𝜎𝑡), followed by a gradient     single forward step in DDPM is expressed as:
+update:                                   √      √
+                                                        𝑥𝑡=  1 −𝛽𝑡𝑥𝑡−1 +   𝛽𝑡𝜖𝑡−1                                          (5)
+𝑥𝑡−1 = 𝑥(𝑡)0 −𝜇𝑡∇𝑙(𝑥(𝑡)0  ; 𝑦)                                             (1)    At each step, independent and identically distributed 𝑖.𝑖.𝑑. Gaussian
+                                                                         noise 𝜖𝑡−1 ∼𝑁(0,√   𝐼) with variance 𝛽𝑡 is added to 𝑥𝑡−1, and then 𝑥𝑡−1where 𝜇𝑡 is the step size and the observed value 𝑦.
+                                                                                                is scaled by   1 −𝛽𝑡 to produce the sample 𝑥𝑡. This scaling process
+   PnP typically uses the least squares loss function 𝐿𝑆(𝑥; 𝑦) as a                                                                         preserves the total variance, which is why the DDPM is also called the
+data-fidelity term, defined as follows:
+                                                                             ‘‘Variance Preserving (VP)’’ SDE. Additionally, due to the properties of
+
+𝐿𝑆(𝑥; 𝑦) =          1 ‖𝐴𝑥−𝑦‖22                                              (2)     Gaussian noise, we can directly sample 𝑥𝑡 at any arbitrary time step 𝑡
+          2                                                                 in closed form from 𝑥0.
+Where 𝐴 is a linear mapping matrix, 𝐿𝑆 measures the squared error be-     √   √
+                                                        𝑥𝑡=   ̄𝛼𝑡𝑥0 +  1 −̄𝛼𝑡𝜖                                               (6)
+tween the estimated value 𝐴𝑥. Multiple iterations are usually required                                  √
+to achieve satisfactory results.                                       The new variance is given by 1 −̄𝛼𝑡, and the scaling factor is     ̄𝛼𝑡.
+   The updated 𝑥𝑡−1 is shown as follows:                                 This paper’s 𝛽𝑡 represents the noise schedule. We adopt the notation                                                                                             ∏𝑡
+                                                                   used by Ho et al. [10], where 𝛼𝑡= 1 −𝛽𝑡 and ̄𝛼𝑡=   𝑠=1𝛼𝑠. A reverse
+𝑥𝑡−1 = 𝑥(𝑡)0 −𝜇𝑡𝐴𝑇(𝐴𝑥(𝑡)0 −𝑦)                                          (3)     step in the DDPM is expressed as:
+                                                (           )
+Eq. (3) adjusts the current estimate to minimize the deviation from the            1              𝛽𝑡       √
+                                                                                                                      𝜖𝜃(𝑥𝑡, 𝑡)  +   𝛽𝑡𝜖𝑡                         (7)                                                                                 𝑥𝑡−1 = √                                                                    𝑥𝑡− √observed value 𝑦, thereby gradually optimizing the estimation results.                                                                                      1 −̄𝛼𝑡                                                                                               𝛼𝑡
+
+                                                                        3
+
+
+========== PDF 第 4 页 ==========
+
+Y. Wei et al.                                                                                            Journal of Visual Communication and Image Representation 112 (2025) 104584
+
+where 𝜖𝜃(𝑥𝑡, 𝑡) is a function approximator used to estimate the total     location of the points where the gradient is zero (since 𝑄 is an invertible
+noise added to 𝑥𝑡 during the diffusion process to approximate 𝑥0.          matrix, we have 𝑄∇𝑙(𝑥) = 0 ⟺∇𝑙(𝑥) = 0). In other words, even
+   To sample more efficiently using diffusion models, Song et al. [31]    with such an adjustment, the location of the optimal solution remains
+proposed the Denoising Diffusion Implicit Model (DDIM), which gen-    unchanged. We are introducing the preconditioning matrix 𝑄 to modify
+eralizes the sampling process by extending it to either a Markov or     the gradient information, making the optimization process smoother
+non-Markov process. The corresponding step in DDIM is given by:        and more stable. This adjustment can effectively reduce numerical
+       (  √       )                                         issues related to the condition number, avoid oscillations during the                √   √     𝑥𝑡−  1 −̄𝛼𝑡𝜖𝜃(𝑥𝑡, 𝑡)
+                        +   1 −̄𝛼𝑡−1 −̃𝜎2𝑡𝜖𝜃(𝑥𝑡, 𝑡) + ̃𝜎𝑡𝜖𝑡(8)𝑥𝑡−1 =    ̄𝛼𝑡−1     √                                                optimization process, and make it easier for the algorithm to handle
+                                            ̄𝛼𝑡                                         complex computational tasks, thereby accelerating convergence to the
+                                                                     optimal solution.
+where 𝜖𝑡 is standard Gaussian noise, the first term on the right-hand side                    √                             However, when introducing matrix 𝐺 into Eq. (3), this adjustment
+is the predicted 𝑥0 at timestep t scaled by    ̄𝛼𝑡−1, and the magnitude ̃𝜎𝑡                                                                    does not change the original information about the problem. For ex-
+of noise 𝜖𝑡 controls how stochastic the diffusion process is.                                                                    ample, adding 𝐺 will not alter the position of the optimal solution
+   The PnP restoration method and DDIM share similarities, both using
+                                                                              in the original problem. This is because the preconditioning matrix
+a diffusion framework to restore images by removing noise. However,
+                                              𝐺 only adjusts the gradient’s direction and size without affecting the
+DDIM differs in how it handles noise by estimating 𝜖𝜃 and injecting     points’ location where the gradient is zero. If 𝐺 is chosen arbitrarily,
+random noise 𝜖𝑡, omitting certain scaling operations with ̄𝛼𝑡 to reduce    we may not be able to ensure the following equivalence: 𝐴𝑇𝐺(𝐴𝑥−𝑦) =
+sampling steps and enable more efficient non-Markovian sampling.                                                                    0 ⟺𝐴𝑇(𝐴𝑥−𝑦) = 0. To ensure the validity and equivalence of the
+Both DDIM and traditional denoising methods follow a stepwise iter-                                                                        optimization path, we will introduce linear algebra and optimization
+ative process, which helps train denoisers and decouple the forward     theory (the proofs of Theorems 1 and 2 are presented in the Proofs
+and reverse processes in diffusion models. Our method, similar to     section of the paper) in the following sections to further analyze and
+the DiffPIR approach, achieves higher accuracy in PSNR and LPIPS,     explain this property.
+ensuring precise restoration while preserving perceptual quality.
+   In summary, the reviewed adversarial attack methods, including in-    Theorem 1 (Matrix Equivalence Transformation). Let 𝐴∈A𝑚×𝑛, where
+put transformation-based and gradient-based attacks, focus on improv-   𝑚≤𝑛 and 𝑟𝑎𝑛𝑘(𝐴) = 𝑚. Let 𝐺∈R𝑚×𝑚 such that 𝑟𝑎𝑛𝑘(𝐴𝑇𝐺) = 𝑚. Then:
+ing transferability and robustness across models. Defensive strategies,    𝐴𝑇𝐺(𝐴𝑥−𝑦) = 0 ⟺𝐴𝑇(𝐴𝑥−𝑦) = 0.
+such as adversarial training and feature distillation, enhance model
+resilience against adversarial perturbations. For image denoising, meth-    Theorem 2 (Matrix Similarity Transformation). Let 𝐴∈A𝑚×𝑛, where
+ods such as PnP and IDBP provide iterative updates, while diffusion   𝑚≤𝑛. Let 𝐺∈R𝑚×𝑚 share the same eigenbasis with 𝐴𝐴𝑇. Then, there exists
+models (e.g., DDPM and DDIM) efficiently denoise images using score-    a positive definite matrix 𝑃∈R𝑛×𝑛 such that: 𝐴𝑇𝐺𝐴= 𝑃1∕2𝐴𝑇𝐴𝑃1∕2.
+based frameworks. Our defense method, building on these approaches,
+                                                                      Using the above matrix transformation properties, we define adap-
+offers a robust defense with high restoration accuracy and perceptual
+                                                                                 tive matrix 𝐺𝑡 as:
+quality.
+                                                   𝐺𝑡= (𝐼−𝜑𝑡𝑟𝑡𝑟𝑇𝑡)𝐺𝑇(𝐼−𝜑𝑡𝑟𝑡𝑟𝑇𝑡)𝑇                                 (10)
+3. Methodology
+                                                             𝑟𝑡= 𝐴𝑥(𝑡)0 −𝑦                                                   (11)
+   In this section, we introduce a novel image-denoising technique that   We initialize 𝐺𝑇 = (𝐴𝐴𝑇+ 𝛾𝐼𝑚)−1. Since 𝐺𝑇  is full-rank, 𝜑𝑡  is a
+surpasses traditional BP methods in both denoising performance and      scalar, and the rank of 𝑟𝑡𝑟𝑇𝑡  is 1, the matrix 1 −𝜑𝑡𝑟𝑡𝑟𝑇𝑡  remains full-
+computational efficiency. Our method optimizes the denoising process     rank. Therefore, the updated adaptive matrix 𝐺𝑇 also remains full-rank.
+through an adaptive guided formula 𝑔𝐴𝐺, significantly enhancing de-     Furthermore, since 𝑟𝑎𝑛𝑘(𝐴𝑇𝐺𝑡) = 𝑚, it follows that 𝐴𝑇𝐺𝑡(𝐴𝑥−𝑦) = 0 ⟺
+noising performance. Specifically, the procedure initiates by providing    𝐴𝑇(𝐴𝑥−𝑦) = 0, which satisfies the Theorem 1.
+initial denoising guidance using the adaptive matrix 𝐺𝑡. Subsequently,       There exists an orthogonal matrix 𝑄 such that 𝐺𝑇= 𝑄𝛬𝑄𝑇 and
+dynamic adjustments to both the adaptive matrix and the residuals   𝐴𝐴𝑇= 𝑄𝛥𝑄𝑇, where 𝛬 and 𝛥 are diagonal matrices. This allows us to
+further refine the adaptive guided formula 𝑔𝐴𝐺, thereby improving     derive the following equation: 𝐴𝑇𝐺𝑇𝐴= 𝐴𝑇𝑄𝛬𝑄𝑇𝐴. Let 𝑃= 𝑄𝛥−1𝑄𝑇,
+the efficiency and flexibility of the denoising process. We introduce      so: 𝐴𝑇𝐺𝑇𝐴= 𝑃1∕2𝐴𝑇𝐴𝑃1∕2. Expanding our adaptive matrix gives:
+a momentum factor m to ensure smoother denoising, which reduces   𝐺𝑡= (𝐼−𝜑𝑡𝑟𝑡𝑟𝑇𝑡)𝑄𝛬𝑄𝑇(𝐼−𝜑𝑡𝑟𝑡𝑟𝑇𝑡)𝑇. Since 𝐺𝑇 and 𝐴𝐴𝑇 share the
+noise incrementally through weighted. This strategy decreases com-    same eigenbasis, the update process preserves this shared property. As
+putational complexity and makes the method particularly effective in    a result, 𝐺𝑡 also shares the same eigenbasis with 𝐴𝐴𝑇. Thus, a positive
+high-noise environments and complex image structures. Consequently,     definite matrix 𝑃  exists: 𝐴𝑇𝐺𝑡𝐴= 𝑃1∕2𝐴𝑇𝐴𝑃1∕2, which satisfies the
+our approach demonstrates superior robustness in noise handling and    Theorem 2.
+substantially improves computational efficiency.                           Based on the above proof, our adaptive matrix 𝐺𝑡= (𝐼−𝜑𝑡𝑟𝑡𝑟𝑇𝑡)𝐺𝑇(𝐼−
+                                                                                 𝜑𝑡𝑟𝑡𝑟𝑇𝑡)𝑇 satisfies the requirements of maintaining total rank and shar-
+3.1. Matrix transformation theory for adaptive denoising                     ing the same eigenbasis. Throughout the iterative update process, the
+                                                                       adaptive matrix 𝐺𝑡 optimizes  its performance in reverse denoising,
+                                                                   enhancing its ability to handle adversarial samples during the denoising  We first use a diffusion model to perform forward noise addition on
+                                                                             process. Through continuous and gradual updates, the matrix evolvesadversarial samples and then apply reverse denoising on the adversarial
+                                                                from the initial condition 𝐺𝑇= (𝐴𝐴𝑇+ 𝛾𝐼𝑚)−1 gradually transition tosamples with added noise in the input. Our idea is to treat Eq. (3) as a
+special case of ̂𝑥(𝑡)0  :                                              𝐺0 = (𝐼−𝜑𝑡𝑟𝑡𝑟𝑇𝑡)𝐺𝑇(𝐼−𝜑𝑡𝑟𝑡𝑟𝑇𝑡)𝑇≈𝐼𝑚. During the reverse denoising                                                                             process, the adaptive matrix 𝐺𝑡 update path is smoothly discretized,
+̂𝑥(𝑡) 0 = 𝑥(𝑡)0 −𝜇𝑡𝐴𝑇𝐺(𝐴𝑥(𝑡)0 −𝑦)                                         (9)     gradually transitioning from BP accelerated to LS stable step sizes.
+                                                                           In other words, larger step sizes similar to BP accelerate convergence
+where 𝐺 is defined as (𝐴𝐴𝑇)−1, where A is a full-rank matrix. When     during the early stages. In contrast, in the later stages, the step sizes are
+𝐺= 𝐼𝑚, the equation reduces to the equation reverts to its original     gradually reduced, exhibiting characteristics similar to LS to enhance
+form Eq. (3).                                                             noise robustness. In summary, by maintaining full-rank properties and
+   In traditional gradient optimization methods, we typically multiply     shared eigenbasis, the adaptive matrix optimizes the reverse denoising
+the gradient ∇𝑙(𝑥) by a symmetric positive definite matrix 𝑄∈R𝑛×𝑛     update process for adversarial samples during the iteration, improving
+to adjust the optimization path. This operation does not change the     the algorithm’s convergence efficiency and denoising capability.
+
+                                                                        4
+
+
+========== PDF 第 5 页 ==========
+
+Y. Wei et al.                                                                                            Journal of Visual Communication and Image Representation 112 (2025) 104584
+
+3.2. Adaptive guidance formula for denoising                               Algorithm 1 AGDD
+                                                                       Require: 𝜖𝜃(𝑥𝑇, 𝑡), 𝑇, 𝐴, 𝑦, {̄𝛼𝑡 }, 𝛾, 𝜅, 𝑚, 𝜁  , 𝜑𝑡, 𝑟𝑡, 𝜇𝑡, 𝛽𝑡.
+  We apply the weighting parameter ̄𝛼𝜅𝑡  to the adaptive matrix 𝐺𝑡=           1: Initialize 𝑥𝑇∼𝑁(0, 𝐼), 𝑟𝑡= 𝐴𝑥(𝑡)0 −𝑦, 𝐺𝑇= (𝐴𝐴𝑇+ 𝛾𝐼𝑚)−1 .
+(𝐼−𝜑𝑡𝑟𝑡𝑟𝑇𝑡)𝐺𝑇(𝐼−𝜑𝑡𝑟𝑡𝑟𝑇𝑡)𝑇 (𝐺𝑇= (𝐴𝐴𝑇+ 𝛾𝐼𝑚)−1) and the matrix 𝐼𝑚,           2: for 𝑡 from 𝑇 to (1 do        )                                                           √forming       a         weighted                   adaptive                             matrix.                                   This weighted                                                matrix                                                                           is combined                                                                                                                                                        𝛽𝑡𝜖𝑡                                                                                     3:         𝑥(𝑡)0 = √1                                                                             𝑥𝑡− √1−̄𝛼𝑡𝜖𝜃(𝑥𝑡,𝛽𝑡           𝑡) +                                                                                                                                           𝛼𝑡with the         residual                     generate                              the adaptive                                        guidance                                                 formula                        𝑟𝑡 to                                                          𝑔𝐴𝐺. By
+substituting the adaptive guided formula 𝑔𝐴𝐺 in place of 𝐺(𝐴𝑥(𝑡)0 −𝑦) in           4:    𝐺𝑡= (𝐼−𝜑𝑡𝑟𝑡𝑟𝑇𝑡)𝐺𝑇(𝐼−𝜑𝑡𝑟𝑡𝑟𝑇𝑡)𝑇
+Eq. (9), we derive the initial denoised image ̂𝑥(𝑡)0  .                                 5:    𝑔𝐴𝐺= ((1 −̄𝛼𝜅𝑡)𝐺𝑡+ ̄𝛼𝜅𝑡𝐼𝑚)𝑟𝑡
+                                                                                     6:           ̂𝑥(𝑡)0 = 𝑥(𝑡)0 −𝜇𝑡𝐴𝑇𝑔𝐴𝐺
+𝑔𝐴𝐺= ((1 −̄𝛼𝜅𝑡)𝐺𝑡+ ̄𝛼𝜅𝑡𝐼𝑚)𝑟𝑡                                      (12)           7:           ̄𝑥(𝑡)0 = (1 −𝑚) ⊙𝑥(𝑡)0 + 𝑚⊙̂𝑥(𝑡)0                                                              √
+                                                                                                                    (𝑥𝑡−   ̄𝛼𝑡̄𝑥(𝑡)0 )
+                                                                                     8:       ̄𝜖𝑡=  √
+̂𝑥(𝑡) 0 = 𝑥(𝑡)0 −𝜇𝑡𝐴𝑇𝑔𝐴𝐺                                            (13)           9:    𝑥𝑇∼𝑁(0,1−̄𝛼𝑡𝐼)                                                          √                                                               √                                                   √                                              √
+                                                                                                             1 −𝜁̄𝜖𝑡+                                                                                                                                                 𝜁𝜖𝑡)                                                                                                 1 −̄𝛼𝑡−1(̄𝛼𝜅𝑡                                                                                                                                    ̄𝛼𝑡−1 ̄𝑥(𝑡)0 +where the adaptive factor 𝜑𝑡=  𝜑 2  is used to adjust the adaptability          10:     𝑥𝑡−1 =
+                                                                ‖‖𝑟𝑡‖‖2                                          11: End  for
+and convergence efficiency during the iteration process by tuning the
+                                                                             12: return    𝑥0residual difference, the regularization parameter 0 < 𝛾< 1 is employed
+to control the regularization level of the model and prevent overfitting.                                                                           4. Experiment
+𝜅 is a hyperparameter that controls the growth rate of the weighting
+parameter set {̄𝛼𝑡 }, where 0 ≤̄𝛼𝜅𝑇< ⋯< ̄𝛼𝜅0 ≤1. The introduction of     4.1. Experimental setting
+̄𝛼𝜅𝑡 enables adaptive denoising of adversarial samples by adjusting the
+balance between the adaptive matrix 𝐺𝑡 and the identity matrix 𝐼𝑚.        Dataset: This paper builds on the methodologies of previous stud-
+Early in the process, larger values of ̄𝛼𝜅𝑡  prioritize data recovery, while      ies [19,32–34], tailored with adjustments specific to our approach, by
+smaller values in later stages focus on noise suppression, removing    randomly selecting 1,000 images from the ILSVRC 2012 validation
+perturbations from adversarial samples. The hyperparameter 𝜅 controls      set. These images span 1,000 different categories, with one image
+the rate of this adjustment.                                           chosen from each category. We ensured that the selected images were
+                                                                              correctly classified by the models used in our experiments, enabling a
+                                                                  comprehensive evaluation of our method’s performance across various
+3.3. Momentum for smoother reverse denoising
+                                                               image classification tasks. This selection not only guarantees diversity
+                                                              and representativeness in the samples but also allows for precise testing
+   To make the denoising path smoother and reduce oscillations caused                                                                              of our approach’s effectiveness across different tasks.
+by noise variations, thus improving the stability and convergence of the        Baseline: This paper compares AGDD with seven state-of-the-art de-
+denoising process, we introduce the momentum factor 𝑚 to iteratively     fense strategies against various attack methods. These defenses include
+update the weighted denoised image ̄𝑥(𝑡)0  :                                   adversarially trained models, such as Inc-v3𝑒𝑛𝑠3, Inc-v3𝑒𝑛𝑠4, and IncRes-
+                                                                                    v2𝑒𝑛𝑠; input transformation and feature distillation-based methods, such̄𝑥(𝑡) 0 = (1 −𝑚) ⊙𝑥(𝑡)0 + 𝑚⊙̂𝑥(𝑡)0                                     (14)     as FD [7], Bit-Red [8], and RS [9]; and diffusion model-based de-
+This approach effectively incorporates historical information by com-     fenses, such as DiffPIR [13], DifFilter [35], and GAD [21]. We evaluate
+bining the estimated clean image 𝑥(𝑡)0  , computed using Eq. (7), with the     these defenses against gradient-based attacks, including FGSM [27],
+initial denoised image ̂𝑥(𝑡)0  . The momentum factor 𝑚 stabilizes the de-    MI-FGSM [28], VMI-FGSM [29], VNI-FGSM [29], VMI-CT-FGSM [29],                                                            VNI-CT-FGSM [29], and GRA [30], as well as input transformation-
+noising process by smoothing updates and reducing fluctuations caused
+                                                                   based attacks, such as Admix [23], Admix-TI-DIM [25], and SIA [26].
+by noise variations. By adjusting the balance between the clean image
+estimate 𝑥(𝑡)0  and the initial denoised image  ̂𝑥(𝑡)0  , it ensures smoother     Furthermore,attacks. Our resultswe assessdemonstratedefense effectivenessthat AGDDagainstsignificantlyensembleenhancesmodel
+convergence. It prevents instability, especially in the presence of ad-
+                                                             model robustness across most attack strategies, with notable effective-
+versarial noise. This leads to more powerful denoising performance and
+                                                                         ness against ensemble model attacks, thereby improving model security
+enhances the ability to purify adversarial samples.
+                                                              and stability.
+   Next, we substitute the weighted denoised image  ̄𝑥(𝑡)0  into the for-       Model: Our method is based on an improved DDPM [10] model
+mula in Eq. (6) to compute the predicted noise ̄𝜖𝑡:                          to enhance denoising performance for defending against adversarial
+     √                                                            samples. We evaluated  its performance on two mainstream model    (𝑥𝑡−    ̄𝛼𝑡̄𝑥(𝑡)0 )
+̄𝜖𝑡=  √                                                      (15)     architectures.  First, for CNN the evaluation included models such
+        1 −̄𝛼𝑡                                                            as Inception-v3 [36], Inception-v4 [37], Inception-ResNet-v2 (IncRes-
+We assume the noise follows a Gaussian distribution 𝜖𝑡∼𝑁(0, 𝐼𝑛). Using     v2) [37], ResNet-v2-101 (Res-101) [38], and ResNet-101 [1]. Second,
+the noise prediction, the next step denoised image 𝑥𝑡−1 is computed as:    we assessed the model of the Vision Transformer [39] architecture.
+                                                                     Furthermore, we constructed ensemble models by combining Inception-
+   √     √     √    √                               v3, Inception-v4, IncRes-v2, and Res-101 to evaluate the robustness of
+𝑥𝑡−1 =    ̄𝛼𝑡−1 ̄𝑥(𝑡)0 +  1 −̄𝛼𝑡−1(̄𝛼𝜅𝑡  1 −𝜁̄𝜖𝑡+   𝜁𝜖𝑡)                  (16)    our approach further.
+                      √     √                Evaluation Configuration: For the evaluation of attacks using
+where 𝜁∈[0, 1] is the weight factor, with   1 −𝜁 and   𝜁 used to                                                   FGSM and MI-FGSM, the maximum perturbation is set to 𝜖= 16 with
+adjust the contributions of the predicted noise  ̄𝜖𝑡 and Gaussian noise                                                                        the number of iterations 𝑇= 10 and step size 𝑎= 1.6. The momentum
+𝜖𝑡. By balancing these two components, the method ensures smoother    decay factor for MI-FGSM is 𝜇= 1.0. DIM the transformation proba-
+convergence, improves stability, and enhances denoising performance,      bility is 𝑝 set to 0.5, TIM uses a Gaussian filter kernel with a size of
+especially in the presence of adversarial noise.                       5 × 5. SIM performs 5 iterations of scaling with different sizes. For
+   In summary, we integrate our method into the reverse denois-    VMI-FGSM and VNI-FGSM, the number of iterations 𝑁= 20 and decay
+ing process of the DDPM. Fig. 2 presents a schematic of the denois-     factor 𝛽= 1.5. The Admix enhances the diversity of the adversarial
+ing process, and Algorithm 1 provides an overview in the form of    sample by adding 3 images from the other categories (with an intensity
+pseudocode.                                                                 of 0.2) and 5 scaled versions of each image. The GRA method uses 5
+
+                                                                        5
+
+
+========== PDF 第 6 页 ==========
+
+Y. Wei et al.                                                                                            Journal of Visual Communication and Image Representation 112 (2025) 104584
+
+
+
+
+
+Fig. 2. The process begins by applying forward diffusion to the attacked image, followed by reverse diffusion to remove noise. In each denoising iteration, the
+adaptive guidance formula 𝑔𝐴𝐺 is used to guide the denoising process, generating the initial denoised image  ̂𝑥(𝑡)0 . Then, the noise factor 𝑚 is adjusted to refine
+the initial denoised image, which is combined to estimate the clean image 𝑥(𝑡)0 and generate a weighted denoised image ̄𝑥(𝑡)0 . This weighted image is fed into the
+reverse diffusion update formula, completing one iteration of noise removal. The process is repeated 𝑇 times, ultimately yielding the final clean image 𝑥0.
+
+
+
+
+samples per batch, with an upper limit factor 𝛽= 3.5 and a decay factor     defense strategy across both attack types, underscoring its ability to
+𝜂= 0.94. For SIA, we set the number of splits to 3 and use 𝑁= 20    enhance model robustness and attack resistance.
+transformed images for gradient calculations. In our AGDD model for     We also evaluated the time required for defending against adversar-
+the reverse denoising process, we set the number of iterations 𝑇= 100,      ial attacks, as shown in Table 3. AGDD achieves the fastest processing
+the regularization parameter 𝛾= 0.75, step size 𝜇𝑡= 1.0, and the initial     time of 1.66 s, significantly outperforming DiffPIR (2.61 s), DiffFilter
+value of the adaptive factor 𝜑= 0.01. The noise ratio factor is set to     (2.92 s), and GAD (1.84 s). This demonstrates that AGDD offers strong
+𝜁= 0.5, the momentum factor to 𝑚= 0.94, and the hyperparameter     defense capabilities while maintaining higher efficiency.
+𝜅= 8. Experiments were conducted on a Tesla A100 40 GB GPU for
+efficient processing.                                                            4.4. Defense against highly transferable adversarial samples generated by
+                                                                      models
+
+4.2. Defense against white-box attacks
+                                                  We also implemented defenses against highly transferable adver-
+                                                                                    sarial samples generated by ensemble models. Experimental results,
+   Under the context of defending against white-box attacks, we used
+                                                                          as shown in Table 4, indicate that the other nine defense methods
+Inception-v3, ResNet-101, and ViT as target classifiers to generate and
+                                                                  performed poorly when handling highly transferable adversarial sam-
+evaluate adversarial images. We generated adversarial samples using
+                                                                                   ples. Notably, under VNI-CT-FGSM attacks, the classification accuracy
+FGSM, MI-FGSM, VMI-FGSM, VNI-FGSM, Admix, GRA, and SIA attacks
+                                                                              of the FD compression method dropped to just 7.4%. In contrast, our
+and evaluated them against nine defense methods. As shown in Table 1,
+                                                                       defense strategy demonstrated outstanding performance in handling
+the experimental results demonstrate that our method outperforms all
+                                                                          these highly transferable adversarial samples. For adversarial samples
+other defenses. Specifically, compared to the IncRes-v2𝑒𝑛𝑠 defense, our                                                                      generated by ensemble models, after applying our defense, the average
+approach achieves an average accuracy improvement of 8.2%. It also
+                                                                                  classification accuracy reached 43.8% with Inception-v3 as the target
+outperforms the diffusion-model-based defense, GAD, with an average
+                                                                   model, and 44.1% when the ensemble model itself was used as the
+accuracy gain of 1.1%. These findings highlight the superiority of our
+                                                                                  target. This performance significantly surpasses that of other defense
+method and its distinct advantage in accuracy.
+                                                                   methods.
+                                                                     These results highlight the superiority of our defense approach
+4.3. Defense against black-box attacks                                        in countering highly transferable adversarial attacks. Specifically, our
+                                                            method effectively purifies adversarial samples across various complex
+   To defend against black-box attacks, we used Inception-v4 as a     attack strategies, significantly improving classification accuracy. This
+surrogate model to generate adversarial samples and evaluated the     demonstrates its potential value and reliability in real-world applica-
+accuracy of Inception-v3, ResNet-101, and ViT models after applying      tions.
+defense strategies. The attack methods and defense strategies employed
+in the black-box setting are identical to those used in the white-box     4.5. Performance comparison between AGDD and GAD
+scenario. As shown in Table 2, experimental results demonstrate that
+our defense strategy performs exceptionally well against black-box       To validate that our method outperforms GAD in image recon-
+attacks. Specifically, our method outperforms baseline defenses across     struction, we evaluated performance using LPIPS and PSNR metrics.
+all target models. Notably, against high-success-rate attacks, such as     Table 5 shows that our defense strategy performs effectively under
+GRA and SIA, our approach excels, achieving average accuracy rates     noisy conditions, achieving superior performance in both Gaussian
+of 82.4% and 79.9%, which are 1.3% and 3.0% higher than GAD,     deblurring and super-resolution tasks. Specifically, in both GRA and
+respectively. These findings further validate the effectiveness of our    SIA attack scenarios, AGDD consistently outperformed GAD, achieving
+
+                                                                        6
+
+
+========== PDF 第 7 页 ==========
+
+Y. Wei et al.                                                                                            Journal of Visual Communication and Image Representation 112 (2025) 104584
+
+
+              Table 1
+                      It shows the classification accuracy rate (%) of the defended model under different attack methods. An asterisk (*) indicates a
+               white-box model, meaning adversarial samples are generated on that model and tested for accuracy on the same model after
+               applying defense methods. Clean refers to images that have not been subjected to any attacks.
+
+                Method           Defense          Clean    FSGM     MI-FGSM     VMI-FGSM     VNI-FGSM     Admix    GRA      SIA
+
+                            No Defense     100       0         0            0             0             0           0.1        0.4
+                                            Inc-v3𝑒𝑛𝑠3         95.1       70.8       68.5          67.2            65.8           61.0        57.0      55.1
+                                            Inc-v3𝑒𝑛𝑠4         94.8       71.3       70.2          68.8            67.4           60.8        58.9      56.9
+                                         IncRes-v2𝑒𝑛𝑠      93.7       79.7       78.1          78.5            79.2           78.8        69.3      63.6
+                             FD              92.9       72.3       74.1          69.7            69.3           70.6        68.4      63.1
+                   Inception-v3*      Bit-Red          93.0       78.5       76.3          75.1            76.5           74.8        70.4      67.7
+                               RS              94.4       82.7       82.6          78.4            79.6           75.8        74.9      70.2
+                                       DiffPIR          94.9       84.0       81.8          81.2            80.9           79.4        77.2      74.3
+                                            DifFilter         95.5       84.8       81.6          82.3            81.0           80.5        78.6      75.3
+                          GAD             95.2       85.7       82.9          82.4            81.6           81.2        78.9      76.1
+                          AGDD           95.0       86.5       82.0          84.6           83.1           78.8       80.8      77.6
+
+                            No Defense     100        0.2         0.7            0.8              0.3             0.3          0.7        0.3
+                                            Inc-v3𝑒𝑛𝑠3         94.6       71.5       70.6          54.8            53.9           49.8        45.7      43.9
+                                            Inc-v3𝑒𝑛𝑠4         94.1       73.9       72.1          58.6            57.5           54.7        45.2      43.5
+                                         IncRes-v2𝑒𝑛𝑠      93.8       77.2       76.3          69.9            67.9           69.8        58.0      57.2
+                             FD              93.3       78.4       79.5          68.7            67.3           70.8        55.0      54.3
+                 ResNet-101*       Bit-Red          92.5       79.8       79.2          73.0            74.5           77.6        55.1      53.8
+                               RS              92.2       80.0       79.4          78.5            76.9           78.2        59.0      63.7
+                                       DiffPIR          94.5       82.1       81.3          80.4            79.8           80.7        64.8      66.3
+                                            DifFilter         95.0       83.6       81.5          82.6            80.8           81.4        66.7      67.4
+                          GAD             94.8       84.2       82.7          83.0            81.6           81.1        68.0      67.8
+                          AGDD           94.0       86.1       84.8          83.1           82.8           82.5       70.0      68.9
+
+                            No Defense     100        1.2         0.8            0.4              0.5             0.6          0.4        0.1
+                                            Inc-v3𝑒𝑛𝑠3         94.2       78.8       77.0          69.3            67.4           58.2        45.0      40.2
+                                            Inc-v3𝑒𝑛𝑠4         93.7       79.0       79.5          68.8            67.0           57.7        47.5      42.8
+                                         IncRes-v2𝑒𝑛𝑠      93.5       82.9       81.7          70.5            69.8           60.2        57.3      56.5
+                             FD              92.8       80.6       78.9          67.6            68.8           61.1        54.0      53.1
+                 ViT*               Bit-Red          92.2       82.0       81.3          67.5            66.9           67.0        59.0      62.9
+                               RS              92.0       83.5       83.4          77.8            74.2           79.3        64.2      62.7
+                                       DiffPIR          94.2       85.1       83.7          79.4            77.4           80.2        69.4      66.7
+                                            DifFilter         94.9       86.4       83.3          80.6            79.3           80.8        71.7      67.6
+                          GAD             94.7       87.2       84.0          81.5            80.2           81.4        72.5      68.2
+                          AGDD           94.5       88.0       83.2          82.5           81.4           82.1       76.5      70.6
+
+
+higher PSNR scores and lower LPIPS values. These findings confirm the     to evaluate its impact on the model’s denoising performance. We used
+superior robustness and image quality restoration capability of AGDD     Inception-v4 as the baseline model to illustrate the performance trends.
+over GAD across different tasks and noise conditions.              We evaluated the average classification accuracy on the target models
+                                                                           Inception-v3, ResNet-101, and ViT against seven types of adversarial
+5. Ablation studies                                                          attacks: FGSM, MI-FGSM, VMI-FGSM, VNI-FGSM, Admix, GRA, and
+                                                                           SIA.
+5.1. Adaptive guidance formula and momentum factor                       As shown in Fig. 3, the experimental results indicate that when
+                                     𝛾=  0.75, the model achieved the highest average classification ac-
+  We used Inception-v4 as the surrogate model to generate adversarial     curacy. This indicates that an appropriate regularization parameter
+samples and evaluated their average accuracy on Inception-v3, ResNet-     effectively balances noise suppression and sample fidelity, significantly
+101, and ViT models through our defense methods. We introduced    enhancing the model’s robustness against adversarial samples. Our
+an adaptive guidance formula and momentum factor in the reverse     findings underscore the importance of carefully selecting and fine-
+denoising process to optimize the noisy images during each iteration.     tuning the regularization parameter based on specific tasks and datasets
+Experimental results, as shown in Table 6, demonstrate that these     in real-world applications to achieve optimal defense effectiveness and
+improvements significantly enhanced the defense performance against     classification performance.
+adversarial samples across different models. Specifically, the introduc-
+tion of the adaptive guidance formula increased the average accuracy     5.3. Value of momentum factor
+by 4.9%, and the combined use of the adaptive guidance formula and
+momentum factor resulted in a 7.5% improvement in average accuracy.       During the denoising process, the momentum factor 𝑚 is crucial in
+These enhancements substantially reduced the impact of noise and     reducing oscillations caused by noise variations. It not only smooths
+strengthened the model’s robustness. The experimental data highlight     the denoising path but also improves the stability and convergence of
+the effectiveness of these methods in improving the model’s ability     the process. To determine the optimal value of 𝑚, we conducted exper-
+to defend against adversarial samples, further validating the practical     iments and visualized the classification accuracy for different values
+value of our approach.                                                      of 𝑚, as shown in Fig. 4. Using Inception-v4 as the surrogate model,
+                                                     we evaluated the defense performance on target models Inception-v3,
+5.2. Value of regularization parameter                                    ResNet-101, and ViT against seven attack methods: FGSM, MI-FGSM,
+                                                            VMI-FGSM, VNI-FGSM, Admix, GRA, and SIA, measuring their average
+   The regularization parameter is used to compute the adaptive guid-     classification accuracy.
+ing module during the denoising process, playing a pivotal role in       The results show that as the momentum factor 𝑚 increases, the
+suppressing noise, preventing overfitting, and enhancing the quality of     classification accuracy improves, peaking at 𝑚=  0.94. Beyond this
+denoised samples. We conducted ablation experiments by setting dif-     point, the accuracy stabilizes. Thus, in our final method, we set the
+ferent values for the regularization parameter within a specified range    momentum factor to 0.94 to achieve optimal defense performance.
+
+                                                                        7
+
+
+========== PDF 第 8 页 ==========
+
+Y. Wei et al.                                                                                            Journal of Visual Communication and Image Representation 112 (2025) 104584
+
+
+              Table 2
+             The classification accuracy (%) of adversarial samples (generated using Inception-v4 as a surrogate model) processed through
+                 different defense methods on the target models (Inception-v3, ResNet-101, and ViT).
+
+                Method           Defense          Clean     FSGM     MI-FGSM     VMI-FGSM     VNI-FGSM     Admix    GRA      SIA
+
+                            No Defense     100        67.3       43.7           22.1            16.6            17.4        11.2       7.9
+                                           Inc-v3𝑒𝑛𝑠3         95.1       82.1       80.5           79.8            78.9            75.0        71.4      68.5
+                                           Inc-v3𝑒𝑛𝑠4         94.8       84.5       81.2           81.4            79.3            75.2        72.5      72.1
+                                        IncRes-v2𝑒𝑛𝑠      93.7       87.1       86.0           86.2            86.8            86.5        78.7      75.0
+                            FD              92.9       86.5       83.0           80.7            80.2            81.0        78.9      74.7
+                   Inception-v3      Bit-Red          93.0       86.2       84.9           83.9            85.4            83.2        80.4      78.6
+                              RS               94.4       88.3       88.5          86.5            86.0            84.0        82.0      79.3
+                                      DiffPIR          94.9       89.2       87.3           88.1            87.3            85.5        83.6      80.4
+                                           DifFilter         95.5       89.7       88.0           88.5            88.6            86.2        84.2      80.7
+                         GAD             95.2       90.6       88.4           89.7            88.1            86.4        85.3      83.2
+                         AGDD           95.0       92.0       88.5          90.2           89.7           88.7       86.6      84.0
+
+                            No Defense     100        68.8       48.4           31.1            25.4            19.2        17.0      10.8
+                                           Inc-v3𝑒𝑛𝑠3         94.6       82.5       81.8           70.2            69.0            65.6        62.2      59.4
+                                           Inc-v3𝑒𝑛𝑠4         94.1       83.9       82.2           74.3            72.5            70.1        68.9      64.7
+                                        IncRes-v2𝑒𝑛𝑠      93.8       86.5       85.4           79.9            77.3            78.7        75.1      68.2
+                            FD              93.3       87.0       88.3           77.7            75.8            80.1        72.6      67.3
+                 ResNet-101       Bit-Red          92.5       87.7       87.4           81.7            82.4            83.2        78.3      66.9
+                              RS               92.2       88.3       87.5           86.5            84.7            85.8        80.0      70.5
+                                      DiffPIR          94.5       89.4       88.9           86.8            85.4            86.2        81.2      72.6
+                                           DifFilter         95.0       90.0       90.8           87.8            86.7            87.2        81.7      73.8
+                         GAD             94.8       91.4       90.4          89.6           88.1           87.6        80.6      75.4
+                         AGDD           94.0       92.9       91.1          89.0            87.5           88.0        79.7      76.2
+
+                            No Defense     100        70.3       46.2           38.9            31.2            22.6        19.0      11.6
+                                           Inc-v3𝑒𝑛𝑠3         94.2       86.2       84.5           76.2            74.5            65.8        57.3      55.3
+                                           Inc-v3𝑒𝑛𝑠4         93.7       86.8       87.1           75.4            74.2            68.5        58.0      57.1
+                                        IncRes-v2𝑒𝑛𝑠      93.5       89.5       88.2           77.9            78.9            73.0        63.2      62.9
+                            FD              92.8       87.9       86.9           76.7            78.9            76.5        61.1      60.4
+                 ViT               Bit-Red          92.2       88.0       87.3           83.8            84.0            79.0        64.8      63.1
+                              RS               92.0       89.2       89.4          85.5            86.7            87.6        71.4      68.9
+                                      DiffPIR          94.2       88.5       87.2           86.6           87.0           88.4        75.1      69.2
+                                           DifFilter         94.9       88.8       87.4           87.5            85.6            87.6        76.8      70.4
+                         GAD             94.7       89.1       88.6           88.4            86.0            88.9        77.3      71.8
+                         AGDD           94.5       91.3       89.0          89.4            86.5           91.0       80.8      73.6
+
+
+
+              Table 3
+             The average time required by AGDD and three defense methods to defend against 1000 different adversarial samples generated
+               using GRA and SIA on the Inception-v4 model.
+
+                  Defense                           DiffPIR                              DifFilter                  GAD                  AGDD
+
+                  Time(s)                         2.61                           2.92                            1.84                        1.66
+
+
+
+              Table 4
+               This table presents the classification accuracy (%) of adversarial samples generated by the ensemble models (ENS) comprising
+                Inception-v3, Inception-v4, IncRes-v2, and Res-101. The accuracy is shown for two scenarios: when the ensemble model itself or
+                Inception-v3 alone is used as the target model. CT refers to a combination of DIM, TIM, and SIM.
+
+                Method              Defense             Clean         Admix-TI-DIM        VMI-CT-FGSM        VNI-CT-FGSM        GRA-CT
+
+                              No Defense        100           0.3                     0.3                 0                      0.3
+                                               Inc-v3𝑒𝑛𝑠3            95.1           7.1                     6.4                     4.5                   10.6
+                                               Inc-v3𝑒𝑛𝑠4            94.8           7.7                     7.6                     5.5                   12.3
+                                            IncRes-v2𝑒𝑛𝑠          93.7           11.0                  12.0                   6.7                   15.7
+                               FD                  92.9           8.5                     9.9                     7.4                   11.9
+                   Inception-v3          Bit-Red              93.0           19.9                  19.1                  17.7                  23.6
+                                 RS                  94.4           25.1                  23.0                  22.6                  28.1
+                                          DiffPIR              94.9           36.2                  40.9                  37.2                  41.1
+                                               DifFilter             95.5           38.9                  42.6                  39.3                  42.5
+                            GAD                95.2           38.4                  43.9                  41.5                  44.2
+                            AGDD               95.0          40.2                 45.2                 43.1                 46.7
+
+                              No Defense        100           0.2                     0.1                 0                      0.1
+                                               Inc-v3𝑒𝑛𝑠3            94.8           5.3                     4.9                     3.5                    9.2
+                                               Inc-v3𝑒𝑛𝑠4            94.3           6.5                     6.4                     4.7                   10.8
+                                            IncRes-v2𝑒𝑛𝑠          94.0           10.8                  11.5                   5.8                   12.5
+                               FD                  93.4           8.1                     8.4                     8.2                   10.1
+               ENS                  Bit-Red              92.9           19.2                  18.3                  14.8                  18.3
+                                 RS                  94.1           24.3                  22.8                  18.1                  21.5
+                                          DiffPIR              95.0           34.4                  39.6                  40.4                  42.1
+                                               DifFilter             95.8           35.8                  40.3                  42.6                  44.6
+                            GAD                95.6          38.1                  42.7                  43.7                  46.8
+                            AGDD               95.2           37.5                 44.1                 45.2                 49.5
+
+
+
+
+                                                                        8
+
+
+========== PDF 第 9 页 ==========
+
+Y. Wei et al.                                                                                            Journal of Visual Communication and Image Representation 112 (2025) 104584
+
+
+              Table 5
+             The PSNR [dB] (↑) and LPIPS (↓) results for 1000 different types of images from super-resolution and deblurring tasks. Adversarial
+              samples generated using Inception-v4 as a surrogate model were processed with the AGDD and GAD methods. The evaluation
+                presents the average performance on the target models Inception-v3, ResNet-101, and ViT.
+
+                 Task                          Attack       GAD PSNR [dB]       AGDD PSNR[dB]       GAD LPIPS       AGDD LPIPS
+
+                   Gauss. Deb. 𝜎= 0                             35.16                   37.46                    0.063              0.011
+                   Gauss. Deb. 𝜎= 0.05        GRA            30.95                   32.63                    0.147              0.098
+                   Bicub. SRx4 𝜎= 0                            29.61                   30.12                   0.179               0.196
+                   Bicub. SRx4 𝜎= 0.05                          29.04                   29.81                    0.204              0.138
+                   Gauss. Deb. 𝜎= 0                             34.57                   36.25                    0.076              0.018
+                   Gauss. Deb. 𝜎= 0.05          SIA             28.23                   28.55                    0.193              0.174
+                   Bicub. SRx4 𝜎= 0                            28.71                   29.20                   0.222               0.245
+                   Bicub. SRx4 𝜎= 0.05                          27.18                   27.73                    0.258              0.197
+
+
+
+              Table 6
+               This table illustrates the classification accuracy√ of different modules after defense against various attack methods. The symbol
+           × indicates the absence of the module while    representing the inclusion of the module. Specifically, 𝑔𝐴𝐺 denotes the adaptive
+               guidance formula module, and m refers to the momentum factor module.
+
+                  𝑔𝐴𝐺       𝑚        FGSM        MI-FSGM        VMI-FGSM        VNI-FGSM        Admix       GRA         SIA
+              ×√        ×          85.3           81.8              82.6               79.4               80.2            75.3          71.1
+          √        ×√          90.2           86.9              87.1               84.5               86.7            80.0          74.7
+                                        92.0          89.5             89.5              87.9              89.2           82.4         77.9
+
+
+
+
+
+Fig. 3. The figure shows the average classification accuracy (%) against seven attacks: FGSM, MI-FGSM, VMI-FGSM, VNI-FGSM, Admix, GRA, and SIA, under
+different regularization parameter values.
+
+
+6. Conclusion                                                         evaluated its performance on CNN and ViT-based models. Extensive ex-
+                                                                      perimental results demonstrate the superior performance of our method
+   This study introduced a novel defense method, AGDD, which was     in handling various attacks, significantly outperforming existing de-
+applied during the reverse denoising process. We first applied forward     fense strategies. Notably, compared with GAD, our approach exhibited
+perturbations to adversarial samples and then utilized the adaptive     superior performance in deblurring and super-resolution tasks, achiev-
+guiding formula 𝑔𝐴𝐺 to guide the denoising process. To enhance the     ing higher PSNR and lower LPIPS values. These results highlight the
+denoising effectiveness, we introduced the momentum factor 𝑚, which    advantage of our method in image reconstruction tasks.
+smooths the denoising path and improves the overall stability and effec-       Through these experiments, we demonstrated the effectiveness of
+tiveness. These improvements allowed us to reduce noise incrementally     adaptive defense strategies. This novel approach not only enhances
+during each iteration, ensuring that each intermediate image remained     current defense techniques but also provides valuable insights into ro-
+closer to the original clean image. The core advantage lies in the     bustness and security challenges. Our findings contribute to improving
+dynamic noise adjustment strategies provided by the adaptive guiding     defense performance and serve as a foundation for future research
+formula, which effectively removes noise while preserving the original     in this crucial area, exploring its potential to address more complex
+details. We validated our method using the ILSVRC2012 dataset and     adversarial threats and optimize real-time applications.
+
+                                                                        9
+
+
+========== PDF 第 10 页 ==========
+
+Y. Wei et al.                                                                                            Journal of Visual Communication and Image Representation 112 (2025) 104584
+
+
+
+
+
+Fig. 4. The figure shows the average classification accuracy (%) against seven attacks: FGSM, MI-FGSM, VMI-FGSM, VNI-FGSM, Admix, GRA, and SIA, under
+different momentum factor values.
+
+
+CRediT authorship contribution statement
+                                                                       proof. Since 𝑟𝑎𝑛𝑘(𝐴) = 𝑚 we have that 𝐴𝑇(𝐴𝑥−𝑦) = 0 ⟺𝐴𝑥−
+                                        𝑦= 0 (e.g., multiply both sides of 𝐴𝑇(𝐴𝑥−𝑦) = 0 from the left by
+   Yanlei Wei: Writing – review & editing, Methodology, Conceptual-
+                                                              𝐴𝑇† = (𝐴𝑇𝐴)−1𝐴). Similarly, since 𝑟𝑎𝑛𝑘(𝐴𝑇𝑊) = 𝑚, we have that
+ization. Yongping Wang: Writing – review & editing, Software, Data
+                                                    𝐴𝑇𝑊(𝐴𝑥−𝑦) = 0 ⟺𝐴𝑥−𝑦= 0 (e.g., multiply both sides from the left
+curation. Xiaolin Zhang: Writing – original draft, Formal analysis.
+                                                              by (𝐴𝑇𝑊)†). Thus we get the required result.
+Jingyu Wang: Writing – review & editing. Lixin Liu: Writing – review
+                                                        Theorem 2[Matrix Similarity Transformation] Let 𝐴∈A𝑚×𝑛, where
+& editing.
+                                                 𝑚≤𝑛. Let 𝐺∈R𝑚×𝑚 share the same eigenbasis with 𝐴𝐴𝑇. Then, there
+                                                                                   exists a positive definite matrix 𝑃∈R𝑛×𝑛 such that:
+Ethical and informed consent for data used.
+                                             𝐴𝑇𝐺𝐴= 𝑃1∕2𝐴𝑇𝐴𝑃1∕2.
+   The data involved in the paper is related to image processing and
+does not involve human/animal subjects. There are no Ethical and     proof. Let 𝐴= 𝑈𝛬𝑉𝑇 be the Singular Value Decomposition (SVD)
+informed consent issues.                                                     of 𝐴, where 𝛬∈R𝑚×𝑛 is rectangular diagonal, and 𝑈∈R𝑚×𝑚 and
+                                                  𝑉∈R𝑛×𝑛 are orthogonal matrices. By the assumptions on 𝑊 we have
+Declaration of competing interest                 𝑊= 𝑈𝛤𝑈𝑇, where 𝛤 is diagonal and invertible. Thus, we have
+
+   The authors declare no competing interests.               𝐴𝑇𝑊𝐴= 𝑉𝛬𝑇𝛤𝛬𝑉𝑇.
+                                                                        Pick 𝑃= 𝑉̃𝛤𝑉𝑇, where ̃𝛤∈R𝑛×𝑛 is a diagonal matrix with the first
+Acknowledgments                                                𝑚 entries on its diagonal that are the same as 𝛤 and 1’s (or any other
+                                                                              positive values) in the lower 𝑛−𝑚 entries. We have
+   This research was supported by the National Natural Science Foun-
+dation of China (Grant No. 62466045), National Natural Science Foun-    𝑃1∕2𝐴𝑇𝐴𝑃1∕2 = 𝑉̃𝛤1∕2𝛬𝑇𝛬̃𝛤1∕2𝑉𝑇= 𝑉𝛬𝑇𝛤𝛬𝑉𝑇,
+dation of China (Grant No. 61562065), Inner Mongolia Natural Science
+                                                               which concludes the proof.
+Foundation Project (Grant No. 2023MS06012), Inner Mongolia Natural
+Science Foundation Project (Grant No. 2025LHMS06023), the Basic
+                                                             Data availability
+Scientific Research Business Funds for Universities Directly under the
+Inner Mongolia Autonomous Region (Grant No. 2023RCTD027) the Key
+                                                                The dataset used in this study is available at https://huggingface.co/
+Research and Development and Achievement Transformation Program
+                                                                     datasets/ILSVRC/imagenet-1k, https://image-net.org/challenges/LSVR
+of Inner Mongolia Autonomous Region (2022YFSH0044), and the Basic
+                                                                 C/2012.
+Scientific Research Business Funds for Universities Directly under the
+Inner Mongolia Autonomous Region (Grant No. 2024QNJS047).
+                                                                 References
+Appendix. Proofs
+                                                                                            [1]  K. He, X. Zhang, S. Ren, J. Sun, Deep residual learning for image recognition, in:
+                                                                                             Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition,
+Theorem 1[Matrix Equivalence Transformation] Let 𝐴∈A𝑚×𝑛, where           2016, pp. 770–778.
+𝑚≤𝑛 and 𝑟𝑎𝑛𝑘(𝐴) = 𝑚. Let 𝐺∈R𝑚×𝑚 such that 𝑟𝑎𝑛𝑘(𝐴𝑇𝐺) = 𝑚. Then:        [2]  G. Huang, Z. Liu, L. Van Der Maaten, K.Q. Weinberger, Densely connected
+                                                                                                 convolutional networks, in: Proceedings of the IEEE Conference on Computer
+𝐴𝑇𝐺(𝐴𝑥−𝑦) = 0 ⟺𝐴𝑇(𝐴𝑥−𝑦) = 0.                                                     Vision and Pattern Recognition, 2017, pp. 4700–4708.
+
+                                                                        10
+
+
+========== PDF 第 11 页 ==========
+
+Y. Wei et al.                                                                                            Journal of Visual Communication and Image Representation 112 (2025) 104584
+
+
+  [3]  C. Szegedy, Intriguing properties of neural networks, 2013, arXiv preprint arXiv:      [21]  X. Shi, C. Zhou, Y.-G. Wang, Generative adversarial defense via conditional
+      1312.6199.                                                                                      diffusion model, Multimedia Syst. 31 (1) (2025) 1–14.
+  [4]  S. Yuan, Q. Zhang, L. Gao, Y. Cheng,  J. Song, Natural color fool: Towards      [22]  Y. Liu, X. Chen, C. Liu, D. Song, Delving into transferable adversarial examples
+      boosting black-box unrestricted attacks, Adv. Neural Inf. Process. Syst. 35 (2022)           and black-box attacks, 2016, arXiv preprint arXiv:1611.02770.
+      7546–7560.                                                                     [23]  J. Lin, C. Song, K. He, L. Wang, J.E. Hopcroft, Nesterov accelerated gradient and
+  [5]  Q. Zhang, C. Zhang, C. Li, J. Song, L. Gao, Practical no-box adversarial attacks             scale invariance for adversarial attacks, 2019, arXiv preprint arXiv:1908.06281.
+      with  training-free hybrid image transformation, 2022, arXiv preprint arXiv:      [24]  Y. Dong, T. Pang, H. Su, J. Zhu, Evading defenses to transferable adversarial
+      2203.04607.                                                                       examples by  translation-invariant  attacks,  in: Proceedings  of the IEEE/CVF
+  [6]  F. Tramèr, A. Kurakin, N. Papernot,  I. Goodfellow, D. Boneh, P. McDaniel,            Conference on Computer Vision and Pattern Recognition, 2019, pp. 4312–4321.
+      Ensemble adversarial training: Attacks and defenses, 2017, arXiv preprint arXiv:      [25]  X. Wang, X. He,  J. Wang, K. He, Admix: Enhancing the  transferability  of
+      1705.07204.                                                                                  adversarial attacks, in: Proceedings of the IEEE/CVF International Conference
+  [7]  Z. Liu, Q. Liu, T. Liu, N. Xu, X. Lin, Y. Wang, W. Wen, Feature distillation:          on Computer Vision, 2021, pp. 16158–16167.
+      Dnn-oriented jpeg compression against adversarial examples, in: 2019 IEEE/CVF      [26]  X. Wang, Z. Zhang, J. Zhang, Structure invariant transformation for better adver-
+      Conference on Computer Vision and Pattern Recognition, CVPR, IEEE, 2019, pp.              sarial transferability, in: Proceedings of the IEEE/CVF International Conference
+      860–868.                                                                    on Computer Vision, 2023, pp. 4607–4619.
+  [8] W. Xu, D. Evans, Y. Qi, Feature squeezing: Detecting adversarial examples in      [27]  I.J. Goodfellow, J. Shlens, C. Szegedy, Explaining and harnessing adversarial
+      deep neural networks, 2017, arXiv preprint arXiv:1704.01155.                            examples, 2014, arXiv preprint arXiv:1412.6572.
+  [9]  J. Cohen, E. Rosenfeld, Z. Kolter, Certified adversarial robustness via randomized      [28]  Y. Dong, F. Liao, T. Pang, H. Su, J. Zhu, X. Hu, J. Li, Boosting adversarial
+      smoothing, in: International Conference on Machine Learning, PMLR, 2019, pp.             attacks with momentum, in: Proceedings of the IEEE Conference on Computer
+      1310–1320.                                                                                Vision and Pattern Recognition, 2018, pp. 9185–9193.
+[10]  J. Ho, A. Jain, P. Abbeel, Denoising diffusion probabilistic models, Adv. Neural      [29]  X. Wang, K. He, Enhancing the transferability of adversarial attacks through
+        Inf. Process. Syst. 33 (2020) 6840–6851.                                                  variance tuning, in: Proceedings of the IEEE/CVF Conference on Computer Vision
+[11]  Y. Song, J. Sohl-Dickstein, D.P. Kingma, A. Kumar, S. Ermon, B. Poole, Score-           and Pattern Recognition, 2021, pp. 1924–1933.
+      based generative modeling through stochastic differential equations, 2020, arXiv      [30]  H. Zhu, Y. Ren, X. Sui, L. Yang, W. Jiang, Boosting adversarial transferability
+       preprint arXiv:2011.13456.                                                                   via gradient relevance attack,  in: Proceedings of the IEEE/CVF International
+[12]  P. Dhariwal, A. Nichol, Diffusion models beat gans on image synthesis, Adv.            Conference on Computer Vision, 2023, pp. 4741–4750.
+      Neural Inf. Process. Syst. 34 (2021) 8780–8794.                                   [31]  J. Song, C. Meng, S. Ermon, Denoising diffusion implicit models, 2020, arXiv
+[13]  Y. Zhu, K. Zhang, J. Liang, J. Cao, B. Wen, R. Timofte, L. Van Gool, Denoising             preprint arXiv:2010.02502.
+       diffusion models for plug-and-play image restoration,  in: Proceedings of the      [32]  T. Blau, R. Ganz,  B. Kawar, A. Bronstein, M.  Elad, Threat model-agnostic
+     IEEE/CVF Conference on Computer Vision and Pattern Recognition, 2023, pp.             adversarial defense using diffusion models, 2022, arXiv preprint arXiv:2207.
+      1219–1229.                                                                        08089.
+[14]  Y. Romano, M. Elad, P. Milanfar, The little engine that could: Regularization by      [33]  J. Ji, S. Gao, W. Zhou, Transferable adversarial sample purification by expanding
+      denoising (RED), SIAM J. Imaging Sci. 10 (4) (2017) 1804–1844.                          the purification space of diffusion models, Vis. Comput. (2024) 1–13.
+[15]  T.  Tirer, R. Giryes, Image restoration by  iterative denoising and backward      [34] W. Nie, B. Guo, Y. Huang, C. Xiao, A. Vahdat, A. Anandkumar, Diffusion models
+       projections, IEEE Trans. Image Process. 28 (3) (2018) 1220–1234.                            for adversarial purification, 2022, arXiv preprint arXiv:2205.07460.
+[16]  S.V. Venkatakrishnan, C.A. Bouman, B. Wohlberg, Plug-and-play priors for model      [35]  Y. Chen, X. Li, X. Wang, P. Hu, D. Peng, Diffilter: Defending against adversarial
+      based reconstruction, in: 2013 IEEE Global Conference on Signal and Information             perturbations with diffusion filter, IEEE Trans. Inf. Forensics Secur. (2024).
+       Processing, IEEE, 2013, pp. 945–948.                                             [36]  C. Szegedy, V. Vanhoucke, S. Ioffe, J. Shlens, Z. Wojna, Rethinking the inception
+[17]  K. Zhang, W. Zuo, S. Gu, L. Zhang, Learning deep CNN denoiser prior for image             architecture for computer vision,  in: Proceedings of the IEEE Conference on
+       restoration, in: Proceedings of the IEEE Conference on Computer Vision and           Computer Vision and Pattern Recognition, 2016, pp. 2818–2826.
+      Pattern Recognition, 2017, pp. 3929–3938.                                        [37]  C. Szegedy, S. Ioffe, V. Vanhoucke, A. Alemi, Inception-v4, inception-resnet and
+[18]  J. Song, A. Vahdat, M. Mardani, J. Kautz, Pseudoinverse-guided diffusion models            the impact of residual connections on learning, in: Proceedings of the AAAI
+       for inverse problems, in: International Conference on Learning Representations,            Conference on Artificial Intelligence, vol. 31, (1) 2017.
+      2023.                                                                           [38]  K. He, X. Zhang, S. Ren, J. Sun, Identity mappings in deep residual networks,
+[19]  Y. Wang, J. Yu, J. Zhang, Zero-shot image restoration using denoising diffusion               in: Computer Vision–ECCV 2016: 14th European Conference, Amsterdam, the
+       null-space model, 2022, arXiv preprint arXiv:2212.00490.                                  Netherlands, October 11–14, 2016, Proceedings, Part IV 14, Springer, 2016, pp.
+[20]  T. Tirer, R. Giryes, Back-projection based fidelity term for ill-posed linear inverse           630–645.
+      problems, IEEE Trans. Image Process. 29 (2020) 6164–6179.                        [39]  D. Alexey, An image is worth 16x16 words: Transformers for image recognition
+                                                                                                          at scale, 2020, ArXiv Preprint ArXiv: 2010.11929.
+
+
+
+
+
+                                                                        11

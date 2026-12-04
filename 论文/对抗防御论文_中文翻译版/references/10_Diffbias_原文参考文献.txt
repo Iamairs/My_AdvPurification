@@ -1,0 +1,154 @@
+# Diffbias_Harnessing diffusion models’ prediction bias for adversarial patch.pdf
+# 原版参考文献文字抽取，条目准确性以原始 PDF 影像为准。
+
+
+
+--- PDF 第 12 页 ---
+References
+stable detection performance while maintaining high recognition accu­         [1] C. Szegedy, W. Zaremba, I. Sutskever, J. Bruna, D. Erhan, I. Goodfellow, et al.,
+racy for benign images. Comprehensive experimental results show that              Intriguing properties of neural networks, in: International Conference on Learning
+Diffbias is superior to the current state-of-the-art methods in multiple             Representations (ICLR), 2014.
+                                                                                             [2]  I.J. Goodfellow, J. Shlens, C. Szegedy, Explaining and harnessing adversarial
+datasets, multiple attack methods and target detectors.                               examples, in: International Conference on Learning Representations (ICLR), 2015.
+   Despite the above progress, our framework still has some limitations.         [3] T.B. Brown, D. Mané, A. Roy, M. Abadi, J. Gilmer, Adversarial patch, arXiv preprint
+First of all, despite the adaptive sampling strategy, the computational            arXiv:1712.09665, 2017.
+                                                                                             [4] X. Liu, H. Yang, Z. Liu, L. Song, H. Li, Y. Chen, Dpatch: an adversarial patch attack
+cost of the diffusion model denoising process is still much higher than           on object detectors, in: AAAI Workshop on Artificial Intelligence Safety (SafeAI),
+that of the lightweight preprocessing method, which poses a major            2019.
+challenge to the edge computing scenario with  strict real-time re­         [5] D. Karmon, D. Zoran, Y. Goldberg, Lavan: localized and visible adversarial noise,
+                                                                                                                       in: International Conference on Machine Learning, PMLR, 2018, pp. 2507–2515.
+quirements. Future work will explore the acceleration of calculation                                                                                             [6] D. Song, K. Eykholt, I. Evtimov, E. Fernandes, B. Li, A. Rahmati, et al., Physical
+through latent diffusion models or model distillation. Secondly, ex­              adversarial examples for object detectors, in: 12th USENIX Workshop on Offensive
+tremely small or transparent adversarial image blocks may produce             Technologies (WOOT 18), 2018.
+too weak OOD signals, which may escape detection. In addition, the         [7]  S. Thys, W. Van Ranst, T. Goedemé, Fooling automated surveillance cameras:
+                                                                                                       adversarial patches to attack person detection, in: Proceedings of the IEEE/CVF
+trajectory consistency in practical applications depends on the fine hy­            Conference on Computer Vision and Pattern Recognition Workshops, 2019, pp. 0.
+perparameter tuning of the validation set. Its universality fundamentally         [8] D. Zhou, H. Qu, N. Wang, C. Peng, Z. Ma, X. Yang, et al., Fooling human detectors
+depends on a core assumption: adversarial disturbance will inevitably              via robust and visually natural adversarial patches, Neurocomputing 616 (2025)
+                                                                                       128915.
+lead to significant instability in the denoising path. This hypothesis         [9] C. Xiang, P. Mittal, Detectorguard: provably securing object detectors against lo­
+may be challenged in extremely complex natural texture scenarios.              calized patch hiding attacks, in: Proceedings of the 2021 ACM SIGSAC Conference
+Finally, although our method shows the robustness of the current main­           on Computer and Communications Security, 2021, pp. 3177–3196.
+                                                                                       [10] C. Xiang, A. Valtchanov, S. Mahloujifar, P. Mittal, Objectseeker: certifiably robust
+stream naturalistic patch attacks, we acknowledge that, theoretically,              object detection against patch hiding attacks via patch-agnostic masking, in: 2023
+an adaptive attacker could optimize specifically for minimized trajec­            IEEE Symposium on Security and Privacy (SP), IEEE, 2023, pp. 1329–1347.
+tory anomalies—trying to align the disturbance along the manifold of       [11] G.K. Dziugaite, Z. Ghahramani, D.M. Roy, A study of the effect of jpg compression
+                                                                                  on adversarial images, arXiv preprint arXiv:1608.00853, 2016.
+the diffusion model. Exploring the game-theoretic defense mechanism or       [12] C. Xie, Z. Zhang, Y. Zhou, S. Bai, J. Wang, Z. Ren, et al., Improving transferabil­
+verifying the robustness of such manifold alignment attacks is a crucial                ity of adversarial examples with input diversity, in: Proceedings of the IEEE/CVF
+research direction in the future.                                                        Conference on Computer Vision and Pattern Recognition, 2019, pp. 2730–2739.
+                                                                                       [13] N. Bunzel, A. Siwakoti, G. Klause, Adversarial patch detection and mitigation by
+                                                                                                    detecting high entropy regions, in: 2023 53rd Annual IEEE/IFIP International
+CRediT authorship contribution statement                                         Conference on Dependable Systems and Networks Workshops (DSN-W), IEEE,
+                                                                                          2023, pp. 124–128.
+  Xudong Ye: Conceptualization of this study, Methodology, Software,       [14] P.-H. Chiang, C.-S. Chan, S.-H. Wu, Adversarial pixel masking: a defense against
+Writing –  original  draft. Qi Zhang: Writing – review &  editing,             physical attacks for pre-trained object detectors, in: Proceedings of the 29th ACM
+Supervision, Software, Project administration. Yapeng Wang: Software,              International Conference on Multimedia, 2021, pp. 1856–1865.
+                                                                                       [15]  J. Liu, A. Levine, C.P. Lau, R. Chellappa, S. Feizi, Segment and complete: defend­
+Resources, Data  curation. Xu Yang: Writing – review &  editing,             ing object detectors against adversarial patch attacks with robust patch detection,
+Software, Data curation. Zuobin Ying: Resources, Investigation, Data                in: Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern
+curation. Jingzhang Sun: Validation, Investigation, Formal analysis.             Recognition, 2022, pp. 14973–14982.
+
+
+
+
+                                                                        12
+
+
+--- PDF 第 13 页 ---
+X. Ye, Q. Zhang, Y. Wang et al.                                                                                                            Neurocomputing 676 (2026) 133009
+
+
+ [16] M. Naseer, S. Khan, F. Porikli, Local gradients smoothing: defense against localized       [44] O. Russakovsky, J. Deng, H. Su, J. Krause, S. Satheesh, S. Ma, et al., Imagenet Large
+       adversarial attacks, in: 2019 IEEE Winter Conference on Applications of Computer             Scale Visual Recognition Challenge, 2015.
+       Vision (WACV), IEEE, 2019, pp. 1300–1307.                                        [45] A. Madry, A. Makelov, L. Schmidt, D. Tsipras, A. Vladu, Towards deep learning
+ [17] B. Tarchoun, A. Ben Khalifa, M.A. Mahjoub, N. Abu-Ghazaleh, I. Alouani, Jedi:            models resistant to adversarial attacks, in: International Conference on Learning
+       entropy-based localization and removal of adversarial patches, in: Proceedings of             Representations, 2018.
+       the IEEE/CVF Conference on Computer Vision and Pattern Recognition, 2023, pp.       [46] Y. Dong, F. Liao, T. Pang, H. Su, J. Zhu, X. Hu, et al., Boosting adversarial attacks
+      4087–4095.                                                                          with momentum, in: Proceedings of the IEEE Conference on Computer Vision and
+ [18] C. Kang, Y. Dong, Z. Wang, S. Ruan, Y. Chen, H. Su, et al., Diffender: diffusion-based             Pattern Recognition, 2018, pp. 9185–9193.
+       adversarial defense against patch attacks, in: European Conference on Computer       [47] G. Jocher, A. Chaurasia, J. Qiu, Ultralytics YOLO, 2023, https://github.com/
+       Vision, Springer, 2024, pp. 130–147.                                                                ultralytics/ultralytics (Accessed: 20 May 2024).
+ [19]  J. Sohl-Dickstein, E. Weiss, N. Maheswaranathan, S. Ganguli, Deep unsupervised
+       learning using nonequilibrium Thermodynamics, in: International Conference on
+      Machine Learning, PMLR, 2015, pp. 2256–2265.                          Author biography
+ [20]  J. Song, C. Meng, S. Ermon, Denoising diffusion implicit models, in: International
+       Conference on Learning Representations (ICLR), 2021.                                             Xudong Ye  is currently pursuing the Ph.D. degree with
+ [21]  J. Ho, A. Jain, P. Abbeel, Denoising diffusion probabilistic models, Adv. Neural Inf.                           Macao Polytechnic University. His research interests lie in
+       Process. Syst. 33 (2020) 6840–6851.                                                                                adversarial machine learning and generative models, par­
+ [22] W. Nie, B. Guo, Y. Huang, C. Xiao, A. Vahdat, A. Anandkumar, Diffusion models                                      ticularly in adversarial attacks on object detectors and the
+        for adversarial purification, in: Proceedings of the 39th International Conference                                    security of diffusion models.
+      on Machine Learning (ICML), volume 162 of Proceedings of Machine Learning
+       Research, 2022, pp. 16231–16254.
+ [23] C. Yang, A. Kortylewski, C. Xie, Y. Cao, A. Yuille, Patchattack: a black-box texture-
+      based attack with reinforcement learning, in: European Conference on Computer
+       Vision, Springer, 2020, pp. 681–698.
+ [24]  S.-T. Chen, C. Cornelius, J. Martin, D.H. Chau, Shapeshifter: robust physical ad­
+        versarial attack on faster r-cnn object detector, in: Joint European Conference                            Qi Zhang received his Ph.D. degree in computer science from
+      on Machine Learning and Knowledge Discovery in Databases, Springer, 2018, pp.                                 the University of Macau, Macau, China, in 2023. He is cur­
+      52–68.                                                                                                                rently an Assistant Professor with the Faculty of Data Science,
+ [25] Z. Wu, S.-N. Lim, L.S. Davis, T. Goldstein, Making an invisibility cloak: real world                                  City University of Macau, Macau, China. His research in­
+       adversarial attacks on object detectors, in: European Conference on Computer                                      terests include machine learning, smart healthcare, pattern
+       Vision, Springer, 2020, pp. 1–17.                                                                                    recognition, and image processing.
+ [26] K. Xu, G. Zhang, S. Liu, Q. Fan, M. Sun, H. Chen, et al., Adversarial t-shirt! evading
+       person detectors in a physical world, in: European Conference on Computer Vision,
+       Springer, 2020, pp. 665–681.
+ [27] Y. Zhao, H. Zhu, R. Liang, Q. Shen, S. Zhang, K. Chen, Seeing isn’t believ­
+        ing: towards more robust adversarial attack against real world object detec­
+        tors, in: Proceedings of the 2019 ACM SIGSAC Conference on Computer and                          Yapeng Wang received a B.Eng. in Telecommunication
+      Communications Security, 2019, pp. 1989–2004.                                                              Engineering and a B.Sc. in Computer and Its Applications
+ [28] X. Du, C.-M. Pun, J. Zhou, Efficient physical image attacks using adversarial fast                             from North China Electric Power University, China in 1998,
+      autoaugmentation methods, Knowl.-Based Syst. 304 (2024) 112576.                                              received an M.Sc. in Internet Computing (2002) and a Ph.D.
+ [29] M. Kang, D. Song, B.  Li, Diffattack: evasion attacks against diffusion-based                                    in Electronic Engineering (2007), both from Queen Mary
+       adversarial  purification, Adv. Neural  Inf.  Process.  Syst. 36 (2023) 73919–                                  University of London, UK. He joined the Faculty of Applied
+      73942.                                                                                                              Sciences, Macao Polytechnic University in 2021 as an asso­
+ [30]  J. Hayes, On  visible  adversarial  perturbations &  digital watermarking,  in:                                     ciate professor. His current research interests include applied
+       Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition                                         artificial intelligence, wireless communications, automatic
+      Workshops, 2018, pp. 1597–1604.                                                                          speech recognition, nature language processing, medical im­
+ [31] N. Ji, Y. Feng, H. Xie, X. Xiang, N. Liu, Adversarial yolo: defense human detection                              age analysis, machine learning etc.
+       patch attacks via detecting adversarial patches, arXiv preprint arXiv:2103.08860,
+      2021.
+ [32] T. Kim, Y. Yu, Y.M. Ro, Defending physical adversarial attack on object detection                        Xu  Yang  received  a  B.Eng.  in  Telecommunication
+       via adversarial patch-feature energy, in: Proceedings of the 30th ACM International                                Engineering from  University  of  Electronic  Science and
+       Conference on Multimedia, 2022, pp. 1905–1913.                                                          Technology of China in 1997, an M.Sc. in E-commerce
+ [33] C. Yuan, J. Pang, J. Fei, X. Li, Z. Xia, At-diff: an adversarial diffusion model                                Engineering (2003) and a Ph.D. in Electronic Engineering
+        for unrestricted adversarial examples generation, Knowl.-Based  Syst. (2025)                                 (2009), both from Queen Mary University of London, UK. She
+      113645.                                                                                                        joined the Faculty of Applied Sciences, Macao Polytechnic
+ [34] M. Pawlicki, A. Pawlicka, R. Kozik, M. Choraś, A meta-survey of adversar­                                  University  in 2013  as a  lecturer. Her current research
+         ial attacks against artificial intelligence algorithms, including diffusion models,                                     interests include wireless communications, medical image
+      Neurocomputing (2025) 131231.                                                                                        analysis, machine learning, AI applications etc.
+ [35]  L. Jing, R. Wang, W. Ren, X. Dong, C. Zou, Pad: patch-agnostic defense against ad­
+        versarial patch attacks, in: Proceedings of the IEEE/CVF Conference on Computer
+       Vision and Pattern Recognition, 2024, pp. 24472–24481.                                               Zuobin Ying received the PhD degree in computer architec­
+ [36] A.Q. Nichol, P. Dhariwal, Improved denoising diffusion probabilistic models, in:                                   ture from Xidian University, Xi’an, China, in 2016. From 2019
+       International Conference on Machine Learning, PMLR, 2021, pp. 8162–8171.                                        to 2021, he was with the Nanyang Technological University
+ [37] N. Dalal, B. Triggs, Histograms of oriented gradients for human detection, in: 2005                                    of Singapore as a research fellow. Now, he is an associate
+      IEEE Computer Society Conference on Computer Vision and Pattern Recognition                                  professor with the Faculty of Data Science, City University of
+       (CVPR’05), vol. 1, IEEE, 2005, pp. 886–893.                                                            Macau, Macau, China. His research interests include feder­
+ [38] T.-Y. Lin, M. Maire, S. Belongie, J. Hays, P. Perona, D. Ramanan, et al., Microsoft                                 ated learning, applied cryptography, Blockchain.
+     COCO: common objects in context, in: European Conference on Computer Vision,
+       Springer, 2014, pp. 740–755.
+ [39] A. Braunegg, A. Chakraborty, M. Krumdick, N. Lape, S. Leary, K. Manville, et al.,
+       Apricot: a Dataset of Physical Adversarial Attacks on Object Detection, 2020.
+                                                                                                      Jingzhang Sun received the PhD degree in electrical and
+ [40]  J. Redmon, A. Farhadi, Yolov3: an incremental improvement, arXiv preprint
+                                                                                                         computer engineering from the University of Macau, Macau
+       arXiv:1804.02767, 2018.
+                                                                                                        SAR, in 2022. He is currently an associate professor with the
+ [41] G. Jocher, A. Chaurasia, A. Stoken, J. Borovec, Y. Kwon, K. Michael, et  al.,
+                                                                                                                School of Cyberspace Security, Hainan University, Haikou,
+       Ultralytics/yolov5: v6. 2-yolov5 classification models, Apple m1, reproducibility,
+                                                                                                                   China. His research interests include image processing, deep
+       clearml and deci. AI integrations, Zenodo, 2022.
+                                                                                                                              learning, and information security.
+ [42]  S. Ren, K. He, R. Girshick, J. Sun, Faster r-cnn: towards real-time object detection
+       with region proposal networks, Adv. Neural Inf. Process. Syst. 28 (2015).
+ [43] B. Zhou, A. Lapedriza, A. Khosla, A. Oliva, A. Torralba, Places: a 10 million im­
+      age database for scene recognition, IEEE Trans. Pattern Anal. Mach. Intell. 40 (6)
+       (2017) 1452–1464.
+
+
+
+
+
+                                                                        13

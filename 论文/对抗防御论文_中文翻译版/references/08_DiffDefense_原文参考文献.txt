@@ -1,0 +1,110 @@
+# DiffDefense_Defending against Adversarial Attacks via Diffusion Models.pdf
+# 原版参考文献文字抽取，条目准确性以原始 PDF 影像为准。
+
+
+
+--- PDF 第 11 页 ---
+References
+
+ 1. Akhtar, N., Mian, A.: Threat of adversarial attacks on deep learning in computer
+     vision: A survey. Ieee Access 6, 14410–14430 (2018)
+ 2. Andriushchenko, M., Croce, F., Flammarion, N., Hein, M.: Square attack: a query-
+     efficient black-box adversarial attack via random search. In: Proc. of ECCV. pp.
+    484–501. Springer (2020)
+ 3. Athalye, A., Engstrom, L., Ilyas, A., Kwok, K.: Synthesizing robust adversarial
+    examples. In: International conference on machine learning. pp. 284–293. PMLR
+    (2018)
+ 4. Bond-Taylor, S., Leach, A., Long, Y., Willcocks, C.G.: Deep generative modelling:
+  A comparative review of vaes, gans, normalizing flows, energy-based and autore-
+    gressive models. IEEE transactions on pattern analysis and machine intelligence
+    (2021)
+ 5. Brendel, W., Rauber,  J., Bethge, M.: Decision-based adversarial attacks: Re-
+     liable  attacks  against  black-box  machine  learning  models.  arXiv  preprint
+    arXiv:1712.04248 (2017)
+ 6. Chen, P.Y., Sharma, Y., Zhang, H., Yi, J., Hsieh, C.J.: Ead: elastic-net attacks
+    to deep neural networks via adversarial examples. In: Proceedings of the AAAI
+    conference on artificial intelligence. vol. 32 (2018)
+ 7. Chen, P.Y., Zhang, H., Sharma, Y., Yi, J., Hsieh, C.J.: Zoo: Zeroth order optimiza-
+    tion based black-box attacks to deep neural networks without training substitute
+    models. In: Proceedings of the 10th ACM workshop on artificial intelligence and
+     security. pp. 15–26 (2017)
+ 8. Cheng, M., Le, T., Chen, P.Y., Yi, J., Zhang, H., Hsieh, C.J.: Query-efficient
+    hard-label black-box attack: An optimization-based approach. arXiv preprint
+    arXiv:1807.04457 (2018)
+ 9. Cheng, M., Singh, S., Chen, P., Chen, P.Y., Liu, S., Hsieh, C.J.: Sign-opt: A query-
+     efficient hard-label adversarial attack. arXiv preprint arXiv:1909.10773 (2019)
+10. Clanuwat, T., Bober-Irizar, M., Kitamoto, A., Lamb, A., Yamamoto, K., Ha, D.:
+   Deep learning for classical japanese literature (2018)
+11. Croce, F., Hein, M.: Reliable evaluation of adversarial robustness with an ensemble
+     of diverse parameter-free attacks. In: International conference on machine learning.
+  PMLR (2020)
+12. Deng, L.: The mnist database of handwritten digit images for machine learning
+    research. IEEE Signal Processing Magazine 29(6), 141–142 (2012)
+13. Goodfellow, I., Pouget-Abadie, J., Mirza, M., Xu, B., Warde-Farley, D., Ozair, S.,
+    Courville, A., Bengio, Y.: Generative adversarial networks. Communications of the
+  ACM 63(11), 139–144 (2020)
+14. Goodfellow, I.J., Shlens, J., Szegedy, C.: Explaining and harnessing adversarial
+    examples. preprint, arXiv (2014)
+15. Gowal, S., Qin, C., Uesato, J., Mann, T., Kohli, P.: Uncovering the limits of adver-
+     sarial training against norm-bounded adversarial examples. arxiv (2020), preprint
+16. Gowal, S., Rebuffi, S.A., Wiles, O., Stimberg, F., Calian, D.A., Mann, T.A.: Im-
+    proving robustness using generated data. Advances in Neural Information Process-
+    ing Systems 34 (2021)
+17. Ho, J., Jain, A., Abbeel, P.: Denoising diffusion probabilistic models. Advances in
+    Neural Information Processing Systems 33, 6840–6851 (2020)
+18. Kim, H.: Torchattacks: A pytorch repository for adversarial attacks. preprint, arXiv
+    (2020)
+
+
+--- PDF 第 12 页 ---
+12      Silva H. P., Seidenari L., Del Bimbo A.
+
+
+19. Kingma, D.P., Welling, M.: An introduction to variational autoencoders. Founda-
+    tions and Trends® in Machine Learning 12(4), 307–392 (2019)
+20. Li, X., Ji., S.: Defense-vae: A fast and accurate defense against adversarial attacks.
+     In: Learning, M., in Databases:, K.D. (eds.) International Workshops of ECML
+  PKDD 2019, W¨urzburg, Germany, September 16–20, 2019, Proceedings, Part II.
+    Springer, International Publishing (2020)
+21. Madry, A., Makelov, A., Schmidt, L., Tsipras, D., Vladu, A.: Towards deep learning
+    models resistant to adversarial attacks. In: International Conference on Learning
+    Representations (2018)
+22. Madry, A., Makelov, A., Schmidt, L., Tsipras, D., Vladu, A.: Towards deep learning
+    models resistant to adversarial attacks. arXiv preprint arXiv:1706.06083 (2017)
+23. Moosavi-Dezfooli, S.M., Fawzi, A., Frossard, P.: Deepfool: a simple and accurate
+   method to fool deep neural networks. In: Proceedings of the IEEE conference on
+    computer vision and pattern recognition (2016)
+24. Mustafa, A., Khan, S.H., Hayat, M., Shen, J., Shao, L.: Image super-resolution as
+    a defense against adversarial attacks. IEEE Transactions on Image Processing 29,
+    1711–1724 (2019)
+25. Nicolae, M.I., Sinn, M., Tran, M.N., Buesser, B., Rawat, A., Wistuba, M., Zant-
+    edeschi, V., Baracaldo, N., Chen, B., Ludwig, H., M. Molloy,  I., Edwards, B.:
+    Adversarial robustness toolbox v1. 0.0. Tech. rep. (2018)
+26. Nie, W., Guo, B., Huang, Y., Xiao, C., Vahdat, A., Anandkumar, A.: Diffusion
+    models for adversarial purification. arXiv preprint arXiv:2205.07460 (2022)
+27. Papernot, N., McDaniel, P., Goodfellow, I.: Transferability in machine learning:
+    from phenomena to black-box attacks using adversarial samples. arXiv preprint
+    arXiv:1605.07277 (2016)
+28. Papernot, N., McDaniel, P., Goodfellow, I., Jha, S., Celik, Z.B., Swami, A.: Prac-
+     tical black-box attacks against machine learning. In: Proceedings of the 2017 ACM
+   on Asia conference on computer and communications security. pp. 506–519 (2017)
+29. Rebuffi, S.A., Gowal, S., Calian, D.A., Stimberg, F.: Wiles,o., and mann, t (2021),
+     fixing data augmentation to improve adversarial robustness. arXiv preprint
+30. Samangouei, P., Kabkab, M., Chellappa, R.: Defense-gan: Protecting classifiers
+    against adversarial attacks using generative models. preprint, arXiv (2018)
+31. Song, J., Meng, C., Ermon, S.: Denoising diffusion implicit models. preprint, arXiv
+    (2020)
+32. Su, J., Vargas, D.V., Sakurai, K.: One pixel attack for fooling deep neural networks.
+   IEEE Transactions on Evolutionary Computation 23(5), 828–841 (2019)
+33. Wang, J., Lyu, Z., Lin, D., Dai, B., Fu, H.: Guided diffusion model for adversarial
+    purification. arXiv preprint arXiv:2205.14969 (2022)
+34. Wang, X., He, K., Hopcroft, J.E.: At-gan: A generative attack model for adversarial
+    transferring on generative adversarial nets. preprint 3, arXiv (2019)
+35. Wu, Q., Ye, H., Gu., Y.: Guided diffusion model for adversarial purification from
+   random noise. preprint, arXiv (2022)
+36. Xiao, C., Li, B., Zhu, J.Y., He, W., Liu, M., Song, D.: Generating adversarial
+    examples with adversarial networks. arXiv preprint arXiv:1801.02610 (2018)
+37. Yoon, J., Hwang, S.J., Lee, J.: Adversarial purification with score-based generative
+    models. In: International Conference on Machine Learning. PMLR (2021)
+38. Zimmermann, R.S.: Comment on. preprint, Adv-BNN: Improved Adversarial De-
+    fense through Robust Bayesian Neural Network”.” arXiv (2019)

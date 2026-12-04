@@ -1,0 +1,782 @@
+# 原文完整文字提取｜Classifier Guidance Enhances Diffusion-based Adversarial Purification by Preserving Predictive Information.pdf
+# 注意：此文档仅用于对照和检索，数学公式/双栏需以 PDF 图像为准。
+
+
+
+========== PDF 第 1 页 ==========
+
+          Classifier Guidance Enhances Diffusion-based
+       Adversarial Purification by Preserving Predictive
+                        Information
+
+              Mingkun Zhang a, c, Jianing Li a, Wei Chen  a, c,*, Jiafeng Guob, c and Xueqi Chenga, c
+
+                                 aCAS Key Laboratory of AI Safety
+                           Institute of Computing Technology, Chinese Academy of Sciences, Beijing, China
+                            bKey Laboratory of Network Data Science and Technology
+                           Institute of Computing Technology, Chinese Academy of Sciences, Beijing, China
+                                  cUniversity of Chinese Academy of Sciences, Beijing, China
+
+
+
+        Abstract.   Adversarial purification is one of the promising ap-      Though achieved advanced performance on robust image classi-
+        proaches to defend neural networks against adversarial attacks.      fication tasks, adversarial purification methods rely solely on the2024 Recently, methods  utilizing diffusion  probabilistic models have     denoising function during purification, thus inevitably fall into the
+        achieved great success for adversarial purification in image classifi-    dilemma of balancing the need for noise removal and information
+        cation tasks. However, such methods fall into the dilemma of bal-     preservation [29]. While stronger purification may destroy the image
+        ancing the needs for noise removal and information preservation.      details that are necessary for classification, weaker purification mayAug
+        This paper points out that existing adversarial purification methods     not be sufficient to remove the adversarial perturbations completely.
+12 basedthe coreon denoisingdiffusion modelsprocess,graduallycausing occasionallose samplelabelinformationshift in duringsubse-    Therificationpassivestepsstrategy[29], tois limitedbalance inthis,its i.e.effect,controllingin the sensethe globalthat datapu-
+        quent classification tasks. As a remedy, we suggest to suppress such     information monotonically loses as the purification steps grow. The
+        information loss by introducing guidance from the classifier confi-     existing method to mitigate the loss of information is to constrain
+        dence. Specifically, we propose Classifier-cOnfidence gUided Purifi-     the distance between the input adversarial example and the purified
+        cation (COUP) algorithm, which purifies adversarial examples while    image [41, 45]. However, such constraint may inhibit the purified
+       keeping away from the classifier decision boundary. Experimental re-    example from escaping the adversarial region effectively.
+         sults show that COUP can achieve better adversarial robustness under       In this paper, we aim to propose a method that directly takes into[cs.CV]
+        strong attack methods.                                                 consideration the need for information preservation. We borrow the
+                                                                               idea of classifier guidance for diffusion models [39, 17, 8, 21], using
+                                                                                 the classifier confidence on the current class label y given data x as
+      1  Introduction                                            an indicator of the degree of preservation and try to maintain high
+                                                                            confidence during the purification process. Staying away from low-
+        Extensive research has shown that neural networks are vulnerable                                                                            confidence areas is beneficial to successful purification since such
+         to well-designed adversarial examples, which are created by adding                                                                                areas are close to the decision boundary and are more sensitive to
+        imperceptible perturbations on benign samples [12, 28, 3, 6]. Vari-                                                                            small perturbations. Approaching a low confidence area can result
+        ous approaches have been explored to improve model robustness, in-                                                                                    in a potential label shift problem, i.e. a sample that initially has the
+        cluding model training enhancement [28, 49, 14] and input data pre-                                                                                   correct label is misclassified after purification, especially when com-
+        processing [33, 26]. While these works have significantly improved                                                                          bined with stochastic defense strategies.
+         adversarial robustness, there is still a clear gap in the classification                                                                                          Specifically, we propose a Classifier-cOnfidence gUided Purifica-
+        accuracy between clean and adversarial data.                                                                                    tion algorithm (COUP) with diffusion models to match the require-
+           In recent years, adversarial purification with diffusion probabilis-                                                                  ment of information preservation. The key idea is to gradually push
+          tic models [29, 46, 4, 45, 41] has become an effective approach to                                                                                input data towards high probability density regions while keeping rel-
+        defend against adversarial attacks in image classification tasks. The                                                                                      atively high confidence for classification. This process is realized byarXiv:2408.05900v1 key idea is to preprocess the input image using an auxiliary diffusion                                                                           applying the denoising process together with a regularization term
+       model before feeding it into the downstream classifier. Leveraging                                                                   which improves the confidence score of the downstream classifier.
+         the strong ability of generative models to fit data distributions, ad-                                                                          This guidance discourages the purification process from moving to-
+         versarial purification methods are able to purify the adversarial ex-                                                                  ward decision boundaries, where the classifier becomes confused,
+       amples by pushing them toward the manifold of benign data. Such a                                                                    and the confidence decreases.
+        process is essentially a denoising process, which gradually removes                                                    We empirically evaluate our algorithm using strong adversarial at-
+        possible noise from input data.                                                                               tack methods, including AutoAttack [6], which contains both white-
+                                                                  box and black-box attacks, Backward Pass Differentiable Approxi-
+        ∗Corresponding Author. Email: chenwei2022@ict.ac.cn
+
+
+========== PDF 第 2 页 ==========
+
+mation (BPDA) [1], as well as EOT [1] to tackle the randomness in    which can be achieved by introducing guidance from classifier con-
+defense strategy. Results show that COUP outperforms purification     fidence during the purification process.
+method without classifier guidance, e.g., DiffPure [29] in terms of      The concept of adversarial examples is first proposed by Szegedy
+robustness on CIFAR-10 and CIFAR-100 datasets.                         et al. [40], showing that neural networks are vulnerable to impercep-
+  Our work has the following main contributions:                          tible perturbations. Data xadv is called an adversarial example w.r.t.
+                                           x ∈Rd if it is close enough and belongs to the same class ytrue
+• We propose a new adversarial purification algorithm COUP. By                                                                under ground truth classifier p(y|·), but has a different label under
+   leveraging the confidence score from the downstream classifier,                                                           model ˆp(y|·), such that
+  COUP is able to preserve the predictive information while remov-
+   ing the malicious perturbation.                                          arg max ˆp(y|xadv) ̸= arg max ˆp(y|x) = ytrue,       (1)
+• We provide both theoretical and empirical analysis for the effect                  y                     y
+   of confidence guidance, showing that keeping away from the de-                                                                  with the constraint that ∥xadv −x∥≤ϵ.
+   cision boundary can preserve predictive information and allevi-                                                           The idea of adversarial purification is to introduce a purification
+   ate the label shift problem which are beneficial for classification.                                                                    process before feeding data into the classifier. Though the optimal
+  Though classifier guidance has been proven to be useful for bet-                                                                            purification result would be converting xadv back to x, it is almost
+   ter generation quality in previous works [17], we are the first to                                                                    impossible and not necessary. For the task of classification, it is suf-
+   demonstrate its necessity for adversarial purification to the best of                                                                                  ficient as long as xadv shares the same label with x. Therefore, the
+   our knowledge.                                                                         objective of adversarial purification from the classification perspec-
+• Experiments demonstrate that COUP can achieve significantly                                                                                tive can be formulated as
+   higher  adversarial robustness  against strong  attack methods,
+   reaching a robustness score of 73.05% for l∞and 83.13% for                 max ˆp(ytrue|r(xadv)),                    (2)
+   l2 under AutoAttack method on CIFAR-10 dataset.                                             r
+                                                            where r(·) : Rd →Rd is the purification function.
+                                                                         In practice, the above objective cannot be optimized directly since
+2  Related Work                                                  the ground truth label ytrue is in general unknown, and so is the clean
+                                                                      data x. A substitute idea may be using the label of a nearby but notAdversarial Training Adversarial training consolidates the discrim-
+                                                                     too close data x′ with high likelihood p(x′) instead. The reasonsinative model by enriching trained data [28]. Such methods include
+                                                                      include two aspects: first, the classification model is more trustwor-generating adversarial examples during model training [28, 49, 30,
+                                                                     thy in high-density areas, thus can eliminate the effect of adversarial20], or using an auxiliary generation model for data augmenta-
+                                                                          perturbation; second, compared with far-away data, a data with mod-tion [14, 31, 42]. Though effective, such methods still face adver-
+                                                                           erate distance from xadv is more likely to share the same label withsarial vulnerability for unseen threats [24] and suffer from computa-
+                                                                        the clean data x. The search for such nearby data is non-trivial, there-tional complexity [43] during training. These works are orthogonal
+                                                                         fore as an alternative, we can use r(xadv) itself as the nearby datato ours and can be combined with our purification method.
+                                                             and take arg maxy ˆp(y|r(xadv)) as an approximation of ytrue.  Adversarial Purification Adversarial purification is another ef-
+                                                                 According to this idea, the ideal r(xadv) for solving Eq.(2) shouldfective approach to defense. The idea is to use a generative model
+                                                                   balance the following requirements:to purify the adversarial examples before feeding them into the dis-
+criminative model for classification. Based on different generative                                                                              1. Maximizing the likelihood p(r(xadv)). This helps to remove the
+models [11, 22, 25, 18, 39], corresponding purification methods are                                                                             adversarial noise.
+proposed [33, 26, 10, 15, 16, 4] to convert the perturbed sample                                                                              2. Maximizing the classifier confidence maxy ˆp(y|r(xadv)). This
+into a benign one. Recently, adversarial purification methods based                                                                        helps to preserve the essential information for classification.
+on diffusion models have been proposed and achieved better per-                                                                              3. Controlling the distance ∥r(xadv) −xadv∥. This helps to avoid
+formance [48, 46, 29, 45, 41]. Among these works, DiffPure [29]                                                                                significant semantic changes.
+achieves the most remarkable result, which is the focus of our com-
+parison.                                                            Discussion of existing works. Existing adversarial purification
+  Classifier Guided Diffusion Models Diffusion models [35, 18,    methods usually utilize a generative model ˆp(x) to approximate
+36, 39] are recently proposed generation models, achieving high gen-    p(x), and try to maximize ˆp(r(xadv)) while keeping the distance
+eration quality on images. Some works further leverage the guidance    ∥r(xadv) −xadv∥small enough. We show a few examples here.
+of the classifier to achieve controllable generation and improve the    DefenseGAN [33] is an early work for such purification,  it uses
+image synthesis ability [17, 39, 8, 21]. Although the idea of classifier     generative adversarial nets as a generative model and optimizes
+guidance has been proven to be beneficial for better image genera-    minz ∥G(z) −xadv∥2 for purification. The l2 norm is used for con-
+tion quality, whether the guided diffusion is helpful for adversarial     trolling the distance, and r(xadv) = G(z) is guaranteed to have
+purification is not yet verified. In our work, we utilize the classifier     a high likelihood with the generator G(·). DiffPure [29] is a re-
+guidance to mitigate the loss of predictive information, so as to strike     cently proposed adversarial purification method,  it uses diffusion
+a balance between information preservation and purification.             probabilistic models as a generative model. The purification pro-
+                                                                      cess is a stochastic differential equation, whose main part includes
+                                                                  a score function update which essentially increases the likelihood of
+3  Objective of Adversarial Purification
+                                                                  r(xadv). Meanwhile, it has been shown that the l2 distance is implic-
+In this section, we present an objective of adversarial purifica-      itly controlled by the global update steps.
+tion from the perspective of classification tasks and discuss how to     We find that the requirement of classifier confidence maximiza-
+achieve such an objective. The analysis results indicate the impor-     tion is widely overlooked in existing works. A possible explanation
+tance of considering the need for information preservation directly,    might be that this requirement is partially addressed through density
+
+
+========== PDF 第 3 页 ==========
+
+           (a) Objective                           (b) Purification Path                                               (c) Purified Image
+ Figure 1: The distinction between the existing purification method and classifier-confidence guided purification is elucidated in terms of (a)
+ purification objective and (b) visualization of the purification path and (c) the resultant purified image. In (a), the blue curve and green curve
+  represent p(x|y = 0) and p(x|y = 1), respectively. The orange dotted line indicates the optimization objective (p(x) or maxy p(x|y)) and
+ the direction of the gradient is shown accordingly by the orange arrow. This comparison underscores the importance of classifier confidence
+guidance in directing the purification process toward the category center. The purification approach outlined in (b) demonstrates that classifier
+guidance effectively preserves essential predictive information, which is crucial for successful classification. Furthermore, the purified images
+         shown in (c) serve as evidence that classifier guidance retains information necessary for enhanced purification quality.
+maximization. This is the case when there is little overlap between     noising process by a corresponding reverse-time SDE. Specifically,
+different classes of data, such that high likelihood generally means     the forward SDE is formalized as
+high classifier confidence. However, when such overlap exists, i.e.
+the decision boundary crosses high probability density areas, maxi-                dx = f(x, t)dt + g(t)dw.                  (3)
+mizing likelihood alone can be problematic. Consider the case where
+                                                            where t is the time, f(x, t) is the drift function, g(t) is the diffu-areas around the decision boundary have the highest density, the pu-
+                                                                      sion coefficient, w is a standard Wiener process (Brownian motion).rification process without classifier confidence guidance will drive
+                                                         The effect of forward SDE is to progressively inject Gaussian noisenearby samples towards the boundary, causing potential label shift
+                                                                           into the input, and eventually transfer the original data to a Gaussianespecially when combined with stochastic defense strategies. A spe-
+                                                                               distribution. The corresponding reverse-time SDE iscific example is shown in Fig. 1. As a result, we suggest directly
+addressing the need for information preservation by maximizing the
+                                                    dx = [f(x, t) −g(t)2∇x log pt(x)]dt + g(t)dw,      (4)
+classifier confidence simultaneously.
+
+                                                            where w is a standard reverse-time Wiener process. ∇x log pt(x) is
+4  Classifier-Confidence Guided Purification             parameterized by a neural model sθ(xt, t), which is also called the
+                                                                      score function. The score function is the core of the reverse process,
+Motivated by the objective of adversarial purification discussed in                                                                        driving data x towards higher likelihood by improving log pt(x),
+Section 3, we propose a Classifier-cOnfidence gUided Purification                                                            where pt(x) can be viewed as an approximation of p(x).
+(COUP) method with score-based diffusion models to achieve the
+objective of adversarial purification.
+                                                                  4.1.2   Purification with Guidance of Classifier Confidence
+
+4.1  Methodology                                       The reverse-time SDE has been used for adversarial purification in
+                                                                     previous diffusion-based purification methods. Our key idea is to in-
+In order to meet the three requirements in Section  3, we ad-
+                                                                    troduce the guidance signal maxy ˆp(y|x) into the reverse-time SDE,
+dress each of them separately: we use a score-based diffusion
+                                                                such that we use log ˆp(x)+λ·log maxy ˆp(y|x) to replace log ˆp(x)
+model and apply the denoising process to maximize the  likeli-
+                                                                           in the score function sθ(x, t) = ∇x log ˆp(x). Therefore, the purifi-
+hood of purified image (i.e. maxr ˆp(r(xadv))); we query the clas-                                                                        cation update rule becomes
+sifier during purification and maximize the classifier confidence (i.e.
+maxr maxy ˆp(y|r(xadv))); we control the distance by choosing ap-
+propriate global update steps t∗. We will first introduce the diffusion     dx = g(t)dw
+model used for denoising, and then explain how we utilize the clas-                                        + {f(x, t) −g(t)2[sθ (x, t) + λ ∇x log max ˆp(y|x)]}dt,
+sifier confidence for adversarial purification.                                                                           y
+                                                                                                     |     classifier{zguidance  }
+4.1.1  Score-based Diffusion Models                                                                                                    (5)
+                                                            where ˆp(y|x) is the classifier confidence estimated by a fully trained
+Diffusion probabilistic models are deep generative models that have      classifier. The coefficient λ > 0 is determined by how much we can
+recently shown remarkable generation ability. Among existing diffu-      trust the classifier. The more accurate the classifier is, the larger value
+sion models, Score SDE is a unified architecture that models the dif-   we can take for λ. More discussions on the choice of λ can be found
+fusion process by a stochastic differential equation (SDE) and the de-     in section 5.4.
+
+
+========== PDF 第 4 页 ==========
+
+Algorithm 1 Classifier-Confidence Guided Purification (COUP) Algorithm.
+Input: Perturbed example xadv.
+Output: Purified example xben, predicted label ˆy.
+Required: Trained classifier fcls(x) ≈maxy  ˆp(y|x) score function sθ(x, t) ≈∇x log pt(x) of fully trained diffusion model, optimal
+timestep t∗, and a regularization parameter λ.
+  Set up drift function: f(x, t) ←−12β(t)x −β(t){sθ (x, t) + λ∇x log[fcls(x)]}
+  Set up diffusion function: g(t) ← pβ(t)
+  Solve SDE for purification according to Eq. 5: ˆxben ←SDE(xadv, f(x, t), g(t), t∗, 0)
+   Classification: ˆy ←arg maxy fcls(ˆxben, y)
+   return predicted label ˆy
+
+  In practice, we use VP-SDE [39], such that the drift function and     with 1d and 0d representing the d-dimensional vectors of all ones
+diffusion coefficient are                                         and all zeros, respectively. Empirically, we use the stochastic adjoint
+                                                           method [27] to compute the pathwise gradients of Score SDE.           f(x, t) = −1          g(t) = pβ(t),           (6)                      2β(t)x,
+where β(t) is a linear interpolation from βmin to βmax. The purifica-    4.3  Analysis of COUP
+tion process starts from xt∗= xadv at time t = t∗and ends at time
+                                                                      In this section, we further analyze the effectiveness of our method.t = 0 to get x0. The global purification steps t∗controls the distance
+                                                                                    First, we show that under the guidance of classifier confidence, our
+between xt∗and x0, which we will later explain in section 4.3.
+                                                           method can better preserve information for classification. Second,
+                                                                under the guided reverse-time VP-SDE, the distance ∥r(xadv) −
+4.2  The COUP Algorithm                                                        xadv∥can be bounded through controlling t∗.
+According to the purification rule of Eq. 5, we design our Classifier-      To show that our proposed confidence guidance helps to pre-
+cOnfidence gUided Purification (COUP) algorithm in Algo. 1. Our     serve data information, we give theoretical analysis on a simple case
+algorithm first set up the drift function and diffusion scale of guided    where such guidance can be proved to alleviate the label shift prob-
+reverse-time SDE according to Eq. 6. Then, we adopt an SDE process     lem. Consider a 1-dimension SDE dx = f(x, t)dt + g(t)dw with
+from t = t∗to t = 0 to get the purified image ˆxben, where the     starting point xt=0 = x0 > 0 and final solution xt=1, which is
+input is adversarial example xadv. Finally, we can use the trained     simulated using the Euler method with step size ∆t = 1/n. De-
+classifier to predict the label of the purified image ˆxben. We omit     note as P<0(x0, f, g) the label flip probability such that there exist
+the forward diffusion process since it yields no positive impact on    t∗∈[0, 1] satisfying xt∗< 0, we have the following proposition:
+the objectives of adversarial purification discussed in Section 3, and
+                                                                 Proposition 1.  If for any t ∈[0, 1] and x > 0, there is f0(x, t) <
+may cause a potential semantic shift. A detailed discussion can be
+                                                                  f1(x, t) and f0(x, t) is strictly monotonically increasing w.r.t. x,
+found in Appendix C.1.
+                                                                    then
+  Note that COUP can use the off-the-shelf diffusion model and the
+                                                                        P<0(x0, f1, g) < P<0(x0, f0, g).               (7)
+fully trained classifier. In other words, we combine the off-the-shelf
+generative model and the trained classifier to achieve higher robust-       Proposition 1 supports the claim that forces pushing the data
+ness.                                                    away from the decision boundary are helpful to avoid the label
+                                                                                  shift problem. Consider the case where the data is composed of
+4.2.1  Adaptive Attack                                      two classes: one distribution follows N(µ, σ2) and another follows
+                                                N(−µ, σ2), the conditions in Proposition 1 would be satisfied using
+In order to evaluate our defense method against strong attacks, we                                                                  a VP-SDE (as f0) and a corresponding SDE with guidance (as f1),
+propose an augmented SDE to compute the gradient of COUP for                                                                       since the added gradient of classifier confidence is always positive
+gradient-based attacks. In other words, we expose our purification                                                           on (0, +∞). In this case, Proposition 1 shows that with the guid-
+strategy to the attacker to obtain strict robustness evaluation. In this                                                                ance from the ground-truth classifier, it is less likely for a sample to
+way, we can make a fair comparison with other adversarial defense                                                              change its label during the purification process. We provide the proof
+methods. In Section 4.3, we discuss the key idea of adaptive attack.
+                               ∂L                            of proposition 1 in Appendix A.1.Suppose ˆxben is the input of classifier,       can be obtained easily                                           ∂ˆxben                            Next, we show that the distance between the input sample x
+obtained. Then we can get the full gradient                                   ∂L  according to the    and the purified sample r(x) can be bounded under our proposed                                         ∂xadv
+augmented SDE. According to the SDE in Eq. 5 with input xadv and    method, thus can avoid severe semantic changes during purification.
+output ˆxben, the augmented SDE is                             The result of proposition 2 indicates that for an an adversarial ex-
+                                                            ample xadv, the distance ∥r(xadv) −xadv∥has an upper bound,         xadv                     ˆxben
+         ∂L   = sdeint      ∂L        , f,˜ ˜g, ˜w, 0, t∗           which is monotonically increasing w.r.t. t∗. As a result, the maximal
+         ∂xadv                      ∂ˆxben                                distance can be controlled by adjusting t∗.
+where       ∂L   is the gradient of the objective L w.r.t. the output ˆxben                                                                   1        ∂ˆxben
+                                                                 Proposition 2. Under the assumption that ∥sθ(x, t)∥≤  2Cs,of the SDE, defined in Eq. 5, and
+                                                   ∥∇xp(·|x)∥≤ 2Cp,1    and ∥x∥≤Cx, the denoising error of our
+               f(x, t) −g(t)2{sθ (x, t) + ∇x log[fcls(x)]} !   guided reverse variance preserving SDE (VP-SDE) can be boundedf([x;˜    z],t) =                                                                                                   ,                    ∂f(x,t)−g(t)2sθ(x,t)                                                                  as              {                      ∂x       −g(t)2∇2x log[fcls(x)]}z
+                                                               ∥r(x) −x∥≤γ(t∗)(Cs + Cp) + (eγ(t∗) −1)Cx
+                −g(t)1d            −w(1 −t)                                                                                 (8)          ˜g(t) =                                              ,   ˜w(t) =                                                                                         ,
+                              −w(1 −t)                                               + pe2γ(t∗) −1 ∥ϵ∥,                  0d
+
+
+========== PDF 第 5 页 ==========
+
+    Table 1: Accuracy and Robustness against AutoAttack under            Table 2: Accuracy and Robustness against AutoAttack under
+    l∞(ϵ = 8/255) threat model on CIFAR-10. The model         l2(ϵ = 0.5) threat model on CIFAR-10. The model architecture is
+architecture is reverse-time VP-SDE with t∗= 0.1. We use the fully       reverse-time VP-SDE with t∗= 0.075. We use the fully trained
+            trained WideResNet-28-10 for the classifier.                           WideResNet-28-10 for the classifier.
+
+      Defense                Accuracy (%)   Robustness (%)                  Defense                Accuracy (%)   Robustness (%)
+
+         -                            96.09             0.00                                 -                           96.09             0.00
+
+    AWP - w/o Aug [44]          85.36            59.18                      Adv. Train - DDN [32]       89.05            66.41
+     GAIRAT [50]                89.36            59.96                      Adv. Train - MMA [9]       88.02            67.77
+      Adv. Train - Aug [31]         87.33            61.72               AWP [44]                  88.51            72.85
+    AWP - Aug [44]              88.25            62.11                 PORT [34]                  90.31            75.39
+      Adv. Train - Tricks [13]       89.48            62.70                  RATIO [2]                  92.23            77.93
+      Adv. Train - Aug [14]         87.50            65.24                      Adv. Train - Aug[31]         91.79            78.32
+       DiffPure [29]                89.02            70.64                         DiffPure [29]               91.03            78.58
+
+     Our COUP                 90.04            73.05                  Our COUP                 92.58            83.13
+
+                                                                       Table 3: Accuracy and Robustness against BPDA + EOT [1] under
+γ (t∗) := R 0t∗ 12β(s)ds, ϵ ∼N(0, 1) is the noise added by the       l∞(ϵ = 8/255) threat model on CIFAR-10. The model                                                                           architecture is reverse-time VP-SDE with t∗= 0.1. We use the fullyreverse-time Wiener process.
+                                                                                      trained WideResNet-28-10 for the classifier.
+
+                                                                             Defense                Accuracy (%)   Robustness (%)
+5  Experiments                                                                                -                           96.09             0.00
+                                                                               PixelDefend [37]            95.00             9.00
+                                                                  ME-Net [47]                94.00            15.00
+In this section, we mainly evaluate the adversarial robustness of              Purification - EBM[16]       84.12            54.90
+                                                      ADP [48]                   86.14            70.01COUP against AutoAttack [6], including both black-box and white-
+                                                  GDMP [41]                 93.50            76.22
+box attacks. Furthermore, we analyze the mechanism of the classifier            DiffPure [29]                89.02            81.40
+confidence guidance through a case study and ablation study to verify
+                                                             Our COUP                 90.04            83.20
+the effectiveness of COUP. Besides, we combine our work with the
+state-of-the-art adversarial training method for further promotion.
+                                                          5.2  Comparison with Related Work
+
+                                                                  5.2.1  AutoAttack
+5.1  Experimental Settings                                             We evaluate our COUP against AutoAttack and compare the robust-
+                                                                    ness with other advanced defense methods on CIFAR-10 according
+Dataset and Models We evaluate our method on CIFAR-10 and     to the results proposed in robustbench [7]. DiffPure [29] is the most
+                                                                           related work to ours. According to the results in Table 1 and Table 2,CIFAR-100 [23] dataset. To make a fair comparison with other
+                                                                  our COUP achieves better robustness (+2.41% for l∞and +4.55%diffusion-based purification methods, we follow the settings of Diff-
+                                                                           for l2 ) as well as better accuracy (+1.02% for l∞and +1.55% forPure [29], evaluating the robustness on randomly sampled 512 im-
+ages. As for the purification model, we use variance preserving SDE      l2), showing the effectiveness of classifier guidance enhancing the
+(VP-SDE) of Score SDE [39] with t∗= 0.1 for l∞threat model     adversarial robustness through better purification.
+and t∗= 0.075 for l2. We select two backbones of the classi-       Moreover, we also adapt our COUP to the DDPM architecture [18]
+                                                                           in consideration of the inference efficiency and evaluate the adver-fier, including WRN-28-10 (WideResNet-28-10) and WRN-70-16
+                                                                                 sarial robustness against APGD-ce on CIFAR-100. We employ the(WideResNet-70-16).
+  Baselines We compare our method with (1) robust optimization     purification method suggested by Chen et al. [5] and add classifier
+                                                                    confidence guidance during likelihood maximization. Our results in-methods, that is the adversarial defense based on discriminative mod-
+                                                                          dicate that COUP attains a 40.55% robustness under the l∞threatels, also including using generative models for data augmentation;
+                                                           model with ϵ = 8/255, surpassing the 38.67% achieved by likeli-(2) adversarial purification methods based on generative models be-
+                                                           hood maximization without classifier guidance.fore classification. Since some diffusion-based adversarial purifica-
+                                                                        Besides, owing to the adaptive attack, we can make a fair compar-tion methods do not support gradient computation and do not design
+                                                                      ison with other purification algorithms as well as robust optimizationan adaptive attack, we compare the SOTA method [29] supported by
+                                                             methods based on discriminative models. The state-of-the-art methodAutoAttack [6].
+  Evaluation Method We evaluate our method against the AutoAt-     of robust optimization is an improved adversarial training using gen-
+                                                                        erated data by diffusion models. COUP is orthogonal to those. Wetack [6] against the l∞and l2 threat models and Backward Pass Dif-
+                                                                           will further discuss the comparison and combination with the SOTAferentiable Approximation (BPDA) [1]. Since our method contains
+Brownian motion, we use both standard (including three white-box    work among them in Section 5.3.
+attacks APGD-ce, APGD-t, FAB-t, and one black-box attack Square)
+and rand mode (including two white-box attack APGD-ce, APGD-    5.2.2  BPDA
+dlr with EOT=20) of AutoAttack, choosing the worse one to elimi-
+nate the ’fake robustness’ brought by randomness. Since the white-   We also evaluate the robustness against BPDA + EOT [1] in or-
+box plays stronger attack behavior, we evaluate our algorithm across     der to make a comparison with other guided diffusion-based pu-
+different classifier backbones and other analysis experiments against      rification methods [45, 41] (since they do not support adaptive at-
+APGD-ce, one of the white-box in AutoAttack.                            tack). The results are represented in Table 3. Considering both Wu
+
+
+========== PDF 第 6 页 ==========
+
+                     (a) Case Study                                     (b) Ablation Study                                (c) Combine with Adv. CLS
+   Figure 2: (a) Expectation of disminative confidence ˆp(y|x) of WRN-28-10 on label ytrue and adversarial label yadv over 14 bad cases of
+  reverse-time SDE. (b) Robustness of different denoising methods, including the forward-reverse-time SDE (DiffPure) and the reverse-time
+ SDE only (COUP and COUP w/o Guidance) under different classifier backbones. (c) Robustness of SOTA adversarial training method [42]
+  (marked as Adv. CLS), in both the cross (trained under different lp norm with evaluation) and non-cross settings, and combined with our
+                                   COUP against APGD-ce.
+et al. [45] and Wang et al. [41] utilize adversarial samples as guid-   SDE and COUP to show that COUP can alleviate the label shift
+ance, we compare with the more proficient GDMP [41] of the two    problem. The data distribution is a 1-dimension uniform mixture
+(according to the results from Table 1 of Wu et al. [45]). We test     of 2 symmetric Gaussian distributions N(−0.5, 1) and N(0.5, 1),
+our method on the CIFAR-10 dataset against PGD-20, employing     the data from which we label as y = 0 and y = 1, respectively.
+a setting of ϵ = 8/255, α =  0.007. The experimental robust-     Starting from the point x0 = 0.2, we apply the COUP algorithm
+ness of GDMP achieves 76.22%, DiffPure achieves 81.40%, while     with guidance weight ranging from 0 to 10.0. To simulate the ad-
+our COUP achieves the best of 83.20%. These results verify the ef-     versarial vulnerability of the classifier, we use a noisy classifier
+fectiveness of our method against BPDA except for adaptive attack    p(y = 1|x) = p0(x)+p1(x)+c·n(x),p1(x)       where pi(x) is the density func-
+and obtain better performance than the adversarial examples guided                             sin(100x)                                                                           tion of class i, n(x) =    100     is the noise and c is the noise level.
+diffusion-based purification algorithm.                                             We apply the Euler method for SDE simulation, using step size 1e−3
+                                                             and t∗= 0.1. We run 100, 000 times and estimate the label flip prob-
+5.3  Experimental Analysis                                              ability, i.e. p(xt∗< 0). The result in Fig. 3b shows that the guidance
+                                                                          signal is overall helpful to keep the label unchanged under small or
+5.3.1  Case Study                                          no noise. When the noise level is high, the classifier becomes untrust-
+                                                                    worthy. Thus, an appropriate λ should be chosen.In this part, we plot the curve of ˆp(ytrue|x) and ˆp(yadv|x) to show
+what happens from the view of classifier during purification, where
+the ˆp(y|x) is the predict confidence by the classifier of label y. More-                                                                  5.3.3  Analysis on Different Classifier Architectures
+over, we analyze the mechanism of the classifier guidance. To ob-
+tain the adversarial examples, we use APGD-ce under the l∞threat     In order to evaluate the effectiveness of our guidance method for dif-
+model to attack the reverse-time SDE (COUP without Guidance) to     ferent architectures of classifiers, we adapt our purification method
+get bad cases for COUP w/o Guidance. To focus on the purification     to both WRN-28-10 and WRN-70-16 against APGD-ce attack (under
+process, we do not consider Brownian motion at inference time.         l∞). The results in Fig. 2b show that COUP achieves better robust-
+  According to the analysis in Section 3, we use the predict confi-     ness on both two classifier backbones. In other words, our method is
+dence for ground truth label to evaluate the information preservation     effective across different classifier architectures.
+degree of the image during purification. Then we plot the curve as
+shown in Fig. 2a. The rise of ˆp(yadv|x) is the reason for success-
+ful attack. Meanwhile, the decrease of ˆp(ytrue|x) shows that, during    5.3.4  Ablation Study
+purification, predictive information keeps losing. After 90 steps of
+                                                                      In order to demonstrate the effectiveness of classifier guidance, wepurification, ˆp(ytrue|x) suddenly declines to a very low level due
+                                                                        evaluate the robustness of COUP and COUP w/o Guidance (i.e.to "over purification" and ˆp(yadv|x) dominates the prediction con-
+                                                                       reverse-time SDE) against APGD-ce attack (under l∞) as an abla-fidence, which leads to vulnerability. Next, we further explore the
+                                                                                 tion. Results in Fig. 2b support that the robustness promotion in Ta-mechanism of classifier guidance. After adding classifier guidance,
+                                                                        ble 1 and Table 2 of our COUP is mainly caused by the classifierˆp(ytrue|x) obtains a rapid rise under the guidance of the classifier
+                                                                 guidance instead of the structure of diffusion model (since we re-at the very beginning. Besides, the guidance of the classifier allevi-
+                                                      move the forward process from DiffPure).ates the information loss (also weakens the influence of adversarial
+perturbation) during purification and finally results in correct classi-
+fication.                                                   5.4  Hyperparameters
+
+                                                                 Analysis on Purification Timestep t∗   Since the  purification5.3.2  Analysis of Information Preservation on Toy Data
+                                                                     timestep t∗is a critical hyperparameter deciding the degree of de-
+To verify the effectiveness of our method for information preser-     noising, we evaluate the robustness against APGD-ce across different
+vation, we use 2-Gaussian toy data and run a simulation of pure    t∗and find it performs the best at t∗= 0.1. The experimental result
+
+
+========== PDF 第 7 页 ==========
+
+                                        (a) Probability on toy data                                   (b) Label flip probability
+    Figure 3: (a) The 2-Gaussian toy data and classifier with noise level c = 1. (b) Label flip probability under different noise levels c and
+                                            guidance weight λ on 2-Gaussian toy data.
+
+
+
+
+
+                                  (a) Accuracy and robustness across t∗                     (b) Accuracy and robustness across λ
+   Figure 4: Accuracy and Robustness against APGD-ce under l∞(ϵ = 8/255) threat model for (a) variant purification timestep t∗and (b)
+                                                         variant weight of guidance λ.
+in Fig. 4a shows that insufficient purification step or "over purifica-    improve the robustness against APGD-ce attack. However, worse ac-
+tion" both leads to lower robustness. This phenomenon strongly sup-     curacy under l∞(92.44%) may provide inappropriate guidance for
+ports that balancing denoising and information preservation is very     purification. Note that, in that case, our purification method COUP
+important. Besides, it is intuitive that accuracy decreases as timestep     further improves their robustness from 70.90% to 77.15%.
+t∗grows.
+  Analysis on Guidance Weight λ We experimentally find that
+                                                6  Conclusion
+COUP obtains the highest robustness against APGD-ce under λ = 1.
+That is, the diffusion model and the classifier have equal weight. Note    To address the principal challenge in purification, i.e., achieving a
+that it implements the same effect as a conditional generative model     balance between noise removal and information preservation, we
+(according to the Bayes formula: p(x) · p(y|x) = p(x|y)p(y)  since the    employ the concept of the classifier-guided purification method. We
+prior probability p(y) of category y is considered as uniform).           discover that classifier-confidence guidance aids in preserving pre-
+                                                                             dictive information, which facilitates the purification of adversar-
+                                                                                        ial examples towards the category center. Specifically, we intro-
+5.4.1  Comparison and Combination with SOTA of
+                                                              duce Classifier-cOnfidence gUided Purification (COUP) and have
+       Adversarial Training
+                                                                     assessed its performance against AutoAttack and BPDA, comparing
+Considering the settings of robust evaluation, we argue that it is un-       it with other advanced defense algorithms under the RobustBench
+fair to compare our COUP with the adversarial training algorithm.    benchmark. The results demonstrated that our COUP achieved supe-
+The reason is we do not make any assumption about the attack, while      rior adversarial robustness.
+the adversarial training methods are specifically trained for the eval-
+uation attack. Therefore, we additionally evaluate the SOTA [42] of
+                                               Acknowledgements
+adversarial training under both cross and non-cross settings. Specif-
+ically, in the cross-setting, we use the model trained for l2 (l∞) to    This work is supported by the Strategic Priority Research Program
+defend the attack under l∞(l2). The results in Table 2c show that     of the Chinese Academy of Sciences, Grant No. XDB0680101,
+it [42] suffers a severe robustness drop under the cross-setting. In   CAS Project for Young Scientists in Basic Research under Grant
+other words, its robustness becomes poor when defending against    No. YSBR-034, Innovation Project of ICT CAS under Grant No.
+unseen attacks.                                                E261090, and the project under Grant No. JCKY2022130C039. This
+  Besides, to take advantage of their work [42], we combine our pu-     paper acknowledges the valuable assistance of Xiaojie Sun in the ex-
+rification method with the adversarially trained classifier. When the     periment execution.
+classifier has better clean accuracy (95.16% under l2), it can further
+
+
+========== PDF 第 8 页 ==========
+
+References                                                                [27] X. Li, T.-K. L. Wong, R. T. Chen, and D. K. Duvenaud. Scalable gra-
+                                                                                         dients and variational inference for stochastic differential equations. In
+ [1] A. Athalye, N. Carlini, and D. Wagner. Obfuscated gradients give a false         Symposium on Advances in Approximate Bayesian Inference, pages 1–
+     sense of security: Circumventing defenses to adversarial examples. In           28. PMLR, 2020.
+      International conference on machine learning, pages 274–283. PMLR,     [28] A. Madry, A. Makelov, L. Schmidt, D. Tsipras, and A. Vladu. Towards
+     2018.                                                                 deep learning models resistant to adversarial attacks.  arXiv preprint
+ [2] M. Augustin, A. Meinke, and M. Hein. Adversarial robustness on in-and          arXiv:1706.06083, 2017.
+      out-distribution improves explainability.  In Computer Vision–ECCV     [29] W. Nie, B. Guo, Y. Huang, C. Xiao, A. Vahdat, and A. Anandku-
+     2020: 16th European Conference, Glasgow, UK, August 23–28, 2020,          mar.  Diffusion models for adversarial purification.  arXiv preprint
+     Proceedings, Part XXVI 16, pages 228–245. Springer, 2020.                    arXiv:2205.07460, 2022.
+ [3] W. Brendel, J. Rauber, and M. Bethge.  Decision-based adversarial     [30] C. Qin, J. Martens, S. Gowal, D. Krishnan, K. Dvijotham, A. Fawzi,
+      attacks: Reliable attacks against black-box machine learning models.           S. De, R. Stanforth, and P. Kohli. Adversarial robustness through local
+     arXiv preprint arXiv:1712.04248, 2017.                                             linearization. Advances in Neural Information Processing Systems, 32,
+ [4] N. Carlini, F. Tramer, J. Z. Kolter, et al. (certified!!) adversarial robust-          2019.
+     ness for free! arXiv preprint arXiv:2206.10550, 2022.                      [31] S.-A. Rebuffi, S. Gowal, D. A. Calian, F. Stimberg, O. Wiles, and
+ [5] H. Chen, Y. Dong, Z. Wang, X. Yang, C. Duan, H. Su, and J. Zhu.            T. Mann. Fixing data augmentation to improve adversarial robustness.
+     Robust classification via a single diffusion model.   arXiv preprint          arXiv preprint arXiv:2103.01946, 2021.
+     arXiv:2305.15241, 2023.                                                  [32]  J. Rony, L. G. Hafemann, L. S. Oliveira, I. B. Ayed, R. Sabourin, and
+ [6]  F. Croce and M. Hein.  Reliable evaluation of adversarial robustness           E. Granger. Decoupling direction and norm for efficient gradient-based
+     with an ensemble of diverse parameter-free attacks.  In International            l2 adversarial attacks and defenses. In Proceedings of the IEEE/CVF
+     conference on machine learning, pages 2206–2216. PMLR, 2020.               Conference on Computer Vision and Pattern Recognition, pages 4322–
+ [7]  F. Croce, M. Andriushchenko, V. Sehwag, E. Debenedetti, N. Flammar-          4330, 2019.
+      ion, M. Chiang, P. Mittal, and M. Hein. Robustbench: a standardized     [33]  P. Samangouei, M. Kabkab, and R. Chellappa. Defense-gan: Protecting
+      adversarial robustness benchmark.  arXiv preprint arXiv:2010.09670,             classifiers against adversarial attacks using generative models.  arXiv
+     2020.                                                                            preprint arXiv:1805.06605, 2018.
+ [8]  P. Dhariwal and A. Nichol. Diffusion models beat gans on image syn-     [34] V. Sehwag, S. Mahloujifar, T. Handina, S. Dai, C. Xiang, M. Chi-
+      thesis. Advances in Neural Information Processing Systems, 34:8780–           ang, and P. Mittal.  Robust learning meets generative models: Can
+     8794, 2021.                                                             proxy distributions improve adversarial robustness?  arXiv preprint
+ [9] G. W. Ding, Y. Sharma, K. Y. C. Lui, and R. Huang. Mma training:          arXiv:2104.09425, 2021.
+      Direct input space margin maximization through adversarial training.     [35]  J. Sohl-Dickstein, E. Weiss, N. Maheswaranathan, and S. Ganguli. Deep
+     arXiv preprint arXiv:1812.02637, 2018.                                       unsupervised learning using nonequilibrium thermodynamics. In Inter-
+[10] Y. Du and I. Mordatch. Implicit generation and modeling with energy           national Conference on Machine Learning, pages 2256–2265. PMLR,
+     based models. Advances in Neural Information Processing Systems, 32,          2015.
+     2019.                                                                    [36] Y. Song and S. Ermon. Generative modeling by estimating gradients of
+[11]  I. Goodfellow, J. Pouget-Abadie, M. Mirza, B. Xu, D. Warde-Farley,           the data distribution. Advances in neural information processing sys-
+      S. Ozair, A. Courville, and Y. Bengio. Generative adversarial networks.           tems, 32, 2019.
+     Communications of the ACM, 63(11):139–144, 2020.                       [37] Y. Song, T. Kim, S. Nowozin, S. Ermon, and N. Kushman.  Pixelde-
+[12]  I. J. Goodfellow, J. Shlens, and C. Szegedy. Explaining and harnessing           fend: Leveraging generative models to understand and defend against
+      adversarial examples. arXiv preprint arXiv:1412.6572, 2014.                     adversarial examples. arXiv preprint arXiv:1710.10766, 2017.
+[13]  S. Gowal, C. Qin, J. Uesato, T. Mann, and P. Kohli. Uncovering the lim-     [38] Y. Song, S. Garg, J. Shi, and S. Ermon. Sliced score matching: A scal-
+       its of adversarial training against norm-bounded adversarial examples.           able approach to density and score estimation. In Uncertainty in Artifi-
+     arXiv preprint arXiv:2010.03593, 2020.                                             cial Intelligence, pages 574–584. PMLR, 2020.
+[14]  S. Gowal, S.-A. Rebuffi, O. Wiles, F. Stimberg, D. A. Calian, and T. A.     [39] Y. Song, J. Sohl-Dickstein, D. P. Kingma, A. Kumar, S. Ermon, and
+    Mann. Improving robustness using generated data. Advances in Neural          B. Poole. Score-based generative modeling through stochastic differen-
+     Information Processing Systems, 34:4218–4233, 2021.                                   tial equations. arXiv preprint arXiv:2011.13456, 2020.
+[15] W. Grathwohl, K.-C. Wang, J.-H. Jacobsen, D. Duvenaud, M. Norouzi,     [40] C. Szegedy, W. Zaremba, I. Sutskever, J. Bruna, D. Erhan, I. Goodfel-
+     and K. Swersky. Your classifier is secretly an energy based model and           low, and R. Fergus.  Intriguing properties of neural networks.  arXiv
+     you should treat it like one. arXiv preprint arXiv:1912.03263, 2019.              preprint arXiv:1312.6199, 2013.
+[16] M. Hill, J. Mitchell, and S.-C. Zhu. Stochastic security: Adversarial de-     [41]  J. Wang, Z. Lyu, D. Lin, B. Dai, and H. Fu. Guided diffusion model for
+     fense using long-run dynamics of energy-based models. arXiv preprint           adversarial purification. arXiv preprint arXiv:2205.14969, 2022.
+     arXiv:2005.13525, 2020.                                                  [42] Z. Wang, T. Pang, C. Du, M. Lin, W. Liu, and S. Yan.  Better dif-
+[17]  J. Ho and T. Salimans. Classifier-free diffusion guidance. arXiv preprint           fusion models further improve adversarial training.  arXiv preprint
+     arXiv:2207.12598, 2022.                                                    arXiv:2302.04638, 2023.
+[18]  J. Ho, A. Jain, and P. Abbeel. Denoising diffusion probabilistic models.     [43] E. Wong, L. Rice, and J. Z. Kolter. Fast is better than free: Revisiting
+     Advances in Neural Information Processing Systems, 33:6840–6851,           adversarial training. arXiv preprint arXiv:2001.03994, 2020.
+     2020.                                                                    [44] D. Wu, S.-T. Xia, and Y. Wang. Adversarial weight perturbation helps
+[19] A. Hyvärinen and P. Dayan. Estimation of non-normalized statistical           robust generalization. Advances in Neural Information Processing Sys-
+     models by score matching. Journal of Machine Learning Research, 6           tems, 33:2958–2969, 2020.
+      (4), 2005.                                                                [45] Q. Wu, H. Ye, and Y. Gu. Guided diffusion model for adversarial pu-
+[20] H. Jiang, P. He, W. Chen, X. Liu, J. Gao, and T. Zhao. Smart: Robust and             rification from random noise. arXiv preprint arXiv:2206.10875, 2022.
+      efficient fine-tuning for pre-trained natural language models through     [46] C. Xiao, Z. Chen, K. Jin, J. Wang, W. Nie, M. Liu, A. Anandkumar,
+      principled regularized optimization. arXiv preprint arXiv:1911.03437,          B. Li, and D. Song.  Densepure: Understanding diffusion models to-
+     2019.                                                                 wards adversarial robustness. arXiv preprint arXiv:2211.00322, 2022.
+[21] B. Kawar, R. Ganz, and M. Elad. Enhancing diffusion-based image syn-     [47] Y. Yang, G. Zhang, D. Katabi, and Z. Xu.   Me-net: Towards ef-
+      thesis with robust classifier guidance. arXiv preprint arXiv:2208.08664,            fective adversarial robustness with matrix estimation.  arXiv preprint
+     2022.                                                                     arXiv:1905.11971, 2019.
+[22] D. P. Kingma and M. Welling. Auto-encoding variational bayes. arXiv     [48]  J. Yoon, S. J. Hwang, and J. Lee. Adversarial purification with score-
+      preprint arXiv:1312.6114, 2013.                                            based generative models.  In International Conference on Machine
+[23] A. Krizhevsky, G. Hinton, et al. Learning multiple layers of features          Learning, pages 12062–12072. PMLR, 2021.
+     from tiny images. 2009.                                                  [49] H. Zhang, Y. Yu, J. Jiao, E. Xing, L. El Ghaoui, and M. Jordan. The-
+[24] C. Laidlaw, S. Singla, and S.  Feizi.   Perceptual adversarial  ro-            oretically principled trade-off between robustness and accuracy. In In-
+      bustness: Defense against unseen  threat models.   arXiv preprint           ternational conference on machine learning, pages 7472–7482. PMLR,
+     arXiv:2006.12655, 2020.                                                   2019.
+[25] Y. LeCun, S. Chopra, R. Hadsell, M. Ranzato, and F. Huang. A tutorial     [50]  J. Zhang, J. Zhu, G. Niu, B. Han, M. Sugiyama, and M. Kankan-
+     on energy-based learning. Predicting structured data, 1(0), 2006.                    halli. Geometry-aware instance-reweighted adversarial training. arXiv
+[26] X. Li and S. Ji. Defense-vae: A fast and accurate defense against adver-           preprint arXiv:2010.01736, 2020.
+      sarial attacks. In Joint European Conference on Machine Learning and
+     Knowledge Discovery in Databases, pages 191–207. Springer, 2019.
+
+
+========== PDF 第 9 页 ==========
+
+  In Appendix A, we give the proofs of proposition 1 and proposi-     thus
+tion 2. In Appendix B, we provide supplementary analysis to show                  P<0(x0, f1, g) ≤P<0(x0, f0, g),
+the necessity for introducing the guidance of classifier confidence,
+                                                         The above equivalence holds only when P<0(x0, f1, g) = 1, whichstated in the second requirement in Section 3. In Appendix C we
+                                                                           will not be possible due to the random nature of Gaussian noise, sincefurther discuss the evidence of omitting the forward process and
+                                                                         there is always a positive probability such that xt > 0 is kept duringwhy the first requirement in Section 3 "Maximizing the probabil-
+                                                                each update. So thatity density of purified image helps to remove the adversarial noise"
+is valid. In Appendix D we show more details for implementation.
+                                                                        P<0(x0, f1, g) < P<0(x0, f0, g).
+In Appendix E we provide more experimental results including the
+robustness against salt-and-pepper noise, and the speed test. More-
+over, we further discuss the effectiveness of our method through the    A.2  Proof of Proposition 2 :
+purified images and find that the semantic drift and information loss
+caused by DiffPure and COUP w/o Guidance, respectively. Finally,    Proposition 2 (restated) Under the assumption that ∥sθ(x, t)∥≤
+we analyze the limitations in Appendix F and broader impacts in Ap-    2Cs,1   ∥∇xp(·|x)∥≤ 2Cp,1    and ∥x∥≤Cx, the denoising error
+pendix G.                                                             of our guided reverse variance preserving SDE (VP-SDE) can be
+                                                            bounded as
+
+A  Proofs of Propositions                                  ∥r(x) −x∥
+                                                                                                                                    (10)
+A.1  Proof of Proposition 1                     ≤ pe2γ(t∗) −1 ∥ϵ∥+ γ(t∗)(Cs + Cp) + (eγ(t∗) −1)Cx,
+
+Porposition 1 (restated) If for any t ∈[0, 1] and x > 0, there is                    t∗ 1
+                                                       γ (t∗) := R 0  2β(s)ds, ϵ ∼N(0, 1) is the noise added by thef0(x, t) < f1(x, t) and f0(x, t) is strictly monotonically increasing
+                                                                       reverse-time Wiener process.w.r.t. x, then
+                                                                       Proof: Suppose given an example x, the COUP purification func-
+              P<0(x0, f1, g) < P<0(x0, f0, g).               (9)     tion r(x) is a guided reverse-time SDE (depicted in Section 4.1.2)
+                                                            from t = t∗to t = 0. Thus, the l2 distance between x and the puri-                   √
+  Proof: Define the noise term g(ti)z ∆t in update step i as zi,     fied example r(x) is
+where z ∼N(0, 1) is a standard Gaussian noise so that each update
+by Euler method is                                             ∥r(x) −x∥
+                                                          Z 0 1
+                   xti+1 = f(xti, ti)∆t + zi.             = ∥x −                                                                                             t∗ 2β(t) xt + 2sθ(xt, t) + 2∇xt log[maxy  p(y|xt)]  dt
+Define an auxiliary function                                  Z 0                                     +  pβ(t)dw −x∥
+                                                                                      t∗
+                      f(x, t)∆t,   if f(x, t) > 0,
+                                                          Z 0            Z 0             ˆf(x, t) ≜
+               −∞,       otherwise,           ≤ x +                                                   +                                          pβ(t)dw −x                                                     t∗−12β(t)xtdt                                                                                                                    t∗
+then whether there exist t∗∈[0, 1] such that xt∗< 0 can be written       Z 0
+                                     +                   t)dtas                                                              t∗−β(t)sθ(xt,
+         c(x0, f, z0, · · · , zn−1)                                              0
+                                                       Z
+     ≜I(ˆf(· · · ˆf(ˆf(x0, 0) + z0) + z1 · · · ) + zn−1 < 0),       +   t∗−β(t)∇xt log[maxy  p(y|xt)dt   .
+where I(·) is the indicator function. Therefore, the label flip proba-                                               1                   (11)
+                                                           Under                                                                               the assumption that ∥sθ(x, t)∥≤ 2Cs and ∥∇xp(·|x)∥≤bility will be                                                                        1
+                                                    2Cp , we have
+     P<0(x0, f, g) = Ez0 · · · Ezn−1c(x0, f, z0, · · · , zn−1).                0                           0
+                                                     Z                   Z
+                                                                                          t)dt +              log[max p(y|xt)dt
+                                                                                                                       ySince there is f1(x, t) > f0(x, t) for any x > 0, so that ˆf1(x0, t) +       t∗−β(t)sθ(xt,         t∗−β(t)∇xt
+z0 ≥ˆf0(x0, t)+z0. The equivalence holds only when f1(x0, t) ≤0.     ≤γ(t∗)(Cs + Cp),
+Considering f is strictly monotonically increasing in (0, +∞), there                                                                  (12)
+is                                                           where γ (t∗) := R 0t∗ 2β(s)ds1       and β(t) is an linear interpolation
+                                                                  with β(0) =  0.1, β(1) =  20. Since {x + R t∗−10   2β(t)xtdt +               ˆf1(ˆf1(x0, t) + z0) ≥ˆf0(ˆf1(x0, t) + z0)                    0
+                                                            R                              pβ(t)dw} is an integration of linear SDE, the solution ˆx(0)                                                                                  t∗
+                           ≥ˆf0(ˆf0(x0, t) + z0).                 follows a Gaussian distribution with µ and Σ satisfies
+
+By parity of reasoning, we get                                        dµ                                                 = −1                                                                                 dt     2β(t)µ
+               ˆf1(· · · ˆf1(ˆf1(x0, 0) + z0) + z1 · · · ) + zn−1                     dΣ                                      (13)
+                                                 = −β(t)Σ + β(t)Id.
+         ≥ˆf0(· · · ˆf0(ˆf0(x0, 0) + z0) + z1 · · · ) + zn−1,                               dt
+                                                         The initial value is µ(t∗) = x(t∗) and Σ(t∗) = 0, thus, the re-so that
+                                                                                 sult of solving Eq. 13 is µ(0) = eγ(t∗) and Σ(0) = e2γ(t∗) −1.
+       c(x0, f1, z0, · · · , zn−1) ≤c(x0, f0, z0, · · · , zn−1),            Therefore, the conditional probability P(ˆx(0)|x(t∗) =  x) ∼
+
+
+========== PDF 第 10 页 ==========
+
+                                                            where ϵ1 and ϵ2 are independent variables following a standard nor-N  eγ(t∗)x,  e2γ(t∗) −1  Id   , the predicted ˆx(0) of the linear
+                                                           mal distribution. To estimate the approximate variance of ˆp(y|x), we
+SDE from t = t∗to t = 0 can be represented as                                                                     consider the value of ϵ1 and ϵ2 are limited within a range such that
+                ˆx(0) = eγ(t∗)x + pe2γ(t∗) −1ϵ,            (14)     ϵ1, ϵ2 ∈(−c, c). Under such assumption, there is
+where ϵ ∼N(0, 1).                                                                          c s 1     1
+                                                  ±                                                                                          ˆp(y|x) ∈1                                                               −1   .          (22)  Thus, we have                                                                            2                                                                                2  n  p(x)∆x
+     ∥ˆx(0) −x∥=  (eγ(t∗) −1)x + pe2γ(t∗) −1ϵ   .     (15)
+                                                        So that the larger p(x) is, the smaller variance of ˆp(y|x) would be.
+                                                     As a result, it is necessary to seek high density areas where the clas-Under the assumption that ∥x∥≤Cx, we have
+                                                                                sification boundary would be more stable.
+     ∥ˆx(0) −x∥≤ pe2γ(t∗) −1 ∥ϵ∥+ (eγ(t∗) −1)Cx.     (16)
+Therefore, we have                                       B.2  The Relation between Probability Density and
+                                                                     Classifier Confidence
+   ∥r(x) −x∥
+                                                              (17)   We claimed in section 3 that optimizing the likelihood is sometimes
+ ≤ pe2γ(t∗) −1 ∥ϵ∥+ γ(t∗)(Cs + Cp) + (eγ(t∗) −1)Cx.                                                                         consistent with optimizing the classifier confidence. We will explain
+  So far, the result in proposition 2 has been proved. It supports that     here when such relation exists and when it does not.
+under our purification method, the l2 distance between the input and         Still consider a binary classification task for 1-dimension data x
+the purified sample can be upper bounded to avoid unexpected se-    and uniformly distributed y, there is
+mantic changes.
+                                                                                               p(x|y = 1)
+                                                                         p(y = 1|x) =                                    (23)                                                                                         p(x|y = 1) + p(x|y = 0).
+B  Additional Analysis on the Objective of
+    Adversarial Purification                                 Consider how p(y = 1|x) changes as p(x) changes:
+
+In this section, We provide supplementary explanations for the con-      ∂p(y = 1|x)    ∂p(x|y=1)∂x   p(x|y = 0) −∂p(x|y=0)∂x   p(x|y = 1)
+tent in Section 3.                                    =                                                                   .                                                      ∂x                 [p(x|y = 1) + p(x|y = 0)]2
+                                                                                                                                    (24)
+B.1  The Relation between Probability Density and        Assuming
+      Classifier Credibility
+                                                                ∂p(x)   1  ∂p(x|y = 1)   ∂p(x|y = 0)
+                                           =          +        > 0,      (25)
+We give an analysis of a simple case to show that the classification         ∂x    2     ∂x         ∂x
+model is more trustworthy in high-density areas. Consider a binary
+classification problem with label space y ∈{0, 1} the ground truth     then whether ∂p(y=1|x)∂x      is also positive may not be sure. If data
+classifier is p(y|x) and the learned classification model is ˆp(y|x).    from different classes are well-separated, such that ∂p(x|y=1)∂x  > 0
+Assume the total numbers of training data is n and all data are equally         ∂p(x|y=0)                       ∂p(y=1|x)                                                             and    ∂x   < 0, there would be    ∂x   > 0. Otherwise, if
+divided into each class. The value of ˆp(y = 1|x) is determined by     ∂p(x|y=1)          ∂p(x|y=0)                     ∂p(y=1|x)
+                                                                 ∂x  < 0 and    ∂x  > 0, there would be    ∂x  < 0.the proportion of sampled data in class y = 1 over total 2n samples
+                                                                         In conclusion, for most cases in a dataset with well-separated
+in the neighborhood of x, i.e. (x −∆x/2, x + ∆x/2). Consider the
+                                                        1                classes, optimizing p(x) has similar effect as optimizing p(y|x).
+points on the ground truth class boundary, i.e. p(y|x) = 2, there is                                                              However, there are exceptions that such objectives are opposite.
+                   p(x) · p(y|x)   p(x) · 21
+          p(x|y) =        =     1  = p(x).       (18)
+                       p(y)            2             C  Additional Analysis of Our Methodology
+  According to the central limit theorem, as long as n is large   C.1   Effect of Forward Process for Adversarial
+enough, the number of samples in class y = 1 would be following a          Purification
+Gaussian distribution with mean and variance as
+                                                              Motivation of removing forward process The objective of the for-
+       µ = n · p(y = 1|x)∆x,
+                                                           ward process (injecting random noise) is to guide the training pro-                                                              (19)
+        σ2 = n · p(y = 1|x)∆x · (1 −p(y = 1|x)∆x).             cedure for the reverse process. During adversarial purification, the
+                                                           model aims to recover the true label by maximizing likelihood, uti-
+Applying Eq. 18, we get
+                                                                             lizing the score function of the backward process. Our method exclu-
+           µ = n · p(x)∆x,                                       sively employs the reverse process, avoiding the forward process due
+                                                              (20)
+             σ2 = n · p(x)∆x · (1 −p(x)∆x).                      to concerns over potential semantic changes induced by the random
+                                                                     noise injection.
+Therefore the estimated model would be                                  Existing adversarial purification methods [29, 46, 4, 45, 41, 48],
+          n · p(x)∆x + pn · p(x)∆x · (1 −p(x)∆x)ϵ1         follow the forward-reverse process of image generation tasks. How-
+ˆp(y|x) ≈
+        2n · p(x)∆x + pn · p(x)∆x · (1 −p(x)∆x)(ϵ1 + ϵ2)      ever, they neither offer ablation studies nor provide theoretical evi-
+                                                               dence for the necessity of incorporating the forward process when
+       q 1     1           1 +   n( p(x)∆x −1)ϵ1                                 the backward process is already in use. The habitual combination of
+    =                                               ,                          forward and backward processes in applying diffusion models may      q 1     1
+         2 +   n( p(x)∆x −1)(ϵ1 + ϵ2)                            not be a deliberate choice, warranting further consideration and eval-
+                                                              (21)     uation.
+
+
+========== PDF 第 11 页 ==========
+
+  Better performance (see Fig. 2b) after removing the forward pro-   D.1   Off-the-shelf Models
+cess does not conflict with the existing works. To put it more rigor-
+                                             We   develop   our  method  on   the   basis   of   DiffPure:ously, the conclusion drawn from existing works [29, 46, 4, 45, 41,
+                                                                       https://github.com/NVlabs/DiffPure/tree/master.   As    for    the48] is that including random noise is necessary for successful purifi-
+                                                                   checkpoint  of  the  off-the-shelf  generative  model,  we  usecation. Note that both the forward and backward processes contain
+                                                                vp/cifar10_ddpmpp_deep_continuous   pre-trained  from   Scorea noise-adding operation, retaining either process can introduce con-
+                                                      SDE: https://github.com/yang-song/score_sde. As for the robustnesssiderable random noise. Yoon et al. [48] is an example, which applied
+                                                                      of baselines and the checkpoint of the classifier, it is provided inthe forward process but removed the noise term in the backward pro-
+                                                              RobustBench: https://github.com/RobustBench/robustbench.cess. Our work applies the backward process with noise term by the
+Brownian motion, which is empirically sufficient to submerge the
+adversarial perturbation.                                 D.2  Key Consideration for Reproduction
+  Evidence Therefore, we choose to discard the forward process
+                                                                      In Table 1 and Table 2, we experiment with our method on ansince it could potentially lead to unexpected category drift, increasing
+                                                  NVIDIA A100 GPU, while other experiments are tested on anthe risk of misclassification. The case study in Fig. 5 in Appendix E.3
+                                                  NVIDIA V100 GPU.illustrates such a difference, where DiffPure causes more of a se-
+                                                  Random Seed Consider the setting of DiffPure [29], we use seedmantic change than COUP w/o guidance. For numerical evidence,
+                                                    = 121 and data seed = 0.we empirically find that after removing the forward process, "COUP
+                                                             Automatic Mixed Precision (AMP) In our experiments, we usew/o guidance" (i.e., DiffPure w/o forward process) achieves better
+                                                                    torch.cuda.amp.autocast (enabled=False) to alleviate the loss of pre-robustness, as shown in Fig. 2b. For theoretical support, we refer to
+                                                                          cision caused by A100 GPU’s automatic use of fp16 for acceleration.Proposition 2, where introducing the forward noise causes the term
+                                                         The reason is our guidance is small in the integral drift function of∥ϵ∥to double, leading to a larger upper bound of distance (between
+                                                                each step of SDE. Empirically, we found our method performs evenpurified image and input image).
+                                                                    well on V100 GPU, however, it is too computationally expensive. In
+                                                                       other words, we may gain better performance than proposed in Ta-
+C.2  Score Function Plays a Role as Denoiser                ble 1 and Table 2 if avoiding accelerating strategies e.g. tested on
+                                                     V100 GPU.
+In this section, we will introduce the reason why maximizing the
+likelihood p(r(xadv)) can remove adversarial noise. Then we will
+discuss the effect of the score function.                       D.3  Resources and Running Time
+   Specifically, the training objective [39] of score function sθ (xt, t)
+                                                         To evaluate the robustness of COUP against AutoAttack, we use 2
+is to mimic ∇xt log p0t(xt | x0) by score matching [19, 38]
+                                                  NVIDIA A100 GPUs and run analysis experiments against APGD-
+                n             h                        ce attack on 2 NVIDIA V100 GPUs. It takes about 18 days to test      θ∗= arg minEt  λ(t)Ex0Ext|x0  sθ(xt, t)                  θ                                              our COUP for AutoAttack once (8 days for "rand" mode + 10 days
+                                                              (26)                                          2                               for "standard" mode). For this reason, we do not provide error bars.
+                              io          −∇xt log p0t(xt | x0)        .
+                                          2
+                                    E  More Experimental ResultsAs for VP-SDE there has p0t(xt | x0) ∼N (√αtx0, (1 −αt)I),
+where αt = e− R0t β(s)ds. Since the gradient of the density given a    E.1  Robustness against Salt-and-Pepper Noise Attack
+Gaussian distribution is ∇x log p(x) = −x−µσ2  where ϵ ∼N(0, I),    Thanks to the powerful capability of the diffusion model, modeling
+thus we have
+                                                                        the data distribution serves as a defensive measure against not only
+        sθ (xt, t) ≈Ep0t(x0) [∇xt log p0t (xt | x0)]                  adversarial attacks but also corruptions. Though this is not the main
+                       −√αtx0                       proposal of our main paper, we conduct a preliminary assessment          = Ep0t(x0) −xt                               experiment focused on mitigating salt-and-pepper noise.
+                              1 −αt                                                                         In detail, we randomly select 500 examples from the CIFAR-
+                     " p(1 −αt)ϵθ (xt, t) #            10 dataset for evaluation and adopt t∗= 0.06 against salt-and-
+          = Ep0t(x0) −                                 1 −αt              (27)    pepper noise attack with ϵ = 0.4. In this context, the robustness
+                                                                      of WideResNet-28-10, without purification, stands at 87.80%. Con-
+                                   (xt, t)          = Ep0t(x0) −ϵθ                     √1 −αt                              versely,Remarkably,COUP,ourwithoutimplementationguidance, ofexhibitsCOUPa attainsrobustnessa robustnessof 92.60%.of
+          = −ϵθ (xt, t) ,                                93.00%. The outcomes indicate that our COUP is capable of defend-               √1 −αt                                     ing against salt-and-pepper noise attacks, demonstrating enhanced
+                                                                performance regarding classifier-confidence guidance.
+where ϵθ (xt, t) corresponds to the predicted noise contained in xt,
+and αt is the scaling factor. Therefore, the effect of score function
+                                                     E.2  Speed Test of Inference Timesθ(xt, t) is to denoise the image xt meanwhile increase the data
+likelihood.                                      We do the speed test of the inference time of DiffPure, reverse-time
+                                                       SDE, and COUP on variant t∗. The results in Table 4 are tested on
+                                                              an NVIDIA V100 GPU. They show that with larger timestep t∗, theD  More Implementation Details
+                                                                       inference time will obviously increase. The larger inference time of
+Our code is available in an anonymous Github repository: https://   COUP is caused by computing the gradient of classifier confidence
+anonymous.4open.science/r/COUP-3D8C/README.md.                 at each diffusion timestep.
+
+
+========== PDF 第 12 页 ==========
+
+  Table 4: Inference time (in seconds) different diffusion timestep t∗on one example of CIFAR-10, and the classifier is WideResNet-28-10.
+                          Method        t∗= 0    t∗= 0.001    t∗= 0.050    t∗= 0.10    t∗= 0.150
+
+                              DiffPure            0.006         0.140           3.056           5.770           8.648
+                COUP w/o Guidance      0.006         0.148           3.032           6.930           8.732
+                             our COUP           0.006         0.170           3.894           7.662          11.134
+
+E.3  Purified Images
+
+We plot the purified images by different purification methods includ-
+ing DiffPure, COUP without Guidance, and our COUP. We follow
+the setting of 2b and use WRN-28-10 as the classifier.
+  As shown in Fig. 5, the purified images of DiffPure suffer from
+unexpected distortion caused by the forward diffusion process and it
+of COUP w/o Guidance has lost some details e.g. texture due to its
+denoising process. Specifically, the 2nd example purified by DiffPure
+suffers a significant semantic drift from a "frog" to a "bird", and the
+3rd example occurs some unexpected feature, which is not benefi-
+cial for classification. Moreover, the 3rd image purified by COUP
+w/o Guidance lost a wing of the airplane and buffed the ears of
+the cat in the 4th image. However, our COUP has augmented some
+classification-related features while removing the malicious pertur-
+bation.
+  We further focus on the purification effectiveness of COUP com-
+pared with the method without guidance.
+  In Fig. 6, we plot the bad cases of COUP w/o Guidance which
+are correctly classified after adding classifier guidance. It shows that
+reverse-time SDE does destroy the image details (e.g. the body of the
+ship in 1st example and the texture of the dog and the details of the
+track have been destroyed) which is viewed as "over-purification".
+However, our COUP alleviates this phenomenon (maintaining the
+predictive information which leads to correct classification).
+  In conclusion, the results of the example show that
+
+• DiffPure sometimes tends to cause semantic changes due to the
+   diffusion process.
+• Using only reverse-time SDE (i.e. COUP w/o Guidance) can avoid
+   semantic drift, however, it faces the problem of information loss
+   in the process of denoising.
+• Our method tackles the above problems by removing the forward
+   diffusion process and enhancing the classification-related features.
+
+
+F  Limitations
+
+Despite the effectiveness, our method suffers from high computa-
+tional costs at inference time. Besides, the hyperparameter timestep
+t∗and guidance weight λ need to be searched empirically, which
+further increases the calculation overhead.
+
+
+G  Broader Impacts
+
+Our method does not create new models, instead, we take advan-
+tage of the off-the-shelf generative models and discriminative mod-
+els. Besides, we design a method for purifying adversarial perturba-
+tions, one of the adversarial defenses to improve model robustness. It
+would not bring risks for misuse. However, our purification method
+helps eliminate the impact of malicious attacks by removing adver-
+sarial perturbation.
+
+
+========== PDF 第 13 页 ==========
+
+       Figure 5: Purified images by DiffPure, SDE, COUP.
+
+
+
+
+
+Figure 6: Purified images to show the impact of classifier guidance.

@@ -13,8 +13,7 @@ third_party/**/.git/
 *.pth
 *.ckpt
 
-# Private input material and local transfer/retirement artifacts.
-/论文/
+# Local transfer/retirement artifacts.
 /exports/
 /_cleanup_pending/
 

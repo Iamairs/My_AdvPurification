@@ -1,0 +1,77 @@
+# Defending against adversarial attacks via an Adaptive Guided Denoising Diffusion Model.pdf
+# 原版参考文献文字抽取，条目准确性以原始 PDF 影像为准。
+
+
+
+--- PDF 第 10 页 ---
+References
+Appendix. Proofs
+                                                                                            [1]  K. He, X. Zhang, S. Ren, J. Sun, Deep residual learning for image recognition, in:
+                                                                                             Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition,
+Theorem 1[Matrix Equivalence Transformation] Let 𝐴∈A𝑚×𝑛, where           2016, pp. 770–778.
+𝑚≤𝑛 and 𝑟𝑎𝑛𝑘(𝐴) = 𝑚. Let 𝐺∈R𝑚×𝑚 such that 𝑟𝑎𝑛𝑘(𝐴𝑇𝐺) = 𝑚. Then:        [2]  G. Huang, Z. Liu, L. Van Der Maaten, K.Q. Weinberger, Densely connected
+                                                                                                 convolutional networks, in: Proceedings of the IEEE Conference on Computer
+𝐴𝑇𝐺(𝐴𝑥−𝑦) = 0 ⟺𝐴𝑇(𝐴𝑥−𝑦) = 0.                                                     Vision and Pattern Recognition, 2017, pp. 4700–4708.
+
+                                                                        10
+
+
+--- PDF 第 11 页 ---
+Y. Wei et al.                                                                                            Journal of Visual Communication and Image Representation 112 (2025) 104584
+
+
+  [3]  C. Szegedy, Intriguing properties of neural networks, 2013, arXiv preprint arXiv:      [21]  X. Shi, C. Zhou, Y.-G. Wang, Generative adversarial defense via conditional
+      1312.6199.                                                                                      diffusion model, Multimedia Syst. 31 (1) (2025) 1–14.
+  [4]  S. Yuan, Q. Zhang, L. Gao, Y. Cheng,  J. Song, Natural color fool: Towards      [22]  Y. Liu, X. Chen, C. Liu, D. Song, Delving into transferable adversarial examples
+      boosting black-box unrestricted attacks, Adv. Neural Inf. Process. Syst. 35 (2022)           and black-box attacks, 2016, arXiv preprint arXiv:1611.02770.
+      7546–7560.                                                                     [23]  J. Lin, C. Song, K. He, L. Wang, J.E. Hopcroft, Nesterov accelerated gradient and
+  [5]  Q. Zhang, C. Zhang, C. Li, J. Song, L. Gao, Practical no-box adversarial attacks             scale invariance for adversarial attacks, 2019, arXiv preprint arXiv:1908.06281.
+      with  training-free hybrid image transformation, 2022, arXiv preprint arXiv:      [24]  Y. Dong, T. Pang, H. Su, J. Zhu, Evading defenses to transferable adversarial
+      2203.04607.                                                                       examples by  translation-invariant  attacks,  in: Proceedings  of the IEEE/CVF
+  [6]  F. Tramèr, A. Kurakin, N. Papernot,  I. Goodfellow, D. Boneh, P. McDaniel,            Conference on Computer Vision and Pattern Recognition, 2019, pp. 4312–4321.
+      Ensemble adversarial training: Attacks and defenses, 2017, arXiv preprint arXiv:      [25]  X. Wang, X. He,  J. Wang, K. He, Admix: Enhancing the  transferability  of
+      1705.07204.                                                                                  adversarial attacks, in: Proceedings of the IEEE/CVF International Conference
+  [7]  Z. Liu, Q. Liu, T. Liu, N. Xu, X. Lin, Y. Wang, W. Wen, Feature distillation:          on Computer Vision, 2021, pp. 16158–16167.
+      Dnn-oriented jpeg compression against adversarial examples, in: 2019 IEEE/CVF      [26]  X. Wang, Z. Zhang, J. Zhang, Structure invariant transformation for better adver-
+      Conference on Computer Vision and Pattern Recognition, CVPR, IEEE, 2019, pp.              sarial transferability, in: Proceedings of the IEEE/CVF International Conference
+      860–868.                                                                    on Computer Vision, 2023, pp. 4607–4619.
+  [8] W. Xu, D. Evans, Y. Qi, Feature squeezing: Detecting adversarial examples in      [27]  I.J. Goodfellow, J. Shlens, C. Szegedy, Explaining and harnessing adversarial
+      deep neural networks, 2017, arXiv preprint arXiv:1704.01155.                            examples, 2014, arXiv preprint arXiv:1412.6572.
+  [9]  J. Cohen, E. Rosenfeld, Z. Kolter, Certified adversarial robustness via randomized      [28]  Y. Dong, F. Liao, T. Pang, H. Su, J. Zhu, X. Hu, J. Li, Boosting adversarial
+      smoothing, in: International Conference on Machine Learning, PMLR, 2019, pp.             attacks with momentum, in: Proceedings of the IEEE Conference on Computer
+      1310–1320.                                                                                Vision and Pattern Recognition, 2018, pp. 9185–9193.
+[10]  J. Ho, A. Jain, P. Abbeel, Denoising diffusion probabilistic models, Adv. Neural      [29]  X. Wang, K. He, Enhancing the transferability of adversarial attacks through
+        Inf. Process. Syst. 33 (2020) 6840–6851.                                                  variance tuning, in: Proceedings of the IEEE/CVF Conference on Computer Vision
+[11]  Y. Song, J. Sohl-Dickstein, D.P. Kingma, A. Kumar, S. Ermon, B. Poole, Score-           and Pattern Recognition, 2021, pp. 1924–1933.
+      based generative modeling through stochastic differential equations, 2020, arXiv      [30]  H. Zhu, Y. Ren, X. Sui, L. Yang, W. Jiang, Boosting adversarial transferability
+       preprint arXiv:2011.13456.                                                                   via gradient relevance attack,  in: Proceedings of the IEEE/CVF International
+[12]  P. Dhariwal, A. Nichol, Diffusion models beat gans on image synthesis, Adv.            Conference on Computer Vision, 2023, pp. 4741–4750.
+      Neural Inf. Process. Syst. 34 (2021) 8780–8794.                                   [31]  J. Song, C. Meng, S. Ermon, Denoising diffusion implicit models, 2020, arXiv
+[13]  Y. Zhu, K. Zhang, J. Liang, J. Cao, B. Wen, R. Timofte, L. Van Gool, Denoising             preprint arXiv:2010.02502.
+       diffusion models for plug-and-play image restoration,  in: Proceedings of the      [32]  T. Blau, R. Ganz,  B. Kawar, A. Bronstein, M.  Elad, Threat model-agnostic
+     IEEE/CVF Conference on Computer Vision and Pattern Recognition, 2023, pp.             adversarial defense using diffusion models, 2022, arXiv preprint arXiv:2207.
+      1219–1229.                                                                        08089.
+[14]  Y. Romano, M. Elad, P. Milanfar, The little engine that could: Regularization by      [33]  J. Ji, S. Gao, W. Zhou, Transferable adversarial sample purification by expanding
+      denoising (RED), SIAM J. Imaging Sci. 10 (4) (2017) 1804–1844.                          the purification space of diffusion models, Vis. Comput. (2024) 1–13.
+[15]  T.  Tirer, R. Giryes, Image restoration by  iterative denoising and backward      [34] W. Nie, B. Guo, Y. Huang, C. Xiao, A. Vahdat, A. Anandkumar, Diffusion models
+       projections, IEEE Trans. Image Process. 28 (3) (2018) 1220–1234.                            for adversarial purification, 2022, arXiv preprint arXiv:2205.07460.
+[16]  S.V. Venkatakrishnan, C.A. Bouman, B. Wohlberg, Plug-and-play priors for model      [35]  Y. Chen, X. Li, X. Wang, P. Hu, D. Peng, Diffilter: Defending against adversarial
+      based reconstruction, in: 2013 IEEE Global Conference on Signal and Information             perturbations with diffusion filter, IEEE Trans. Inf. Forensics Secur. (2024).
+       Processing, IEEE, 2013, pp. 945–948.                                             [36]  C. Szegedy, V. Vanhoucke, S. Ioffe, J. Shlens, Z. Wojna, Rethinking the inception
+[17]  K. Zhang, W. Zuo, S. Gu, L. Zhang, Learning deep CNN denoiser prior for image             architecture for computer vision,  in: Proceedings of the IEEE Conference on
+       restoration, in: Proceedings of the IEEE Conference on Computer Vision and           Computer Vision and Pattern Recognition, 2016, pp. 2818–2826.
+      Pattern Recognition, 2017, pp. 3929–3938.                                        [37]  C. Szegedy, S. Ioffe, V. Vanhoucke, A. Alemi, Inception-v4, inception-resnet and
+[18]  J. Song, A. Vahdat, M. Mardani, J. Kautz, Pseudoinverse-guided diffusion models            the impact of residual connections on learning, in: Proceedings of the AAAI
+       for inverse problems, in: International Conference on Learning Representations,            Conference on Artificial Intelligence, vol. 31, (1) 2017.
+      2023.                                                                           [38]  K. He, X. Zhang, S. Ren, J. Sun, Identity mappings in deep residual networks,
+[19]  Y. Wang, J. Yu, J. Zhang, Zero-shot image restoration using denoising diffusion               in: Computer Vision–ECCV 2016: 14th European Conference, Amsterdam, the
+       null-space model, 2022, arXiv preprint arXiv:2212.00490.                                  Netherlands, October 11–14, 2016, Proceedings, Part IV 14, Springer, 2016, pp.
+[20]  T. Tirer, R. Giryes, Back-projection based fidelity term for ill-posed linear inverse           630–645.
+      problems, IEEE Trans. Image Process. 29 (2020) 6164–6179.                        [39]  D. Alexey, An image is worth 16x16 words: Transformers for image recognition
+                                                                                                          at scale, 2020, ArXiv Preprint ArXiv: 2010.11929.
+
+
+
+
+
+                                                                        11
