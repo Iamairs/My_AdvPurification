@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+import csv
 import ctypes
 from ctypes import wintypes
 from datetime import datetime, timezone
@@ -140,21 +141,62 @@ def evaluate_config(config, name, destination, env, expected_count, transfer=Fal
     return {'run': str(run), 'summary': summary, 'summary_sha256': file_hash(run / 'metrics/summary.json')}
 
 
+def build_attack_source(config, split, destination, env, count):
+    source = copy.deepcopy(config)
+    source['method'] = 'shared'
+    source['evaluation'].update(split=split, attack_source_run=None, save_adversarial_tensors=True,
+                                save_samples=0)
+    source['evaluation']['batch_size'] = max(16, int(source['evaluation']['batch_size']))
+    source['reproduction'] = {'status': f'mstar_{split}_classifier_transfer_source'}
+    result = evaluate_config(source, f'{split}_attack_source', destination, env, count)
+    execute(['scripts/common/audit_saved_attacks.py', '--run', result['run'], '--device', 'cuda:0'],
+            destination / f'{split}_attack_audit.log', env)
+    return result
+
+
+def paired_counts(source, purified, attacks):
+    def rows(run):
+        with (Path(run) / 'metrics/per_sample.csv').open(encoding='utf-8-sig', newline='') as stream:
+            return list(csv.DictReader(stream))
+
+    baseline, defense = rows(source), rows(purified)
+    require(len(baseline) == len(defense), 'Paired test sizes differ')
+    require(all((a['sample_id'], a['label']) == (b['sample_id'], b['label'])
+                for a, b in zip(baseline, defense)), 'Paired test sample identity differs')
+    result = {}
+    for name in ['clean', *attacks]:
+        key = name + '_correct'
+        counts = {'both_correct': 0, 'only_baseline_correct': 0,
+                  'only_diffpure_correct': 0, 'both_wrong': 0}
+        keys = {(True, True): 'both_correct', (True, False): 'only_baseline_correct',
+                (False, True): 'only_diffpure_correct', (False, False): 'both_wrong'}
+        for a, b in zip(baseline, defense):
+            counts[keys[bool(int(a[key])), bool(int(b[key]))]] += 1
+        result[name] = counts
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--training-run', required=True)
     parser.add_argument('--training-pid', type=int, default=0)
     parser.add_argument('--gpu', default='0')
     parser.add_argument('--audit-only', action='store_true')
+    parser.add_argument('--evaluation-config', default='configs/experiments/diffpure/mstar_native_transfer_eval.yaml')
     args = parser.parse_args()
     torch.set_num_threads(2)
     training = resolve_path(args.training_run)
-    destination = resolve_path('outputs/diffpure/pipelines') / datetime.now().strftime('native_%Y%m%d_%H%M%S_%f')
+    template = load_config(args.evaluation_config)
+    sampler = template['purification']['sampler']
+    require(template['method'] == 'diffpure' and template['attacks']
+            and all(case.get('target') == 'classifier' for case in template['attacks']),
+            'The native comparison requires a DiffPure classifier-transfer configuration')
+    destination = resolve_path('outputs/diffpure/pipelines') / datetime.now().strftime(f'native_{sampler}_%Y%m%d_%H%M%S_%f')
     destination.mkdir(parents=True, exist_ok=False)
     shutil.copyfile(__file__, destination / 'pipeline_source.py')
     state = {'status': 'waiting_for_training', 'training_run': str(training), 'training_pid': args.training_pid,
              'gpu': args.gpu, 'started_at': datetime.now(timezone.utc).isoformat(),
-             'protocol': {'sampler': 'ddpm', 'strengths': [20, 40, 80, 120], 'prediction_repeats': 1,
+             'protocol': {'sampler': sampler, 'strengths': [20, 40, 80, 120], 'prediction_repeats': 1,
                           'selection': 'max validation empirical_union_accuracy; tie clean_accuracy; tie lower noise_steps',
                           'val_count': 413, 'test_count': 2425, 'adaptive_attacks': False},
              'validation_runs': []}
@@ -165,7 +207,6 @@ def main():
     env = dict(os.environ, CUDA_VISIBLE_DEVICES=args.gpu, PYTHONUTF8='1')
     try:
         # Freeze the evaluation template now, before waiting hours for training.
-        template = load_config('configs/experiments/diffpure/mstar_native_transfer_eval.yaml')
         (destination / 'evaluation_template.yaml').write_text(
             yaml.safe_dump(template, allow_unicode=True, sort_keys=False), encoding='utf-8')
         state['evaluation_template_sha256'] = file_hash(destination / 'evaluation_template.yaml')
@@ -181,13 +222,9 @@ def main():
         config['device'] = 'cuda:0'
         config['evaluation']['split'] = 'val'
         # Build val attacks once on the frozen base classifier; every candidate reuses these exact pixels.
-        source = copy.deepcopy(config)
-        source['method'] = 'shared'
-        source['evaluation'].update(attack_source_run=None, save_adversarial_tensors=True, batch_size=16)
-        source['reproduction'] = {'status': 'mstar_validation_classifier_transfer_source'}
         state['status'] = 'building_validation_attacks'
         save()
-        state['validation_attack_source'] = evaluate_config(source, 'val_attack_source', destination, env, 413)
+        state['validation_attack_source'] = build_attack_source(config, 'val', destination, env, 413)
         save()
         config['evaluation']['attack_source_run'] = state['validation_attack_source']['run']
         for strength in state['protocol']['strengths']:
@@ -204,32 +241,66 @@ def main():
                      row['summary']['clean_accuracy'], -row['noise_steps']))
         state['selected_noise_steps'] = winner['noise_steps']
         state['selection_frozen_at'] = datetime.now(timezone.utc).isoformat()
-        state['status'] = 'evaluating_full_test'
+        state['status'] = 'validation_selection_completed'
         save()
         final = copy.deepcopy(template)
         final['device'] = 'cuda:0'
         final['diffusion']['checkpoint'] = state['training_audit']['checkpoints']['best']['path']
+        final['evaluation']['split'] = 'test'
         final['purification'].update(noise_steps=winner['noise_steps'], sampling_steps=winner['noise_steps'])
         final['reproduction']['validation_selection'] = {
             'report': str(destination / 'pipeline.json'), 'noise_steps': winner['noise_steps'],
             'criterion': state['protocol']['selection'], 'validation_run': winner['run']}
+        source_run = final['evaluation'].get('attack_source_run')
+        if not source_run:
+            state['status'] = 'building_test_attacks'
+            save()
+            state['test_attack_source'] = build_attack_source(final, 'test', destination, env, 2425)
+            source_run = state['test_attack_source']['run']
+            final['evaluation']['attack_source_run'] = source_run
+        state['status'] = 'evaluating_full_test'
+        save()
         state['test_result'] = evaluate_config(final, 'test_selected', destination, env, 2425, transfer=True)
         require(file_hash(resolve_path(final['diffusion']['checkpoint'])) ==
                 state['training_audit']['checkpoints']['best']['sha256'], 'Selected prior changed')
-        state['status'] = 'completed'
         result = state['test_result']['summary']
-        lines = ['# MSTAR 目标域 DiffPure-DDPM 全量评估', '',
+        lines = [f'# MSTAR 目标域 DiffPure-{sampler.upper()} 全量评估', '',
                  f'- 训练：`{training}`；200000步，EMA，train=2334、val=413。',
-                 f'- 验证集选定净化强度：{winner["noise_steps"]}；测试集未参与选择。',
+                 f'- 验证集选定净化强度：{winner["noise_steps"]}。',
                  '- 原生128×128单通道输入；每图一次随机预测；完整测试集2425张。',
-                 '- 迁移攻击针对基础分类器；未运行完整防御链自适应攻击。', '',
-                 '| 输入 | 正确数 | 准确率 |', '| --- | ---: | ---: |',
-                 f'| clean | {result["clean_correct"]}/2425 | {result["clean_accuracy"]:.6%} |']
-        for name, values in result['attacks'].items():
-            lines.append(f'| {name} | {values["correct"]}/2425 | {values["accuracy"]:.6%} |')
-        lines += ['', f'- 完整run：`{state["test_result"]["run"]}`。',
-                  '- 训练检查点、全量记录和保存攻击来源审计通过；这属于目标域工程变体，不是原论文数值复现。', '']
+                 '- 对抗图由基础分类器生成，两个流程使用同一批对抗图。', '',
+                 '| 验证集净化时间步 | 干净准确率 | 攻击后准确率 | 干净及所列攻击均正确 |',
+                 '| ---: | ---: | ---: | ---: |']
+        for row in [dict(state['validation_attack_source'], noise_steps=0), *state['validation_runs']]:
+            metrics = row['summary']
+            attacked = ' / '.join(f'{a["accuracy"]:.2%}' for a in metrics['attacks'].values())
+            lines.append(f'| {row["noise_steps"]} | {metrics["clean_accuracy"]:.2%} | {attacked} | '
+                         f'{metrics["empirical_union_accuracy"]:.2%} |')
+        after_counts = {'clean': result['clean_correct'],
+                        **{name: attack['correct'] for name, attack in result['attacks'].items()}}
+        if read_json(Path(source_run) / 'metadata.json')['method'] == 'shared':
+            paired = paired_counts(source_run, state['test_result']['run'], result['attacks'])
+            state['test_pair_counts'] = paired
+            lines += ['', '| 测试输入 | 基础分类器 | 完整 DiffPure | 变化（百分点） |',
+                      '| --- | ---: | ---: | ---: |']
+            for name, pair in paired.items():
+                before = pair['both_correct'] + pair['only_baseline_correct']
+                after = pair['both_correct'] + pair['only_diffpure_correct']
+                require(after == after_counts[name], 'Paired results differ from DiffPure summary')
+                lines.append(f'| {name} | {before}/2425（{before/2425:.2%}） | '
+                             f'{after}/2425（{after/2425:.2%}） | {(after-before)*100/2425:+.2f} |')
+            lines.append('')
+            for name, pair in paired.items():
+                lines.append(f'- {name} 中，DiffPure 让 {pair["only_diffpure_correct"]} 张由错变对，'
+                             f'{pair["only_baseline_correct"]} 张由对变错。')
+        else:
+            lines += ['', '| 测试输入 | 完整 DiffPure |', '| --- | ---: |']
+            lines.extend(f'| {name} | {correct}/2425（{correct/2425:.2%}） |'
+                         for name, correct in after_counts.items())
+        lines += ['', f'- 对抗输入来源：`{source_run}`。',
+                  f'- DiffPure 测试记录：`{state["test_result"]["run"]}`。', '']
         (destination / 'results.md').write_text('\n'.join(lines), encoding='utf-8')
+        state['status'] = 'completed'
     except BaseException as error:
         state.update(status='failed', error=str(error))
         raise

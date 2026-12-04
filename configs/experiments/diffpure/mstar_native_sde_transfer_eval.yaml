@@ -1,0 +1,24 @@
+extends:
+- configs/experiments/diffpure/mstar_native_sde_eval.yaml
+
+evaluation:
+  batch_size: 32
+  save_samples: 0
+  save_adversarial_tensors: false
+attacks:
+- name: aa_linf8_classifier_transfer
+  algorithm: autoattack
+  target: classifier
+  gradient: exact
+  norm: linf
+  epsilon: 0.03137254901960784
+  version: rand
+  iterations: 100
+  eot: 20
+  restarts: 1
+
+reproduction:
+  status: mstar_native_vpsde_aa_transfer
+  notes:
+  - Generate validation and test AutoAttack inputs on the augmented MSTAR ResNet-18 trained on 2026-12-01.
+  - Share validation pixels across candidate strengths and freeze the winner before evaluating the test split.
