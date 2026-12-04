@@ -36,16 +36,21 @@ def training_datasets(config, run, references=False, reference_purpose="diffusio
     return train, val
 
 
-def train_diffusion(config, run, device, finetune_dpm=False):
+def train_diffusion(config, run, device, finetune_dpm=False, objective=None):
     if config['diffusion'].get('backend') == 'score_sde':
         raise ValueError('score_sde currently loads published priors for evaluation; train with the upstream score-sde training entry, or explicitly select guided_diffusion for native training')
     if finetune_dpm and config["method"] != "rrpd":
         raise ValueError("DPM reconstruction fine-tuning is an RRPD task")
     train, val = training_datasets(config, run, references=config["method"] == "sar_adp")
+    if objective is not None:
+        train, val = objective.datasets(config, train, val, run)
     model, process, info = load_diffusion(config, device, trainable=True)
     run.record("diffusion_initialization", info)
     cfg = config["training"]
-    optimizer = torch.optim.AdamW(model.parameters(), lr=float(cfg["lr"]), weight_decay=float(cfg.get("weight_decay", 0)))
+    parameters = list(model.parameters())
+    if objective is not None:
+        parameters.extend(objective.parameters())
+    optimizer = torch.optim.AdamW(parameters, lr=float(cfg["lr"]), weight_decay=float(cfg.get("weight_decay", 0)))
     amp = bool(cfg.get("amp", False)) and device.type == "cuda"
     scaler = torch.amp.GradScaler("cuda", enabled=amp)
     ema = {key: value.detach().clone() for key, value in model.state_dict().items()}
@@ -54,6 +59,8 @@ def train_diffusion(config, run, device, finetune_dpm=False):
     if resume:
         payload = torch.load(resolve_path(resume), map_location="cpu", weights_only=True)
         sections = ["training", "purification"] + (["rrpd"] if finetune_dpm else [])
+        if objective is not None:
+            sections.append(objective.config_section)
         validate_resume_config(payload, config, sections)
         if payload.get("training_task") != run.task or payload.get("data_fingerprint") != run.meta["artifacts"]["data_train"]:
             raise ValueError("Resume training task or data changed")
@@ -61,7 +68,11 @@ def train_diffusion(config, run, device, finetune_dpm=False):
             raise ValueError("Resume model config changed")
         if payload.get("validation_fingerprint") != run.meta["artifacts"]["data_val"] or payload.get("reference_fingerprint") != run.meta["artifacts"].get("references"):
             raise ValueError("Resume validation data or reference images changed")
+        if payload.get("objective_fingerprint") != run.meta["artifacts"].get("training_objective"):
+            raise ValueError("Resume training objective or paired data changed")
         model.load_state_dict(payload["state_dict"])
+        if objective is not None:
+            objective.load_state_dict(payload["objective_state_dict"])
         optimizer.load_state_dict(payload["optimizer"])
         scaler.load_state_dict(payload["scaler"])
         ema = {k: v.to(device) for k, v in payload["ema_state_dict"].items()}
@@ -80,7 +91,7 @@ def train_diffusion(config, run, device, finetune_dpm=False):
         run.record("attack_classifier", record)
 
     def payload(step):
-        return {"format": "advpur_diffusion_v1", "method": config["method"], "profile": config["profile"],
+        state = {"format": "advpur_diffusion_v1", "method": config["method"], "profile": config["profile"],
                 "training_task": run.task, "run_id": run.id, "model_config": config["diffusion"]["model"],
                 "state_dict": cpu_state(model), "ema_state_dict": {k: v.detach().cpu() for k, v in ema.items()},
                 "optimizer": optimizer.state_dict(), "scaler": scaler.state_dict(), "step": step,
@@ -88,6 +99,10 @@ def train_diffusion(config, run, device, finetune_dpm=False):
                 "data_fingerprint": run.meta["artifacts"]["data_train"],
                 "validation_fingerprint": run.meta["artifacts"]["data_val"],
                 "reference_fingerprint": run.meta["artifacts"].get("references")}
+        if objective is not None:
+            state["objective_state_dict"] = cpu_state(objective)
+            state["objective_fingerprint"] = run.meta["artifacts"]["training_objective"]
+        return state
 
     @torch.no_grad()
     def validate():
@@ -97,12 +112,15 @@ def train_diffusion(config, run, device, finetune_dpm=False):
         with torch.random.fork_rng(devices=cuda_devices):
             torch.manual_seed(int(config["seed"]) + 19073)
             for batch in make_loader(val, loader_cfg):
-                target = batch[1] if config["method"] == "sar_adp" else batch[0]
-                target = prepare_images(target.to(device), config["diffusion"]["model"])
-                times = torch.randint(process.num_timesteps, (len(target),), device=device)
-                loss = process.training_losses(model, target, times)["loss"]
+                if objective is not None:
+                    loss, _ = objective(model, process, batch, device, include_aux=False)
+                else:
+                    target = batch[1] if config["method"] == "sar_adp" else batch[0]
+                    target = prepare_images(target.to(device), config["diffusion"]["model"])
+                    times = torch.randint(process.num_timesteps, (len(target),), device=device)
+                    loss = process.training_losses(model, target, times)["loss"]
                 total += float(loss.sum())
-                count += len(target)
+                count += loss.numel()
         model.train()
         return total / count
 
@@ -111,22 +129,27 @@ def train_diffusion(config, run, device, finetune_dpm=False):
         model.train()
         for step in range(start + 1, int(cfg["max_steps"]) + 1):
             batch = next(batches)
-            target = batch[1] if config["method"] == "sar_adp" else batch[0]
-            x = target.to(device)
             optimizer.zero_grad(set_to_none=True)
+            components = {}
             if finetune_dpm:
+                x = batch[0].to(device)
                 xadv = pgd_eot(attacker, x, batch[1].to(device), config["rrpd"]["training_attack"])
                 loss = F.mse_loss(purifier(xadv), x)
             else:
-                x = prepare_images(x, config["diffusion"]["model"])
-                times = torch.randint(process.num_timesteps, (len(x),), device=device)
                 with torch.autocast(device_type=device.type, enabled=amp):
-                    loss = process.training_losses(model, x, times)["loss"].mean()
+                    if objective is not None:
+                        batch_loss, components = objective(model, process, batch, device)
+                        loss = batch_loss.mean()
+                    else:
+                        target = batch[1] if config["method"] == "sar_adp" else batch[0]
+                        x = prepare_images(target.to(device), config["diffusion"]["model"])
+                        times = torch.randint(process.num_timesteps, (len(x),), device=device)
+                        loss = process.training_losses(model, x, times)["loss"].mean()
             if not torch.isfinite(loss):
                 raise FloatingPointError("Non-finite diffusion training loss")
             scaler.scale(loss).backward()
             scaler.unscale_(optimizer)
-            grad_norm = torch.nn.utils.clip_grad_norm_(model.parameters(), float(cfg.get("grad_clip", 1.0)))
+            grad_norm = torch.nn.utils.clip_grad_norm_(parameters, float(cfg.get("grad_clip", 1.0)))
             scaler.step(optimizer)
             scaler.update()
             with torch.no_grad():
@@ -136,7 +159,8 @@ def train_diffusion(config, run, device, finetune_dpm=False):
                     else:
                         ema[name].copy_(value)
             if step % int(cfg.get("log_every", 10)) == 0 or step == start + 1:
-                run.log(step=step, loss=float(loss.detach()), grad_norm=float(grad_norm))
+                run.log(step=step, loss=float(loss.detach()), grad_norm=float(grad_norm),
+                        **{name: float(value.detach().mean()) for name, value in components.items()})
             if step % int(cfg["save_every"]) == 0 or step == int(cfg["max_steps"]):
                 # DPM's validation must use the reconstruction objective, not DSM loss.
                 original_state = cpu_state(model)

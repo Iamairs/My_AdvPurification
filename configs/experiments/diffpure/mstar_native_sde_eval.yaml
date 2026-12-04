@@ -1,0 +1,28 @@
+extends:
+- configs/experiments/diffpure/mstar_native_sde_train.yaml
+
+experiment_mode: full_system
+paths:
+  base_classifier: ${paths.advdetect}/checkpoints/classifiers/mstar/mstar_resnet18_20261201_173015_best.pt
+  base_metrics: null
+classifier:
+  name: resnet18_aug_20261201
+  sha256: 5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3
+resources:
+  classifier_sha256: ${classifier.sha256}
+diffusion:
+  # Set to the best.pt from the matching trained MSTAR prior run.
+  checkpoint: null
+evaluation:
+  split: val
+  batch_size: 2
+  prediction_repeats: 1
+  attack_source_run: null
+attacks: []
+
+reproduction:
+  status: mstar_native_vpsde_validation
+  notes:
+  - Start on val. The inherited noise level of 80 is an initial candidate.
+  - Use the augmented MSTAR ResNet-18 trained on 2026-12-01 for classification and for generating transfer inputs.
+  - For paired evaluation reuse only transfer inputs generated against this exact checkpoint.

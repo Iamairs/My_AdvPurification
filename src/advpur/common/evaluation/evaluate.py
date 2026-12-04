@@ -86,11 +86,23 @@ def _evaluate(config, run, device):
                                            settings=config.get('base_classifier', config['classifier']))
         run.record("blind_attack_classifier", blind_info)
     saved_inputs = None
-    if settings.get('attack_source_run'):
+    standard_source = settings.get("standard_mstar_attack_run")
+    if standard_source and settings.get("attack_source_run"):
+        raise ValueError("Select a single saved attack source")
+    if standard_source:
+        from .mstar_standard_cache import MstarStandardAttackInputs
+
+        if config["dataset"].get("type") != "mstar" or getattr(system, "batch_coupled", False):
+            raise ValueError("Standard MSTAR cache requires independent MSTAR predictions")
+        saved_inputs = MstarStandardAttackInputs(standard_source, data, cases, blind_info if blind is not None else {})
+        run.record("saved_transfer_source", saved_inputs.provenance)
+    elif settings.get('attack_source_run'):
         from .saved_transfer import SavedTransferInputs
         saved_inputs = SavedTransferInputs(settings['attack_source_run'], data, fingerprint, cases,
                                           blind_info if blind is not None else {})
         run.record('saved_transfer_source', saved_inputs.provenance)
+    elif any(case.get("cache_group") for case in cases):
+        raise ValueError("Cached attack cases need evaluation.standard_mstar_attack_run")
     signature_config = copy.deepcopy(config)
     signature_config["evaluation"].pop("resume_from", None)
     signature_config.pop("config_source", None)

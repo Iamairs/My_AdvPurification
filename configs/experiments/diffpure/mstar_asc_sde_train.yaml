@@ -1,0 +1,26 @@
+extends:
+- configs/experiments/diffpure/mstar_native_sde_train.yaml
+
+experiment_mode: mstar_asc_vpsde_finetune
+purification:
+  noise_steps: 120
+  sampling_steps: 120
+asc_training:
+  # Optional train/val paired cache. The standard test cache is evaluation only.
+  adversarial_pairs: null
+  labels: null
+  label_mode: matched
+  weight: 0.1
+  epsilon: 0.03137254901960784
+  max_noise_steps: 120
+training:
+  max_steps: 10000
+  save_every: 1000
+  lr: 0.00001
+reproduction:
+  status: mstar_asc_research_variant
+  variant: diffpure_mstar_asc_supervised_vpsde
+  notes:
+  - Fit point-center labels on clean complex MSTAR chips from train and val.
+  - Fine-tune with clean inputs and diffusion noise by default. A separate train/val paired cache is optional.
+  - The auxiliary heatmap head is training-only. Use the standard native VP-SDE for evaluation.

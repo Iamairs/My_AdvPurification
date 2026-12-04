@@ -1,0 +1,35 @@
+extends:
+- configs/experiments/diffpure/mstar_native_sde_eval.yaml
+
+paths:
+  base_classifier: checkpoints/classifiers/mstar/mstar_resnet18_20261201_173015_best.pt
+purification:
+  noise_steps: 120
+  sampling_steps: 120
+evaluation:
+  split: test
+  standard_mstar_attack_run: outputs/mstar_standard_attacks/20261201_213617_mstar-standard-attacks_560392
+attacks:
+- name: pgd_linf8_classifier_transfer
+  algorithm: pgd
+  target: classifier
+  norm: linf
+  epsilon: 0.03137254901960784
+  steps: 20
+  step_size: 0.00784313725490196
+  random_start: true
+  cache_group: resnet18/pgd_8_255
+- name: aa_linf8_classifier_transfer
+  algorithm: autoattack
+  target: classifier
+  norm: linf
+  epsilon: 0.03137254901960784
+  version: standard
+  cache_group: resnet18/autoattack_8_255
+reproduction:
+  status: mstar_asc_research_variant
+  variant: diffpure_mstar_asc_supervised_vpsde
+  notes:
+  - Point diffusion.checkpoint to the EMA checkpoint produced by ASC fine-tuning.
+  - Use the same native VP-SDE and classifier as the native MSTAR baseline.
+  - No clean chips, ASC labels or auxiliary head are consumed during inference.

@@ -1,0 +1,23 @@
+extends:
+- configs/experiments/diffpure/mstar_native_train.yaml
+
+purification:
+  sampler: sde
+  resize_to_model: false
+  clip_sde_output: false
+  sde:
+    N: 1000
+    beta_min: 0.1
+    beta_max: 20.0
+    dt: 0.001
+    epsilon: 1.0e-05
+    gradient: adjoint
+    score_type: guided_diffusion
+    rand_t: false
+
+reproduction:
+  variant: diffpure_native_mstar_128_gray_vpsde
+  notes:
+  - Train the diffusion prior on clean MSTAR train images and select its EMA weights on val.
+  - The training noise prediction objective is independent of the reverse sampler.
+  - Use the original VP-SDE at inference with native 128x128 grayscale inputs.
