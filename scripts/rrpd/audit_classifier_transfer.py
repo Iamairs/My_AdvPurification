@@ -42,7 +42,7 @@ def main():
     model.eval()
     totals = {name: {'count': 0, 'base_correct': 0, 'rrpd_correct': 0,
                       'rrpd_recovers_base_wrong': 0, 'rrpd_loses_base_correct': 0,
-                      'max_linf': 0.0} for name in cases}
+                      'max_linf': 0.0, 'max_l2': 0.0} for name in cases}
     offset, base_clean, base_union, rrpd_union = 0, 0, 0, 0
     exported = []
     journals = sorted((run / 'metrics/batches').glob('*.pt'))
@@ -95,6 +95,7 @@ def main():
             total['rrpd_recovers_base_wrong'] += int((~correct & rr_correct).sum())
             total['rrpd_loses_base_correct'] += int((correct & ~rr_correct).sum())
             total['max_linf'] = max(total['max_linf'], float(linf.max()))
+            total['max_l2'] = max(total['max_l2'], float(l2.max()))
             for row, prediction, ok in zip(batch_export, predictions, correct):
                 row[name + '_base_prediction'] = int(prediction)
                 row[name + '_base_correct'] = int(ok)

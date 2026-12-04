@@ -1,0 +1,30 @@
+extends:
+- configs/experiments/rrpd/local_staged.yaml
+evaluation:
+  batch_size: 2
+  prediction_repeats: 1
+  save_samples: 0
+  save_adversarial_tensors: true
+attacks:
+- name: aa_linf8_classifier_transfer
+  algorithm: autoattack
+  target: classifier
+  gradient: exact
+  norm: linf
+  epsilon: 0.03137254901960784
+  version: rand
+- name: aa_l2_4_classifier_transfer
+  algorithm: autoattack
+  target: classifier
+  gradient: exact
+  norm: l2
+  epsilon: 4.0
+  version: rand
+reproduction:
+  status: paper_budgets_released_eval_route_mstar_adaptation
+  variant: rrpd_mstar_v3_released_staged_aa_transfer
+  notes:
+  - Paper budgets Linf 8/255 and L2 4 are evaluated separately.
+  - The released evaluation script suggests generating adversarial inputs on the base classifier before RRPD inference.
+  - Official AA rand uses APGD-CE and APGD-DLR, the two components listed in the released evaluation function.
+  - Paper Table I gives one value per dataset and does not identify the exact attack aggregation.

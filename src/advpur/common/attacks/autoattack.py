@@ -1,18 +1,25 @@
 """Pinned official AutoAttack, including its randomized-defense preset."""
 from __future__ import annotations
 
+import math
+
 import torch
 
 from ..models.upstream import autoattack_class
 
 
 def autoattack(model, x, labels, config, *, profile, seed, log_path=None):
-    if config["norm"] != "linf":
-        raise ValueError("This baseline protocol fixes AA to Linf; extend explicitly for another threat")
+    norm = config["norm"]
+    upstream_norm = {"linf": "Linf", "l2": "L2"}.get(norm)
+    if upstream_norm is None:
+        raise ValueError("AutoAttack norm must be linf or l2")
+    epsilon = float(config["epsilon"])
+    if not math.isfinite(epsilon) or epsilon <= 0:
+        raise ValueError("AutoAttack epsilon must be finite and positive")
     version = config.get("version", "rand")
     if version not in {"rand", "standard"}:
         raise ValueError("Use an official rand or standard AA preset")
-    attacker = autoattack_class()(model, norm="Linf", eps=float(config["epsilon"]), seed=int(seed),
+    attacker = autoattack_class()(model, norm=upstream_norm, eps=epsilon, seed=int(seed),
                                   version=version, device=x.device, verbose=False,
                                   log_path=str(log_path) if log_path else None)
     square_only=config.get('attacks_to_run')==['square']
@@ -32,12 +39,14 @@ def autoattack(model, x, labels, config, *, profile, seed, log_path=None):
     attacker.apgd.eot_iter = int(config.get("eot", defaults["eot"]))
     attacker.apgd.n_restarts = int(config.get("restarts", defaults["restarts"]))
     adversarial = attacker.run_standard_evaluation(x.detach(), labels.detach(), bs=len(x)).detach()
-    delta = adversarial-x
+    delta = (adversarial - x).flatten(1)
     if not torch.isfinite(adversarial).all() or adversarial.min() < -1e-6 or adversarial.max() > 1+1e-6:
         raise AssertionError("AA produced invalid pixels")
-    if delta.abs().flatten(1).amax(1).gt(float(config["epsilon"])+2e-6).any():
-        raise AssertionError("AA violated the threat budget")
+    measured = delta.abs().amax(1) if norm == "linf" else delta.norm(p=2, dim=1)
+    if measured.gt(epsilon + 2e-6).any():
+        raise AssertionError(f"AA violated the {upstream_norm} threat budget")
     return adversarial, {"algorithm": "official_autoattack_square_only" if square_only else "official_autoattack", "version": version,
+                         "norm": upstream_norm, "epsilon": epsilon,
                          "attacks": attacker.attacks_to_run, "eot": attacker.apgd.eot_iter,
                          "iterations": attacker.apgd.n_iter, "restarts": attacker.apgd.n_restarts,
                          'square_queries':attacker.square.n_queries if square_only else None,
