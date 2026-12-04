@@ -1,0 +1,141 @@
+这份文件是英文书目页的 PDF 原生文本提取，仅辅助关键词检索。双栏顺序可能不正确；引用前请核对原始 PDF。
+
+===== 原论文第 9 页 =====
+References                                                      [13] Zhongliang Guo, Junhao Dong, Yifei Qian, Kaixuan Wang,
+                                                             Weiye Li, Ziheng Guo, Yuheng Wang, Yanli Li, Ognjen
+ [1] Sajjad Amini, Mohammadreza Teymoorianfard, Shiqing Ma,                                                                                Arandjelovi´c, and Lei Fang. Artwork protection against neu-
+     and Amir Houmansadr. Meansparse: Post-training robust-                                                                                        ral style transfer using locally adaptive adversarial color at-
+     ness enhancement through mean-centered feature sparsifica-                                                                                 tack. In ECAI 2024, pages 1414–1421. IOS Press, 2024. 1
+      tion. CoRR, 2024. 6                                                                     [14] Zhongliang Guo, Chun Tong Lei, Lei Fang, Shuai Zhao,
+ [2] Anish Athalye, Nicholas Carlini, and David Wagner. Obfus-            Yifei Qian, Jingyu Lin, Zeyu Wang, Cunjian Chen, Ognjen
+     cated gradients give a false sense of security: Circumventing            Arandjelovi´c, and Chun Pong Lau. A grey-box attack against
+     defenses to adversarial examples.  In International Confer-             latent diffusion model-based image editing by posterior col-
+     ence on Machine Learning, pages 274–283, 2018. 3                     lapse. arXiv preprint arXiv:2408.10901, 2024. 1
+ [3] Andreas Blattmann, Robin Rombach, Huan Ling, Tim Dock-      [15] Zhongliang Guo, Weiye Li, Yifei Qian, Ognjen Arand-
+     horn, Seung Wook Kim, Sanja Fidler, and Karsten Kreis.             jelovic, and Lei Fang. A white-box false positive adversar-
+     Align your latents: High-resolution video synthesis with la-              ial attack method on contrastive loss based offline handwrit-
+      tent diffusion models.  In Proceedings of the IEEE/CVF            ten signature verification models.  In International Confer-
+     Conference on Computer Vision and Pattern Recognition          ence on Artificial Intelligence and Statistics, pages 901–909,
+     (CVPR), pages 22563–22575, 2023. 3                              2024. 1
+ [4] John Canny. A computational approach to edge detection.      [16] Kaiming He, Xiangyu Zhang, Shaoqing Ren, and Jian Sun.
+    IEEE Transactions on Pattern Analysis and Machine Intelli-         Deep residual learning for image recognition.  In Proceed-
+     gence, PAMI-8(6):679–698, 1986. 5                                  ings of the IEEE Conference on Computer Vision and Pattern
+ [5] Sheng Chen, Yang Liu, Xiang Gao, and Zhen Han. Mo-           Recognition (CVPR), 2016. 6
+      bilefacenets: Efficient cnns for accurate real-time face veri-      [17] Jonathan Ho, Ajay Jain, and Pieter Abbeel. Denoising diffu-
+      fication on mobile devices. In Biometric Recognition, pages           sion probabilistic models. Advances in Neural Information
+     428–438. Springer International Publishing, 2018. 7                  Processing Systems, 33:6840–6851, 2020. 2, 3, 5
+ [6] Francesco Croce and Matthias Hein.   Reliable evalua-      [18] Jonathan Ho, Tim Salimans, Alexey Gritsenko, William
+      tion of adversarial robustness with an ensemble of diverse          Chan, Mohammad Norouzi, and David J Fleet. Video dif-
+     parameter-free attacks. In International Conference on Ma-           fusion models. Advances in Neural Information Processing
+     chine Learning, pages 2206–2216, 2020. 3, 6                         Systems, 35:8633–8646, 2022. 3
+                                                                     [19] Neil Houlsby, Andrei Giurgiu, Stanislaw Jastrzebski, Bruna [7] Nilaksh Das, Madhuri Shanbhogue, Shang-Tse Chen, Fred
+                                                                  Morrone, Quentin De Laroussilhe, Andrea Gesmundo, Mona    Hohman, Siwei Li, Li Chen, Michael E Kounavis, and
+                                                                             Attariyan, and Sylvain Gelly.  Parameter-efficient transfer    Duen Horng Chau. Shield: Fast, practical defense and vac-
+                                                                            learning for nlp.  In International Conference on Machine      cination for deep learning using jpeg compression. In ACM
+                                                                       Learning, pages 2790–2799, 2019. 3    SIGKDD International Conference on Knowledge Discovery
+                                                                     [20] Dongjun Kim, Chieh-Hsin Lai, Wei-Hsiang Liao, Naoki Mu-   & Data Mining, pages 196–204, 2018. 7
+                                                                                         rata, Yuhta Takida, Toshimitsu Uesaka, Yutong He, Yuki
+ [8]  Jia Deng, Wei Dong, Richard Socher, Li-Jia Li, Kai Li,
+                                                                              Mitsufuji, and Stefano Ermon. Consistency trajectory mod-
+     and Li Fei-Fei. Imagenet: A large-scale hierarchical image
+                                                                                          els: Learning probability flow ODE trajectory of diffusion.
+     database. In 2009 IEEE Conference on Computer Vision and
+                                                                           In International Conference on Learning Representations,
+     Pattern Recognition, pages 248–255. IEEE, 2009. 5, 7
+                                                                     2024. 5
+ [9] Jiankang Deng,  Jia Guo,  Niannan Xue,  and  Stefanos                                                                     [21] Chun Pong Lau, Jiang Liu, Hossein Souri, Wei-An Lin, So-
+      Zafeiriou.  Arcface: Additive angular margin loss for deep                                                                                   heil Feizi, and Rama Chellappa.  Interpolated joint space
+     face recognition. In Proceedings of the IEEE/CVF Confer-                                                                              adversarial training for robust and generalizable defenses.
+     ence on Computer Vision and Pattern Recognition (CVPR),                                                         IEEE Transactions on Pattern Analysis and Machine Intel-
+     2019. 7                                                                               ligence, 45(11):13054–13067, 2023. 3
+[10] Alexey Dosovitskiy, Lucas Beyer, Alexander Kolesnikov,      [22] Wei-An Lin, Chun Pong Lau, Alexander Levine, Rama Chel-
+     Dirk Weissenborn,  Xiaohua  Zhai, Thomas  Unterthiner,            lappa, and Soheil Feizi. Dual manifold adversarial robust-
+     Mostafa Dehghani, Matthias Minderer, Georg Heigold, Syl-            ness: Defense against lp and non-lp adversarial attacks. In
+     vain Gelly, Jakob Uszkoreit, and Neil Houlsby. An image is          Advances in Neural Information Processing Systems, pages
+     worth 16x16 words: Transformers for image recognition at          3487–3498, 2020. 1, 3
+      scale. In International Conference on Learning Representa-      [23] Jiang Liu, Chun Pong Lau, Hossein Souri, Soheil Feizi, and
+      tions, 2021. 6                                        Rama Chellappa. Mutual adversarial training: Learning to-
+[11] Sven Gowal, Chongli Qin, Jonathan Uesato, Timothy Mann,           gether is better than going alone. IEEE Transactions on In-
+     and Pushmeet Kohli.  Uncovering the limits of adversarial           formation Forensics and Security, 17:2364–2377, 2022. 1
+      training against norm-bounded adversarial examples. arXiv      [24] Jiang Liu, Chen Wei, Yuxiang Guo, Heng Yu, Alan Yuille,
+      e-prints, pages arXiv–2010, 2020. 3                                  Soheil Feizi, Chun Pong Lau, and Rama Chellappa.  In-
+[12] Sven Gowal, Sylvestre-Alvise Rebuffi, Olivia Wiles, Florian            struct2attack:  Language-guided semantic adversarial  at-
+     Stimberg, Dan Andrei Calian, and Timothy A Mann.  Im-            tacks. arXiv preprint arXiv:2311.15551, 2023. 1
+     proving robustness using generated data. Advances in Neural      [25] Yiming Liu, Kezhao Liu, Yao Xiao, Ziyi Dong, Xiaogang
+     Information Processing Systems, 34:4218–4233, 2021. 3            Xu, Pengxu Wei, and Liang Lin. Towards better adversar-
+
+
+
+                                                     24339
+
+===== 原论文第 10 页 =====
+       ial purification via adversarial denoising diffusion training.      [39] Jiaming Song, Chenlin Meng, and Stefano Ermon. Denois-
+     arXiv preprint arXiv:2404.14309, 2024. 4                            ing diffusion implicit models.  In International Conference
+[26] Ziwei Liu, Ping Luo, Xiaogang Wang, and Xiaoou Tang.         on Learning Representations, 2021. 2, 3, 6
+    Deep learning face attributes in the wild.  In Proceedings      [40] Yang Song and Stefano Ermon. Generative modeling by esti-
+      of the IEEE International Conference on Computer Vision          mating gradients of the data distribution. Advances in Neural
+     (ICCV), 2015. 7                                                   Information Processing Systems, 32, 2019. 3
+[27] Ze Liu, Yutong Lin, Yue Cao, Han Hu, Yixuan Wei, Zheng      [41] Yang Song,  Prafulla  Dhariwal, Mark Chen,  and  Ilya
+     Zhang, Stephen Lin, and Baining Guo. Swin transformer:            Sutskever. Consistency models. In International Conference
+     Hierarchical vision transformer using shifted windows.  In         on Machine Learning, pages 32211–32252, 2023. 3
+     Proceedings of the IEEE/CVF International Conference on      [42] Hossein Souri, Pirazh Khorramshahi, Chun Pong Lau, Micah
+    Computer Vision (ICCV), pages 10012–10022, 2021. 6              Goldblum, and Rama Chellappa.  Identification of attack-
+[28] Shitong Luo and Wei Hu. Diffusion probabilistic models for            specific signatures in adversarial examples. arXiv preprint
+    3d point cloud generation. In Proceedings of the IEEE/CVF           arXiv:2110.06802, 2021. 1
+     Conference on Computer Vision and Pattern Recognition      [43] Christian Szegedy, Wojciech Zaremba, Ilya Sutskever, Joan
+     (CVPR), pages 2837–2845, 2021. 3                                Bruna, Dumitru Erhan, Ian Goodfellow, and Rob Fergus. In-
+                                                                               triguing properties of neural networks. In International Con-[29] Simian Luo, Yiqin Tan, Longbo Huang, Jian Li, and Hang
+                                                                           ference on Learning Representations, 2014. 1     Zhao.   Latent consistency models:  Synthesizing high-
+      resolution images with few-step inference.  arXiv e-prints,      [44] Jinyi Wang, Zhaoyang Lyu, Dahua Lin, Bo Dai, and Hongfei
+                                                                       Fu.  Guided diffusion model for adversarial purification.     pages arXiv–2310, 2023. 3, 4
+                                                                      arXiv preprint arXiv:2205.14969, 2022. 2, 3, 4, 6, 7[30] Simian Luo, Yiqin Tan, Suraj Patil, Daniel Gu, Patrick von
+                                                                     [45] Zhou Wang, Alan C Bovik, Hamid R Sheikh, and Eero P Si-      Platen, Apolin´ario Passos, Longbo Huang, Jian Li, and Hang
+                                                                           moncelli. Image quality assessment: from error visibility to     Zhao.  Lcm-lora: A universal stable-diffusion acceleration
+                                                                                  structural similarity. IEEE Transactions on Image Process-     module. arXiv e-prints, pages arXiv–2311, 2023. 3, 4
+                                                                                 ing, 13(4):600–612, 2004. 7
+[31] Aleksander Madry, Aleksandar Makelov, Ludwig Schmidt,
+                                                                     [46] Zekai Wang, Tianyu Pang, Chao Du, Min Lin, Weiwei Liu,
+     Dimitris Tsipras, and Adrian Vladu.  Towards deep learn-
+                                                                 and Shuicheng Yan. Better diffusion models further improve
+     ing models resistant to adversarial attacks. In International
+                                                                              adversarial training. In International Conference on Machine
+     Conference on Learning Representations, 2018. 1, 3, 6
+                                                                       Learning, pages 36246–36263, 2023. 1, 3
+[32] Weili Nie, Brandon Guo, Yujia Huang, Chaowei Xiao, Arash
+                                                                     [47] Yan Xu, Baoyuan Wu, Fumin Shen, Yanbo Fan, Yong Zhang,
+     Vahdat, and Animashree Anandkumar. Diffusion models for
+                                                         Heng Tao Shen, and Wei Liu.  Exact adversarial attack to
+      adversarial purification. In International Conference on Ma-
+                                                                image captioning via structured output learning with latent
+     chine Learning, pages 16805–16827, 2022. 1, 2, 3, 6, 7
+                                                                                 variables. In Proceedings of the IEEE/CVF Conference on
+[33] Ben Poole, Ajay Jain, Jonathan T. Barron, and Ben Milden-                                                              Computer Vision and Pattern Recognition (CVPR), 2019. 5
+      hall. Dreamfusion: Text-to-3d using 2d diffusion. In Inter-                                                                     [48] Haotian Xue, Alexandre Araujo, Bin Hu, and Yongxin Chen.
+     national Conference on Learning Representations, 2023. 3                                                                         Diffusion-based adversarial sample generation for improved
+[34] Robin Rombach, Andreas Blattmann, Dominik Lorenz,                                                                                 stealthiness and controllability. Advances in Neural Informa-
+      Patrick Esser, and Bj¨orn Ommer.  High-resolution image            tion Processing Systems, 36, 2024. 7
+     synthesis with latent diffusion models. In 2022 IEEE/CVF                                                                     [49] Jongmin Yoon, Sung Ju Hwang, and Juho Lee.  Adversar-
+     Conference on Computer Vision and Pattern Recognition                                                                                             ial purification with score-based generative models.  In In-
+     (CVPR), pages 10674–10685. IEEE, 2022. 3, 5                                                                             ternational Conference on Machine Learning, pages 12062–
+[35] Chitwan Saharia, William Chan, Saurabh Saxena, Lala          12072, 2021. 1, 3
+      Li, Jay Whang, Emily L Denton, Kamyar Ghasemipour,      [50] Sergey Zagoruyko and Nikos Komodakis. Wide residual net-
+     Raphael Gontijo Lopes, Burcu Karagol Ayan, Tim Salimans,           works. In British Machine Vision Conference 2016. British
+      et al. Photorealistic text-to-image diffusion models with deep         Machine Vision Association, 2016. 6
+     language understanding.  Advances in Neural Information      [51] Lvmin Zhang, Anyi Rao, and Maneesh Agrawala. Adding
+     Processing Systems, 35:36479–36494, 2022. 3                         conditional control to text-to-image diffusion models.  In
+[36] Pouya Samangouei, Maya Kabkab, and Rama Chellappa.           Proceedings of the IEEE/CVF International Conference on
+     Defense-gan:  Protecting classifiers against adversarial at-         Computer Vision (ICCV), pages 3836–3847, 2023. 3
+     tacks using generative models. In International Conference      [52] Richard Zhang, Phillip Isola, Alexei A. Efros, Eli Shecht-
+    on Learning Representations, 2018. 1, 3                          man, and Oliver Wang. The unreasonable effectiveness of
+[37] Florian Schroff, Dmitry Kalenichenko, and James Philbin.          deep features as a perceptual metric. In Proceedings of the
+     Facenet: A unified embedding for face recognition and clus-         IEEE Conference on Computer Vision and Pattern Recogni-
+      tering. In Proceedings of the IEEE Conference on Computer            tion (CVPR), 2018. 7
+     Vision and Pattern Recognition (CVPR), 2015. 7                 [53] Shuai Zhao, Meihuizi Jia, Zhongliang Guo, Leilei Gan, Xi-
+[38] Naman Deep Singh, Francesco Croce, and Matthias Hein.          aoyu Xu, Xiaobao Wu, Jie Fu, Feng Yichao, Fengjun Pan,
+     Revisiting adversarial training for imagenet: Architectures,          and Anh Tuan Luu. A survey of recent backdoor attacks and
+      training and generalization across threat models. Advances           defenses in large language models. Transactions on Machine
+      in Neural Information Processing Systems, 36, 2024. 6               Learning Research, 2025. Survey Certification. 3
+
+
+
+                                                     24340

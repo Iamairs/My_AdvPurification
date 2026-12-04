@@ -1,0 +1,18 @@
+extends:
+- configs/experiments/diffpure/mstar_asc_sde_eval.yaml
+
+purification:
+  response_correction:
+    mode: interval
+    epsilon: 0.03137254901960784
+    tau: 0.06274509803921569
+    iterations: 8
+    step_size: 0.2
+evaluation:
+  measure_response: true
+reproduction:
+  status: hypothesis_evaluation
+  variant: diffpure_mstar_budget_aware_response_interval
+  notes:
+  - Reuse the native MSTAR DiffPure prior. Apply a fixed-operator correction after the SDE.
+  - The assumed budget is in the grayscale [0,1] space. The interval constrains a local response, not a class.

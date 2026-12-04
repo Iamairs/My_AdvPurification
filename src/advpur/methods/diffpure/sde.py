@@ -40,6 +40,14 @@ class SDEPurifier(nn.Module):
         self.model = model
         self.model_config = copy.deepcopy(model_config)
         self.sampling = copy.deepcopy(purification)
+        self.output_correction = None
+        correction = purification.get("response_correction")
+        if correction is not None:
+            from ...research.sar_structure.response import ResponseCorrection
+
+            if (int(model_config["in_channels"]) != 1 or purification.get("resize_to_model", True)):
+                raise ValueError("Response correction requires native grayscale diffusion without resizing")
+            self.output_correction = ResponseCorrection(correction)
         settings = purification.get("sde", {})
         self.noise_steps = int(purification["noise_steps"])
         self.rounds = int(purification.get("rounds", 1))
@@ -123,5 +131,7 @@ class SDEPurifier(nn.Module):
             result = torchsde.sdeint(self.rev_vpsde, state, times, **kwargs)
         output = (result[-1].reshape_as(noisy)+1)/2
         output = restore_model_output(output, original_shape, self.sampling)
+        if self.output_correction is not None:
+            output = self.output_correction(output, x)
         # Upstream does not clip SDE output. Clipping is an explicit ablation.
         return output.clamp(0, 1) if self.sampling.get("clip_sde_output", False) else output

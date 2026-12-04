@@ -1,0 +1,84 @@
+# Classifier Guidance Enhances Diffusion-based Adversarial Purification by Preserving Predictive Information.pdf
+# 原版参考文献文字抽取，条目准确性以原始 PDF 影像为准。
+
+
+
+--- PDF 第 8 页 ---
+References                                                                [27] X. Li, T.-K. L. Wong, R. T. Chen, and D. K. Duvenaud. Scalable gra-
+                                                                                         dients and variational inference for stochastic differential equations. In
+ [1] A. Athalye, N. Carlini, and D. Wagner. Obfuscated gradients give a false         Symposium on Advances in Approximate Bayesian Inference, pages 1–
+     sense of security: Circumventing defenses to adversarial examples. In           28. PMLR, 2020.
+      International conference on machine learning, pages 274–283. PMLR,     [28] A. Madry, A. Makelov, L. Schmidt, D. Tsipras, and A. Vladu. Towards
+     2018.                                                                 deep learning models resistant to adversarial attacks.  arXiv preprint
+ [2] M. Augustin, A. Meinke, and M. Hein. Adversarial robustness on in-and          arXiv:1706.06083, 2017.
+      out-distribution improves explainability.  In Computer Vision–ECCV     [29] W. Nie, B. Guo, Y. Huang, C. Xiao, A. Vahdat, and A. Anandku-
+     2020: 16th European Conference, Glasgow, UK, August 23–28, 2020,          mar.  Diffusion models for adversarial purification.  arXiv preprint
+     Proceedings, Part XXVI 16, pages 228–245. Springer, 2020.                    arXiv:2205.07460, 2022.
+ [3] W. Brendel, J. Rauber, and M. Bethge.  Decision-based adversarial     [30] C. Qin, J. Martens, S. Gowal, D. Krishnan, K. Dvijotham, A. Fawzi,
+      attacks: Reliable attacks against black-box machine learning models.           S. De, R. Stanforth, and P. Kohli. Adversarial robustness through local
+     arXiv preprint arXiv:1712.04248, 2017.                                             linearization. Advances in Neural Information Processing Systems, 32,
+ [4] N. Carlini, F. Tramer, J. Z. Kolter, et al. (certified!!) adversarial robust-          2019.
+     ness for free! arXiv preprint arXiv:2206.10550, 2022.                      [31] S.-A. Rebuffi, S. Gowal, D. A. Calian, F. Stimberg, O. Wiles, and
+ [5] H. Chen, Y. Dong, Z. Wang, X. Yang, C. Duan, H. Su, and J. Zhu.            T. Mann. Fixing data augmentation to improve adversarial robustness.
+     Robust classification via a single diffusion model.   arXiv preprint          arXiv preprint arXiv:2103.01946, 2021.
+     arXiv:2305.15241, 2023.                                                  [32]  J. Rony, L. G. Hafemann, L. S. Oliveira, I. B. Ayed, R. Sabourin, and
+ [6]  F. Croce and M. Hein.  Reliable evaluation of adversarial robustness           E. Granger. Decoupling direction and norm for efficient gradient-based
+     with an ensemble of diverse parameter-free attacks.  In International            l2 adversarial attacks and defenses. In Proceedings of the IEEE/CVF
+     conference on machine learning, pages 2206–2216. PMLR, 2020.               Conference on Computer Vision and Pattern Recognition, pages 4322–
+ [7]  F. Croce, M. Andriushchenko, V. Sehwag, E. Debenedetti, N. Flammar-          4330, 2019.
+      ion, M. Chiang, P. Mittal, and M. Hein. Robustbench: a standardized     [33]  P. Samangouei, M. Kabkab, and R. Chellappa. Defense-gan: Protecting
+      adversarial robustness benchmark.  arXiv preprint arXiv:2010.09670,             classifiers against adversarial attacks using generative models.  arXiv
+     2020.                                                                            preprint arXiv:1805.06605, 2018.
+ [8]  P. Dhariwal and A. Nichol. Diffusion models beat gans on image syn-     [34] V. Sehwag, S. Mahloujifar, T. Handina, S. Dai, C. Xiang, M. Chi-
+      thesis. Advances in Neural Information Processing Systems, 34:8780–           ang, and P. Mittal.  Robust learning meets generative models: Can
+     8794, 2021.                                                             proxy distributions improve adversarial robustness?  arXiv preprint
+ [9] G. W. Ding, Y. Sharma, K. Y. C. Lui, and R. Huang. Mma training:          arXiv:2104.09425, 2021.
+      Direct input space margin maximization through adversarial training.     [35]  J. Sohl-Dickstein, E. Weiss, N. Maheswaranathan, and S. Ganguli. Deep
+     arXiv preprint arXiv:1812.02637, 2018.                                       unsupervised learning using nonequilibrium thermodynamics. In Inter-
+[10] Y. Du and I. Mordatch. Implicit generation and modeling with energy           national Conference on Machine Learning, pages 2256–2265. PMLR,
+     based models. Advances in Neural Information Processing Systems, 32,          2015.
+     2019.                                                                    [36] Y. Song and S. Ermon. Generative modeling by estimating gradients of
+[11]  I. Goodfellow, J. Pouget-Abadie, M. Mirza, B. Xu, D. Warde-Farley,           the data distribution. Advances in neural information processing sys-
+      S. Ozair, A. Courville, and Y. Bengio. Generative adversarial networks.           tems, 32, 2019.
+     Communications of the ACM, 63(11):139–144, 2020.                       [37] Y. Song, T. Kim, S. Nowozin, S. Ermon, and N. Kushman.  Pixelde-
+[12]  I. J. Goodfellow, J. Shlens, and C. Szegedy. Explaining and harnessing           fend: Leveraging generative models to understand and defend against
+      adversarial examples. arXiv preprint arXiv:1412.6572, 2014.                     adversarial examples. arXiv preprint arXiv:1710.10766, 2017.
+[13]  S. Gowal, C. Qin, J. Uesato, T. Mann, and P. Kohli. Uncovering the lim-     [38] Y. Song, S. Garg, J. Shi, and S. Ermon. Sliced score matching: A scal-
+       its of adversarial training against norm-bounded adversarial examples.           able approach to density and score estimation. In Uncertainty in Artifi-
+     arXiv preprint arXiv:2010.03593, 2020.                                             cial Intelligence, pages 574–584. PMLR, 2020.
+[14]  S. Gowal, S.-A. Rebuffi, O. Wiles, F. Stimberg, D. A. Calian, and T. A.     [39] Y. Song, J. Sohl-Dickstein, D. P. Kingma, A. Kumar, S. Ermon, and
+    Mann. Improving robustness using generated data. Advances in Neural          B. Poole. Score-based generative modeling through stochastic differen-
+     Information Processing Systems, 34:4218–4233, 2021.                                   tial equations. arXiv preprint arXiv:2011.13456, 2020.
+[15] W. Grathwohl, K.-C. Wang, J.-H. Jacobsen, D. Duvenaud, M. Norouzi,     [40] C. Szegedy, W. Zaremba, I. Sutskever, J. Bruna, D. Erhan, I. Goodfel-
+     and K. Swersky. Your classifier is secretly an energy based model and           low, and R. Fergus.  Intriguing properties of neural networks.  arXiv
+     you should treat it like one. arXiv preprint arXiv:1912.03263, 2019.              preprint arXiv:1312.6199, 2013.
+[16] M. Hill, J. Mitchell, and S.-C. Zhu. Stochastic security: Adversarial de-     [41]  J. Wang, Z. Lyu, D. Lin, B. Dai, and H. Fu. Guided diffusion model for
+     fense using long-run dynamics of energy-based models. arXiv preprint           adversarial purification. arXiv preprint arXiv:2205.14969, 2022.
+     arXiv:2005.13525, 2020.                                                  [42] Z. Wang, T. Pang, C. Du, M. Lin, W. Liu, and S. Yan.  Better dif-
+[17]  J. Ho and T. Salimans. Classifier-free diffusion guidance. arXiv preprint           fusion models further improve adversarial training.  arXiv preprint
+     arXiv:2207.12598, 2022.                                                    arXiv:2302.04638, 2023.
+[18]  J. Ho, A. Jain, and P. Abbeel. Denoising diffusion probabilistic models.     [43] E. Wong, L. Rice, and J. Z. Kolter. Fast is better than free: Revisiting
+     Advances in Neural Information Processing Systems, 33:6840–6851,           adversarial training. arXiv preprint arXiv:2001.03994, 2020.
+     2020.                                                                    [44] D. Wu, S.-T. Xia, and Y. Wang. Adversarial weight perturbation helps
+[19] A. Hyvärinen and P. Dayan. Estimation of non-normalized statistical           robust generalization. Advances in Neural Information Processing Sys-
+     models by score matching. Journal of Machine Learning Research, 6           tems, 33:2958–2969, 2020.
+      (4), 2005.                                                                [45] Q. Wu, H. Ye, and Y. Gu. Guided diffusion model for adversarial pu-
+[20] H. Jiang, P. He, W. Chen, X. Liu, J. Gao, and T. Zhao. Smart: Robust and             rification from random noise. arXiv preprint arXiv:2206.10875, 2022.
+      efficient fine-tuning for pre-trained natural language models through     [46] C. Xiao, Z. Chen, K. Jin, J. Wang, W. Nie, M. Liu, A. Anandkumar,
+      principled regularized optimization. arXiv preprint arXiv:1911.03437,          B. Li, and D. Song.  Densepure: Understanding diffusion models to-
+     2019.                                                                 wards adversarial robustness. arXiv preprint arXiv:2211.00322, 2022.
+[21] B. Kawar, R. Ganz, and M. Elad. Enhancing diffusion-based image syn-     [47] Y. Yang, G. Zhang, D. Katabi, and Z. Xu.   Me-net: Towards ef-
+      thesis with robust classifier guidance. arXiv preprint arXiv:2208.08664,            fective adversarial robustness with matrix estimation.  arXiv preprint
+     2022.                                                                     arXiv:1905.11971, 2019.
+[22] D. P. Kingma and M. Welling. Auto-encoding variational bayes. arXiv     [48]  J. Yoon, S. J. Hwang, and J. Lee. Adversarial purification with score-
+      preprint arXiv:1312.6114, 2013.                                            based generative models.  In International Conference on Machine
+[23] A. Krizhevsky, G. Hinton, et al. Learning multiple layers of features          Learning, pages 12062–12072. PMLR, 2021.
+     from tiny images. 2009.                                                  [49] H. Zhang, Y. Yu, J. Jiao, E. Xing, L. El Ghaoui, and M. Jordan. The-
+[24] C. Laidlaw, S. Singla, and S.  Feizi.   Perceptual adversarial  ro-            oretically principled trade-off between robustness and accuracy. In In-
+      bustness: Defense against unseen  threat models.   arXiv preprint           ternational conference on machine learning, pages 7472–7482. PMLR,
+     arXiv:2006.12655, 2020.                                                   2019.
+[25] Y. LeCun, S. Chopra, R. Hadsell, M. Ranzato, and F. Huang. A tutorial     [50]  J. Zhang, J. Zhu, G. Niu, B. Han, M. Sugiyama, and M. Kankan-
+     on energy-based learning. Predicting structured data, 1(0), 2006.                    halli. Geometry-aware instance-reweighted adversarial training. arXiv
+[26] X. Li and S. Ji. Defense-vae: A fast and accurate defense against adver-           preprint arXiv:2010.01736, 2020.
+      sarial attacks. In Joint European Conference on Machine Learning and
+     Knowledge Discovery in Databases, pages 191–207. Springer, 2019.

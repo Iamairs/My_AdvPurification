@@ -1,0 +1,13 @@
+extends:
+- configs/experiments/diffpure/mstar_asc_sde_train.yaml
+
+experiment_mode: mstar_asc_contrast_vpsde_finetune
+asc_training:
+  structure_loss: contrast
+  weight: 1.0
+reproduction:
+  status: hypothesis_evaluation
+  variant: diffpure_mstar_asc_local_contrast
+  notes:
+  - The reference heatmap weights a loss on reconstructed local contrast. No auxiliary network is used.
+  - The loss scale differs from the learned heatmap loss. Tune only on validation.

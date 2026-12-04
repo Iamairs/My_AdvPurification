@@ -24,6 +24,7 @@ from asc_extraction.display_alignment import to_display_xy
 from asc_extraction.fit import extract
 from asc_extraction.model import Geometry, ResponseModel
 from asc_extraction.phoenix import read_phoenix
+from asc_extraction.recognition import png_centers, read_gray
 
 
 def rasterize(xy, size, sigma):
@@ -33,19 +34,25 @@ def rasterize(xy, size, sigma):
     return np.exp(-(dx**2 + dy**2) / (2 * sigma**2)).max(axis=0, keepdims=True).astype(np.float32)
 
 
-def export_one(record, raw_root, out, recipe):
-    source = (raw_root / record["source"]).resolve()
-    if not source.is_relative_to(raw_root) or file_hash(source) != record["source_sha256"]:
-        raise ValueError(f"Raw chip differs from the conversion manifest: {source}")
-    chip = read_phoenix(source)
-    image = chip.image
-    if image.shape != (record["rows"], record["cols"]):
-        raise ValueError(f"Unexpected Phoenix geometry: {source}")
-    response = ResponseModel(Geometry.from_mstar(image.shape, chip.header))
-    with threadpool_limits(limits=1, user_api="blas"):
-        fit = extract(image, response, method=recipe["method"], count=recipe["count"],
-                      sweeps=recipe["sweeps"], estimate_alpha=False)
-    points = to_display_xy(fit.parameters[:, :2], image.shape, recipe["size"])
+def export_one(record, dataset_root, raw_root, out, recipe):
+    metadata = {}
+    if recipe["method"] == "png_peaks":
+        source = dataset_root / record["output"]
+        points = png_centers(read_gray(source))[:, :2]
+    else:
+        source = (raw_root / record["source"]).resolve()
+        if not source.is_relative_to(raw_root) or file_hash(source) != record["source_sha256"]:
+            raise ValueError(f"Raw chip differs from the conversion manifest: {source}")
+        chip = read_phoenix(source)
+        image = chip.image
+        if image.shape != (record["rows"], record["cols"]):
+            raise ValueError(f"Unexpected Phoenix geometry: {source}")
+        response = ResponseModel(Geometry.from_mstar(image.shape, chip.header))
+        with threadpool_limits(limits=1, user_api="blas"):
+            fit = extract(image, response, method=recipe["method"], count=recipe["count"],
+                          sweeps=recipe["sweeps"], estimate_alpha=False)
+        points = to_display_xy(fit.parameters[:, :2], image.shape, recipe["size"])
+        metadata = {"image_nmse": float(fit.image_nmse), "failed_searches": int(fit.failed_searches)}
     if len(points) != recipe["count"] or not np.isfinite(points).all():
         raise ValueError(f"Invalid number or coordinates of fitted centers: {source}")
     relative = Path(record["output"]).with_suffix(".npy")
@@ -56,8 +63,7 @@ def export_one(record, raw_root, out, recipe):
     pending.replace(path)
     return {"sample_id": record["output"], "split": record["model_split"],
             "output": relative.as_posix(), "sha256": file_hash(path),
-            "source_sha256": record["source_sha256"], "image_nmse": float(fit.image_nmse),
-            "failed_searches": int(fit.failed_searches)}
+            "source_sha256": record["source_sha256"], **metadata}
 
 
 def main():
@@ -68,6 +74,7 @@ def main():
     parser.add_argument("--out", required=True)
     parser.add_argument("--workers", type=int, default=1)
     parser.add_argument("--sigma", type=float, default=1.5)
+    parser.add_argument("--source", choices=["relax", "png_peaks"], default="relax")
     args = parser.parse_args()
     if args.workers < 1 or not math.isfinite(args.sigma) or args.sigma <= 0:
         parser.error("workers and sigma must be positive")
@@ -82,25 +89,27 @@ def main():
     conversion = json.loads(train.manifest_path.read_text(encoding="utf-8"))
     if conversion["decoder_layout"] != "native_C_rows_cols_then_transpose" or train.expected_size != 128:
         parser.error("Expected V3 native axis mapping and a 128x128 display image")
-    raw = resolve_path(args.raw_root or conversion["raw_root"]).resolve()
+    raw = resolve_path(args.raw_root or conversion["raw_root"]).resolve() if args.source == "relax" else None
     out = resolve_path(args.out).resolve()
-    if not raw.is_dir():
+    if raw is not None and not raw.is_dir():
         parser.error(f"MSTAR raw root does not exist: {raw}")
     out.mkdir(parents=True, exist_ok=True)
     manifest_path = out / "manifest.json"
     if manifest_path.exists():
         parser.error(f"Output already has a completed manifest. Choose another output: {out}")
-    recipe = {
-        "method": "relax", "model": "point", "alpha": 0, "count": 24, "sweeps": 5, "size": 128,
-        "sigma_px": args.sigma, "composition": "maximum_of_unweighted_gaussians",
-        "coordinates": "V3_display_xy", "raw_root": str(raw),
-        "extractor_sha256": {name: file_hash(ROOT / "asc_extraction" / name)
-                             for name in ("phoenix.py", "model.py", "fit.py", "sparse.py", "display_alignment.py")},
-    }
+    recipe = {"method": args.source, "count": 24, "size": 128, "sigma_px": args.sigma,
+              "composition": "maximum_of_unweighted_gaussians", "coordinates": "V3_display_xy"}
+    if args.source == "relax":
+        recipe.update(model="point", alpha=0, sweeps=5, raw_root=str(raw),
+                      extractor_sha256={name: file_hash(ROOT / "asc_extraction" / name)
+                                        for name in ("phoenix.py", "model.py", "fit.py", "sparse.py", "display_alignment.py")})
+    else:
+        recipe.update(peak_suppression_radius_px=3,
+                      extractor_sha256={"recognition.py": file_hash(ROOT / "asc_extraction/recognition.py")})
     records = train.records + val.records
     with ProcessPoolExecutor(max_workers=args.workers) as pool:
         exported = []
-        for entry in pool.map(export_one, records, repeat(raw), repeat(out), repeat(recipe)):
+        for entry in pool.map(export_one, records, repeat(train.root), repeat(raw), repeat(out), repeat(recipe)):
             exported.append(entry)
             if len(exported) % 100 == 0 or len(exported) == len(records):
                 print(f"{len(exported)}/{len(records)}", flush=True)

@@ -132,7 +132,10 @@ class ASCObjective(nn.Module):
             raise ValueError("Use positive ASC weight with matched/shuffled labels, or zero with label_mode=none")
         if self.max_steps != int(config["purification"]["noise_steps"]):
             raise ValueError("ASC max_noise_steps must equal purification.noise_steps")
-        self.head = None if mode == "none" else nn.Sequential(
+        self.structure_loss = self.settings.get("structure_loss", "heatmap")
+        if self.structure_loss not in {"heatmap", "contrast"}:
+            raise ValueError("ASC structure loss must be heatmap or contrast")
+        self.head = None if mode == "none" or self.structure_loss == "contrast" else nn.Sequential(
             nn.Conv2d(1, 16, 3, padding=1), nn.SiLU(),
             nn.Conv2d(16, 16, 3, padding=1), nn.SiLU(),
             nn.Conv2d(16, 1, 1),
@@ -159,7 +162,7 @@ class ASCObjective(nn.Module):
         noise = torch.randn_like(clean)
         if self.settings.get("adversarial_pairs"):
             noise = paired_noise(process, clean, observed, noise, times)
-        if self.head is None or not include_aux:
+        if self.weight == 0 or not include_aux:
             base = process.training_losses(model, clean, times, noise=noise)["loss"]
             return base, {"diffusion_loss": base}
 
@@ -172,5 +175,12 @@ class ASCObjective(nn.Module):
             return output
 
         base = process.training_losses(predict, clean, times, noise=noise)["loss"]
-        auxiliary = heatmap_loss(self.head(restored), batch[2].to(device))
+        heatmap = batch[2].to(device)
+        if self.structure_loss == "contrast":
+            from ...research.sar_structure.response import scatter_contrast_loss
+
+            with torch.autocast(device_type=device.type, enabled=False):
+                auxiliary = scatter_contrast_loss((restored.float() + 1) / 2, (clean + 1) / 2, heatmap)
+        else:
+            auxiliary = heatmap_loss(self.head(restored), heatmap)
         return base + self.weight * auxiliary, {"diffusion_loss": base, "asc_loss": auxiliary}

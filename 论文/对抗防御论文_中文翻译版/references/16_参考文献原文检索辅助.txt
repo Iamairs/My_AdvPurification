@@ -1,0 +1,69 @@
+这份文件是英文书目页的 PDF 原生文本提取，仅辅助关键词检索。双栏顺序可能不正确；引用前请核对原始 PDF。
+
+===== 原论文第 9 页 =====
+Acknowledgments:  High-performance  computing  re-      [10] Chun Pong Lau, Jiang Liu, Hossein Souri, Wei-An Lin, So-
+sources were provided by the Erlangen National High Per-             heil Feizi, and Rama Chellappa.  Interpolated joint space
+formance Computing Center (NHR@FAU) at Friedrich-            adversarial training for robust and generalizable defenses.
+Alexander-Universit¨at Erlangen-N¨urnberg (FAU), under the         IEEE Transactions on Pattern Analysis and Machine Intel-
+                                                                               ligence, 45(11):13054–13067, 2023. 2NHR projects b143dc and b180dc. NHR is funded by fed-
+eral and Bavarian state authorities, and NHR@FAU hard-      [11] Chun Tong Lei, Hon Ming Yam, Zhongliang Guo, Yifei
+                                                                       Qian, and Chun Pong Lau.  Instant adversarial purificationware is partially funded by the German Research Founda-
+                                                                      with adversarial consistency distillation. In Proceedings of
+tion (DFG) – 440719683. Additional support was received
+                                                                            the Computer Vision and Pattern Recognition Conference
+by the ERC - project MIA-NORMAL 101083647, DFG                                                                (CVPR), pages 24331–24340, 2025. 1, 2, 5, 6
+513220538, 512819079, and by the state of Bavaria (HTA).                                                                     [12] Ze Liu, Yutong Lin, Yue Cao, Han Hu, Yixuan Wei, Zheng
+                                                                  Zhang, Stephen Lin, and Baining Guo. Swin transformer:
+References                                                            Hierarchical vision transformer using shifted windows.  In
+                                                                     Proceedings of the IEEE/CVF International Conference on
+ [1] Sajjad Amini, Mohammadreza Teymoorianfard, Shiqing Ma,                                                              Computer Vision (ICCV), pages 10012–10022, 2021. 8
+     and Amir Houmansadr. Meansparse: Post-training robust-
+                                                                     [13] Zhuang Liu, Hanzi Mao, Chao-Yuan Wu, Christoph Feicht-
+     ness enhancement through mean-centered feature sparsifica-
+                                                                            enhofer, Trevor Darrell, and Saining Xie. A convnet for the
+      tion. CoRR, 2024. 2, 6
+                                                                       2020s. In Proceedings of the IEEE/CVF Conference on Com-
+ [2] Mingyuan Bai, Wei Huang, Tenghui Li, Andong Wang, Jun-           puter Vision and Pattern Recognition (CVPR), pages 11976–
+     bin Gao, Cesar F Caiafa, and Qibin Zhao. Diffusion models          11986, 2022. 8
+    demand contrastive guidance for adversarial purification to                                                                     [14] Aleksander Madry, Aleksandar Makelov, Ludwig Schmidt,
+     advance. In Forty-first International Conference on Machine                                                                           Dimitris Tsipras, and Adrian Vladu.  Towards deep learn-
+     Learning (ICML), 2024. 2                                                                         ing models resistant to adversarial attacks. The International
+ [3] Louis B´ethune, Paul Novello, Guillaume Coiffier, Thibaut          Conference on Learning Representations (ICLR), 2018. 2, 6
+     Boissin, Mathieu Serrurier, Quentin Vincenot, and Andres                                                                     [15] Weili Nie, Brandon Guo, Yujia Huang, Chaowei Xiao, Arash
+     Troya-Galvis.  Robust one-class classification with signed                                                                        Vahdat, and Anima Anandkumar.   Diffusion models for
+     distance function using 1-Lipschitz neural networks. In Pro-                                                                              adversarial purification.  arXiv preprint arXiv:2205.07460,
+     ceedings of the 40th International Conference on Machine                                                                     2022. 1, 2, 6
+     Learning (ICML), pages 2245–2271. PMLR, 2023. 2
+                                                                     [16] Stanley Osher and James A Sethian. Fronts propagating with
+ [4] Francesco Croce and Matthias Hein.   Reliable evalua-           curvature-dependent speed: Algorithms based on hamilton-
+      tion of adversarial robustness with an ensemble of diverse            jacobi formulations. Journal of Computational Physics, 79
+     parameter-free attacks. In International conference on ma-           (1):12–49, 1988. 3
+     chine learning, pages 2206–2216. ICML, 2020. 2, 6                                                                     [17] Cheng Ouyang, Chen Chen, Surui Li, Zeju Li, Chen Qin,
+ [5] Robert  Geirhos,  Patricia  Rubisch,  Claudio  Michaelis,          Wenjia Bai, and Daniel Rueckert. Causality-inspired single-
+     Matthias Bethge, Felix A. Wichmann, and Wieland Bren-           source domain generalization for medical image segmenta-
+      del. Imagenet-trained CNNs are biased towards texture; in-             tion. IEEE Transactions on Medical Imaging, 42(4):1095–
+     creasing shape bias improves accuracy and robustness. In In-           1106, 2022. 2, 5
+     ternational Conference on Learning Representations (ICLR),                                                                     [18] Jeong Joon Park, Peter Florence, Julian Straub, Richard
+     2019. 2                                                           Newcombe, and Steven Lovegrove. Deepsdf: Learning con-
+ [6] Sven Gowal, Sylvestre-Alvise Rebuffi, Olivia Wiles, Florian           tinuous signed distance functions for shape representation. In
+     Stimberg, Dan Andrei Calian, and Timothy A Mann.  Im-           Proceedings of the IEEE/CVF Conference on Computer Vi-
+     proving robustness using generated data. Advances in neural           sion and Pattern Recognition (CVPR), pages 165–174, 2019.
+     information processing systems, 34:4218–4233, 2021. 2             2
+ [7] Kaiming He, Xiangyu Zhang, Shaoqing Ren, and Jian Sun.      [19] Pouya  Samangouei,  Maya  Kabkab,  and Rama  Chel-
+    Deep residual learning for image recognition.  In Proceed-            lappa.  Defense-gan:  Protecting classifiers against adver-
+     ings of the IEEE Conference on Computer Vision and Pattern             sarial attacks using generative models.   arXiv preprint
+     Recognition (CVPR), pages 770–778, 2016. 8                        arXiv:1805.06605, 2018. 2
+ [8] Andrew Ilyas, Shibani Santurkar, Dimitris Tsipras, Logan      [20] Lukas Schott, Jonas Rauber, Matthias Bethge, and Wieland
+     Engstrom, Brandon Tran, and Aleksander Madry. Adversar-           Brendel. Towards the first adversarially robust neural net-
+       ial examples are not bugs, they are features. In Advances in         work model on MNIST.  In International Conference on
+     Neural Information Processing Systems (NeurIPS), 2019. 2           Learning Representations (ICLR), 2019. 2
+ [9] Philip T. Jackson, Amir Atapour-Abarghouei, Stephen Bon-      [21] Naman Deep Singh, Francesco Croce, and Matthias Hein.
+      ner, Toby P. Breckon, and Boguslaw Obara. Style augmen-            Revisiting adversarial training for imagenet: Architectures,
+      tation: Data augmentation via style randomization. In Pro-            training and generalization across threat models. Advances
+     ceedings of the IEEE/CVF Conference on Computer Vision            in Neural Information Processing Systems, 36:13931–13955,
+    and Pattern Recognition (CVPR) Workshops, pages 83–92,           2023. 2, 6
+     2019. 2                                                        [22] Jinyi Wang, Zhaoyang Lyu, Dahua Lin, Bo Dai, and Hongfei
+
+===== 原论文第 10 页 =====
+Fu.  Guided diffusion model for adversarial purification.
+arXiv preprint arXiv:2205.14969, 2022. 1, 2, 6

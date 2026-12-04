@@ -1,0 +1,195 @@
+这份文件是英文书目页的 PDF 原生文本提取，仅辅助关键词检索。双栏顺序可能不正确；引用前请核对原始 PDF。
+
+===== 原论文第 9 页 =====
+                                        Diffusion Models for Adversarial Puriﬁcation
+
+References                                           Ding, G. W., Sharma, Y., Lui, K. Y. C., and Huang, R.
+                                     Mma training: Direct input space margin maximization
+Athalye, A., Carlini, N., and Wagner, D. Obfuscated gra-
+                                                            through adversarial training. In International Conference
+  dients give a false sense of security: Circumventing de-
+                                                     on Learning Representations, 2020.
+  fenses to adversarial examples. In International confer-
+  ence on machine learning, pp. 274–283. PMLR, 2018.      Dolatabadi, H. M., Erfani, S., and Leckie, C. ℓ∞-robustness
+                                                      and beyond: Unleashing efﬁcient adversarial training.
+Augustin, M., Meinke, A., and Hein, M. Adversarial robust-
+                                                           arXiv preprint arXiv:2112.00378, 2021.
+  ness on in-and out-distribution improves explainability. In
+  European Conference on Computer Vision, pp. 228–245.    Dosovitskiy, A., Beyer, L., Kolesnikov, A., Weissenborn,
+  Springer, 2020.                                                D., Zhai, X., Unterthiner, T., Dehghani, M., Minderer, M.,
+                                                           Heigold, G., Gelly, S., et al. An image is worth 16x16
+Bai, Y., Mei, J., Yuille, A., and Xie, C. Are transformers
+                                                         words: Transformers for image recognition at scale. In
+  more robust than cnns?  In Thirty-Fifth Conference on
+                                                               International Conference on Learning Representations,
+  Neural Information Processing Systems, 2021.
+                                                          2021.
+Barron, A. R. Entropy and the central limit theorem. The
+                                                   Du, Y. and Mordatch, I. Implicit generation and modeling
+  Annals of probability, pp. 336–342, 1986.
+                                                           with energy based models. Advances in Neural Informa-
+Boucheron, S., Lugosi, G., and Massart, P. Concentration       tion Processing Systems, 2019.
+   inequalities: A nonasymptotic theory of independence.
+                                                      Engstrom,  L.,  Ilyas,  A., Salman,  H.,  Santurkar,  S.,
+  Oxford university press, 2013.
+                                                      and  Tsipras,  D.     Robustness  (python  library),
+Chai, L., Zhu, J.-Y., Shechtman, E., Isola, P., and Zhang, R.      2019. URL https://github.com/MadryLab/
+  Ensembling with deep generative views. In Proceedings     robustness.
+   of the IEEE/CVF Conference on Computer Vision and
+                                                       Goodfellow,  I., Pouget-Abadie,  J., Mirza, M., Xu, B.,
+  Pattern Recognition, 2021.
+                                                              Warde-Farley, D., Ozair, S., Courville, A., and Bengio, Y.
+Choi, J., Kim, S., Jeong, Y., Gwon, Y., and Yoon, S. Ilvr:      Generative adversarial nets. Advances in neural informa-
+  Conditioning method for denoising diffusion probabilistic       tion processing systems, 2014.
+  models. In Proceedings of the IEEE/CVF International
+                                                       Goodfellow, I. J., Shlens, J., and Szegedy, C. Explaining  Conference on Computer Vision, pp. 14367–14376, 2021.
+                                                      and harnessing adversarial examples. In International
+Cohen, J., Rosenfeld, E., and Kolter, Z. Certiﬁed adversarial      Conference on Learning Representations, 2015.
+  robustness via randomized smoothing. In International
+                                                    Gowal, S., Qin, C., Uesato, J., Mann, T., and Kohli, P.  Conference on Machine Learning, 2019.
+                                                       Uncovering the limits of adversarial training against
+Croce, F. and Hein, M. Reliable evaluation of adversarial      norm-bounded adversarial examples.  arXiv preprint
+  robustness with an ensemble of diverse parameter-free      arXiv:2010.03593, 2020.
+   attacks. In ICML, 2020.
+                                                    Gowal, S., Rebufﬁ, S.-A., Wiles, O., Stimberg, F., Calian,
+Croce, F., Andriushchenko, M., Sehwag, V., Debenedetti,      D. A., and Mann, T. A. Improving robustness using gen-
+   E., Flammarion, N., Chiang, M., Mittal, P., and Hein,       erated data. Advances in Neural Information Processing
+  M. Robustbench: a standardized adversarial robustness       Systems, 34, 2021.
+  benchmark. arXiv preprint arXiv:2010.09670, 2020.
+                                                         Grathwohl, W., Wang, K.-C., Jacobsen, J.-H., Duvenaud, D.,
+Croce, F., Gowal, S., Brunner, T., Shelhamer, E., Hein,      Norouzi, M., and Swersky, K. Your classiﬁer is secretly
+  M., and Cemgil, T. Evaluating the adversarial robust-      an energy based model and you should treat it like one. In
+  ness of adaptive test-time defenses.  arXiv preprint       International Conference on Learning Representations,
+  arXiv:2202.13711, 2022.                                  2020.
+
+Deng, J., Dong, W., Socher, R., Li, L.-J., Li, K., and Fei-Fei,    He, K., Zhang, X., Ren, S., and Sun, J. Deep residual learn-
+  L. Imagenet: A large-scale hierarchical image database.      ing for image recognition. In Proceedings of the IEEE
+  In 2009 IEEE conference on computer vision and pattern      conference on computer vision and pattern recognition,
+  recognition, pp. 248–255. Ieee, 2009.                       2016.
+
+Dhariwal, P. and Nichol, A. Diffusion models beat gans    He, Z., Rakin, A. S., and Fan, D. Parametric noise injection:
+  on image synthesis. In Neural Information Processing      Trainable randomness to improve deep neural network
+  Systems (NeurIPS), 2021.                                   robustness against adversarial attack.  In Proceedings
+
+===== 原论文第 10 页 =====
+                                        Diffusion Models for Adversarial Puriﬁcation
+
+   of the IEEE/CVF Conference on Computer Vision and    Lyu, S. Interpretation and generalization of score match-
+  Pattern Recognition, pp. 588–597, 2019.                       ing. In Proceedings of the Twenty-Fifth Conference on
+                                                             Uncertainty in Artiﬁcial Intelligence, pp. 359–366, 2009.
+Hill, M., Mitchell, J. C., and Zhu, S.-C. Stochastic security:
+  Adversarial defense using long-run dynamics of energy-   Madry, A., Makelov, A., Schmidt, L., Tsipras, D., and
+  based models. In International Conference on Learning      Vladu, A. Towards deep learning models resistant to
+  Representations, 2021.                                          adversarial attacks. In International Conference on Learn-
+                                                              ing Representations, 2018.
+Ho, J., Jain, A., and Abbeel, P. Denoising diffusion prob-
+   abilistic models. In Neural Information Processing Sys-   Meng, C., Song, Y., Song, J., Wu, J., Zhu, J.-Y., and Ermon,
+  tems (NeurIPS), 2020.                                        S. Sdedit: Image synthesis and editing with stochastic
+                                                                       differential equations, 2021.
+Kang, Q., Song, Y., Ding, Q., and Tay, W. P. Stable neu-
+   ral ode with lyapunov-stable equilibrium points for de-    Nichol, A., Dhariwal, P., Ramesh, A., Shyam, P., Mishkin,
+  fending against adversarial attacks. Neural Information         P., McGrew, B., Sutskever,  I., and Chen, M.  Glide:
+  Processing Systems (NeurIPS), 2021.                     Towards photorealistic image generation and editing
+                                                          with text-guided diffusion models.   arXiv preprint
+Karras, T., Aila, T., Laine, S., and Lehtinen, J. Progres-      arXiv:2112.10741, 2021.
+   sive growing of gans for improved quality, stability, and
+   variation. In International Conference on Learning Rep-    Pinot, R., Ettedgui, R., Rizk, G., Chevaleyre, Y., and Atif, J.
+   resentations, 2018.                                      Randomization matters how to defend against strong ad-
+                                                                      versarial attacks. In International Conference on Machine
+Karras, T., Laine, S., Aittala, M., Hellsten, J., Lehtinen, J.,      Learning, 2020.
+  and Aila, T. Analyzing and improving the image quality
+  of stylegan. In Proceedings of the IEEE/CVF Conference    Rebufﬁ, S.-A., Gowal, S., Calian, D. A., Stimberg, F., Wiles,
+  on Computer Vision and Pattern Recognition, 2020.           O., and Mann, T. Fixing data augmentation to improve
+                                                                   adversarial robustness. arXiv preprint arXiv:2103.01946,
+Kim, G. and Ye, J. C. Diffusionclip: Text-guided image      2021.
+  manipulation using diffusion models.  arXiv preprint
+  arXiv:2110.02711, 2021.                                Richardson, E., Alaluf, Y., Patashnik, O., Nitzan, Y., Azar,
+                                                                      Y., Shapiro, S., and Cohen-Or, D. Encoding in style:
+Kingma, D. P., Salimans, T., Poole, B., and Ho, J. Varia-      a stylegan encoder for image-to-image translation.  In
+   tional diffusion models. Advances in Neural Information     IEEE/CVF Conference on Computer Vision and Pattern
+  Processing Systems, 2021.                                  Recognition (CVPR), 2021.
+
+Kloeden, P. E. and Platen, E. Stochastic differential equa-   Rony, J., Hafemann, L. G., Oliveira, L. S., Ayed, I. B.,
+   tions. In Numerical Solution of Stochastic Differential      Sabourin, R., and Granger, E. Decoupling direction and
+  Equations, pp. 103–160. Springer, 1992.                 norm for efﬁcient gradient-based l2 adversarial attacks
+                                                      and defenses. In Proceedings of the IEEE/CVF Confer-
+Krizhevsky, A. Learning multiple layers of features from      ence on Computer Vision and Pattern Recognition, pp.
+   tiny images. (Technical Report) University of Toronto.,      4322–4330, 2019.
+  2009.
+                                                             Saharia, C., Chan, W., Chang, H., Lee, C. A., Ho,  J.,
+Laidlaw, C., Singla, S., and Feizi, S. Perceptual adversarial      Salimans, T., Fleet, D. J., and Norouzi, M.  Palette:
+  robustness: Defense against unseen threat models.  In      Image-to-image  diffusion models.    arXiv  preprint
+  International Conference on Learning Representations,      arXiv:2111.05826, 2021.
+  2021.
+                                                        Salman, H., Ilyas, A., Engstrom, L., Kapoor, A., and Madry,
+LeCun, Y., Chopra, S., Hadsell, R., Ranzato, M., and Huang,     A. Do adversarially robust imagenet models transfer
+   F. A tutorial on energy-based learning. Predicting struc-       better? In Advances in Neural Information Processing
+  tured data, 1(0), 2006.                                      Systems, 2020.
+
+Li, X., Wong, T.-K. L., Chen, R. T., and Duvenaud, D.   Samangouei, P., Kabkab, M., and Chellappa, R. Defense-
+  Scalable gradients for stochastic differential equations.      gan: Protecting classiﬁers against adversarial attacks us-
+  In International Conference on Artiﬁcial Intelligence and      ing generative models. In International Conference on
+   Statistics, pp. 3870–3882. PMLR, 2020.                    Learning Representations, 2018.
+
+===== 原论文第 11 页 =====
+                                        Diffusion Models for Adversarial Puriﬁcation
+
+S¨arkk¨a, S. and Solin, A.  Applied stochastic differential   Wu, D., Xia, S.-T., and Wang, Y. Adversarial weight per-
+  equations, volume 10. Cambridge University Press, 2019.      turbation helps robust generalization.  arXiv preprint
+                                                           arXiv:2004.05884, 2020.
+Sehwag, V., Mahloujifar, S., Handina, T., Dai, S., Xiang, C.,
+  Chiang, M., and Mittal, P. Robust learning meets genera-    Xiao, C., Zhu, J.-Y., Li, B., He, W., Liu, M., and Song, D.
+   tive models: Can proxy distributions improve adversarial       Spatially transformed adversarial examples. In Interna-
+  robustness? arXiv preprint arXiv:2104.09425, 2021.           tional Conference on Learning Representations, 2018.
+
+Shi, C., Holtz, C., and Mishne, G. Online adversarial puriﬁ-   Yang, Y., Zhang, G., Katabi, D., and Xu, Z. Me-net: To-
+   cation based on self-supervised learning. In International      wards effective adversarial robustness with matrix estima-
+  Conference on Learning Representations, 2021.                 tion. In International Conference on Machine Learning,
+                                                          2019.
+Song, Y. and Ermon, S. Generative modeling by estimating
+  gradients of the data distribution. In Advances in Neural    Yoon, J., Hwang, S. J., and Lee, J. Adversarial puriﬁcation
+  Information Processing Systems, 2019.                     with score-based generative models.  In International
+                                                         Conference on Machine Learning, 2021.
+Song, Y., Kim, T., Nowozin, S., Ermon, S., and Kushman, N.
+  Pixeldefend: Leveraging generative models to understand    Zagoruyko, S. and Komodakis, N. Wide residual networks.
+  and defend against adversarial examples. In International       In British Machine Vision Conference 2016, 2016.
+  Conference on Learning Representations, 2018.
+                                                     Zhang, H., Yu, Y., Jiao, J., Xing, E., El Ghaoui, L., and
+Song, Y., Durkan, C., Murray, I., and Ermon, S. Maximum       Jordan, M. Theoretically principled trade-off between
+  likelihood training of score-based diffusion models. Ad-      robustness and accuracy. In International Conference on
+  vances in Neural Information Processing Systems, 2021a.     Machine Learning, pp. 7472–7482. PMLR, 2019.
+
+Song, Y., Sohl-Dickstein, J., Kingma, D. P., Kumar, A., Er-   Zhang, J., Zhu, J., Niu, G., Han, B., Sugiyama, M., and
+  mon, S., and Poole, B. Score-based generative modeling       Kankanhalli, M. Geometry-aware instance-reweighted ad-
+  through stochastic differential equations. In International       versarial training. In International Conference on Learn-
+  Conference on Learning Representations, 2021b.             ing Representations, 2020.
+
+Szegedy, C., Zaremba, W., Sutskever, I., Bruna, J., Erhan,
+  D., Goodfellow, I., and Fergus, R.  Intriguing proper-
+   ties of neural networks. In International Conference on
+  Learning Representations, 2014.
+
+Touvron, H., Cord, M., Douze, M., Massa, F., Sablayrolles,
+  A., and Jegou, H. Training data-efﬁcient image trans-
+  formers & distillation through attention. In International
+  Conference on Machine Learning, 2021.
+
+Tramer, F., Carlini, N., Brendel, W., and Madry, A. On adap-
+   tive attacks to adversarial example defenses. Advances in
+  Neural Information Processing Systems, 33, 2020.
+
+Vahdat, A. and Kautz, J. NVAE: A deep hierarchical vari-
+   ational autoencoder. In Neural Information Processing
+  Systems (NeurIPS), 2020.
+
+Vahdat, A., Kreis, K., and Kautz, J. Score-based gener-
+   ative modeling in latent space. In Neural Information
+  Processing Systems (NeurIPS), 2021.
+
+Vincent, P. A connection between score matching and de-
+  noising autoencoders. Neural computation, 23(7):1661–
+  1674, 2011.
+
+Wong, E., Rice, L., and Kolter, J. Z.  Fast is better than
+   free: Revisiting adversarial training.  In International
+  Conference on Learning Representations, 2020.
