@@ -11,6 +11,7 @@ import platform
 import random
 import subprocess
 import sys
+import time
 import traceback
 import uuid
 
@@ -37,7 +38,15 @@ def atomic_json(path: Path, value) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     temp = path.with_name(path.name + f".{uuid.uuid4().hex}.tmp")
     temp.write_text(json.dumps(value, ensure_ascii=False, indent=2, default=str, allow_nan=False), encoding="utf-8")
-    os.replace(temp, path)
+    for delay in (0.05, 0.1, 0.2, 0.4, 0.8, 1.6, 0):
+        try:
+            os.replace(temp, path)
+            return
+        except PermissionError as error:
+            # Windows readers and file scanners can briefly deny an atomic replace.
+            if not delay or getattr(error, 'winerror', None) not in {5, 32, 33}:
+                raise
+            time.sleep(delay)
 
 
 def seed_everything(seed: int) -> None:
