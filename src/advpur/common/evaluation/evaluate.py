@@ -73,6 +73,12 @@ def _evaluate(config, run, device):
     run.record("models", info)
     settings = config["evaluation"]
     repeats = int(settings.get("prediction_repeats", 1))
+    measure_response = settings.get("measure_response", False)
+    if measure_response:
+        if config["method"] != "diffpure" or data.channels != 1 or repeats < 1:
+            raise ValueError("Local response measurement requires grayscale DiffPure and at least one draw")
+        from ...research.sar_structure.response import measure_predictions
+
     cases = config.get("attacks", [])
     names = [case["name"] for case in cases]
     if len(names) != len(set(names)):
@@ -163,13 +169,19 @@ def _evaluate(config, run, device):
         images, labels = images.to(device), labels.to(device)
         synchronize(device)
         started = time.perf_counter()
-        clean_logits = mean_logits(system, images, repeats)
+        if measure_response:
+            clean_logits, _, clean_error = measure_predictions(system, images, images, repeats)
+        else:
+            clean_logits = mean_logits(system, images, repeats)
         synchronize(device)
         batch_clean_time = time.perf_counter() - started
         clean_seconds += batch_clean_time
         clean_predictions = clean_logits.argmax(1)
         rows = [{"sample_id": sid, "label": int(y), "clean_prediction": int(p), "clean_correct": int(p == y), "all_attacks_correct": int(p == y)}
                 for sid, y, p in zip(ids, labels.cpu(), clean_predictions.cpu())]
+        if measure_response:
+            for row, error in zip(rows, clean_error.cpu().tolist()):
+                row["clean_response_mae"] = error
         if getattr(system, 'batch_coupled', False):
             for i, row in enumerate(rows):
                 row.update(cohort_batch=batch_index, cohort_index=i, cohort_size=len(images))
@@ -235,6 +247,12 @@ def _evaluate(config, run, device):
             if fixed_companions:
                 from ...methods.sgcif_vae.attacks import fixed_cohort_logits
                 predictions = fixed_cohort_logits(system, images, adversarial, repeats).argmax(1)
+            elif measure_response:
+                scores, before, after = measure_predictions(system, adversarial, images, repeats)
+                predictions = scores.argmax(1)
+                for row, pre_error, post_error in zip(rows, before.cpu().tolist(), after.cpu().tolist()):
+                    row[case["name"] + "_response_mae_before"] = pre_error
+                    row[case["name"] + "_response_mae_after"] = post_error
             else:
                 predictions = mean_logits(system, adversarial, repeats).argmax(1)
             delta = adversarial - images
@@ -309,6 +327,9 @@ def _evaluate(config, run, device):
                                    if getattr(system, 'batch_coupled', False) else 'independent_examples'),
                "per_class": {c: {"count": sum(r["label"] == i for r in records),
                                    "clean_correct": sum(r["label"] == i and r["clean_correct"] for r in records)} for i, c in enumerate(data.classes)}}
+    if measure_response:
+        keys = ["clean_response_mae"] + [f"{name}_response_mae_{stage}" for name in names for stage in ("before", "after")]
+        summary["response_mae"] = {key: sum(row[key] for row in records) / len(records) for key in keys}
     atomic_json(run.path / "metrics/summary.json", summary)
     atomic_json(run.path / "metrics/attacks.json", cases)
     run.record("summary", summary)
