@@ -105,11 +105,14 @@ class DiffusionPurifier(nn.Module):
             return checkpoint(lambda a, b: self.model(a, b, **kwargs), x, t, use_reentrant=False, preserve_rng_state=True)
         return self.model(x, t, **kwargs)
 
-    def _reverse(self, x):
+    def _denoised_fn(self, observed):
+        return None
+
+    def _reverse(self, x, denoised_fn=None):
         if self.sampler == "ddpm":
             for i in reversed(range(self.noise_steps)):
                 t = torch.full((len(x),), i, device=x.device, dtype=torch.long)
-                x = self.process.p_sample(self.noise_model, x, t, clip_denoised=True)["sample"]
+                x = self.process.p_sample(self.noise_model, x, t, clip_denoised=True, denoised_fn=denoised_fn)["sample"]
             return x
         times = torch.linspace(0, self.noise_steps - 1, self.steps).round().long().unique().tolist()
         if self.steps == 1:
@@ -118,7 +121,8 @@ class DiffusionPurifier(nn.Module):
             i = times[index]
             previous = times[index - 1] if index else -1
             t = torch.full((len(x),), i, device=x.device, dtype=torch.long)
-            pred = self.process.p_mean_variance(self.noise_model, x, t, clip_denoised=True)["pred_xstart"]
+            result = self.process.p_mean_variance(self.noise_model, x, t, clip_denoised=True, denoised_fn=denoised_fn)
+            pred = result["pred_xstart"]
             a = float(self.process.alphas_cumprod[i])
             ap = float(self.process.alphas_cumprod[previous]) if previous >= 0 else 1.0
             eps = (x - math.sqrt(a) * pred) / math.sqrt(1 - a)
@@ -135,8 +139,9 @@ class DiffusionPurifier(nn.Module):
         original_shape = x.shape
         x = prepare_model_input(x, self.model_config, self.sampling.get("resize_to_model", True))
         for _ in range(self.rounds):
+            denoised_fn = self._denoised_fn(x)
             t = torch.full((len(x),), self.noise_steps - 1, device=x.device, dtype=torch.long)
-            x = self._reverse(self.process.q_sample(x, t))
+            x = self._reverse(self.process.q_sample(x, t), denoised_fn=denoised_fn)
         x = (x + 1) * 0.5
         x = restore_model_output(x, original_shape, self.sampling)
         return x.clamp(0, 1)

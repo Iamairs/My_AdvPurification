@@ -1,0 +1,14 @@
+extends:
+- configs/experiments/research/sar_structure/mstar_bridge_eval.yaml
+
+purification:
+  frequency_projection:
+    # Cycles/pixel, equivalent to radii of 16 and 8 Fourier bins at 128x128.
+    amplitude_cutoff: 0.125
+    phase_cutoff: 0.0625
+    phase_tolerance: 0.6
+reproduction:
+  variant: diffpure_mstar_freqpure_ddim
+  notes:
+  - Use the same weight and seeded DDIM sampler as the paired no-projection control.
+  - The current input alone supplies the low-frequency amplitude and phase reference.

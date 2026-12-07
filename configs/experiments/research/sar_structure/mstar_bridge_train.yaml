@@ -1,0 +1,21 @@
+extends:
+- configs/experiments/diffpure/mstar_asc_sde_train.yaml
+
+experiment_mode: mstar_adbm_bridge_finetune
+purification:
+  sampler: ddim
+  sampling_steps: 5
+  ddim_eta: 0
+asc_training:
+  # Override with the directory of the complete train/val paired cache.
+  adversarial_pairs: null
+  paired_trajectory: adbm_bridge
+  label_mode: none
+  weight: 0
+reproduction:
+  status: hypothesis_evaluation
+  variant: diffpure_mstar_adbm_bridge_offline
+  domain_adaptation: finetune_native_ema
+  notes:
+  - Native MSTAR ADBM-inspired fine-tuning uses the bridge epsilon target with fixed train/val pairs.
+  - Supply the native DiffPure prior and the train/val manifest. Use the same settings for the ASC contrast arm.

@@ -122,8 +122,17 @@ class ASCObjective(nn.Module):
         model = config["diffusion"]["model"]
         if config["dataset"]["name"] != "mstar_soc" or (model["in_channels"], model["image_size"]) != (1, 128):
             raise ValueError("ASC training requires native 128x128 grayscale MSTAR")
-        if config["purification"].get("sampler") != "sde" or config["purification"].get("resize_to_model"):
-            raise ValueError("ASC training requires native VP-SDE without resizing")
+        self.paired_trajectory = self.settings.get("paired_trajectory", "direct")
+        if self.paired_trajectory not in {"direct", "adbm_bridge"}:
+            raise ValueError("Choose direct or adbm_bridge for the paired training trajectory")
+        if self.paired_trajectory == "adbm_bridge":
+            if not self.settings.get("adversarial_pairs"):
+                raise ValueError("ADBM bridge requires a separate train/val paired manifest")
+            if not config["diffusion"].get("checkpoint") and not config["training"].get("resume"):
+                raise ValueError("ADBM bridge requires a native diffusion initialization or a matching resume checkpoint")
+        if (config["purification"].get("sampler") not in {"sde", "ddim", "ddpm"}
+                or config["purification"].get("resize_to_model")):
+            raise ValueError("ASC training requires native diffusion without resizing")
         mode = self.settings["label_mode"]
         self.weight = float(self.settings["weight"])
         self.max_steps = int(self.settings["max_noise_steps"])
@@ -160,7 +169,11 @@ class ASCObjective(nn.Module):
         clean, observed = (image.to(device) * 2 - 1 for image in batch[:2])
         times = torch.randint(self.max_steps, (len(clean),), device=device)
         noise = torch.randn_like(clean)
-        if self.settings.get("adversarial_pairs"):
+        if self.paired_trajectory == "adbm_bridge":
+            from ...research.sar_structure.bridge import bridge_noise
+
+            noise = bridge_noise(process, clean, observed, noise, times, self.max_steps - 1)
+        elif self.settings.get("adversarial_pairs"):
             noise = paired_noise(process, clean, observed, noise, times)
         if self.weight == 0 or not include_aux:
             base = process.training_losses(model, clean, times, noise=noise)["loss"]

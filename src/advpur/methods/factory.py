@@ -13,6 +13,13 @@ from .sar_adp.system import SARADP
 
 
 def make_purifier(config, device, trainable=False):
+    sampling = config["purification"]
+    frequency = sampling.get("frequency_projection")
+    if frequency is not None and (config["method"] != "diffpure"
+                                  or config["diffusion"].get("backend") == "score_sde"
+                                  or sampling.get("sampler") not in {"ddpm", "ddim"}
+                                  or sampling.get("response_correction") or trainable):
+        raise ValueError("Frequency projection is for native discrete DiffPure evaluation without response correction")
     if config["diffusion"].get("backend") == "score_sde":
         if config["method"] != "diffpure" or config["purification"]["sampler"] != "sde" or trainable:
             raise ValueError("Original pretrained score-sde backend is for DiffPure SDE evaluation")
@@ -31,7 +38,12 @@ def make_purifier(config, device, trainable=False):
         info.update(sampler="original_diffpure_vpsde", gradient=config["purification"].get("sde", {}).get("gradient", "adjoint"),
                     nfe_definition="nominal Euler intervals; excludes solver checks and adjoint backward")
         return purifier, info
-    return DiffusionPurifier(model, process, config["diffusion"]["model"], config["purification"]), info
+    if frequency is not None:
+        from ..research.sar_structure.frequency import FrequencyPurifier
+
+        info["frequency_projection"] = frequency
+        return FrequencyPurifier(model, process, config["diffusion"]["model"], sampling), info
+    return DiffusionPurifier(model, process, config["diffusion"]["model"], sampling), info
 
 
 def make_system(config, device, classes, dataset_info=None):

@@ -1,0 +1,16 @@
+extends:
+- configs/experiments/diffpure/mstar_asc_sde_eval.yaml
+
+purification:
+  sampler: ddim
+  sampling_steps: 5
+  ddim_eta: 0
+evaluation:
+  batch_size: 16
+  measure_response: true
+reproduction:
+  status: hypothesis_evaluation
+  variant: diffpure_mstar_discrete_ddim_control
+  notes:
+  - Use five reverse steps at the common 120-count noise level for every comparison arm.
+  - The PGD and AutoAttack columns are fixed classifier-transfer results.

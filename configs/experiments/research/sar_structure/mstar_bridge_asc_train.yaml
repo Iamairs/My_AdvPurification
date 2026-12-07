@@ -1,0 +1,14 @@
+extends:
+- configs/experiments/research/sar_structure/mstar_bridge_train.yaml
+
+experiment_mode: mstar_adbm_bridge_asc_contrast_finetune
+asc_training:
+  labels: null
+  label_mode: matched
+  structure_loss: contrast
+  weight: 1.0
+reproduction:
+  variant: diffpure_mstar_adbm_bridge_offline_asc_contrast
+  notes:
+  - Add the existing local contrast loss at scattering centers from clean training images.
+  - Select the EMA checkpoint by bridge denoising loss on val, using the same protocol as the bridge-only arm.
