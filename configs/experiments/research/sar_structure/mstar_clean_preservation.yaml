@@ -1,0 +1,32 @@
+extends:
+- configs/experiments/diffpure/mstar_asc_sde_eval.yaml
+
+seed: 20261114
+device: cuda:0
+experiment_mode: full_system
+research_paired_trajectory:
+  adversarial_pairs: data/derived/diffpure/mstar_soc/bridge_pairs_20261207
+clean_preservation:
+  validation_split_salt: clean_preservation_20261208
+  diagnostic_fraction: 0.6666666666666666
+  stages: [0, 8, 16, 24, 40, 56, 72, 88, 100, 108, 112, 116, 120]
+  inference_seeds: [20261114, 20261208]
+  native_checkpoint: outputs/diffpure/mstar_soc/resnet18/train_diffusion/2026-12-04/benchmark__s20261114__093924_9a145446/checkpoints/best.pt
+  slots: 2
+  main_weight: 0.75
+  auxiliary_weight: 0.25
+  training_seed: 20261114
+  screening_steps: 2000
+  formal_steps: 10000
+  smoke_steps: 20
+  learning_rate: 0.00001
+  ema_decay: 0.9999
+  save_every: 100
+  feature_distillation: conditional_on_independent_evidence
+reproduction:
+  status: hypothesis_evaluation
+  variant: diffpure_mstar_clean_preservation
+  notes:
+  - Research-only clean-input corruption diagnosis with paired random trajectories.
+  - Four matched training controls compare direct/bridge and adversarial/zero auxiliary slots.
+  - FDDP-style feature distillation is conditional on stages A/B, not enabled by default.
