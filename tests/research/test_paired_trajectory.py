@@ -1,5 +1,7 @@
 import unittest
 import copy
+import tempfile
+from pathlib import Path
 
 import torch
 from torch import nn
@@ -10,7 +12,7 @@ from advpur.research.sar_structure.paired_trajectory import (
     sample_drive, initial_state, euler_states, paired_states,
 )
 from advpur.methods.diffpure.sde import SDEPurifier
-from advpur.research.sar_structure.paired_study import split_validation, selection
+from advpur.research.sar_structure.paired_study import split_validation, selection, prefix_cache
 
 
 class TinyScore(nn.Module):
@@ -30,6 +32,29 @@ class BrownianDrift(nn.Module):
 
 
 class PairedTrajectoryTests(unittest.TestCase):
+    def test_prefix_cache_safe_roundtrip_reuses_identical_states_and_noise(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory)
+            (root/'base.pt').write_bytes(b'fixture')
+            (root/'manifest.json').write_text('{}',encoding='utf-8')
+            clean=torch.full((1,8,8),.5)
+            class Pairs:
+                def __init__(self):self.root=root
+                def __getitem__(self,index):return clean,clean+.01,0,f'train/a/{index}.png'
+            sampling={'noise_steps':20,'resize_to_model':False,'sde':{'gradient':'direct'}}
+            p=SDEPurifier(TinyScore(),{'in_channels':1,'image_size':8,'learn_sigma':True},sampling)
+            config={'diffusion':{'checkpoint':str(root/'base.pt')},'purification':sampling,
+                    'research_paired_trajectory':{'interval':[8,0]}}
+            args=(config,root,p,Pairs(),[0,1],1,42,torch.device('cpu'))
+            first=prefix_cache(*args)
+            second=prefix_cache(*args)
+            for a,b in zip(first[:2],second[:2]):torch.testing.assert_close(a,b,rtol=0,atol=0)
+            for field in ('times','increments','noise'):
+                torch.testing.assert_close(getattr(first[2],field),getattr(second[2],field),rtol=0,atol=0)
+            for a,b in zip(first[3],second[3]):torch.testing.assert_close(a,b,rtol=0,atol=0)
+            saved=torch.load(next((root/'prefix_cache').glob('*.pt')),weights_only=True)
+            self.assertIs(type(saved['identity']['torch']),str)
+
     def test_diagnostic_and_confirmation_are_stratified_disjoint_and_stable(self):
         data=type('Dataset',(),{'classes':['a','b'],'records':[
             {'class':label,'output':f'val/{label}/{i}.png'} for label in ['a','b'] for i in range(7)]})()

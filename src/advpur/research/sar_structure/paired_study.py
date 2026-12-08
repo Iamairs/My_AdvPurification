@@ -323,7 +323,7 @@ def prefix_cache(config, root, purifier, pairs, indices, step, seed, device):
               'pairs':cached_hash(pairs.root/'manifest.json'),'ids':ids,'step':step,'seed':seed,
               'sampling':config['purification'],'interval':settings['interval'],
               'implementation':cached_hash(Path(__file__).with_name('paired_trajectory.py')),
-              'torch':torch.__version__}
+              'torch':str(torch.__version__)}
     key=json_hash(identity)
     folder=root/'prefix_cache';folder.mkdir(exist_ok=True)
     path=folder/f'{key}.pt'
