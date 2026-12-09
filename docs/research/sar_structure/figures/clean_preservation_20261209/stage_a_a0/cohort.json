@@ -1,0 +1,144 @@
+{
+  "part": "a0",
+  "indices": [
+    0,
+    45,
+    80,
+    125,
+    163,
+    198,
+    243,
+    288,
+    323,
+    368
+  ],
+  "ids": [
+    "val/2S1/HB19379.png",
+    "val/BMP2/HB03793.png",
+    "val/BRDM2/HB19381.png",
+    "val/BTR60/HB03801.png",
+    "val/BTR70/HB03793.png",
+    "val/D7/HB19390.png",
+    "val/T62/HB19377.png",
+    "val/T72/HB03792.png",
+    "val/ZIL131/HB19410.png",
+    "val/ZSU234/HB19410.png"
+  ],
+  "full_validation": {
+    "root": "E:\\edward\\projects\\AdversarialDefence\\My_AdvPurification\\tmp\\advpur_resources\\mstar",
+    "split": "val",
+    "classes": [
+      "2S1",
+      "BMP2",
+      "BRDM2",
+      "BTR60",
+      "BTR70",
+      "D7",
+      "T62",
+      "T72",
+      "ZIL131",
+      "ZSU234"
+    ],
+    "count": 413,
+    "full_count": 413,
+    "sample_ids_sha256": "303201eec1224c2efb2a8c4bda8610d707ef21bc2118afec77716c5a2be9b8bd",
+    "content_sha256": "53bb031ea49afd03800fd7386f769a3546ff3f3348410067202668ddcfd4390b",
+    "manifest_sha256": "3c1dd57b0a8c029194dbfc7e1ec01007ec9450b0ba0b1986a81ede8d7c0eeb5c",
+    "representation": "existing_uint8_grayscale_[0,1]",
+    "dataset_version": "mstar_soc_sqrt_v3_20261109",
+    "gray_representation": "sqrt_amplitude",
+    "decoder_layout": "native_C_rows_cols_then_transpose",
+    "channels": 1,
+    "image_size": 128
+  },
+  "originally_correct": {
+    "val/2S1/HB19379.png": true,
+    "val/BMP2/HB03793.png": true,
+    "val/BRDM2/HB19381.png": true,
+    "val/BTR60/HB03801.png": true,
+    "val/BTR70/HB03793.png": true,
+    "val/D7/HB19390.png": true,
+    "val/T62/HB19377.png": true,
+    "val/T72/HB03792.png": true,
+    "val/ZIL131/HB19410.png": true,
+    "val/ZSU234/HB19410.png": true
+  },
+  "denominator_definition": "all samples; flip denominator restricted to original clean classifier correct",
+  "classifier": {
+    "path": "E:\\edward\\models\\classifiers\\mstar\\mstar_resnet18_20261201_173015_best.pt",
+    "sha256": "5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3",
+    "classes": [
+      "2S1",
+      "BMP2",
+      "BRDM2",
+      "BTR60",
+      "BTR70",
+      "D7",
+      "T62",
+      "T72",
+      "ZIL131",
+      "ZSU234"
+    ],
+    "architecture": "torchvision_resnet18_gray_mstar",
+    "model_spec": {
+      "architecture": "torchvision_resnet18_gray_mstar",
+      "in_channels": 1,
+      "image_size": 128
+    },
+    "mean": 0.35239377617836,
+    "std": 0.12491664290428162,
+    "factory_sha256": null,
+    "image_size": 128,
+    "in_channels": 1,
+    "profile": "imported_existing",
+    "source_run": null,
+    "dataset_version": "mstar_soc_sqrt_v3_20261109",
+    "dataset_manifest_sha256": "3c1dd57b0a8c029194dbfc7e1ec01007ec9450b0ba0b1986a81ede8d7c0eeb5c",
+    "provenance": null,
+    "normalization_location": "wrapper"
+  },
+  "stages": [
+    0,
+    8,
+    16,
+    24,
+    40,
+    56,
+    72,
+    88,
+    100,
+    108,
+    112,
+    116,
+    120
+  ],
+  "seeds": [
+    20261114
+  ],
+  "batch_size": 10,
+  "source": {
+    "clean_preservation.py": "cfc1b16a1b347b28b9dc49323347978d2c6d4100e3968017002ddae19f076796",
+    "paired_trajectory.py": "2ade58292ab2e8c52478fa3476bf2478c37c65cd8698cba610053a0bf0f18c07"
+  },
+  "sampling": {
+    "noise_steps": 120,
+    "sampler": "sde",
+    "sampling_steps": 120,
+    "rounds": 1,
+    "gradient_checkpointing": true,
+    "gray_output": "first",
+    "resize_to_model": false,
+    "clip_sde_output": false,
+    "sde": {
+      "N": 1000,
+      "beta_min": 0.1,
+      "beta_max": 20.0,
+      "dt": 0.001,
+      "epsilon": 1e-05,
+      "gradient": "adjoint",
+      "score_type": "guided_diffusion",
+      "rand_t": false
+    }
+  },
+  "pair_manifest_sha256": "20ffa99f67573dd1c90663baa72482dcd43f4d52a240c6c208e0bbdf0901c005"
+}

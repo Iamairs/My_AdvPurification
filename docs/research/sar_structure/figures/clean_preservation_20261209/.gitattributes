@@ -1,0 +1,3 @@
+# Preserve the exact bytes of experiment evidence so recorded SHA-256 values
+# remain valid after checkout on Windows and Unix.
+* -text whitespace=cr-at-eol

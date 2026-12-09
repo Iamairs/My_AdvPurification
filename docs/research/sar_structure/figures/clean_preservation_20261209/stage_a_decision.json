@@ -1,0 +1,39 @@
+{
+  "subsets": {
+    "diagnostic": [
+      {
+        "seed": 20261114,
+        "direct_flips": 33,
+        "bridge_flips": 5,
+        "same_denominator": true,
+        "supports_extra_direct_damage": true
+      },
+      {
+        "seed": 20261208,
+        "direct_flips": 28,
+        "bridge_flips": 3,
+        "same_denominator": true,
+        "supports_extra_direct_damage": true
+      }
+    ],
+    "confirmation": [
+      {
+        "seed": 20261114,
+        "direct_flips": 10,
+        "bridge_flips": 2,
+        "same_denominator": true,
+        "supports_extra_direct_damage": true
+      },
+      {
+        "seed": 20261208,
+        "direct_flips": 13,
+        "bridge_flips": 1,
+        "same_denominator": true,
+        "supports_extra_direct_damage": true
+      }
+    ]
+  },
+  "supports_training": true,
+  "criterion": "Direct pairing flips more originally correct clean inputs than bridge in both seeds and both validation subsets.",
+  "scope": "Conservative preregistered engineering gate; does not prove causal attribution."
+}

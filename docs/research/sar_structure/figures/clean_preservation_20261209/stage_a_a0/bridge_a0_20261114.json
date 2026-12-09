@@ -1,0 +1,111 @@
+{
+  "status": "completed",
+  "part": "a0",
+  "variant": "bridge",
+  "seed": 20261114,
+  "count": 10,
+  "checkpoint": {
+    "path": "E:\\edward\\projects\\AdversarialDefence\\My_AdvPurification\\outputs\\diffpure\\research_bridge_frequency_20261207\\training\\bridge\\diffpure\\mstar_soc\\resnet18\\train_diffusion\\2026-12-07\\benchmark__s20261114__134910_44b5fb55\\checkpoints\\best.pt",
+    "sha256": "28608c339e2e5ea3eee639a4f701a021a80ad7cf4dc3c2dba689b190a8e1ff48"
+  },
+  "model_info": {
+    "path": "E:\\edward\\projects\\AdversarialDefence\\My_AdvPurification\\outputs\\diffpure\\research_bridge_frequency_20261207\\training\\bridge\\diffpure\\mstar_soc\\resnet18\\train_diffusion\\2026-12-07\\benchmark__s20261114__134910_44b5fb55\\checkpoints\\best.pt",
+    "sha256": "28608c339e2e5ea3eee639a4f701a021a80ad7cf4dc3c2dba689b190a8e1ff48",
+    "untrained": false,
+    "source_method": "diffpure",
+    "profile": "benchmark",
+    "source_run": "benchmark__s20261114__134910_44b5fb55"
+  },
+  "classifier": {
+    "path": "E:\\edward\\models\\classifiers\\mstar\\mstar_resnet18_20261201_173015_best.pt",
+    "sha256": "5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3",
+    "classes": [
+      "2S1",
+      "BMP2",
+      "BRDM2",
+      "BTR60",
+      "BTR70",
+      "D7",
+      "T62",
+      "T72",
+      "ZIL131",
+      "ZSU234"
+    ],
+    "architecture": "torchvision_resnet18_gray_mstar",
+    "model_spec": {
+      "architecture": "torchvision_resnet18_gray_mstar",
+      "in_channels": 1,
+      "image_size": 128
+    },
+    "mean": 0.35239377617836,
+    "std": 0.12491664290428162,
+    "factory_sha256": null,
+    "image_size": 128,
+    "in_channels": 1,
+    "profile": "imported_existing",
+    "source_run": null,
+    "dataset_version": "mstar_soc_sqrt_v3_20261109",
+    "dataset_manifest_sha256": "3c1dd57b0a8c029194dbfc7e1ec01007ec9450b0ba0b1986a81ede8d7c0eeb5c",
+    "provenance": null,
+    "normalization_location": "wrapper"
+  },
+  "cohort_sha256": "8fd746ea23f100acf6d1812e124bd8f174016fbcb9190a7765b672b88c668a91",
+  "stages": [
+    0,
+    8,
+    16,
+    24,
+    40,
+    56,
+    72,
+    88,
+    100,
+    108,
+    112,
+    116,
+    120
+  ],
+  "sampling": {
+    "noise_steps": 120,
+    "sampler": "sde",
+    "sampling_steps": 120,
+    "rounds": 1,
+    "gradient_checkpointing": true,
+    "gray_output": "first",
+    "resize_to_model": false,
+    "clip_sde_output": false,
+    "sde": {
+      "N": 1000,
+      "beta_min": 0.1,
+      "beta_max": 20.0,
+      "dt": 0.001,
+      "epsilon": 1e-05,
+      "gradient": "adjoint",
+      "score_type": "guided_diffusion",
+      "rand_t": false
+    }
+  },
+  "paired_cache": {
+    "manifest_sha256": "20ffa99f67573dd1c90663baa72482dcd43f4d52a240c6c208e0bbdf0901c005",
+    "attack": {
+      "name": "pgd_ce_trainval",
+      "algorithm": "pgd",
+      "target": "classifier",
+      "gradient": "exact",
+      "norm": "linf",
+      "epsilon": 0.03137254901960784,
+      "step_size": 0.00784313725490196,
+      "steps": 10,
+      "eot": 1,
+      "restarts": 1,
+      "random_start": true,
+      "loss": "ce"
+    }
+  },
+  "replay_max_abs_error": 0.0,
+  "logits_max_abs_error": 0.0,
+  "rows": 260,
+  "csv_sha256": "7b37c8f3f13e95626abaa23d362c89b4fe29c991fea9a3be75f9adeff84677fc",
+  "seconds": 19.03100000001723,
+  "scope": "Fixed transfer PGD10; diagnostic stages estimate x0, stage 120 is actual sampler output."
+}

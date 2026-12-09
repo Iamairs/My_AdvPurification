@@ -1,0 +1,286 @@
+{
+  "part": "a0",
+  "models": [
+    {
+      "model": "ordinary",
+      "seed": 20261114,
+      "count": 10,
+      "original_correct": 10,
+      "clean_final_correct": 9,
+      "clean_flipped_wrong": 1,
+      "clean_rescued": 0,
+      "stable_flip": 1,
+      "final_only_flip": 0,
+      "flip_details": [
+        {
+          "stable_flip_stage": null,
+          "final_only_flip": false,
+          "recovered": true,
+          "sample_id": "val/2S1/HB19379.png",
+          "original_correct": true,
+          "final_correct": true
+        },
+        {
+          "stable_flip_stage": 0,
+          "final_only_flip": false,
+          "recovered": false,
+          "sample_id": "val/BMP2/HB03793.png",
+          "original_correct": true,
+          "final_correct": false
+        },
+        {
+          "stable_flip_stage": null,
+          "final_only_flip": false,
+          "recovered": false,
+          "sample_id": "val/BRDM2/HB19381.png",
+          "original_correct": true,
+          "final_correct": true
+        },
+        {
+          "stable_flip_stage": null,
+          "final_only_flip": false,
+          "recovered": false,
+          "sample_id": "val/BTR60/HB03801.png",
+          "original_correct": true,
+          "final_correct": true
+        },
+        {
+          "stable_flip_stage": null,
+          "final_only_flip": false,
+          "recovered": false,
+          "sample_id": "val/BTR70/HB03793.png",
+          "original_correct": true,
+          "final_correct": true
+        },
+        {
+          "stable_flip_stage": null,
+          "final_only_flip": false,
+          "recovered": true,
+          "sample_id": "val/D7/HB19390.png",
+          "original_correct": true,
+          "final_correct": true
+        },
+        {
+          "stable_flip_stage": null,
+          "final_only_flip": false,
+          "recovered": false,
+          "sample_id": "val/T62/HB19377.png",
+          "original_correct": true,
+          "final_correct": true
+        },
+        {
+          "stable_flip_stage": null,
+          "final_only_flip": false,
+          "recovered": false,
+          "sample_id": "val/T72/HB03792.png",
+          "original_correct": true,
+          "final_correct": true
+        },
+        {
+          "stable_flip_stage": null,
+          "final_only_flip": false,
+          "recovered": true,
+          "sample_id": "val/ZIL131/HB19410.png",
+          "original_correct": true,
+          "final_correct": true
+        },
+        {
+          "stable_flip_stage": null,
+          "final_only_flip": false,
+          "recovered": false,
+          "sample_id": "val/ZSU234/HB19410.png",
+          "original_correct": true,
+          "final_correct": true
+        }
+      ]
+    },
+    {
+      "model": "bridge",
+      "seed": 20261114,
+      "count": 10,
+      "original_correct": 10,
+      "clean_final_correct": 9,
+      "clean_flipped_wrong": 1,
+      "clean_rescued": 0,
+      "stable_flip": 1,
+      "final_only_flip": 0,
+      "flip_details": [
+        {
+          "stable_flip_stage": null,
+          "final_only_flip": false,
+          "recovered": true,
+          "sample_id": "val/2S1/HB19379.png",
+          "original_correct": true,
+          "final_correct": true
+        },
+        {
+          "stable_flip_stage": 0,
+          "final_only_flip": false,
+          "recovered": false,
+          "sample_id": "val/BMP2/HB03793.png",
+          "original_correct": true,
+          "final_correct": false
+        },
+        {
+          "stable_flip_stage": null,
+          "final_only_flip": false,
+          "recovered": false,
+          "sample_id": "val/BRDM2/HB19381.png",
+          "original_correct": true,
+          "final_correct": true
+        },
+        {
+          "stable_flip_stage": null,
+          "final_only_flip": false,
+          "recovered": false,
+          "sample_id": "val/BTR60/HB03801.png",
+          "original_correct": true,
+          "final_correct": true
+        },
+        {
+          "stable_flip_stage": null,
+          "final_only_flip": false,
+          "recovered": false,
+          "sample_id": "val/BTR70/HB03793.png",
+          "original_correct": true,
+          "final_correct": true
+        },
+        {
+          "stable_flip_stage": null,
+          "final_only_flip": false,
+          "recovered": true,
+          "sample_id": "val/D7/HB19390.png",
+          "original_correct": true,
+          "final_correct": true
+        },
+        {
+          "stable_flip_stage": null,
+          "final_only_flip": false,
+          "recovered": false,
+          "sample_id": "val/T62/HB19377.png",
+          "original_correct": true,
+          "final_correct": true
+        },
+        {
+          "stable_flip_stage": null,
+          "final_only_flip": false,
+          "recovered": false,
+          "sample_id": "val/T72/HB03792.png",
+          "original_correct": true,
+          "final_correct": true
+        },
+        {
+          "stable_flip_stage": null,
+          "final_only_flip": false,
+          "recovered": true,
+          "sample_id": "val/ZIL131/HB19410.png",
+          "original_correct": true,
+          "final_correct": true
+        },
+        {
+          "stable_flip_stage": null,
+          "final_only_flip": false,
+          "recovered": false,
+          "sample_id": "val/ZSU234/HB19410.png",
+          "original_correct": true,
+          "final_correct": true
+        }
+      ]
+    },
+    {
+      "model": "direct_pairs",
+      "seed": 20261114,
+      "count": 10,
+      "original_correct": 10,
+      "clean_final_correct": 9,
+      "clean_flipped_wrong": 1,
+      "clean_rescued": 0,
+      "stable_flip": 1,
+      "final_only_flip": 0,
+      "flip_details": [
+        {
+          "stable_flip_stage": null,
+          "final_only_flip": false,
+          "recovered": true,
+          "sample_id": "val/2S1/HB19379.png",
+          "original_correct": true,
+          "final_correct": true
+        },
+        {
+          "stable_flip_stage": 0,
+          "final_only_flip": false,
+          "recovered": false,
+          "sample_id": "val/BMP2/HB03793.png",
+          "original_correct": true,
+          "final_correct": false
+        },
+        {
+          "stable_flip_stage": null,
+          "final_only_flip": false,
+          "recovered": true,
+          "sample_id": "val/BRDM2/HB19381.png",
+          "original_correct": true,
+          "final_correct": true
+        },
+        {
+          "stable_flip_stage": null,
+          "final_only_flip": false,
+          "recovered": false,
+          "sample_id": "val/BTR60/HB03801.png",
+          "original_correct": true,
+          "final_correct": true
+        },
+        {
+          "stable_flip_stage": null,
+          "final_only_flip": false,
+          "recovered": false,
+          "sample_id": "val/BTR70/HB03793.png",
+          "original_correct": true,
+          "final_correct": true
+        },
+        {
+          "stable_flip_stage": null,
+          "final_only_flip": false,
+          "recovered": true,
+          "sample_id": "val/D7/HB19390.png",
+          "original_correct": true,
+          "final_correct": true
+        },
+        {
+          "stable_flip_stage": null,
+          "final_only_flip": false,
+          "recovered": true,
+          "sample_id": "val/T62/HB19377.png",
+          "original_correct": true,
+          "final_correct": true
+        },
+        {
+          "stable_flip_stage": null,
+          "final_only_flip": false,
+          "recovered": false,
+          "sample_id": "val/T72/HB03792.png",
+          "original_correct": true,
+          "final_correct": true
+        },
+        {
+          "stable_flip_stage": null,
+          "final_only_flip": false,
+          "recovered": true,
+          "sample_id": "val/ZIL131/HB19410.png",
+          "original_correct": true,
+          "final_correct": true
+        },
+        {
+          "stable_flip_stage": null,
+          "final_only_flip": false,
+          "recovered": false,
+          "sample_id": "val/ZSU234/HB19410.png",
+          "original_correct": true,
+          "final_correct": true
+        }
+      ]
+    }
+  ],
+  "status": "completed",
+  "scope": "frozen-model validation diagnosis; no test-set selection"
+}

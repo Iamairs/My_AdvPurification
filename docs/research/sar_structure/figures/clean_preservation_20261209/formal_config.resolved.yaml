@@ -1,0 +1,191 @@
+allow_untrained: false
+attacks:
+- algorithm: pgd
+  cache_group: resnet18/pgd_8_255
+  epsilon: 0.03137254901960784
+  name: pgd_linf8_classifier_transfer
+  norm: linf
+  random_start: true
+  step_size: 0.00784313725490196
+  steps: 20
+  target: classifier
+- algorithm: autoattack
+  cache_group: resnet18/autoattack_8_255
+  epsilon: 0.03137254901960784
+  name: aa_linf8_classifier_transfer
+  norm: linf
+  target: classifier
+  version: standard
+classifier:
+  architecture: torchvision_resnet18_gray_mstar
+  base_checkpoint: E:\edward\models\classifiers\mstar\mstar_resnet18_20261201_173015_best.pt
+  checkpoint: E:\edward\models\classifiers\mstar\mstar_resnet18_20261201_173015_best.pt
+  class_names: null
+  factory: null
+  image_size: 128
+  in_channels: 1
+  model_kwargs: {}
+  name: resnet18_aug_20261201
+  normalization: null
+  provenance: null
+  resize_input: false
+  sha256: 5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3
+  state_key: null
+  stem: standard
+  strip_prefix: ''
+classifier_training:
+  attack_target: base
+  batch_size: 16
+  epochs: 200
+  grad_clip: 5.0
+  initialize_from_existing: false
+  lr: 0.001
+  purify_training_adversaries: true
+  resume: null
+  weight_decay: 0.0001
+clean_preservation:
+  auxiliary_weight: 0.25
+  diagnostic_fraction: 0.6666666666666666
+  ema_decay: 0.9999
+  feature_distillation: conditional_on_independent_evidence
+  formal_steps: 10000
+  inference_seeds:
+  - 20261114
+  - 20261208
+  learning_rate: 1.0e-05
+  main_weight: 0.75
+  native_checkpoint: outputs/diffpure/mstar_soc/resnet18/train_diffusion/2026-12-04/benchmark__s20261114__093924_9a145446/checkpoints/best.pt
+  save_every: 100
+  screening_steps: 2000
+  slots: 2
+  smoke_steps: 20
+  stages:
+  - 0
+  - 8
+  - 16
+  - 24
+  - 40
+  - 56
+  - 72
+  - 88
+  - 100
+  - 108
+  - 112
+  - 116
+  - 120
+  training_seed: 20261114
+  validation_split_salt: clean_preservation_20261208
+config_overlays: []
+config_source: E:\edward\projects\AdversarialDefence\My_AdvPurification\configs\experiments\research\sar_structure\mstar_clean_preservation.yaml
+cpu_threads: 4
+dataset:
+  baseline_metrics: E:\edward\projects\AdversarialDefence\My_AdvPurification\tmp\advpur_resources\baseline_metrics.json
+  channels: 1
+  image_size: 128
+  name: mstar_soc
+  root: E:\edward\projects\AdversarialDefence\My_AdvPurification\tmp\advpur_resources\mstar
+  type: mstar
+  version: mstar_soc_sqrt_v3_20261109
+device: cuda:0
+diffusion:
+  checkpoint: null
+  model:
+    attention_resolutions:
+    - 16
+    - 8
+    channel_mult:
+    - 1
+    - 1
+    - 2
+    - 3
+    - 4
+    diffusion_steps: 1000
+    dropout: 0.0
+    image_size: 128
+    in_channels: 1
+    learn_sigma: true
+    model_channels: 64
+    noise_schedule: linear
+    num_head_channels: -1
+    num_heads: 1
+    num_res_blocks: 2
+    resblock_updown: false
+    rescale_learned_sigmas: false
+    rescale_timesteps: false
+    use_new_attention_order: false
+    use_scale_shift_norm: true
+  use_ema: true
+evaluation:
+  attack_source_run: null
+  batch_size: 2
+  prediction_repeats: 1
+  resume_from: null
+  save_adversarial_tensors: false
+  save_samples: 0
+  split: test
+  standard_mstar_attack_run: outputs/mstar_standard_attacks/20261201_213617_mstar-standard-attacks_560392
+experiment_mode: full_system
+limits:
+  test: null
+  train: null
+  val: null
+method: diffpure
+paths:
+  advdetect: ../My_AdvDetect
+  base_classifier: E:\edward\models\classifiers\mstar\mstar_resnet18_20261201_173015_best.pt
+  base_metrics: E:\edward\projects\AdversarialDefence\My_AdvPurification\tmp\advpur_resources\baseline_metrics.json
+  checkpoints: checkpoints
+  data: data
+  mstar: E:\edward\projects\AdversarialDefence\My_AdvPurification\tmp\advpur_resources\mstar
+  outputs: outputs
+profile: benchmark
+purification:
+  clip_sde_output: false
+  gradient_checkpointing: true
+  gray_output: first
+  noise_steps: 120
+  resize_to_model: false
+  rounds: 1
+  sampler: sde
+  sampling_steps: 120
+  sde:
+    N: 1000
+    beta_max: 20.0
+    beta_min: 0.1
+    dt: 0.001
+    epsilon: 1.0e-05
+    gradient: adjoint
+    rand_t: false
+    score_type: guided_diffusion
+reproduction:
+  domain_adaptation: train_from_scratch
+  mstar_diffusion_training: true
+  notes:
+  - Research-only clean-input corruption diagnosis with paired random trajectories.
+  - Four matched training controls compare direct/bridge and adversarial/zero auxiliary
+    slots.
+  - FDDP-style feature distillation is conditional on stages A/B, not enabled by default.
+  prior_training_domain: MSTAR
+  status: hypothesis_evaluation
+  target_domain: MSTAR
+  variant: diffpure_mstar_clean_preservation
+research_paired_trajectory:
+  adversarial_pairs: data/derived/diffpure/mstar_soc/bridge_pairs_20261207
+resources:
+  classifier_sha256: 5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3
+  manifest_sha256: 3c1dd57b0a8c029194dbfc7e1ec01007ec9450b0ba0b1986a81ede8d7c0eeb5c
+seed: 20261114
+training:
+  amp: false
+  batch_size: 2
+  ema_decay: 0.9999
+  grad_clip: 1.0
+  log_every: 10
+  lr: 0.0001
+  max_steps: 200000
+  resume: null
+  save_every: 1000
+  weight_decay: 0.0
+visualization:
+  source_run: null
+workers: 0

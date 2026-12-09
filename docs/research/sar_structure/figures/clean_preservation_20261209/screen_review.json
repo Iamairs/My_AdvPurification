@@ -1,0 +1,149 @@
+{
+  "part": "diagnostic",
+  "comparisons": [
+    {
+      "candidate": "d1",
+      "reference": "d0",
+      "seed": 20261114,
+      "candidate_metrics": {
+        "count": 274,
+        "original_correct": 273,
+        "clean_correct": 268,
+        "flips": 5,
+        "pgd_correct": 256,
+        "clean_mse": 0.013885241294157332,
+        "pgd_mse": 0.013790411174460485
+      },
+      "reference_metrics": {
+        "count": 274,
+        "original_correct": 273,
+        "clean_correct": 267,
+        "flips": 6,
+        "pgd_correct": 255,
+        "clean_mse": 0.013709802034372179,
+        "pgd_mse": 0.013614002788561756
+      },
+      "pgd_accuracy_delta": 0.0036496350364963502,
+      "gate_passed": true,
+      "paired": {
+        "clean": {
+          "gains": 1,
+          "losses": 0
+        },
+        "pgd": {
+          "gains": 2,
+          "losses": 1
+        }
+      }
+    },
+    {
+      "candidate": "d1",
+      "reference": "d0",
+      "seed": 20261208,
+      "candidate_metrics": {
+        "count": 274,
+        "original_correct": 273,
+        "clean_correct": 270,
+        "flips": 3,
+        "pgd_correct": 258,
+        "clean_mse": 0.013877548518706194,
+        "pgd_mse": 0.013783284146882539
+      },
+      "reference_metrics": {
+        "count": 274,
+        "original_correct": 273,
+        "clean_correct": 269,
+        "flips": 4,
+        "pgd_correct": 256,
+        "clean_mse": 0.013702094442734536,
+        "pgd_mse": 0.013606855431639583
+      },
+      "pgd_accuracy_delta": 0.0072992700729927005,
+      "gate_passed": true,
+      "paired": {
+        "clean": {
+          "gains": 1,
+          "losses": 0
+        },
+        "pgd": {
+          "gains": 2,
+          "losses": 0
+        }
+      }
+    },
+    {
+      "candidate": "b1",
+      "reference": "b0",
+      "seed": 20261114,
+      "candidate_metrics": {
+        "count": 274,
+        "original_correct": 273,
+        "clean_correct": 268,
+        "flips": 5,
+        "pgd_correct": 257,
+        "clean_mse": 0.014237343299671681,
+        "pgd_mse": 0.014147924398663489
+      },
+      "reference_metrics": {
+        "count": 274,
+        "original_correct": 273,
+        "clean_correct": 268,
+        "flips": 5,
+        "pgd_correct": 257,
+        "clean_mse": 0.014234920311039382,
+        "pgd_mse": 0.014144883881982442
+      },
+      "pgd_accuracy_delta": 0.0,
+      "gate_passed": false,
+      "paired": {
+        "clean": {
+          "gains": 0,
+          "losses": 0
+        },
+        "pgd": {
+          "gains": 0,
+          "losses": 0
+        }
+      }
+    },
+    {
+      "candidate": "b1",
+      "reference": "b0",
+      "seed": 20261208,
+      "candidate_metrics": {
+        "count": 274,
+        "original_correct": 273,
+        "clean_correct": 270,
+        "flips": 3,
+        "pgd_correct": 256,
+        "clean_mse": 0.014229186749371299,
+        "pgd_mse": 0.014140284310917567
+      },
+      "reference_metrics": {
+        "count": 274,
+        "original_correct": 273,
+        "clean_correct": 270,
+        "flips": 3,
+        "pgd_correct": 256,
+        "clean_mse": 0.014226795075610824,
+        "pgd_mse": 0.014137285642570606
+      },
+      "pgd_accuracy_delta": 0.0,
+      "gate_passed": false,
+      "paired": {
+        "clean": {
+          "gains": 0,
+          "losses": 0
+        },
+        "pgd": {
+          "gains": 0,
+          "losses": 0
+        }
+      }
+    }
+  ],
+  "supported_candidates": [
+    "d1"
+  ],
+  "policy": "Both seeds: fewer originally-correct clean flips; PGD10 loss <= 1 percentage point. Classification evidence alone does not establish structural preservation."
+}
