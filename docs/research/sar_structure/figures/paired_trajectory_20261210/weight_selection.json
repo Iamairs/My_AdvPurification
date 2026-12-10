@@ -1,0 +1,27 @@
+{
+  "candidates": [
+    {
+      "tag": "001",
+      "weight": 0.01,
+      "clean_constraint_passed": false,
+      "mean_paired_interval_loss": 0.05338428607917417,
+      "mean_clean_mse": 0.009672676543313271
+    },
+    {
+      "tag": "01",
+      "weight": 0.1,
+      "clean_constraint_passed": false,
+      "mean_paired_interval_loss": 0.02722307619093071,
+      "mean_clean_mse": 0.011158008556029216
+    },
+    {
+      "tag": "1",
+      "weight": 1.0,
+      "clean_constraint_passed": false,
+      "mean_paired_interval_loss": 0.007546228573719613,
+      "mean_clean_mse": 0.016618802780423794
+    }
+  ],
+  "chosen": null,
+  "policy": "Both B2/B3 clean loss <= 1 percentage point per seed; then mean paired midpoint/endpoint squared ratio and clean MSE. No test/confirmation data used."
+}

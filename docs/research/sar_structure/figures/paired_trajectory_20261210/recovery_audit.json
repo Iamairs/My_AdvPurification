@@ -1,0 +1,168 @@
+{
+  "source": "E:\\edward\\projects\\AdversarialDefence\\My_AdvPurification\\outputs\\diffpure\\research_paired_trajectory\\study_20261208_recovery_v2",
+  "copied_files": [
+    {
+      "path": "diagnosis/bridge_confirmation_20261114.csv",
+      "sha256": "5b094559d6c9f4dd03c4563ca60eb5721db705487535f85c74b53fc76ad60eff"
+    },
+    {
+      "path": "diagnosis/bridge_confirmation_20261114.json",
+      "sha256": "f3c99d200b941b12673bbdef1b3ca8eb77a171dd5baaff5b590724ef70070bc5"
+    },
+    {
+      "path": "diagnosis/bridge_confirmation_20261208.csv",
+      "sha256": "3b78f4341bbb16ee9792a8e4b9a93da0320585b84eb3fdb6f524519e297d9b20"
+    },
+    {
+      "path": "diagnosis/bridge_confirmation_20261208.json",
+      "sha256": "9d19decfdda5f073e51912d7b4fa4f861bf998a4161263c39ca496343f5cbc6a"
+    },
+    {
+      "path": "diagnosis/bridge_diagnostic_20261114.csv",
+      "sha256": "abf5fbe878a9c7aedf1984b7d2381dd30969fe7f2b5befd07f1bb6cf88f691e5"
+    },
+    {
+      "path": "diagnosis/bridge_diagnostic_20261114.json",
+      "sha256": "b4141e7fd9987feb71df70acbc523254047e98abdfcecec16cc9b83d6211bf71"
+    },
+    {
+      "path": "diagnosis/bridge_diagnostic_20261208.csv",
+      "sha256": "c13f07259b68377360ed6831056dd70eba6399ee399713518a27d88754c42c8d"
+    },
+    {
+      "path": "diagnosis/bridge_diagnostic_20261208.json",
+      "sha256": "7bd5442f69a6948ad8d0b3d657d17c743553490f23636309e680dabc4784034e"
+    },
+    {
+      "path": "diagnosis/equivalence_20261114.json",
+      "sha256": "9856e13408ac145e05bd2cd4f70e038cacfecf9496bdc7c29434afe65fb1bac5"
+    },
+    {
+      "path": "diagnosis/equivalence_20261208.json",
+      "sha256": "3ba71b85649ec8a1c9eaac47ba6f3cd0b0943fa6d26da252a1afaf9e8a62123b"
+    },
+    {
+      "path": "diagnosis/ordinary_diagnostic_20261114.csv",
+      "sha256": "046cc2ef535dbff4844c7615489a0c7b091428853d7af5b7d0b21f4d63e838e7"
+    },
+    {
+      "path": "diagnosis/ordinary_diagnostic_20261114.json",
+      "sha256": "d3c495c2f3e2343d28a78de616953c714f6b72e0d20c35c9d168915a7bcb3712"
+    },
+    {
+      "path": "diagnosis/ordinary_diagnostic_20261208.csv",
+      "sha256": "97362cf6ffd3f268206a2029391ed6efcd726492a49af406115858f56c5419f2"
+    },
+    {
+      "path": "diagnosis/ordinary_diagnostic_20261208.json",
+      "sha256": "8383f46a2461d0bc49aa80b9bf3d60e1dfd7c097d5e250bb6a6544a1d3aff9e7"
+    },
+    {
+      "path": "diagnosis/samples_bridge_confirmation_20261114.pt",
+      "sha256": "b1f420d8e5282c7c0cd412e66529f35d13bad98497d1d89435f43d904fbb445f"
+    },
+    {
+      "path": "diagnosis/samples_bridge_confirmation_20261208.pt",
+      "sha256": "6326403efc78cc1144efad76571deb5518479a0f0e2e5b728368f6c8b587fa87"
+    },
+    {
+      "path": "diagnosis/samples_bridge_diagnostic_20261114.pt",
+      "sha256": "b4ad39593136b93c41858180cf28f417c8640325c9f75c55c7ad0548255efc69"
+    },
+    {
+      "path": "diagnosis/samples_bridge_diagnostic_20261208.pt",
+      "sha256": "ea9785491add0739fb0aa3ea34cb0597885f28fdd5ad7f044c50a2ebbf01c9eb"
+    },
+    {
+      "path": "diagnosis/samples_ordinary_diagnostic_20261114.pt",
+      "sha256": "7db63f8d4d977d0c76c2b96e64758e34f4116372781b4d195dddd62e16c09a74"
+    },
+    {
+      "path": "diagnosis/samples_ordinary_diagnostic_20261208.pt",
+      "sha256": "66b6656182bd1cff17cda73630b9f5229640d4349936fc7edec9a883bd0e0d1b"
+    },
+    {
+      "path": "evaluation/b0_diagnostic_20261114.csv",
+      "sha256": "1fc3859401e88030b6a70e573ff67d9942eb75cfe5f95a0a55f1ef176d15475c"
+    },
+    {
+      "path": "evaluation/b0_diagnostic_20261114.json",
+      "sha256": "c9d9b6449fce9c8003a9e43f9becdd25e5ae96a4bb89621ffbd0c07b20501cbb"
+    },
+    {
+      "path": "evaluation/b0_diagnostic_20261114_batches/00000.json",
+      "sha256": "514c3d42a3935b344d55e0570eb79eb53b8f9d086d8abf67a5c6faf0aa6b1bcd"
+    },
+    {
+      "path": "evaluation/b0_diagnostic_20261114_batches/00032.json",
+      "sha256": "30b7db351831d0453888e1103c0382e39c713c0735e80586a6342245fcdc610d"
+    },
+    {
+      "path": "evaluation/b0_diagnostic_20261114_batches/00064.json",
+      "sha256": "e892b0d4f7bff18ff6a14f0f160257e350ffe7fdc3eb8d5ba5299062b8d47bfc"
+    },
+    {
+      "path": "evaluation/b0_diagnostic_20261114_batches/00096.json",
+      "sha256": "f88c1e33457614438155e5ecb490bbf9a068084b42e6e772fd0494c35d4aa75c"
+    },
+    {
+      "path": "evaluation/b0_diagnostic_20261114_batches/00128.json",
+      "sha256": "1ef5d3fce13c45b16174aef668fc349992b23d09d33ffdade99ee9eac35ea358"
+    },
+    {
+      "path": "evaluation/b0_diagnostic_20261114_batches/00160.json",
+      "sha256": "748caf90fd17c009294b24c21d359d4a8e36461c2bd4c7b77069d93e79c06d67"
+    },
+    {
+      "path": "evaluation/b0_diagnostic_20261114_batches/00192.json",
+      "sha256": "b65da1a9c1891926c128606db91743799df6b116b2379aa5e70e4013e210173d"
+    },
+    {
+      "path": "evaluation/b0_diagnostic_20261208.csv",
+      "sha256": "cc3635eb990c06a1e14996c9a259c040d8f9352a979874d16915e3b8e985d47b"
+    },
+    {
+      "path": "evaluation/b0_diagnostic_20261208.json",
+      "sha256": "3bd7b4cf4db08a28d791d7e25a56e8278c4c59f2bc54476bfc711d9b946b31f7"
+    },
+    {
+      "path": "evaluation/b0_diagnostic_20261208_batches/00000.json",
+      "sha256": "64f617956990a5b143a7cfa117cb6c6facc92823dd60e0c82888255e88837550"
+    },
+    {
+      "path": "evaluation/b0_diagnostic_20261208_batches/00032.json",
+      "sha256": "042eab83a524fe61310bb86905fc0b7e09c5d204b8a4bd1868e960af1828a7fa"
+    },
+    {
+      "path": "evaluation/b0_diagnostic_20261208_batches/00064.json",
+      "sha256": "1f41e3427d8297d81c50119a02bd9a7e9b46acb274d7483f0799842c0ef572ea"
+    },
+    {
+      "path": "evaluation/b0_diagnostic_20261208_batches/00096.json",
+      "sha256": "0174e67b4dca6c3edc1a41dce1b6e79d38c265ef6afc53be244a21c5ca822cde"
+    },
+    {
+      "path": "evaluation/b0_diagnostic_20261208_batches/00128.json",
+      "sha256": "4ac58114cb275cff9a0c241087085b6ab29a0b8dc66821e65b2e11cbf14233a8"
+    },
+    {
+      "path": "evaluation/b0_diagnostic_20261208_batches/00160.json",
+      "sha256": "6470ea0b5c708c62b871172fa6c0dec8cdda60fee0a87999ee66d6693f04c1f0"
+    },
+    {
+      "path": "evaluation/b0_diagnostic_20261208_batches/00192.json",
+      "sha256": "a33b8562f54a0e9c44fc0b7b9cf3837a7097c7c10e6c45305d959a20f00fab88"
+    },
+    {
+      "path": "interval_selection.json",
+      "sha256": "4bf1a0da84900af24501755b2f65466b2e6aa95ed244d42bc1cac8bb12e3cc04"
+    },
+    {
+      "path": "validation_split.json",
+      "sha256": "2b042f1c9c249e7386c0c29b34cdd7fb72fd77c72f6bcc49053448823a6749e4"
+    }
+  ],
+  "prefix_cache_copied": false,
+  "training_steps_completed_before_failure": 0,
+  "reason": "Previous weights_only cache failed on TorchVersion metadata; fixed source serializes it as str; fresh cache required."
+}

@@ -1,0 +1,94 @@
+{
+  "verified_at": "2026-12-10T11:30:11.857542+08:00",
+  "training": {
+    "b1": {
+      "steps": 2000,
+      "log_rows": 2000,
+      "checkpoint_sha256": "780dd41ca416403dc80a50cb3dd0060cd9239964704c01de5b8fce288e3210ca",
+      "checkpoint_finite": true,
+      "parent_unchanged": true,
+      "roundtrip": true,
+      "first_loss": 0.015008164569735527,
+      "last_loss": 0.008047402836382389,
+      "max_grad_norm": 0.022278279066085815
+    },
+    "b2_001": {
+      "steps": 2000,
+      "log_rows": 2000,
+      "checkpoint_sha256": "8b43859d8346f9334b272fb81e7706488b29332cc98893eb23ea7873fa77cc7b",
+      "checkpoint_finite": true,
+      "parent_unchanged": true,
+      "roundtrip": true,
+      "first_loss": 0.01678367704153061,
+      "last_loss": 0.00826207734644413,
+      "max_grad_norm": 0.029632702469825745
+    },
+    "b3_001": {
+      "steps": 2000,
+      "log_rows": 2000,
+      "checkpoint_sha256": "ca1ca7860f0c3a96b50e17095b3fd1299567bb92b8bc25165de3b1be892280f3",
+      "checkpoint_finite": true,
+      "parent_unchanged": true,
+      "roundtrip": true,
+      "first_loss": 0.016790760681033134,
+      "last_loss": 0.008318604901432991,
+      "max_grad_norm": 0.02978428639471531
+    },
+    "b2_01": {
+      "steps": 2000,
+      "log_rows": 2000,
+      "checkpoint_sha256": "8c06259ecea2f661c6972e1ceb067335c858818a9f0281428eeb55da5128aaae",
+      "checkpoint_finite": true,
+      "parent_unchanged": true,
+      "roundtrip": true,
+      "first_loss": 0.032763294875621796,
+      "last_loss": 0.00975665170699358,
+      "max_grad_norm": 0.10822577774524689
+    },
+    "b3_01": {
+      "steps": 2000,
+      "log_rows": 2000,
+      "checkpoint_sha256": "fe415e0f6d59b8f164ad75f5faddcabc3d44714c5ee09bd703b6fc9a8521de64",
+      "checkpoint_finite": true,
+      "parent_unchanged": true,
+      "roundtrip": true,
+      "first_loss": 0.03283412754535675,
+      "last_loss": 0.0101922657340765,
+      "max_grad_norm": 0.20897449553012848
+    },
+    "b2_1": {
+      "steps": 2000,
+      "log_rows": 2000,
+      "checkpoint_sha256": "a1bc158466c9b1b4fe9dc89fb35763329795b357a272b69f4e6c2d6bd6f4ac52",
+      "checkpoint_finite": true,
+      "parent_unchanged": true,
+      "roundtrip": true,
+      "first_loss": 0.19255946576595306,
+      "last_loss": 0.01593080535531044,
+      "max_grad_norm": 1.6789045333862305
+    },
+    "b3_1": {
+      "steps": 2000,
+      "log_rows": 2000,
+      "checkpoint_sha256": "0d180a4c6d00913b426a6b93785c98811841a1224a82439b454fc2c523889867",
+      "checkpoint_finite": true,
+      "parent_unchanged": true,
+      "roundtrip": true,
+      "first_loss": 0.1932677924633026,
+      "last_loss": 0.01544169057160616,
+      "max_grad_norm": 0.3065186142921448
+    }
+  },
+  "models": 8,
+  "inference_seeds": [
+    20261114,
+    20261208
+  ],
+  "diagnostic_count": 202,
+  "evaluation_rows": 3232,
+  "correct_counts_recounted": true,
+  "json_csv_equivalent": true,
+  "checkpoint_bound_to_evaluation": true,
+  "selection_recalculated": true,
+  "scope": "Completed short-training diagnostic negative result; corrected-model confirmation/test not run"
+}

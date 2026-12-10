@@ -1,0 +1,6 @@
+{
+  "max_abs_error": 0.0,
+  "zero_branch_error": 0.0,
+  "input_gradient_norm": 0.0060854326002299786,
+  "passed": true
+}

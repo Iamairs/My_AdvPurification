@@ -1,0 +1,64 @@
+{
+  "identity": {
+    "group": "b3_1",
+    "mode": "interval",
+    "weight": 1.0,
+    "seed": 20261208,
+    "base": {
+      "path": "E:\\edward\\projects\\AdversarialDefence\\My_AdvPurification\\outputs\\diffpure\\research_bridge_frequency_20261207\\training\\bridge\\diffpure\\mstar_soc\\resnet18\\train_diffusion\\2026-12-07\\benchmark__s20261114__134910_44b5fb55\\checkpoints\\best.pt",
+      "sha256": "28608c339e2e5ea3eee639a4f701a021a80ad7cf4dc3c2dba689b190a8e1ff48",
+      "untrained": false,
+      "source_method": "diffpure",
+      "profile": "benchmark",
+      "source_run": "benchmark__s20261114__134910_44b5fb55",
+      "sampler": "original_diffpure_vpsde",
+      "gradient": "direct",
+      "nfe_definition": "nominal Euler intervals; excludes solver checks and adjoint backward"
+    },
+    "base_parameter_digest": "f7812e02d1cf4b9e51bb4076de67d0af5f74b53f60222fe0fc74b0af40d641a6",
+    "data": {
+      "root": "E:\\edward\\projects\\AdversarialDefence\\My_AdvPurification\\tmp\\advpur_resources\\mstar",
+      "split": "train",
+      "classes": [
+        "2S1",
+        "BMP2",
+        "BRDM2",
+        "BTR60",
+        "BTR70",
+        "D7",
+        "T62",
+        "T72",
+        "ZIL131",
+        "ZSU234"
+      ],
+      "count": 2334,
+      "full_count": 2334,
+      "sample_ids_sha256": "25f6131e5cc7dbf32ad05478438435e771bb29214cbe5f15737fe9fbb74d3776",
+      "content_sha256": "584a4ea976314eaea0adefb11cf9da2d8756374cbbf2dd07f5653f828202674b",
+      "manifest_sha256": "3c1dd57b0a8c029194dbfc7e1ec01007ec9450b0ba0b1986a81ede8d7c0eeb5c",
+      "representation": "existing_uint8_grayscale_[0,1]",
+      "dataset_version": "mstar_soc_sqrt_v3_20261109",
+      "gray_representation": "sqrt_amplitude",
+      "decoder_layout": "native_C_rows_cols_then_transpose",
+      "channels": 1,
+      "image_size": 128
+    },
+    "pairs": "20ffa99f67573dd1c90663baa72482dcd43f4d52a240c6c208e0bbdf0901c005",
+    "interval": [
+      16,
+      0
+    ],
+    "batch_size": 2,
+    "lr": 0.0001,
+    "source": "dcdb90745d76d5cfc8d30e0cda30a1ec5499bdd8f1d9db68ad3d47bb322a68a5"
+  },
+  "status": "completed",
+  "steps": 2000,
+  "requested_steps": 2000,
+  "checkpoint_sha256": "0d180a4c6d00913b426a6b93785c98811841a1224a82439b454fc2c523889867",
+  "peak_cuda_memory_bytes": 736312320,
+  "base_digest_after": "f7812e02d1cf4b9e51bb4076de67d0af5f74b53f60222fe0fc74b0af40d641a6",
+  "branch_digest": "e8bea00ae20ff73615e1b82cc0d5637a7943dec596b4f3dae729e16768875fe3",
+  "wall_seconds": 7538.2970000000205,
+  "checkpoint_roundtrip_passed": true
+}

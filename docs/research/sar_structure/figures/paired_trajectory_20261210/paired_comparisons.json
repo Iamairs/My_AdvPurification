@@ -1,0 +1,527 @@
+[
+  {
+    "name": "b1",
+    "reference": "b0",
+    "case": "clean",
+    "per_seed": [
+      {
+        "seed": 20261114,
+        "gains": 0,
+        "losses": 125,
+        "delta_pp": -61.88118811881188
+      },
+      {
+        "seed": 20261208,
+        "gains": 0,
+        "losses": 129,
+        "delta_pp": -63.86138613861386
+      }
+    ],
+    "mean_delta_pp": -62.87128712871287,
+    "paired_bootstrap95_pp": [
+      -68.8118811881188,
+      -56.188118811881196
+    ],
+    "unit": "sample ID, keep both inference seeds"
+  },
+  {
+    "name": "b1",
+    "reference": "b0",
+    "case": "pgd",
+    "per_seed": [
+      {
+        "seed": 20261114,
+        "gains": 0,
+        "losses": 124,
+        "delta_pp": -61.386138613861384
+      },
+      {
+        "seed": 20261208,
+        "gains": 6,
+        "losses": 121,
+        "delta_pp": -56.930693069306926
+      }
+    ],
+    "mean_delta_pp": -59.15841584158416,
+    "paired_bootstrap95_pp": [
+      -65.60024752475248,
+      -52.475247524752476
+    ],
+    "unit": "sample ID, keep both inference seeds"
+  },
+  {
+    "name": "b1",
+    "reference": "b0",
+    "case": "joint",
+    "per_seed": [
+      {
+        "seed": 20261114,
+        "gains": 0,
+        "losses": 129,
+        "delta_pp": -63.86138613861386
+      },
+      {
+        "seed": 20261208,
+        "gains": 6,
+        "losses": 127,
+        "delta_pp": -59.900990099009896
+      }
+    ],
+    "mean_delta_pp": -61.88118811881188,
+    "paired_bootstrap95_pp": [
+      -68.31683168316832,
+      -55.1980198019802
+    ],
+    "unit": "sample ID, keep both inference seeds"
+  },
+  {
+    "name": "b2_001",
+    "reference": "b0",
+    "case": "clean",
+    "per_seed": [
+      {
+        "seed": 20261114,
+        "gains": 0,
+        "losses": 124,
+        "delta_pp": -61.386138613861384
+      },
+      {
+        "seed": 20261208,
+        "gains": 0,
+        "losses": 127,
+        "delta_pp": -62.87128712871287
+      }
+    ],
+    "mean_delta_pp": -62.12871287128713,
+    "paired_bootstrap95_pp": [
+      -68.31683168316832,
+      -55.4393564356436
+    ],
+    "unit": "sample ID, keep both inference seeds"
+  },
+  {
+    "name": "b2_001",
+    "reference": "b0",
+    "case": "pgd",
+    "per_seed": [
+      {
+        "seed": 20261114,
+        "gains": 0,
+        "losses": 125,
+        "delta_pp": -61.88118811881188
+      },
+      {
+        "seed": 20261208,
+        "gains": 7,
+        "losses": 120,
+        "delta_pp": -55.940594059405946
+      }
+    ],
+    "mean_delta_pp": -58.91089108910891,
+    "paired_bootstrap95_pp": [
+      -65.34653465346535,
+      -51.98019801980198
+    ],
+    "unit": "sample ID, keep both inference seeds"
+  },
+  {
+    "name": "b2_001",
+    "reference": "b0",
+    "case": "joint",
+    "per_seed": [
+      {
+        "seed": 20261114,
+        "gains": 0,
+        "losses": 130,
+        "delta_pp": -64.35643564356435
+      },
+      {
+        "seed": 20261208,
+        "gains": 7,
+        "losses": 126,
+        "delta_pp": -58.91089108910891
+      }
+    ],
+    "mean_delta_pp": -61.633663366336634,
+    "paired_bootstrap95_pp": [
+      -68.06930693069307,
+      -54.70297029702971
+    ],
+    "unit": "sample ID, keep both inference seeds"
+  },
+  {
+    "name": "b3_001",
+    "reference": "b0",
+    "case": "clean",
+    "per_seed": [
+      {
+        "seed": 20261114,
+        "gains": 0,
+        "losses": 127,
+        "delta_pp": -62.87128712871287
+      },
+      {
+        "seed": 20261208,
+        "gains": 0,
+        "losses": 131,
+        "delta_pp": -64.85148514851485
+      }
+    ],
+    "mean_delta_pp": -63.86138613861386,
+    "paired_bootstrap95_pp": [
+      -70.04950495049505,
+      -57.17821782178218
+    ],
+    "unit": "sample ID, keep both inference seeds"
+  },
+  {
+    "name": "b3_001",
+    "reference": "b0",
+    "case": "pgd",
+    "per_seed": [
+      {
+        "seed": 20261114,
+        "gains": 0,
+        "losses": 129,
+        "delta_pp": -63.86138613861386
+      },
+      {
+        "seed": 20261208,
+        "gains": 6,
+        "losses": 120,
+        "delta_pp": -56.43564356435643
+      }
+    ],
+    "mean_delta_pp": -60.148514851485146,
+    "paired_bootstrap95_pp": [
+      -66.58415841584159,
+      -53.46534653465347
+    ],
+    "unit": "sample ID, keep both inference seeds"
+  },
+  {
+    "name": "b3_001",
+    "reference": "b0",
+    "case": "joint",
+    "per_seed": [
+      {
+        "seed": 20261114,
+        "gains": 0,
+        "losses": 132,
+        "delta_pp": -65.34653465346535
+      },
+      {
+        "seed": 20261208,
+        "gains": 6,
+        "losses": 129,
+        "delta_pp": -60.89108910891089
+      }
+    ],
+    "mean_delta_pp": -63.11881188118812,
+    "paired_bootstrap95_pp": [
+      -69.80198019801979,
+      -56.188118811881196
+    ],
+    "unit": "sample ID, keep both inference seeds"
+  },
+  {
+    "name": "b2_01",
+    "reference": "b0",
+    "case": "clean",
+    "per_seed": [
+      {
+        "seed": 20261114,
+        "gains": 1,
+        "losses": 95,
+        "delta_pp": -46.53465346534654
+      },
+      {
+        "seed": 20261208,
+        "gains": 0,
+        "losses": 96,
+        "delta_pp": -47.524752475247524
+      }
+    ],
+    "mean_delta_pp": -47.02970297029702,
+    "paired_bootstrap95_pp": [
+      -53.960396039603964,
+      -40.099009900990104
+    ],
+    "unit": "sample ID, keep both inference seeds"
+  },
+  {
+    "name": "b2_01",
+    "reference": "b0",
+    "case": "pgd",
+    "per_seed": [
+      {
+        "seed": 20261114,
+        "gains": 2,
+        "losses": 91,
+        "delta_pp": -44.05940594059406
+      },
+      {
+        "seed": 20261208,
+        "gains": 6,
+        "losses": 91,
+        "delta_pp": -42.07920792079208
+      }
+    ],
+    "mean_delta_pp": -43.06930693069307,
+    "paired_bootstrap95_pp": [
+      -50.24752475247525,
+      -35.89108910891089
+    ],
+    "unit": "sample ID, keep both inference seeds"
+  },
+  {
+    "name": "b2_01",
+    "reference": "b0",
+    "case": "joint",
+    "per_seed": [
+      {
+        "seed": 20261114,
+        "gains": 3,
+        "losses": 93,
+        "delta_pp": -44.554455445544555
+      },
+      {
+        "seed": 20261208,
+        "gains": 6,
+        "losses": 94,
+        "delta_pp": -43.56435643564357
+      }
+    ],
+    "mean_delta_pp": -44.05940594059406,
+    "paired_bootstrap95_pp": [
+      -50.742574257425744,
+      -36.88118811881188
+    ],
+    "unit": "sample ID, keep both inference seeds"
+  },
+  {
+    "name": "b3_01",
+    "reference": "b0",
+    "case": "clean",
+    "per_seed": [
+      {
+        "seed": 20261114,
+        "gains": 1,
+        "losses": 103,
+        "delta_pp": -50.495049504950494
+      },
+      {
+        "seed": 20261208,
+        "gains": 0,
+        "losses": 103,
+        "delta_pp": -50.99009900990099
+      }
+    ],
+    "mean_delta_pp": -50.742574257425744,
+    "paired_bootstrap95_pp": [
+      -57.17821782178218,
+      -44.05321782178221
+    ],
+    "unit": "sample ID, keep both inference seeds"
+  },
+  {
+    "name": "b3_01",
+    "reference": "b0",
+    "case": "pgd",
+    "per_seed": [
+      {
+        "seed": 20261114,
+        "gains": 2,
+        "losses": 96,
+        "delta_pp": -46.53465346534654
+      },
+      {
+        "seed": 20261208,
+        "gains": 7,
+        "losses": 99,
+        "delta_pp": -45.54455445544555
+      }
+    ],
+    "mean_delta_pp": -46.03960396039604,
+    "paired_bootstrap95_pp": [
+      -53.21782178217822,
+      -38.86138613861386
+    ],
+    "unit": "sample ID, keep both inference seeds"
+  },
+  {
+    "name": "b3_01",
+    "reference": "b0",
+    "case": "joint",
+    "per_seed": [
+      {
+        "seed": 20261114,
+        "gains": 3,
+        "losses": 99,
+        "delta_pp": -47.524752475247524
+      },
+      {
+        "seed": 20261208,
+        "gains": 7,
+        "losses": 104,
+        "delta_pp": -48.01980198019802
+      }
+    ],
+    "mean_delta_pp": -47.77227722772277,
+    "paired_bootstrap95_pp": [
+      -54.45544554455446,
+      -40.5940594059406
+    ],
+    "unit": "sample ID, keep both inference seeds"
+  },
+  {
+    "name": "b2_1",
+    "reference": "b0",
+    "case": "clean",
+    "per_seed": [
+      {
+        "seed": 20261114,
+        "gains": 1,
+        "losses": 187,
+        "delta_pp": -92.07920792079209
+      },
+      {
+        "seed": 20261208,
+        "gains": 1,
+        "losses": 188,
+        "delta_pp": -92.57425742574257
+      }
+    ],
+    "mean_delta_pp": -92.32673267326733,
+    "paired_bootstrap95_pp": [
+      -95.54455445544554,
+      -88.61386138613861
+    ],
+    "unit": "sample ID, keep both inference seeds"
+  },
+  {
+    "name": "b2_1",
+    "reference": "b0",
+    "case": "pgd",
+    "per_seed": [
+      {
+        "seed": 20261114,
+        "gains": 1,
+        "losses": 176,
+        "delta_pp": -86.63366336633663
+      },
+      {
+        "seed": 20261208,
+        "gains": 1,
+        "losses": 173,
+        "delta_pp": -85.14851485148515
+      }
+    ],
+    "mean_delta_pp": -85.89108910891089,
+    "paired_bootstrap95_pp": [
+      -90.0990099009901,
+      -81.43564356435643
+    ],
+    "unit": "sample ID, keep both inference seeds"
+  },
+  {
+    "name": "b2_1",
+    "reference": "b0",
+    "case": "joint",
+    "per_seed": [
+      {
+        "seed": 20261114,
+        "gains": 1,
+        "losses": 182,
+        "delta_pp": -89.60396039603961
+      },
+      {
+        "seed": 20261208,
+        "gains": 1,
+        "losses": 178,
+        "delta_pp": -87.62376237623762
+      }
+    ],
+    "mean_delta_pp": -88.61386138613861,
+    "paired_bootstrap95_pp": [
+      -92.32673267326733,
+      -84.4059405940594
+    ],
+    "unit": "sample ID, keep both inference seeds"
+  },
+  {
+    "name": "b3_1",
+    "reference": "b0",
+    "case": "clean",
+    "per_seed": [
+      {
+        "seed": 20261114,
+        "gains": 0,
+        "losses": 175,
+        "delta_pp": -86.63366336633663
+      },
+      {
+        "seed": 20261208,
+        "gains": 0,
+        "losses": 175,
+        "delta_pp": -86.63366336633663
+      }
+    ],
+    "mean_delta_pp": -86.63366336633663,
+    "paired_bootstrap95_pp": [
+      -90.84158415841584,
+      -81.68316831683168
+    ],
+    "unit": "sample ID, keep both inference seeds"
+  },
+  {
+    "name": "b3_1",
+    "reference": "b0",
+    "case": "pgd",
+    "per_seed": [
+      {
+        "seed": 20261114,
+        "gains": 0,
+        "losses": 167,
+        "delta_pp": -82.67326732673267
+      },
+      {
+        "seed": 20261208,
+        "gains": 0,
+        "losses": 160,
+        "delta_pp": -79.20792079207921
+      }
+    ],
+    "mean_delta_pp": -80.94059405940595,
+    "paired_bootstrap95_pp": [
+      -85.89108910891089,
+      -75.4950495049505
+    ],
+    "unit": "sample ID, keep both inference seeds"
+  },
+  {
+    "name": "b3_1",
+    "reference": "b0",
+    "case": "joint",
+    "per_seed": [
+      {
+        "seed": 20261114,
+        "gains": 0,
+        "losses": 165,
+        "delta_pp": -81.68316831683168
+      },
+      {
+        "seed": 20261208,
+        "gains": 0,
+        "losses": 160,
+        "delta_pp": -79.20792079207921
+      }
+    ],
+    "mean_delta_pp": -80.44554455445545,
+    "paired_bootstrap95_pp": [
+      -85.39603960396039,
+      -74.75247524752476
+    ],
+    "unit": "sample ID, keep both inference seeds"
+  }
+]

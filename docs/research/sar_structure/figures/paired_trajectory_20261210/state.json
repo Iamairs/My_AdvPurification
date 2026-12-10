@@ -1,0 +1,99 @@
+{
+  "status": "clean_constraint_failed",
+  "jobs": {
+    "diagnosis": {
+      "status": "completed",
+      "adopted_from": "E:\\edward\\projects\\AdversarialDefence\\My_AdvPurification\\outputs\\diffpure\\research_paired_trajectory\\study_20261208_recovery_v2",
+      "verified": true
+    },
+    "b0_diagnostic": {
+      "status": "completed",
+      "adopted_from": "E:\\edward\\projects\\AdversarialDefence\\My_AdvPurification\\outputs\\diffpure\\research_paired_trajectory\\study_20261208_recovery_v2",
+      "verified": true
+    },
+    "smoke": {
+      "status": "completed",
+      "started_at": 1796730681.8207142,
+      "finished_at": 1796730739.5587873
+    },
+    "b1_train": {
+      "status": "completed",
+      "started_at": 1796730769.7209833,
+      "finished_at": 1796762745.9372447
+    },
+    "b1_diagnostic": {
+      "status": "completed",
+      "started_at": 1796762746.4065073,
+      "finished_at": 1796763007.8368163
+    },
+    "b2_001_train": {
+      "status": "completed",
+      "started_at": 1796763008.202387,
+      "finished_at": 1796770567.5144324
+    },
+    "b2_001_diagnostic": {
+      "status": "completed",
+      "started_at": 1796770597.697995,
+      "finished_at": 1796770858.2467778
+    },
+    "b3_001_train": {
+      "status": "completed",
+      "started_at": 1796770858.4011877,
+      "finished_at": 1796778330.211877
+    },
+    "b3_001_diagnostic": {
+      "status": "completed",
+      "started_at": 1796778330.5174427,
+      "finished_at": 1796778589.7340531
+    },
+    "b2_01_train": {
+      "status": "completed",
+      "started_at": 1796778619.9825256,
+      "finished_at": 1796785269.0110993
+    },
+    "b2_01_diagnostic": {
+      "status": "completed",
+      "started_at": 1796785269.108257,
+      "finished_at": 1796785829.665155
+    },
+    "b3_01_train": {
+      "status": "completed",
+      "started_at": 1796785829.7917027,
+      "finished_at": 1796794725.6763246
+    },
+    "b3_01_diagnostic": {
+      "status": "completed",
+      "started_at": 1796796290.7339215,
+      "finished_at": 1796796610.0608606
+    },
+    "b2_1_train": {
+      "status": "completed",
+      "started_at": 1796798658.2154756,
+      "finished_at": 1796819754.2919154
+    },
+    "b2_1_diagnostic": {
+      "status": "completed",
+      "started_at": 1796828216.7951047,
+      "finished_at": 1796828476.4289148
+    },
+    "b3_1_train": {
+      "status": "completed",
+      "started_at": 1796828478.1243558,
+      "finished_at": 1796836026.1563728
+    },
+    "b3_1_diagnostic": {
+      "status": "completed",
+      "started_at": 1796836027.1163747,
+      "finished_at": 1796836286.9477243
+    }
+  },
+  "signature": "08f6e67dcbd0125013a930bd93df047f7b75dc85b58431f2d95e27bef555ca2a",
+  "source": {
+    "src\\advpur\\research\\sar_structure\\paired_study.py": "07fda7c933ed2e5b997a9c317c103554f3861a3963bce51a4a1b316287de5f33",
+    "src\\advpur\\research\\sar_structure\\paired_trajectory.py": "2ade58292ab2e8c52478fa3476bf2478c37c65cd8698cba610053a0bf0f18c07"
+  },
+  "pid": 34328,
+  "current_job": null,
+  "updated_at": 1796836027.0303063,
+  "device": "cuda:0"
+}

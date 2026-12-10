@@ -1,0 +1,2 @@
+D:\anaconda\envs\cv_env\Lib\site-packages\torchsde\_brownian\brownian_interval.py:599: UserWarning: Should have ta>=t0 but got ta=0.8799999952316284 and t0=0.88.
+  warnings.warn(f"Should have ta>=t0 but got ta={ta} and t0={self._start}.")
