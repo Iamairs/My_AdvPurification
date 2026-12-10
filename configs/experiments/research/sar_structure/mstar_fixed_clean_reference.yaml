@@ -1,0 +1,36 @@
+extends:
+- configs/experiments/research/sar_structure/mstar_paired_trajectory.yaml
+
+research_clean_reference:
+  validation_split: docs/research/sar_structure/figures/paired_trajectory_20261210/validation_split.json
+  interval: [16, 0]
+  width: 32
+  kappa: 1.0
+  roi_size: 64
+  roi_offset: null
+  max_points: 24
+  point_radius: 3
+  huber_beta: 0.02
+  local_gradient_share: 0.25
+  calibration_batches: 16
+  training_seed: 20261208
+  learning_rate: 0.0001
+  batch_size: 2
+  max_steps: 2000
+  smoke_steps: 20
+  save_every: 100
+  save_at: [200, 500, 1000]
+  eval_batch_size: 32
+  seeds: [20261114, 20261208]
+  clean_tolerance: 0.01
+  strength_grid: [0.1, 0.25, 0.5, 0.75, 1.0]
+  strength_match_tolerance: 0.1
+  bootstrap_repetitions: 2000
+  val_relax_labels: null
+  test_relax_labels: null
+reproduction:
+  status: hypothesis_evaluation
+  variant: diffpure_mstar_fixed_clean_reference_residual
+  notes:
+  - Frozen pure paired bridge with bounded corrections at forward noise indices 16 to 1.
+  - Use the archived PGD10 pairs for training and validation and read-only fixed caches for formal testing.
