@@ -1,0 +1,434 @@
+[
+  {
+    "model": "d1",
+    "reference": "d0",
+    "case": "clean",
+    "per_seed": [
+      {
+        "seed": 20261114,
+        "count": 2425,
+        "gains": 162,
+        "losses": 4,
+        "accuracy_delta": 0.06515463917525773
+      },
+      {
+        "seed": 20261208,
+        "count": 2425,
+        "gains": 164,
+        "losses": 5,
+        "accuracy_delta": 0.06556701030927835
+      }
+    ],
+    "mean_accuracy_delta": 0.06536082474226804,
+    "sample_paired_bootstrap95": [
+      0.05690721649484536,
+      0.07422680412371134
+    ],
+    "bootstrap_unit": "sample ID retaining both fixed inference seeds; no voting"
+  },
+  {
+    "model": "d1",
+    "reference": "d0",
+    "case": "pgd",
+    "per_seed": [
+      {
+        "seed": 20261114,
+        "count": 2425,
+        "gains": 159,
+        "losses": 28,
+        "accuracy_delta": 0.05402061855670103
+      },
+      {
+        "seed": 20261208,
+        "count": 2425,
+        "gains": 143,
+        "losses": 24,
+        "accuracy_delta": 0.04907216494845361
+      }
+    ],
+    "mean_accuracy_delta": 0.05154639175257732,
+    "sample_paired_bootstrap95": [
+      0.04329896907216495,
+      0.06041752577319585
+    ],
+    "bootstrap_unit": "sample ID retaining both fixed inference seeds; no voting"
+  },
+  {
+    "model": "d1",
+    "reference": "d0",
+    "case": "aa",
+    "per_seed": [
+      {
+        "seed": 20261114,
+        "count": 2425,
+        "gains": 156,
+        "losses": 15,
+        "accuracy_delta": 0.05814432989690722
+      },
+      {
+        "seed": 20261208,
+        "count": 2425,
+        "gains": 166,
+        "losses": 21,
+        "accuracy_delta": 0.05979381443298969
+      }
+    ],
+    "mean_accuracy_delta": 0.058969072164948455,
+    "sample_paired_bootstrap95": [
+      0.050721649484536085,
+      0.06762886597938145
+    ],
+    "bootstrap_unit": "sample ID retaining both fixed inference seeds; no voting"
+  },
+  {
+    "model": "d1",
+    "reference": "d0",
+    "case": "joint",
+    "per_seed": [
+      {
+        "seed": 20261114,
+        "count": 2425,
+        "gains": 161,
+        "losses": 29,
+        "accuracy_delta": 0.05443298969072165
+      },
+      {
+        "seed": 20261208,
+        "count": 2425,
+        "gains": 161,
+        "losses": 27,
+        "accuracy_delta": 0.055257731958762886
+      }
+    ],
+    "mean_accuracy_delta": 0.05484536082474227,
+    "sample_paired_bootstrap95": [
+      0.04659278350515464,
+      0.06391752577319587
+    ],
+    "bootstrap_unit": "sample ID retaining both fixed inference seeds; no voting"
+  },
+  {
+    "model": "b1",
+    "reference": "b0",
+    "case": "clean",
+    "per_seed": [
+      {
+        "seed": 20261114,
+        "count": 2425,
+        "gains": 0,
+        "losses": 1,
+        "accuracy_delta": -0.0004123711340206186
+      },
+      {
+        "seed": 20261208,
+        "count": 2425,
+        "gains": 4,
+        "losses": 3,
+        "accuracy_delta": 0.0004123711340206186
+      }
+    ],
+    "mean_accuracy_delta": 0.0,
+    "sample_paired_bootstrap95": [
+      -0.0010309278350515464,
+      0.0012371134020618556
+    ],
+    "bootstrap_unit": "sample ID retaining both fixed inference seeds; no voting"
+  },
+  {
+    "model": "b1",
+    "reference": "b0",
+    "case": "pgd",
+    "per_seed": [
+      {
+        "seed": 20261114,
+        "count": 2425,
+        "gains": 1,
+        "losses": 14,
+        "accuracy_delta": -0.0053608247422680414
+      },
+      {
+        "seed": 20261208,
+        "count": 2425,
+        "gains": 1,
+        "losses": 15,
+        "accuracy_delta": -0.00577319587628866
+      }
+    ],
+    "mean_accuracy_delta": -0.00556701030927835,
+    "sample_paired_bootstrap95": [
+      -0.008041237113402062,
+      -0.0035051546391752578
+    ],
+    "bootstrap_unit": "sample ID retaining both fixed inference seeds; no voting"
+  },
+  {
+    "model": "b1",
+    "reference": "b0",
+    "case": "aa",
+    "per_seed": [
+      {
+        "seed": 20261114,
+        "count": 2425,
+        "gains": 1,
+        "losses": 13,
+        "accuracy_delta": -0.004948453608247422
+      },
+      {
+        "seed": 20261208,
+        "count": 2425,
+        "gains": 1,
+        "losses": 8,
+        "accuracy_delta": -0.00288659793814433
+      }
+    ],
+    "mean_accuracy_delta": -0.003917525773195876,
+    "sample_paired_bootstrap95": [
+      -0.005979381443298969,
+      -0.0020567010309278633
+    ],
+    "bootstrap_unit": "sample ID retaining both fixed inference seeds; no voting"
+  },
+  {
+    "model": "b1",
+    "reference": "b0",
+    "case": "joint",
+    "per_seed": [
+      {
+        "seed": 20261114,
+        "count": 2425,
+        "gains": 0,
+        "losses": 18,
+        "accuracy_delta": -0.007422680412371134
+      },
+      {
+        "seed": 20261208,
+        "count": 2425,
+        "gains": 0,
+        "losses": 17,
+        "accuracy_delta": -0.0070103092783505155
+      }
+    ],
+    "mean_accuracy_delta": -0.007216494845360825,
+    "sample_paired_bootstrap95": [
+      -0.009690721649484537,
+      -0.004948453608247422
+    ],
+    "bootstrap_unit": "sample ID retaining both fixed inference seeds; no voting"
+  },
+  {
+    "model": "d0",
+    "reference": "b0",
+    "case": "clean",
+    "per_seed": [
+      {
+        "seed": 20261114,
+        "count": 2425,
+        "gains": 11,
+        "losses": 261,
+        "accuracy_delta": -0.10309278350515463
+      },
+      {
+        "seed": 20261208,
+        "count": 2425,
+        "gains": 13,
+        "losses": 251,
+        "accuracy_delta": -0.09814432989690722
+      }
+    ],
+    "mean_accuracy_delta": -0.10061855670103093,
+    "sample_paired_bootstrap95": [
+      -0.11216494845360825,
+      -0.08927319587628868
+    ],
+    "bootstrap_unit": "sample ID retaining both fixed inference seeds; no voting"
+  },
+  {
+    "model": "d0",
+    "reference": "b0",
+    "case": "pgd",
+    "per_seed": [
+      {
+        "seed": 20261114,
+        "count": 2425,
+        "gains": 162,
+        "losses": 158,
+        "accuracy_delta": 0.0016494845360824743
+      },
+      {
+        "seed": 20261208,
+        "count": 2425,
+        "gains": 170,
+        "losses": 143,
+        "accuracy_delta": 0.0111340206185567
+      }
+    ],
+    "mean_accuracy_delta": 0.006391752577319588,
+    "sample_paired_bootstrap95": [
+      -0.00556701030927835,
+      0.017938144329896908
+    ],
+    "bootstrap_unit": "sample ID retaining both fixed inference seeds; no voting"
+  },
+  {
+    "model": "d0",
+    "reference": "b0",
+    "case": "aa",
+    "per_seed": [
+      {
+        "seed": 20261114,
+        "count": 2425,
+        "gains": 118,
+        "losses": 171,
+        "accuracy_delta": -0.021855670103092785
+      },
+      {
+        "seed": 20261208,
+        "count": 2425,
+        "gains": 121,
+        "losses": 166,
+        "accuracy_delta": -0.018556701030927835
+      }
+    ],
+    "mean_accuracy_delta": -0.02020618556701031,
+    "sample_paired_bootstrap95": [
+      -0.0311340206185567,
+      -0.009278350515463918
+    ],
+    "bootstrap_unit": "sample ID retaining both fixed inference seeds; no voting"
+  },
+  {
+    "model": "d0",
+    "reference": "b0",
+    "case": "joint",
+    "per_seed": [
+      {
+        "seed": 20261114,
+        "count": 2425,
+        "gains": 162,
+        "losses": 163,
+        "accuracy_delta": -0.0004123711340206186
+      },
+      {
+        "seed": 20261208,
+        "count": 2425,
+        "gains": 168,
+        "losses": 158,
+        "accuracy_delta": 0.004123711340206186
+      }
+    ],
+    "mean_accuracy_delta": 0.0018556701030927835,
+    "sample_paired_bootstrap95": [
+      -0.010103092783505154,
+      0.013195876288659794
+    ],
+    "bootstrap_unit": "sample ID retaining both fixed inference seeds; no voting"
+  },
+  {
+    "model": "d1",
+    "reference": "b1",
+    "case": "clean",
+    "per_seed": [
+      {
+        "seed": 20261114,
+        "count": 2425,
+        "gains": 11,
+        "losses": 102,
+        "accuracy_delta": -0.037525773195876286
+      },
+      {
+        "seed": 20261208,
+        "count": 2425,
+        "gains": 16,
+        "losses": 96,
+        "accuracy_delta": -0.032989690721649485
+      }
+    ],
+    "mean_accuracy_delta": -0.03525773195876289,
+    "sample_paired_bootstrap95": [
+      -0.042268041237113405,
+      -0.02845360824742268
+    ],
+    "bootstrap_unit": "sample ID retaining both fixed inference seeds; no voting"
+  },
+  {
+    "model": "d1",
+    "reference": "b1",
+    "case": "pgd",
+    "per_seed": [
+      {
+        "seed": 20261114,
+        "count": 2425,
+        "gains": 176,
+        "losses": 28,
+        "accuracy_delta": 0.06103092783505155
+      },
+      {
+        "seed": 20261208,
+        "count": 2425,
+        "gains": 195,
+        "losses": 35,
+        "accuracy_delta": 0.06597938144329897
+      }
+    ],
+    "mean_accuracy_delta": 0.06350515463917526,
+    "sample_paired_bootstrap95": [
+      0.05381443298969072,
+      0.07278350515463917
+    ],
+    "bootstrap_unit": "sample ID retaining both fixed inference seeds; no voting"
+  },
+  {
+    "model": "d1",
+    "reference": "b1",
+    "case": "aa",
+    "per_seed": [
+      {
+        "seed": 20261114,
+        "count": 2425,
+        "gains": 132,
+        "losses": 32,
+        "accuracy_delta": 0.041237113402061855
+      },
+      {
+        "seed": 20261208,
+        "count": 2425,
+        "gains": 145,
+        "losses": 38,
+        "accuracy_delta": 0.044123711340206186
+      }
+    ],
+    "mean_accuracy_delta": 0.04268041237113402,
+    "sample_paired_bootstrap95": [
+      0.03443298969072165,
+      0.05092783505154639
+    ],
+    "bootstrap_unit": "sample ID retaining both fixed inference seeds; no voting"
+  },
+  {
+    "model": "d1",
+    "reference": "b1",
+    "case": "joint",
+    "per_seed": [
+      {
+        "seed": 20261114,
+        "count": 2425,
+        "gains": 178,
+        "losses": 29,
+        "accuracy_delta": 0.06144329896907216
+      },
+      {
+        "seed": 20261208,
+        "count": 2425,
+        "gains": 200,
+        "losses": 39,
+        "accuracy_delta": 0.0663917525773196
+      }
+    ],
+    "mean_accuracy_delta": 0.06391752577319587,
+    "sample_paired_bootstrap95": [
+      0.05422680412371134,
+      0.0736082474226804
+    ],
+    "bootstrap_unit": "sample ID retaining both fixed inference seeds; no voting"
+  }
+]

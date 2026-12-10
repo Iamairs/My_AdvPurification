@@ -1,0 +1,1084 @@
+{
+  "protocol": {
+    "signature": "6dca5a879cb34e3305bd6070c6b23081d31295669e1e1aade748708f80822755",
+    "models": {
+      "d0": {
+        "path": "E:\\edward\\projects\\AdversarialDefence\\My_AdvPurification\\outputs\\diffpure\\research_clean_preservation\\study_20261208\\training\\d0\\last.pt",
+        "sha256": "f5029ec366a832bdd1a3235449c9e7bc533777f0976499b02620764a0d537ac0"
+      },
+      "d1": {
+        "path": "E:\\edward\\projects\\AdversarialDefence\\My_AdvPurification\\outputs\\diffpure\\research_clean_preservation\\study_20261208\\training\\d1\\last.pt",
+        "sha256": "9b8dc1b8813f3b73ecf5e47f84d1c645b06724dd957b49b9b11d1816d203bdd7"
+      },
+      "b0": {
+        "path": "E:\\edward\\projects\\AdversarialDefence\\My_AdvPurification\\outputs\\diffpure\\research_clean_preservation\\study_20261208\\training\\b0\\last.pt",
+        "sha256": "e696cab2f924dea53f5152ca7300c0ba0ba13a8c2aab70fa4f93f4966b8eccf9"
+      },
+      "b1": {
+        "path": "E:\\edward\\projects\\AdversarialDefence\\My_AdvPurification\\outputs\\diffpure\\research_clean_preservation\\study_20261208\\training\\b1\\last.pt",
+        "sha256": "2883b98e0f3245ab41a43afd9fcf5ad592c196792e29e183f6a582a3d0d4ea40"
+      }
+    },
+    "seeds": [
+      20261114,
+      20261208
+    ],
+    "batch_size": 32,
+    "prediction_repeats": 1,
+    "sampling": {
+      "noise_steps": 120,
+      "sampler": "sde",
+      "sampling_steps": 120,
+      "rounds": 1,
+      "gradient_checkpointing": true,
+      "gray_output": "first",
+      "resize_to_model": false,
+      "clip_sde_output": false,
+      "sde": {
+        "N": 1000,
+        "beta_min": 0.1,
+        "beta_max": 20.0,
+        "dt": 0.001,
+        "epsilon": 1e-05,
+        "gradient": "adjoint",
+        "score_type": "guided_diffusion",
+        "rand_t": false
+      }
+    },
+    "classifier_sha256": "5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3",
+    "attacks": [
+      {
+        "name": "pgd_linf8_classifier_transfer",
+        "algorithm": "pgd",
+        "target": "classifier",
+        "norm": "linf",
+        "epsilon": 0.03137254901960784,
+        "steps": 20,
+        "step_size": 0.00784313725490196,
+        "random_start": true,
+        "cache_group": "resnet18/pgd_8_255"
+      },
+      {
+        "name": "aa_linf8_classifier_transfer",
+        "algorithm": "autoattack",
+        "target": "classifier",
+        "norm": "linf",
+        "epsilon": 0.03137254901960784,
+        "version": "standard",
+        "cache_group": "resnet18/autoattack_8_255"
+      }
+    ],
+    "scope": "fixed classifier transfer caches",
+    "policy": "All four prespecified controls, common last-step EMA; no test-set selection"
+  },
+  "training": {
+    "d0": {
+      "status": "completed",
+      "identity": {
+        "group": "d0",
+        "initialization": {
+          "path": "E:\\edward\\projects\\AdversarialDefence\\My_AdvPurification\\outputs\\diffpure\\mstar_soc\\resnet18\\train_diffusion\\2026-12-04\\benchmark__s20261114__093924_9a145446\\checkpoints\\best.pt",
+          "sha256": "eecfe80db56d82a1986fdbbef65168dd81789544c177608963582e8f7ab22af9",
+          "untrained": false,
+          "source_method": "diffpure",
+          "profile": "benchmark",
+          "source_run": "benchmark__s20261114__093924_9a145446"
+        },
+        "settings": {
+          "validation_split_salt": "clean_preservation_20261208",
+          "diagnostic_fraction": 0.6666666666666666,
+          "stages": [
+            0,
+            8,
+            16,
+            24,
+            40,
+            56,
+            72,
+            88,
+            100,
+            108,
+            112,
+            116,
+            120
+          ],
+          "inference_seeds": [
+            20261114,
+            20261208
+          ],
+          "native_checkpoint": "outputs/diffpure/mstar_soc/resnet18/train_diffusion/2026-12-04/benchmark__s20261114__093924_9a145446/checkpoints/best.pt",
+          "slots": 2,
+          "main_weight": 0.75,
+          "auxiliary_weight": 0.25,
+          "training_seed": 20261114,
+          "screening_steps": 2000,
+          "formal_steps": 10000,
+          "smoke_steps": 20,
+          "learning_rate": 1e-05,
+          "ema_decay": 0.9999,
+          "save_every": 100,
+          "feature_distillation": "conditional_on_independent_evidence"
+        },
+        "sampling": {
+          "noise_steps": 120,
+          "sampler": "sde",
+          "sampling_steps": 120,
+          "rounds": 1,
+          "gradient_checkpointing": true,
+          "gray_output": "first",
+          "resize_to_model": false,
+          "clip_sde_output": false,
+          "sde": {
+            "N": 1000,
+            "beta_min": 0.1,
+            "beta_max": 20.0,
+            "dt": 0.001,
+            "epsilon": 1e-05,
+            "gradient": "adjoint",
+            "score_type": "guided_diffusion",
+            "rand_t": false
+          }
+        },
+        "train": {
+          "root": "E:\\edward\\projects\\AdversarialDefence\\My_AdvPurification\\tmp\\advpur_resources\\mstar",
+          "split": "train",
+          "classes": [
+            "2S1",
+            "BMP2",
+            "BRDM2",
+            "BTR60",
+            "BTR70",
+            "D7",
+            "T62",
+            "T72",
+            "ZIL131",
+            "ZSU234"
+          ],
+          "count": 2334,
+          "full_count": 2334,
+          "sample_ids_sha256": "25f6131e5cc7dbf32ad05478438435e771bb29214cbe5f15737fe9fbb74d3776",
+          "content_sha256": "584a4ea976314eaea0adefb11cf9da2d8756374cbbf2dd07f5653f828202674b",
+          "manifest_sha256": "3c1dd57b0a8c029194dbfc7e1ec01007ec9450b0ba0b1986a81ede8d7c0eeb5c",
+          "representation": "existing_uint8_grayscale_[0,1]",
+          "dataset_version": "mstar_soc_sqrt_v3_20261109",
+          "gray_representation": "sqrt_amplitude",
+          "decoder_layout": "native_C_rows_cols_then_transpose",
+          "channels": 1,
+          "image_size": 128
+        },
+        "val": {
+          "root": "E:\\edward\\projects\\AdversarialDefence\\My_AdvPurification\\tmp\\advpur_resources\\mstar",
+          "split": "val",
+          "classes": [
+            "2S1",
+            "BMP2",
+            "BRDM2",
+            "BTR60",
+            "BTR70",
+            "D7",
+            "T62",
+            "T72",
+            "ZIL131",
+            "ZSU234"
+          ],
+          "count": 413,
+          "full_count": 413,
+          "sample_ids_sha256": "303201eec1224c2efb2a8c4bda8610d707ef21bc2118afec77716c5a2be9b8bd",
+          "content_sha256": "53bb031ea49afd03800fd7386f769a3546ff3f3348410067202668ddcfd4390b",
+          "manifest_sha256": "3c1dd57b0a8c029194dbfc7e1ec01007ec9450b0ba0b1986a81ede8d7c0eeb5c",
+          "representation": "existing_uint8_grayscale_[0,1]",
+          "dataset_version": "mstar_soc_sqrt_v3_20261109",
+          "gray_representation": "sqrt_amplitude",
+          "decoder_layout": "native_C_rows_cols_then_transpose",
+          "channels": 1,
+          "image_size": 128
+        },
+        "pairs_sha256": "20ffa99f67573dd1c90663baa72482dcd43f4d52a240c6c208e0bbdf0901c005",
+        "source": {
+          "E:\\edward\\projects\\AdversarialDefence\\My_AdvPurification\\src\\advpur\\research\\sar_structure\\clean_training.py": "fa127eaedc9bbbdde0d00853e854821577d84aab895f394b1ef84ce9ac6fd714",
+          "E:\\edward\\projects\\AdversarialDefence\\My_AdvPurification\\src\\advpur\\research\\sar_structure\\clean_preservation.py": "cfc1b16a1b347b28b9dc49323347978d2c6d4100e3968017002ddae19f076796"
+        },
+        "slots": [
+          0.75,
+          0.25
+        ]
+      },
+      "steps": 10000,
+      "steps_requested": 10000,
+      "validation_mse": 0.00401625500924067,
+      "best_validation_mse": 0.003965254177718681,
+      "checkpoint_sha256": "f5029ec366a832bdd1a3235449c9e7bc533777f0976499b02620764a0d537ac0",
+      "elapsed_seconds": 6472.7820000000065,
+      "effective_samples": 20000,
+      "unet_calls": 20000
+    },
+    "d1": {
+      "status": "completed",
+      "identity": {
+        "group": "d1",
+        "initialization": {
+          "path": "E:\\edward\\projects\\AdversarialDefence\\My_AdvPurification\\outputs\\diffpure\\mstar_soc\\resnet18\\train_diffusion\\2026-12-04\\benchmark__s20261114__093924_9a145446\\checkpoints\\best.pt",
+          "sha256": "eecfe80db56d82a1986fdbbef65168dd81789544c177608963582e8f7ab22af9",
+          "untrained": false,
+          "source_method": "diffpure",
+          "profile": "benchmark",
+          "source_run": "benchmark__s20261114__093924_9a145446"
+        },
+        "settings": {
+          "validation_split_salt": "clean_preservation_20261208",
+          "diagnostic_fraction": 0.6666666666666666,
+          "stages": [
+            0,
+            8,
+            16,
+            24,
+            40,
+            56,
+            72,
+            88,
+            100,
+            108,
+            112,
+            116,
+            120
+          ],
+          "inference_seeds": [
+            20261114,
+            20261208
+          ],
+          "native_checkpoint": "outputs/diffpure/mstar_soc/resnet18/train_diffusion/2026-12-04/benchmark__s20261114__093924_9a145446/checkpoints/best.pt",
+          "slots": 2,
+          "main_weight": 0.75,
+          "auxiliary_weight": 0.25,
+          "training_seed": 20261114,
+          "screening_steps": 2000,
+          "formal_steps": 10000,
+          "smoke_steps": 20,
+          "learning_rate": 1e-05,
+          "ema_decay": 0.9999,
+          "save_every": 100,
+          "feature_distillation": "conditional_on_independent_evidence"
+        },
+        "sampling": {
+          "noise_steps": 120,
+          "sampler": "sde",
+          "sampling_steps": 120,
+          "rounds": 1,
+          "gradient_checkpointing": true,
+          "gray_output": "first",
+          "resize_to_model": false,
+          "clip_sde_output": false,
+          "sde": {
+            "N": 1000,
+            "beta_min": 0.1,
+            "beta_max": 20.0,
+            "dt": 0.001,
+            "epsilon": 1e-05,
+            "gradient": "adjoint",
+            "score_type": "guided_diffusion",
+            "rand_t": false
+          }
+        },
+        "train": {
+          "root": "E:\\edward\\projects\\AdversarialDefence\\My_AdvPurification\\tmp\\advpur_resources\\mstar",
+          "split": "train",
+          "classes": [
+            "2S1",
+            "BMP2",
+            "BRDM2",
+            "BTR60",
+            "BTR70",
+            "D7",
+            "T62",
+            "T72",
+            "ZIL131",
+            "ZSU234"
+          ],
+          "count": 2334,
+          "full_count": 2334,
+          "sample_ids_sha256": "25f6131e5cc7dbf32ad05478438435e771bb29214cbe5f15737fe9fbb74d3776",
+          "content_sha256": "584a4ea976314eaea0adefb11cf9da2d8756374cbbf2dd07f5653f828202674b",
+          "manifest_sha256": "3c1dd57b0a8c029194dbfc7e1ec01007ec9450b0ba0b1986a81ede8d7c0eeb5c",
+          "representation": "existing_uint8_grayscale_[0,1]",
+          "dataset_version": "mstar_soc_sqrt_v3_20261109",
+          "gray_representation": "sqrt_amplitude",
+          "decoder_layout": "native_C_rows_cols_then_transpose",
+          "channels": 1,
+          "image_size": 128
+        },
+        "val": {
+          "root": "E:\\edward\\projects\\AdversarialDefence\\My_AdvPurification\\tmp\\advpur_resources\\mstar",
+          "split": "val",
+          "classes": [
+            "2S1",
+            "BMP2",
+            "BRDM2",
+            "BTR60",
+            "BTR70",
+            "D7",
+            "T62",
+            "T72",
+            "ZIL131",
+            "ZSU234"
+          ],
+          "count": 413,
+          "full_count": 413,
+          "sample_ids_sha256": "303201eec1224c2efb2a8c4bda8610d707ef21bc2118afec77716c5a2be9b8bd",
+          "content_sha256": "53bb031ea49afd03800fd7386f769a3546ff3f3348410067202668ddcfd4390b",
+          "manifest_sha256": "3c1dd57b0a8c029194dbfc7e1ec01007ec9450b0ba0b1986a81ede8d7c0eeb5c",
+          "representation": "existing_uint8_grayscale_[0,1]",
+          "dataset_version": "mstar_soc_sqrt_v3_20261109",
+          "gray_representation": "sqrt_amplitude",
+          "decoder_layout": "native_C_rows_cols_then_transpose",
+          "channels": 1,
+          "image_size": 128
+        },
+        "pairs_sha256": "20ffa99f67573dd1c90663baa72482dcd43f4d52a240c6c208e0bbdf0901c005",
+        "source": {
+          "E:\\edward\\projects\\AdversarialDefence\\My_AdvPurification\\src\\advpur\\research\\sar_structure\\clean_training.py": "fa127eaedc9bbbdde0d00853e854821577d84aab895f394b1ef84ce9ac6fd714",
+          "E:\\edward\\projects\\AdversarialDefence\\My_AdvPurification\\src\\advpur\\research\\sar_structure\\clean_preservation.py": "cfc1b16a1b347b28b9dc49323347978d2c6d4100e3968017002ddae19f076796"
+        },
+        "slots": [
+          0.75,
+          0.25
+        ]
+      },
+      "steps": 10000,
+      "steps_requested": 10000,
+      "validation_mse": 0.003969810142044367,
+      "best_validation_mse": 0.00396329028363606,
+      "checkpoint_sha256": "9b8dc1b8813f3b73ecf5e47f84d1c645b06724dd957b49b9b11d1816d203bdd7",
+      "elapsed_seconds": 9378.061999999976,
+      "effective_samples": 20000,
+      "unet_calls": 20000
+    },
+    "b0": {
+      "status": "completed",
+      "identity": {
+        "group": "b0",
+        "initialization": {
+          "path": "E:\\edward\\projects\\AdversarialDefence\\My_AdvPurification\\outputs\\diffpure\\mstar_soc\\resnet18\\train_diffusion\\2026-12-04\\benchmark__s20261114__093924_9a145446\\checkpoints\\best.pt",
+          "sha256": "eecfe80db56d82a1986fdbbef65168dd81789544c177608963582e8f7ab22af9",
+          "untrained": false,
+          "source_method": "diffpure",
+          "profile": "benchmark",
+          "source_run": "benchmark__s20261114__093924_9a145446"
+        },
+        "settings": {
+          "validation_split_salt": "clean_preservation_20261208",
+          "diagnostic_fraction": 0.6666666666666666,
+          "stages": [
+            0,
+            8,
+            16,
+            24,
+            40,
+            56,
+            72,
+            88,
+            100,
+            108,
+            112,
+            116,
+            120
+          ],
+          "inference_seeds": [
+            20261114,
+            20261208
+          ],
+          "native_checkpoint": "outputs/diffpure/mstar_soc/resnet18/train_diffusion/2026-12-04/benchmark__s20261114__093924_9a145446/checkpoints/best.pt",
+          "slots": 2,
+          "main_weight": 0.75,
+          "auxiliary_weight": 0.25,
+          "training_seed": 20261114,
+          "screening_steps": 2000,
+          "formal_steps": 10000,
+          "smoke_steps": 20,
+          "learning_rate": 1e-05,
+          "ema_decay": 0.9999,
+          "save_every": 100,
+          "feature_distillation": "conditional_on_independent_evidence"
+        },
+        "sampling": {
+          "noise_steps": 120,
+          "sampler": "sde",
+          "sampling_steps": 120,
+          "rounds": 1,
+          "gradient_checkpointing": true,
+          "gray_output": "first",
+          "resize_to_model": false,
+          "clip_sde_output": false,
+          "sde": {
+            "N": 1000,
+            "beta_min": 0.1,
+            "beta_max": 20.0,
+            "dt": 0.001,
+            "epsilon": 1e-05,
+            "gradient": "adjoint",
+            "score_type": "guided_diffusion",
+            "rand_t": false
+          }
+        },
+        "train": {
+          "root": "E:\\edward\\projects\\AdversarialDefence\\My_AdvPurification\\tmp\\advpur_resources\\mstar",
+          "split": "train",
+          "classes": [
+            "2S1",
+            "BMP2",
+            "BRDM2",
+            "BTR60",
+            "BTR70",
+            "D7",
+            "T62",
+            "T72",
+            "ZIL131",
+            "ZSU234"
+          ],
+          "count": 2334,
+          "full_count": 2334,
+          "sample_ids_sha256": "25f6131e5cc7dbf32ad05478438435e771bb29214cbe5f15737fe9fbb74d3776",
+          "content_sha256": "584a4ea976314eaea0adefb11cf9da2d8756374cbbf2dd07f5653f828202674b",
+          "manifest_sha256": "3c1dd57b0a8c029194dbfc7e1ec01007ec9450b0ba0b1986a81ede8d7c0eeb5c",
+          "representation": "existing_uint8_grayscale_[0,1]",
+          "dataset_version": "mstar_soc_sqrt_v3_20261109",
+          "gray_representation": "sqrt_amplitude",
+          "decoder_layout": "native_C_rows_cols_then_transpose",
+          "channels": 1,
+          "image_size": 128
+        },
+        "val": {
+          "root": "E:\\edward\\projects\\AdversarialDefence\\My_AdvPurification\\tmp\\advpur_resources\\mstar",
+          "split": "val",
+          "classes": [
+            "2S1",
+            "BMP2",
+            "BRDM2",
+            "BTR60",
+            "BTR70",
+            "D7",
+            "T62",
+            "T72",
+            "ZIL131",
+            "ZSU234"
+          ],
+          "count": 413,
+          "full_count": 413,
+          "sample_ids_sha256": "303201eec1224c2efb2a8c4bda8610d707ef21bc2118afec77716c5a2be9b8bd",
+          "content_sha256": "53bb031ea49afd03800fd7386f769a3546ff3f3348410067202668ddcfd4390b",
+          "manifest_sha256": "3c1dd57b0a8c029194dbfc7e1ec01007ec9450b0ba0b1986a81ede8d7c0eeb5c",
+          "representation": "existing_uint8_grayscale_[0,1]",
+          "dataset_version": "mstar_soc_sqrt_v3_20261109",
+          "gray_representation": "sqrt_amplitude",
+          "decoder_layout": "native_C_rows_cols_then_transpose",
+          "channels": 1,
+          "image_size": 128
+        },
+        "pairs_sha256": "20ffa99f67573dd1c90663baa72482dcd43f4d52a240c6c208e0bbdf0901c005",
+        "source": {
+          "E:\\edward\\projects\\AdversarialDefence\\My_AdvPurification\\src\\advpur\\research\\sar_structure\\clean_training.py": "fa127eaedc9bbbdde0d00853e854821577d84aab895f394b1ef84ce9ac6fd714",
+          "E:\\edward\\projects\\AdversarialDefence\\My_AdvPurification\\src\\advpur\\research\\sar_structure\\clean_preservation.py": "cfc1b16a1b347b28b9dc49323347978d2c6d4100e3968017002ddae19f076796"
+        },
+        "slots": [
+          0.75,
+          0.25
+        ]
+      },
+      "steps": 10000,
+      "steps_requested": 10000,
+      "validation_mse": 0.003968616444547937,
+      "best_validation_mse": 0.003968616444547937,
+      "checkpoint_sha256": "e696cab2f924dea53f5152ca7300c0ba0ba13a8c2aab70fa4f93f4966b8eccf9",
+      "elapsed_seconds": 14584.358999999997,
+      "effective_samples": 20000,
+      "unet_calls": 20000
+    },
+    "b1": {
+      "status": "completed",
+      "identity": {
+        "group": "b1",
+        "initialization": {
+          "path": "E:\\edward\\projects\\AdversarialDefence\\My_AdvPurification\\outputs\\diffpure\\mstar_soc\\resnet18\\train_diffusion\\2026-12-04\\benchmark__s20261114__093924_9a145446\\checkpoints\\best.pt",
+          "sha256": "eecfe80db56d82a1986fdbbef65168dd81789544c177608963582e8f7ab22af9",
+          "untrained": false,
+          "source_method": "diffpure",
+          "profile": "benchmark",
+          "source_run": "benchmark__s20261114__093924_9a145446"
+        },
+        "settings": {
+          "validation_split_salt": "clean_preservation_20261208",
+          "diagnostic_fraction": 0.6666666666666666,
+          "stages": [
+            0,
+            8,
+            16,
+            24,
+            40,
+            56,
+            72,
+            88,
+            100,
+            108,
+            112,
+            116,
+            120
+          ],
+          "inference_seeds": [
+            20261114,
+            20261208
+          ],
+          "native_checkpoint": "outputs/diffpure/mstar_soc/resnet18/train_diffusion/2026-12-04/benchmark__s20261114__093924_9a145446/checkpoints/best.pt",
+          "slots": 2,
+          "main_weight": 0.75,
+          "auxiliary_weight": 0.25,
+          "training_seed": 20261114,
+          "screening_steps": 2000,
+          "formal_steps": 10000,
+          "smoke_steps": 20,
+          "learning_rate": 1e-05,
+          "ema_decay": 0.9999,
+          "save_every": 100,
+          "feature_distillation": "conditional_on_independent_evidence"
+        },
+        "sampling": {
+          "noise_steps": 120,
+          "sampler": "sde",
+          "sampling_steps": 120,
+          "rounds": 1,
+          "gradient_checkpointing": true,
+          "gray_output": "first",
+          "resize_to_model": false,
+          "clip_sde_output": false,
+          "sde": {
+            "N": 1000,
+            "beta_min": 0.1,
+            "beta_max": 20.0,
+            "dt": 0.001,
+            "epsilon": 1e-05,
+            "gradient": "adjoint",
+            "score_type": "guided_diffusion",
+            "rand_t": false
+          }
+        },
+        "train": {
+          "root": "E:\\edward\\projects\\AdversarialDefence\\My_AdvPurification\\tmp\\advpur_resources\\mstar",
+          "split": "train",
+          "classes": [
+            "2S1",
+            "BMP2",
+            "BRDM2",
+            "BTR60",
+            "BTR70",
+            "D7",
+            "T62",
+            "T72",
+            "ZIL131",
+            "ZSU234"
+          ],
+          "count": 2334,
+          "full_count": 2334,
+          "sample_ids_sha256": "25f6131e5cc7dbf32ad05478438435e771bb29214cbe5f15737fe9fbb74d3776",
+          "content_sha256": "584a4ea976314eaea0adefb11cf9da2d8756374cbbf2dd07f5653f828202674b",
+          "manifest_sha256": "3c1dd57b0a8c029194dbfc7e1ec01007ec9450b0ba0b1986a81ede8d7c0eeb5c",
+          "representation": "existing_uint8_grayscale_[0,1]",
+          "dataset_version": "mstar_soc_sqrt_v3_20261109",
+          "gray_representation": "sqrt_amplitude",
+          "decoder_layout": "native_C_rows_cols_then_transpose",
+          "channels": 1,
+          "image_size": 128
+        },
+        "val": {
+          "root": "E:\\edward\\projects\\AdversarialDefence\\My_AdvPurification\\tmp\\advpur_resources\\mstar",
+          "split": "val",
+          "classes": [
+            "2S1",
+            "BMP2",
+            "BRDM2",
+            "BTR60",
+            "BTR70",
+            "D7",
+            "T62",
+            "T72",
+            "ZIL131",
+            "ZSU234"
+          ],
+          "count": 413,
+          "full_count": 413,
+          "sample_ids_sha256": "303201eec1224c2efb2a8c4bda8610d707ef21bc2118afec77716c5a2be9b8bd",
+          "content_sha256": "53bb031ea49afd03800fd7386f769a3546ff3f3348410067202668ddcfd4390b",
+          "manifest_sha256": "3c1dd57b0a8c029194dbfc7e1ec01007ec9450b0ba0b1986a81ede8d7c0eeb5c",
+          "representation": "existing_uint8_grayscale_[0,1]",
+          "dataset_version": "mstar_soc_sqrt_v3_20261109",
+          "gray_representation": "sqrt_amplitude",
+          "decoder_layout": "native_C_rows_cols_then_transpose",
+          "channels": 1,
+          "image_size": 128
+        },
+        "pairs_sha256": "20ffa99f67573dd1c90663baa72482dcd43f4d52a240c6c208e0bbdf0901c005",
+        "source": {
+          "E:\\edward\\projects\\AdversarialDefence\\My_AdvPurification\\src\\advpur\\research\\sar_structure\\clean_training.py": "fa127eaedc9bbbdde0d00853e854821577d84aab895f394b1ef84ce9ac6fd714",
+          "E:\\edward\\projects\\AdversarialDefence\\My_AdvPurification\\src\\advpur\\research\\sar_structure\\clean_preservation.py": "cfc1b16a1b347b28b9dc49323347978d2c6d4100e3968017002ddae19f076796"
+        },
+        "slots": [
+          0.75,
+          0.25
+        ]
+      },
+      "steps": 10000,
+      "steps_requested": 10000,
+      "validation_mse": 0.003969046555944492,
+      "best_validation_mse": 0.003969046555944492,
+      "checkpoint_sha256": "2883b98e0f3245ab41a43afd9fcf5ad592c196792e29e183f6a582a3d0d4ea40",
+      "elapsed_seconds": 11149.453000000038,
+      "effective_samples": 20000,
+      "unet_calls": 20000
+    }
+  },
+  "screening": {
+    "part": "diagnostic",
+    "comparisons": [
+      {
+        "candidate": "d1",
+        "reference": "d0",
+        "seed": 20261114,
+        "candidate_metrics": {
+          "count": 274,
+          "original_correct": 273,
+          "clean_correct": 268,
+          "flips": 5,
+          "pgd_correct": 256,
+          "clean_mse": 0.013885241294157332,
+          "pgd_mse": 0.013790411174460485
+        },
+        "reference_metrics": {
+          "count": 274,
+          "original_correct": 273,
+          "clean_correct": 267,
+          "flips": 6,
+          "pgd_correct": 255,
+          "clean_mse": 0.013709802034372179,
+          "pgd_mse": 0.013614002788561756
+        },
+        "pgd_accuracy_delta": 0.0036496350364963502,
+        "gate_passed": true,
+        "paired": {
+          "clean": {
+            "gains": 1,
+            "losses": 0
+          },
+          "pgd": {
+            "gains": 2,
+            "losses": 1
+          }
+        }
+      },
+      {
+        "candidate": "d1",
+        "reference": "d0",
+        "seed": 20261208,
+        "candidate_metrics": {
+          "count": 274,
+          "original_correct": 273,
+          "clean_correct": 270,
+          "flips": 3,
+          "pgd_correct": 258,
+          "clean_mse": 0.013877548518706194,
+          "pgd_mse": 0.013783284146882539
+        },
+        "reference_metrics": {
+          "count": 274,
+          "original_correct": 273,
+          "clean_correct": 269,
+          "flips": 4,
+          "pgd_correct": 256,
+          "clean_mse": 0.013702094442734536,
+          "pgd_mse": 0.013606855431639583
+        },
+        "pgd_accuracy_delta": 0.0072992700729927005,
+        "gate_passed": true,
+        "paired": {
+          "clean": {
+            "gains": 1,
+            "losses": 0
+          },
+          "pgd": {
+            "gains": 2,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "candidate": "b1",
+        "reference": "b0",
+        "seed": 20261114,
+        "candidate_metrics": {
+          "count": 274,
+          "original_correct": 273,
+          "clean_correct": 268,
+          "flips": 5,
+          "pgd_correct": 257,
+          "clean_mse": 0.014237343299671681,
+          "pgd_mse": 0.014147924398663489
+        },
+        "reference_metrics": {
+          "count": 274,
+          "original_correct": 273,
+          "clean_correct": 268,
+          "flips": 5,
+          "pgd_correct": 257,
+          "clean_mse": 0.014234920311039382,
+          "pgd_mse": 0.014144883881982442
+        },
+        "pgd_accuracy_delta": 0.0,
+        "gate_passed": false,
+        "paired": {
+          "clean": {
+            "gains": 0,
+            "losses": 0
+          },
+          "pgd": {
+            "gains": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "candidate": "b1",
+        "reference": "b0",
+        "seed": 20261208,
+        "candidate_metrics": {
+          "count": 274,
+          "original_correct": 273,
+          "clean_correct": 270,
+          "flips": 3,
+          "pgd_correct": 256,
+          "clean_mse": 0.014229186749371299,
+          "pgd_mse": 0.014140284310917567
+        },
+        "reference_metrics": {
+          "count": 274,
+          "original_correct": 273,
+          "clean_correct": 270,
+          "flips": 3,
+          "pgd_correct": 256,
+          "clean_mse": 0.014226795075610824,
+          "pgd_mse": 0.014137285642570606
+        },
+        "pgd_accuracy_delta": 0.0,
+        "gate_passed": false,
+        "paired": {
+          "clean": {
+            "gains": 0,
+            "losses": 0
+          },
+          "pgd": {
+            "gains": 0,
+            "losses": 0
+          }
+        }
+      }
+    ],
+    "supported_candidates": [
+      "d1"
+    ],
+    "policy": "Both seeds: fewer originally-correct clean flips; PGD10 loss <= 1 percentage point. Classification evidence alone does not establish structural preservation."
+  },
+  "screen_confirmation": {
+    "part": "confirmation",
+    "comparisons": [
+      {
+        "candidate": "d1",
+        "reference": "d0",
+        "seed": 20261114,
+        "candidate_metrics": {
+          "count": 139,
+          "original_correct": 139,
+          "clean_correct": 137,
+          "flips": 2,
+          "pgd_correct": 132,
+          "clean_mse": 0.013876870649752857,
+          "pgd_mse": 0.013819692026582554
+        },
+        "reference_metrics": {
+          "count": 139,
+          "original_correct": 139,
+          "clean_correct": 136,
+          "flips": 3,
+          "pgd_correct": 132,
+          "clean_mse": 0.013700807715009013,
+          "pgd_mse": 0.013642093086306997
+        },
+        "pgd_accuracy_delta": 0.0,
+        "gate_passed": true,
+        "paired": {
+          "clean": {
+            "gains": 1,
+            "losses": 0
+          },
+          "pgd": {
+            "gains": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "candidate": "d1",
+        "reference": "d0",
+        "seed": 20261208,
+        "candidate_metrics": {
+          "count": 139,
+          "original_correct": 139,
+          "clean_correct": 138,
+          "flips": 1,
+          "pgd_correct": 128,
+          "clean_mse": 0.013883552185708671,
+          "pgd_mse": 0.013819947811982614
+        },
+        "reference_metrics": {
+          "count": 139,
+          "original_correct": 139,
+          "clean_correct": 138,
+          "flips": 1,
+          "pgd_correct": 128,
+          "clean_mse": 0.013707732332856964,
+          "pgd_mse": 0.013642650325414089
+        },
+        "pgd_accuracy_delta": 0.0,
+        "gate_passed": false,
+        "paired": {
+          "clean": {
+            "gains": 0,
+            "losses": 0
+          },
+          "pgd": {
+            "gains": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "candidate": "b1",
+        "reference": "b0",
+        "seed": 20261114,
+        "candidate_metrics": {
+          "count": 139,
+          "original_correct": 139,
+          "clean_correct": 137,
+          "flips": 2,
+          "pgd_correct": 132,
+          "clean_mse": 0.014229448659600115,
+          "pgd_mse": 0.014177984095734657
+        },
+        "reference_metrics": {
+          "count": 139,
+          "original_correct": 139,
+          "clean_correct": 137,
+          "flips": 2,
+          "pgd_correct": 132,
+          "clean_mse": 0.014226986524119651,
+          "pgd_mse": 0.014174969176755106
+        },
+        "pgd_accuracy_delta": 0.0,
+        "gate_passed": false,
+        "paired": {
+          "clean": {
+            "gains": 0,
+            "losses": 0
+          },
+          "pgd": {
+            "gains": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "candidate": "b1",
+        "reference": "b0",
+        "seed": 20261208,
+        "candidate_metrics": {
+          "count": 139,
+          "original_correct": 139,
+          "clean_correct": 138,
+          "flips": 1,
+          "pgd_correct": 129,
+          "clean_mse": 0.014235198578174166,
+          "pgd_mse": 0.014177162655823522
+        },
+        "reference_metrics": {
+          "count": 139,
+          "original_correct": 139,
+          "clean_correct": 138,
+          "flips": 1,
+          "pgd_correct": 129,
+          "clean_mse": 0.014232840536416864,
+          "pgd_mse": 0.014174286470406776
+        },
+        "pgd_accuracy_delta": 0.0,
+        "gate_passed": false,
+        "paired": {
+          "clean": {
+            "gains": 0,
+            "losses": 0
+          },
+          "pgd": {
+            "gains": 0,
+            "losses": 0
+          }
+        }
+      }
+    ],
+    "supported_candidates": [],
+    "policy": "Both seeds: fewer originally-correct clean flips; PGD10 loss <= 1 percentage point. Classification evidence alone does not establish structural preservation."
+  },
+  "formal_confirmation": {
+    "part": "confirmation",
+    "comparisons": [
+      {
+        "candidate": "d1",
+        "reference": "d0",
+        "seed": 20261114,
+        "candidate_metrics": {
+          "count": 139,
+          "original_correct": 139,
+          "clean_correct": 134,
+          "flips": 5,
+          "pgd_correct": 131,
+          "clean_mse": 0.012940587489296206,
+          "pgd_mse": 0.012836405370893667
+        },
+        "reference_metrics": {
+          "count": 139,
+          "original_correct": 139,
+          "clean_correct": 129,
+          "flips": 10,
+          "pgd_correct": 126,
+          "clean_mse": 0.012028535164678267,
+          "pgd_mse": 0.011928314423496775
+        },
+        "pgd_accuracy_delta": 0.03597122302158273,
+        "gate_passed": true,
+        "paired": {
+          "clean": {
+            "gains": 5,
+            "losses": 0
+          },
+          "pgd": {
+            "gains": 5,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "candidate": "d1",
+        "reference": "d0",
+        "seed": 20261208,
+        "candidate_metrics": {
+          "count": 139,
+          "original_correct": 139,
+          "clean_correct": 131,
+          "flips": 8,
+          "pgd_correct": 126,
+          "clean_mse": 0.012954413247623031,
+          "pgd_mse": 0.012844693853700762
+        },
+        "reference_metrics": {
+          "count": 139,
+          "original_correct": 139,
+          "clean_correct": 126,
+          "flips": 13,
+          "pgd_correct": 124,
+          "clean_mse": 0.012043749029151828,
+          "pgd_mse": 0.01193886873372596
+        },
+        "pgd_accuracy_delta": 0.014388489208633094,
+        "gate_passed": true,
+        "paired": {
+          "clean": {
+            "gains": 5,
+            "losses": 0
+          },
+          "pgd": {
+            "gains": 3,
+            "losses": 1
+          }
+        }
+      },
+      {
+        "candidate": "b1",
+        "reference": "b0",
+        "seed": 20261114,
+        "candidate_metrics": {
+          "count": 139,
+          "original_correct": 139,
+          "clean_correct": 137,
+          "flips": 2,
+          "pgd_correct": 132,
+          "clean_mse": 0.01419953002909319,
+          "pgd_mse": 0.014138520253058388
+        },
+        "reference_metrics": {
+          "count": 139,
+          "original_correct": 139,
+          "clean_correct": 137,
+          "flips": 2,
+          "pgd_correct": 132,
+          "clean_mse": 0.014191766249404537,
+          "pgd_mse": 0.014128216555703886
+        },
+        "pgd_accuracy_delta": 0.0,
+        "gate_passed": false,
+        "paired": {
+          "clean": {
+            "gains": 0,
+            "losses": 0
+          },
+          "pgd": {
+            "gains": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "candidate": "b1",
+        "reference": "b0",
+        "seed": 20261208,
+        "candidate_metrics": {
+          "count": 139,
+          "original_correct": 139,
+          "clean_correct": 138,
+          "flips": 1,
+          "pgd_correct": 129,
+          "clean_mse": 0.014206323518062667,
+          "pgd_mse": 0.014139043823849383
+        },
+        "reference_metrics": {
+          "count": 139,
+          "original_correct": 139,
+          "clean_correct": 138,
+          "flips": 1,
+          "pgd_correct": 129,
+          "clean_mse": 0.014199035724611592,
+          "pgd_mse": 0.014129400568203531
+        },
+        "pgd_accuracy_delta": 0.0,
+        "gate_passed": false,
+        "paired": {
+          "clean": {
+            "gains": 0,
+            "losses": 0
+          },
+          "pgd": {
+            "gains": 0,
+            "losses": 0
+          }
+        }
+      }
+    ],
+    "supported_candidates": [
+      "d1"
+    ],
+    "policy": "Both seeds: fewer originally-correct clean flips; PGD10 loss <= 1 percentage point. Classification evidence alone does not establish structural preservation.",
+    "limitation": "Same holdout checked at locked 2000 and 10000 steps; no tuning between them, not two independent confirmation datasets."
+  },
+  "conditional_stage_c": "Not triggered: the present classification/image-MSE evidence does not establish independent target-region or feature deterioration. Feature-distillation efficacy remains untested.",
+  "scope": "A/B hypothesis evaluation in MSTAR; no adaptive white-box conclusion"
+}

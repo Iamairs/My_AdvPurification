@@ -1,0 +1,1202 @@
+{
+  "d0": {
+    "20261114": {
+      "status": "completed",
+      "signature": "0b57fa1b8844b01d507d4462fbf6c12ff85dac73f29a418fe2265b9b5ec25378",
+      "identity": {
+        "protocol_sha256": "b2bbaf356da54dc975e6ea125f9c60dbffb9656368216e1af45a61d35454e292",
+        "data": {
+          "root": "E:\\edward\\projects\\AdversarialDefence\\My_AdvPurification\\tmp\\advpur_resources\\mstar",
+          "split": "test",
+          "classes": [
+            "2S1",
+            "BMP2",
+            "BRDM2",
+            "BTR60",
+            "BTR70",
+            "D7",
+            "T62",
+            "T72",
+            "ZIL131",
+            "ZSU234"
+          ],
+          "count": 2425,
+          "full_count": 2425,
+          "sample_ids_sha256": "c30ee20a4ffcbe7ec00b0ed61a555df18dd2248dffa2430e59a553cd665f2ddb",
+          "content_sha256": "5f6cc6b2ce497599d0902fad1272d00df1d56b0bf805d79b31de0748a4ae8fb7",
+          "manifest_sha256": "3c1dd57b0a8c029194dbfc7e1ec01007ec9450b0ba0b1986a81ede8d7c0eeb5c",
+          "representation": "existing_uint8_grayscale_[0,1]",
+          "dataset_version": "mstar_soc_sqrt_v3_20261109",
+          "gray_representation": "sqrt_amplitude",
+          "decoder_layout": "native_C_rows_cols_then_transpose",
+          "channels": 1,
+          "image_size": 128
+        },
+        "model": {
+          "path": "E:\\edward\\projects\\AdversarialDefence\\My_AdvPurification\\outputs\\diffpure\\research_clean_preservation\\study_20261208\\training\\d0\\last.pt",
+          "sha256": "f5029ec366a832bdd1a3235449c9e7bc533777f0976499b02620764a0d537ac0",
+          "untrained": false,
+          "source_method": "diffpure",
+          "profile": "benchmark",
+          "source_run": null
+        },
+        "classifier": {
+          "path": "E:\\edward\\models\\classifiers\\mstar\\mstar_resnet18_20261201_173015_best.pt",
+          "sha256": "5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3",
+          "classes": [
+            "2S1",
+            "BMP2",
+            "BRDM2",
+            "BTR60",
+            "BTR70",
+            "D7",
+            "T62",
+            "T72",
+            "ZIL131",
+            "ZSU234"
+          ],
+          "architecture": "torchvision_resnet18_gray_mstar",
+          "model_spec": {
+            "architecture": "torchvision_resnet18_gray_mstar",
+            "in_channels": 1,
+            "image_size": 128
+          },
+          "mean": 0.35239377617836,
+          "std": 0.12491664290428162,
+          "factory_sha256": null,
+          "image_size": 128,
+          "in_channels": 1,
+          "profile": "imported_existing",
+          "source_run": null,
+          "dataset_version": "mstar_soc_sqrt_v3_20261109",
+          "dataset_manifest_sha256": "3c1dd57b0a8c029194dbfc7e1ec01007ec9450b0ba0b1986a81ede8d7c0eeb5c",
+          "provenance": null,
+          "normalization_location": "wrapper"
+        },
+        "cache": {
+          "format": "my_advdetect_mstar_standard_attacks",
+          "path": "E:\\edward\\projects\\AdversarialDefence\\My_AdvPurification\\outputs\\mstar_standard_attacks\\20261201_213617_mstar-standard-attacks_560392",
+          "run_id": "20261201_213617_mstar-standard-attacks_560392",
+          "split": "test",
+          "count": 2425,
+          "metadata_sha256": "cb8603bddbe962abbb541902b8c723221b863025cf5c96b0c018eb7f64198a68",
+          "inputs_sha256": "3d9befd02252efeaade1df2b75194b7d7b6ba6f529d9e689ed1f05e624eec344",
+          "classifier_sha256": "5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3",
+          "cases": {
+            "pgd_linf8_classifier_transfer": {
+              "group": "resnet18/pgd_8_255",
+              "attack": {
+                "name": "pgd",
+                "norm": "Linf",
+                "epsilon": 0.03137254901960784,
+                "step_size": 0.00784313725490196,
+                "steps": 20,
+                "random_start": true
+              },
+              "adv_sha256": "7c7bc8e2fdd5221c9fccc52fe3050d2d9c48e03dc7eccc6b98e012a1968bba4d",
+              "manifest_sha256": "8442c02557c0ecd492b2566d35b6c8204148df5d668a80702acef4302eba33b5"
+            },
+            "aa_linf8_classifier_transfer": {
+              "group": "resnet18/autoattack_8_255",
+              "attack": {
+                "name": "autoattack",
+                "norm": "Linf",
+                "epsilon": 0.03137254901960784,
+                "version": "standard",
+                "n_classes": 10,
+                "seed": 42,
+                "verbose": false
+              },
+              "adv_sha256": "a436c927547546044547463e87ac26c402f33bb6f7337fcf19fd7b88dbff7ffa",
+              "manifest_sha256": "a4ccf85b9aeb9e89d95bbe4490a787d62fee6bb385cfcfff326a2d3e5e5da593"
+            }
+          },
+          "scope": "Fixed classifier transfer inputs"
+        },
+        "source": {
+          "src\\advpur\\research\\sar_structure\\clean_formal_evaluation.py": "1bcfeb0934276aab6acaab6bcbdcbfc4a9d3ff0c94c935bcf4464a8cc324483a",
+          "src\\advpur\\research\\sar_structure\\clean_preservation.py": "cfc1b16a1b347b28b9dc49323347978d2c6d4100e3968017002ddae19f076796",
+          "src\\advpur\\methods\\diffpure\\sde.py": "ae30c954c106f650da17dca5e097852b347744d641479f6bd631e9d7f37b6346"
+        },
+        "seed": 20261114,
+        "group": "d0",
+        "batch_size": 32,
+        "randomness": "seed+batch_start; identical Gaussian/Brownian drive across models and clean/PGD/AA inputs"
+      },
+      "count": 2425,
+      "correct": {
+        "clean": 2065,
+        "pgd": 1762,
+        "aa": 1777,
+        "joint": 1742
+      },
+      "mse": {
+        "clean": 0.011012992693360934,
+        "pgd": 0.011157300263144,
+        "aa": 0.011134989176752026
+      },
+      "original_correct": 2390,
+      "clean_flips": 339,
+      "clean_rescues": 14,
+      "seconds": 1518.4129999999423,
+      "current_session_seconds": 638.5160000000033,
+      "timing": {
+        "clean": 505.7840000001015,
+        "pgd": 504.50899999949615,
+        "aa": 504.7060000002384
+      },
+      "peak_allocated_bytes": 1488100352,
+      "csv_sha256": "50590869d4962f94b2241d6ec2f3831b1f6811d7af8e27c2fd58006cf634dc3e",
+      "scope": "fixed classifier transfer inputs; single stochastic prediction"
+    },
+    "20261208": {
+      "status": "completed",
+      "signature": "91f2c3236811891507ed85d00d7a835d870940824ea242d3a5c11525c7a67c8e",
+      "identity": {
+        "protocol_sha256": "b2bbaf356da54dc975e6ea125f9c60dbffb9656368216e1af45a61d35454e292",
+        "data": {
+          "root": "E:\\edward\\projects\\AdversarialDefence\\My_AdvPurification\\tmp\\advpur_resources\\mstar",
+          "split": "test",
+          "classes": [
+            "2S1",
+            "BMP2",
+            "BRDM2",
+            "BTR60",
+            "BTR70",
+            "D7",
+            "T62",
+            "T72",
+            "ZIL131",
+            "ZSU234"
+          ],
+          "count": 2425,
+          "full_count": 2425,
+          "sample_ids_sha256": "c30ee20a4ffcbe7ec00b0ed61a555df18dd2248dffa2430e59a553cd665f2ddb",
+          "content_sha256": "5f6cc6b2ce497599d0902fad1272d00df1d56b0bf805d79b31de0748a4ae8fb7",
+          "manifest_sha256": "3c1dd57b0a8c029194dbfc7e1ec01007ec9450b0ba0b1986a81ede8d7c0eeb5c",
+          "representation": "existing_uint8_grayscale_[0,1]",
+          "dataset_version": "mstar_soc_sqrt_v3_20261109",
+          "gray_representation": "sqrt_amplitude",
+          "decoder_layout": "native_C_rows_cols_then_transpose",
+          "channels": 1,
+          "image_size": 128
+        },
+        "model": {
+          "path": "E:\\edward\\projects\\AdversarialDefence\\My_AdvPurification\\outputs\\diffpure\\research_clean_preservation\\study_20261208\\training\\d0\\last.pt",
+          "sha256": "f5029ec366a832bdd1a3235449c9e7bc533777f0976499b02620764a0d537ac0",
+          "untrained": false,
+          "source_method": "diffpure",
+          "profile": "benchmark",
+          "source_run": null
+        },
+        "classifier": {
+          "path": "E:\\edward\\models\\classifiers\\mstar\\mstar_resnet18_20261201_173015_best.pt",
+          "sha256": "5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3",
+          "classes": [
+            "2S1",
+            "BMP2",
+            "BRDM2",
+            "BTR60",
+            "BTR70",
+            "D7",
+            "T62",
+            "T72",
+            "ZIL131",
+            "ZSU234"
+          ],
+          "architecture": "torchvision_resnet18_gray_mstar",
+          "model_spec": {
+            "architecture": "torchvision_resnet18_gray_mstar",
+            "in_channels": 1,
+            "image_size": 128
+          },
+          "mean": 0.35239377617836,
+          "std": 0.12491664290428162,
+          "factory_sha256": null,
+          "image_size": 128,
+          "in_channels": 1,
+          "profile": "imported_existing",
+          "source_run": null,
+          "dataset_version": "mstar_soc_sqrt_v3_20261109",
+          "dataset_manifest_sha256": "3c1dd57b0a8c029194dbfc7e1ec01007ec9450b0ba0b1986a81ede8d7c0eeb5c",
+          "provenance": null,
+          "normalization_location": "wrapper"
+        },
+        "cache": {
+          "format": "my_advdetect_mstar_standard_attacks",
+          "path": "E:\\edward\\projects\\AdversarialDefence\\My_AdvPurification\\outputs\\mstar_standard_attacks\\20261201_213617_mstar-standard-attacks_560392",
+          "run_id": "20261201_213617_mstar-standard-attacks_560392",
+          "split": "test",
+          "count": 2425,
+          "metadata_sha256": "cb8603bddbe962abbb541902b8c723221b863025cf5c96b0c018eb7f64198a68",
+          "inputs_sha256": "3d9befd02252efeaade1df2b75194b7d7b6ba6f529d9e689ed1f05e624eec344",
+          "classifier_sha256": "5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3",
+          "cases": {
+            "pgd_linf8_classifier_transfer": {
+              "group": "resnet18/pgd_8_255",
+              "attack": {
+                "name": "pgd",
+                "norm": "Linf",
+                "epsilon": 0.03137254901960784,
+                "step_size": 0.00784313725490196,
+                "steps": 20,
+                "random_start": true
+              },
+              "adv_sha256": "7c7bc8e2fdd5221c9fccc52fe3050d2d9c48e03dc7eccc6b98e012a1968bba4d",
+              "manifest_sha256": "8442c02557c0ecd492b2566d35b6c8204148df5d668a80702acef4302eba33b5"
+            },
+            "aa_linf8_classifier_transfer": {
+              "group": "resnet18/autoattack_8_255",
+              "attack": {
+                "name": "autoattack",
+                "norm": "Linf",
+                "epsilon": 0.03137254901960784,
+                "version": "standard",
+                "n_classes": 10,
+                "seed": 42,
+                "verbose": false
+              },
+              "adv_sha256": "a436c927547546044547463e87ac26c402f33bb6f7337fcf19fd7b88dbff7ffa",
+              "manifest_sha256": "a4ccf85b9aeb9e89d95bbe4490a787d62fee6bb385cfcfff326a2d3e5e5da593"
+            }
+          },
+          "scope": "Fixed classifier transfer inputs"
+        },
+        "source": {
+          "src\\advpur\\research\\sar_structure\\clean_formal_evaluation.py": "1bcfeb0934276aab6acaab6bcbdcbfc4a9d3ff0c94c935bcf4464a8cc324483a",
+          "src\\advpur\\research\\sar_structure\\clean_preservation.py": "cfc1b16a1b347b28b9dc49323347978d2c6d4100e3968017002ddae19f076796",
+          "src\\advpur\\methods\\diffpure\\sde.py": "ae30c954c106f650da17dca5e097852b347744d641479f6bd631e9d7f37b6346"
+        },
+        "seed": 20261208,
+        "group": "d0",
+        "batch_size": 32,
+        "randomness": "seed+batch_start; identical Gaussian/Brownian drive across models and clean/PGD/AA inputs"
+      },
+      "count": 2425,
+      "correct": {
+        "clean": 2067,
+        "pgd": 1775,
+        "aa": 1782,
+        "joint": 1744
+      },
+      "mse": {
+        "clean": 0.01101213976664027,
+        "pgd": 0.011156804591762957,
+        "aa": 0.011134688147564525
+      },
+      "original_correct": 2390,
+      "clean_flips": 336,
+      "clean_rescues": 13,
+      "seconds": 1518.558000000252,
+      "current_session_seconds": 1525.9529999999795,
+      "timing": {
+        "clean": 505.2569999996922,
+        "pgd": 505.0600000002887,
+        "aa": 505.1400000001886
+      },
+      "peak_allocated_bytes": 1479269376,
+      "csv_sha256": "4b2719477866c9c550c51cb1c6374c995227798dd3e58afbcdb96b49ae7f4ef1",
+      "scope": "fixed classifier transfer inputs; single stochastic prediction"
+    }
+  },
+  "d1": {
+    "20261114": {
+      "status": "completed",
+      "signature": "ec21e0501ff2df03d346cba235002cd76c98370f96f9cffa3371f65069a2cb96",
+      "identity": {
+        "protocol_sha256": "b2bbaf356da54dc975e6ea125f9c60dbffb9656368216e1af45a61d35454e292",
+        "data": {
+          "root": "E:\\edward\\projects\\AdversarialDefence\\My_AdvPurification\\tmp\\advpur_resources\\mstar",
+          "split": "test",
+          "classes": [
+            "2S1",
+            "BMP2",
+            "BRDM2",
+            "BTR60",
+            "BTR70",
+            "D7",
+            "T62",
+            "T72",
+            "ZIL131",
+            "ZSU234"
+          ],
+          "count": 2425,
+          "full_count": 2425,
+          "sample_ids_sha256": "c30ee20a4ffcbe7ec00b0ed61a555df18dd2248dffa2430e59a553cd665f2ddb",
+          "content_sha256": "5f6cc6b2ce497599d0902fad1272d00df1d56b0bf805d79b31de0748a4ae8fb7",
+          "manifest_sha256": "3c1dd57b0a8c029194dbfc7e1ec01007ec9450b0ba0b1986a81ede8d7c0eeb5c",
+          "representation": "existing_uint8_grayscale_[0,1]",
+          "dataset_version": "mstar_soc_sqrt_v3_20261109",
+          "gray_representation": "sqrt_amplitude",
+          "decoder_layout": "native_C_rows_cols_then_transpose",
+          "channels": 1,
+          "image_size": 128
+        },
+        "model": {
+          "path": "E:\\edward\\projects\\AdversarialDefence\\My_AdvPurification\\outputs\\diffpure\\research_clean_preservation\\study_20261208\\training\\d1\\last.pt",
+          "sha256": "9b8dc1b8813f3b73ecf5e47f84d1c645b06724dd957b49b9b11d1816d203bdd7",
+          "untrained": false,
+          "source_method": "diffpure",
+          "profile": "benchmark",
+          "source_run": null
+        },
+        "classifier": {
+          "path": "E:\\edward\\models\\classifiers\\mstar\\mstar_resnet18_20261201_173015_best.pt",
+          "sha256": "5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3",
+          "classes": [
+            "2S1",
+            "BMP2",
+            "BRDM2",
+            "BTR60",
+            "BTR70",
+            "D7",
+            "T62",
+            "T72",
+            "ZIL131",
+            "ZSU234"
+          ],
+          "architecture": "torchvision_resnet18_gray_mstar",
+          "model_spec": {
+            "architecture": "torchvision_resnet18_gray_mstar",
+            "in_channels": 1,
+            "image_size": 128
+          },
+          "mean": 0.35239377617836,
+          "std": 0.12491664290428162,
+          "factory_sha256": null,
+          "image_size": 128,
+          "in_channels": 1,
+          "profile": "imported_existing",
+          "source_run": null,
+          "dataset_version": "mstar_soc_sqrt_v3_20261109",
+          "dataset_manifest_sha256": "3c1dd57b0a8c029194dbfc7e1ec01007ec9450b0ba0b1986a81ede8d7c0eeb5c",
+          "provenance": null,
+          "normalization_location": "wrapper"
+        },
+        "cache": {
+          "format": "my_advdetect_mstar_standard_attacks",
+          "path": "E:\\edward\\projects\\AdversarialDefence\\My_AdvPurification\\outputs\\mstar_standard_attacks\\20261201_213617_mstar-standard-attacks_560392",
+          "run_id": "20261201_213617_mstar-standard-attacks_560392",
+          "split": "test",
+          "count": 2425,
+          "metadata_sha256": "cb8603bddbe962abbb541902b8c723221b863025cf5c96b0c018eb7f64198a68",
+          "inputs_sha256": "3d9befd02252efeaade1df2b75194b7d7b6ba6f529d9e689ed1f05e624eec344",
+          "classifier_sha256": "5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3",
+          "cases": {
+            "pgd_linf8_classifier_transfer": {
+              "group": "resnet18/pgd_8_255",
+              "attack": {
+                "name": "pgd",
+                "norm": "Linf",
+                "epsilon": 0.03137254901960784,
+                "step_size": 0.00784313725490196,
+                "steps": 20,
+                "random_start": true
+              },
+              "adv_sha256": "7c7bc8e2fdd5221c9fccc52fe3050d2d9c48e03dc7eccc6b98e012a1968bba4d",
+              "manifest_sha256": "8442c02557c0ecd492b2566d35b6c8204148df5d668a80702acef4302eba33b5"
+            },
+            "aa_linf8_classifier_transfer": {
+              "group": "resnet18/autoattack_8_255",
+              "attack": {
+                "name": "autoattack",
+                "norm": "Linf",
+                "epsilon": 0.03137254901960784,
+                "version": "standard",
+                "n_classes": 10,
+                "seed": 42,
+                "verbose": false
+              },
+              "adv_sha256": "a436c927547546044547463e87ac26c402f33bb6f7337fcf19fd7b88dbff7ffa",
+              "manifest_sha256": "a4ccf85b9aeb9e89d95bbe4490a787d62fee6bb385cfcfff326a2d3e5e5da593"
+            }
+          },
+          "scope": "Fixed classifier transfer inputs"
+        },
+        "source": {
+          "src\\advpur\\research\\sar_structure\\clean_formal_evaluation.py": "1bcfeb0934276aab6acaab6bcbdcbfc4a9d3ff0c94c935bcf4464a8cc324483a",
+          "src\\advpur\\research\\sar_structure\\clean_preservation.py": "cfc1b16a1b347b28b9dc49323347978d2c6d4100e3968017002ddae19f076796",
+          "src\\advpur\\methods\\diffpure\\sde.py": "ae30c954c106f650da17dca5e097852b347744d641479f6bd631e9d7f37b6346"
+        },
+        "seed": 20261114,
+        "group": "d1",
+        "batch_size": 32,
+        "randomness": "seed+batch_start; identical Gaussian/Brownian drive across models and clean/PGD/AA inputs"
+      },
+      "count": 2425,
+      "correct": {
+        "clean": 2223,
+        "pgd": 1893,
+        "aa": 1918,
+        "joint": 1874
+      },
+      "mse": {
+        "clean": 0.01185316121512928,
+        "pgd": 0.012015455979277792,
+        "aa": 0.01199095372648276
+      },
+      "original_correct": 2390,
+      "clean_flips": 183,
+      "clean_rescues": 16,
+      "seconds": 1518.9530000003288,
+      "current_session_seconds": 1526.3279999999795,
+      "timing": {
+        "clean": 505.664000000339,
+        "pgd": 505.10199999948964,
+        "aa": 505.19000000017695
+      },
+      "peak_allocated_bytes": 1479269376,
+      "csv_sha256": "a64420fea86feba142891a7c48fb67382227931d1e36de5f562014472c5c64f8",
+      "scope": "fixed classifier transfer inputs; single stochastic prediction"
+    },
+    "20261208": {
+      "status": "completed",
+      "signature": "97425e899b7588a938f046d89107a2dc65fb6a6e30a3b94df5a22c0d83b8a731",
+      "identity": {
+        "protocol_sha256": "b2bbaf356da54dc975e6ea125f9c60dbffb9656368216e1af45a61d35454e292",
+        "data": {
+          "root": "E:\\edward\\projects\\AdversarialDefence\\My_AdvPurification\\tmp\\advpur_resources\\mstar",
+          "split": "test",
+          "classes": [
+            "2S1",
+            "BMP2",
+            "BRDM2",
+            "BTR60",
+            "BTR70",
+            "D7",
+            "T62",
+            "T72",
+            "ZIL131",
+            "ZSU234"
+          ],
+          "count": 2425,
+          "full_count": 2425,
+          "sample_ids_sha256": "c30ee20a4ffcbe7ec00b0ed61a555df18dd2248dffa2430e59a553cd665f2ddb",
+          "content_sha256": "5f6cc6b2ce497599d0902fad1272d00df1d56b0bf805d79b31de0748a4ae8fb7",
+          "manifest_sha256": "3c1dd57b0a8c029194dbfc7e1ec01007ec9450b0ba0b1986a81ede8d7c0eeb5c",
+          "representation": "existing_uint8_grayscale_[0,1]",
+          "dataset_version": "mstar_soc_sqrt_v3_20261109",
+          "gray_representation": "sqrt_amplitude",
+          "decoder_layout": "native_C_rows_cols_then_transpose",
+          "channels": 1,
+          "image_size": 128
+        },
+        "model": {
+          "path": "E:\\edward\\projects\\AdversarialDefence\\My_AdvPurification\\outputs\\diffpure\\research_clean_preservation\\study_20261208\\training\\d1\\last.pt",
+          "sha256": "9b8dc1b8813f3b73ecf5e47f84d1c645b06724dd957b49b9b11d1816d203bdd7",
+          "untrained": false,
+          "source_method": "diffpure",
+          "profile": "benchmark",
+          "source_run": null
+        },
+        "classifier": {
+          "path": "E:\\edward\\models\\classifiers\\mstar\\mstar_resnet18_20261201_173015_best.pt",
+          "sha256": "5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3",
+          "classes": [
+            "2S1",
+            "BMP2",
+            "BRDM2",
+            "BTR60",
+            "BTR70",
+            "D7",
+            "T62",
+            "T72",
+            "ZIL131",
+            "ZSU234"
+          ],
+          "architecture": "torchvision_resnet18_gray_mstar",
+          "model_spec": {
+            "architecture": "torchvision_resnet18_gray_mstar",
+            "in_channels": 1,
+            "image_size": 128
+          },
+          "mean": 0.35239377617836,
+          "std": 0.12491664290428162,
+          "factory_sha256": null,
+          "image_size": 128,
+          "in_channels": 1,
+          "profile": "imported_existing",
+          "source_run": null,
+          "dataset_version": "mstar_soc_sqrt_v3_20261109",
+          "dataset_manifest_sha256": "3c1dd57b0a8c029194dbfc7e1ec01007ec9450b0ba0b1986a81ede8d7c0eeb5c",
+          "provenance": null,
+          "normalization_location": "wrapper"
+        },
+        "cache": {
+          "format": "my_advdetect_mstar_standard_attacks",
+          "path": "E:\\edward\\projects\\AdversarialDefence\\My_AdvPurification\\outputs\\mstar_standard_attacks\\20261201_213617_mstar-standard-attacks_560392",
+          "run_id": "20261201_213617_mstar-standard-attacks_560392",
+          "split": "test",
+          "count": 2425,
+          "metadata_sha256": "cb8603bddbe962abbb541902b8c723221b863025cf5c96b0c018eb7f64198a68",
+          "inputs_sha256": "3d9befd02252efeaade1df2b75194b7d7b6ba6f529d9e689ed1f05e624eec344",
+          "classifier_sha256": "5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3",
+          "cases": {
+            "pgd_linf8_classifier_transfer": {
+              "group": "resnet18/pgd_8_255",
+              "attack": {
+                "name": "pgd",
+                "norm": "Linf",
+                "epsilon": 0.03137254901960784,
+                "step_size": 0.00784313725490196,
+                "steps": 20,
+                "random_start": true
+              },
+              "adv_sha256": "7c7bc8e2fdd5221c9fccc52fe3050d2d9c48e03dc7eccc6b98e012a1968bba4d",
+              "manifest_sha256": "8442c02557c0ecd492b2566d35b6c8204148df5d668a80702acef4302eba33b5"
+            },
+            "aa_linf8_classifier_transfer": {
+              "group": "resnet18/autoattack_8_255",
+              "attack": {
+                "name": "autoattack",
+                "norm": "Linf",
+                "epsilon": 0.03137254901960784,
+                "version": "standard",
+                "n_classes": 10,
+                "seed": 42,
+                "verbose": false
+              },
+              "adv_sha256": "a436c927547546044547463e87ac26c402f33bb6f7337fcf19fd7b88dbff7ffa",
+              "manifest_sha256": "a4ccf85b9aeb9e89d95bbe4490a787d62fee6bb385cfcfff326a2d3e5e5da593"
+            }
+          },
+          "scope": "Fixed classifier transfer inputs"
+        },
+        "source": {
+          "src\\advpur\\research\\sar_structure\\clean_formal_evaluation.py": "1bcfeb0934276aab6acaab6bcbdcbfc4a9d3ff0c94c935bcf4464a8cc324483a",
+          "src\\advpur\\research\\sar_structure\\clean_preservation.py": "cfc1b16a1b347b28b9dc49323347978d2c6d4100e3968017002ddae19f076796",
+          "src\\advpur\\methods\\diffpure\\sde.py": "ae30c954c106f650da17dca5e097852b347744d641479f6bd631e9d7f37b6346"
+        },
+        "seed": 20261208,
+        "group": "d1",
+        "batch_size": 32,
+        "randomness": "seed+batch_start; identical Gaussian/Brownian drive across models and clean/PGD/AA inputs"
+      },
+      "count": 2425,
+      "correct": {
+        "clean": 2226,
+        "pgd": 1894,
+        "aa": 1927,
+        "joint": 1878
+      },
+      "mse": {
+        "clean": 0.011853205320646161,
+        "pgd": 0.012014176325354071,
+        "aa": 0.011990167704055605
+      },
+      "original_correct": 2390,
+      "clean_flips": 179,
+      "clean_rescues": 15,
+      "seconds": 1518.6730000000098,
+      "current_session_seconds": 1526.0470000000205,
+      "timing": {
+        "clean": 505.5940000000992,
+        "pgd": 505.0729999995674,
+        "aa": 505.08500000007916
+      },
+      "peak_allocated_bytes": 1479269376,
+      "csv_sha256": "16f32f794f952d061eb46ed20678daf8b8ad5babbcab60cb255647c1821d2594",
+      "scope": "fixed classifier transfer inputs; single stochastic prediction"
+    }
+  },
+  "b0": {
+    "20261114": {
+      "status": "completed",
+      "signature": "d24df62512d7c82830a8a1a87f7dc10a7e9582c8b5189f7151c6ac4553060601",
+      "identity": {
+        "protocol_sha256": "b2bbaf356da54dc975e6ea125f9c60dbffb9656368216e1af45a61d35454e292",
+        "data": {
+          "root": "E:\\edward\\projects\\AdversarialDefence\\My_AdvPurification\\tmp\\advpur_resources\\mstar",
+          "split": "test",
+          "classes": [
+            "2S1",
+            "BMP2",
+            "BRDM2",
+            "BTR60",
+            "BTR70",
+            "D7",
+            "T62",
+            "T72",
+            "ZIL131",
+            "ZSU234"
+          ],
+          "count": 2425,
+          "full_count": 2425,
+          "sample_ids_sha256": "c30ee20a4ffcbe7ec00b0ed61a555df18dd2248dffa2430e59a553cd665f2ddb",
+          "content_sha256": "5f6cc6b2ce497599d0902fad1272d00df1d56b0bf805d79b31de0748a4ae8fb7",
+          "manifest_sha256": "3c1dd57b0a8c029194dbfc7e1ec01007ec9450b0ba0b1986a81ede8d7c0eeb5c",
+          "representation": "existing_uint8_grayscale_[0,1]",
+          "dataset_version": "mstar_soc_sqrt_v3_20261109",
+          "gray_representation": "sqrt_amplitude",
+          "decoder_layout": "native_C_rows_cols_then_transpose",
+          "channels": 1,
+          "image_size": 128
+        },
+        "model": {
+          "path": "E:\\edward\\projects\\AdversarialDefence\\My_AdvPurification\\outputs\\diffpure\\research_clean_preservation\\study_20261208\\training\\b0\\last.pt",
+          "sha256": "e696cab2f924dea53f5152ca7300c0ba0ba13a8c2aab70fa4f93f4966b8eccf9",
+          "untrained": false,
+          "source_method": "diffpure",
+          "profile": "benchmark",
+          "source_run": null
+        },
+        "classifier": {
+          "path": "E:\\edward\\models\\classifiers\\mstar\\mstar_resnet18_20261201_173015_best.pt",
+          "sha256": "5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3",
+          "classes": [
+            "2S1",
+            "BMP2",
+            "BRDM2",
+            "BTR60",
+            "BTR70",
+            "D7",
+            "T62",
+            "T72",
+            "ZIL131",
+            "ZSU234"
+          ],
+          "architecture": "torchvision_resnet18_gray_mstar",
+          "model_spec": {
+            "architecture": "torchvision_resnet18_gray_mstar",
+            "in_channels": 1,
+            "image_size": 128
+          },
+          "mean": 0.35239377617836,
+          "std": 0.12491664290428162,
+          "factory_sha256": null,
+          "image_size": 128,
+          "in_channels": 1,
+          "profile": "imported_existing",
+          "source_run": null,
+          "dataset_version": "mstar_soc_sqrt_v3_20261109",
+          "dataset_manifest_sha256": "3c1dd57b0a8c029194dbfc7e1ec01007ec9450b0ba0b1986a81ede8d7c0eeb5c",
+          "provenance": null,
+          "normalization_location": "wrapper"
+        },
+        "cache": {
+          "format": "my_advdetect_mstar_standard_attacks",
+          "path": "E:\\edward\\projects\\AdversarialDefence\\My_AdvPurification\\outputs\\mstar_standard_attacks\\20261201_213617_mstar-standard-attacks_560392",
+          "run_id": "20261201_213617_mstar-standard-attacks_560392",
+          "split": "test",
+          "count": 2425,
+          "metadata_sha256": "cb8603bddbe962abbb541902b8c723221b863025cf5c96b0c018eb7f64198a68",
+          "inputs_sha256": "3d9befd02252efeaade1df2b75194b7d7b6ba6f529d9e689ed1f05e624eec344",
+          "classifier_sha256": "5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3",
+          "cases": {
+            "pgd_linf8_classifier_transfer": {
+              "group": "resnet18/pgd_8_255",
+              "attack": {
+                "name": "pgd",
+                "norm": "Linf",
+                "epsilon": 0.03137254901960784,
+                "step_size": 0.00784313725490196,
+                "steps": 20,
+                "random_start": true
+              },
+              "adv_sha256": "7c7bc8e2fdd5221c9fccc52fe3050d2d9c48e03dc7eccc6b98e012a1968bba4d",
+              "manifest_sha256": "8442c02557c0ecd492b2566d35b6c8204148df5d668a80702acef4302eba33b5"
+            },
+            "aa_linf8_classifier_transfer": {
+              "group": "resnet18/autoattack_8_255",
+              "attack": {
+                "name": "autoattack",
+                "norm": "Linf",
+                "epsilon": 0.03137254901960784,
+                "version": "standard",
+                "n_classes": 10,
+                "seed": 42,
+                "verbose": false
+              },
+              "adv_sha256": "a436c927547546044547463e87ac26c402f33bb6f7337fcf19fd7b88dbff7ffa",
+              "manifest_sha256": "a4ccf85b9aeb9e89d95bbe4490a787d62fee6bb385cfcfff326a2d3e5e5da593"
+            }
+          },
+          "scope": "Fixed classifier transfer inputs"
+        },
+        "source": {
+          "src\\advpur\\research\\sar_structure\\clean_formal_evaluation.py": "1bcfeb0934276aab6acaab6bcbdcbfc4a9d3ff0c94c935bcf4464a8cc324483a",
+          "src\\advpur\\research\\sar_structure\\clean_preservation.py": "cfc1b16a1b347b28b9dc49323347978d2c6d4100e3968017002ddae19f076796",
+          "src\\advpur\\methods\\diffpure\\sde.py": "ae30c954c106f650da17dca5e097852b347744d641479f6bd631e9d7f37b6346"
+        },
+        "seed": 20261114,
+        "group": "b0",
+        "batch_size": 32,
+        "randomness": "seed+batch_start; identical Gaussian/Brownian drive across models and clean/PGD/AA inputs"
+      },
+      "count": 2425,
+      "correct": {
+        "clean": 2315,
+        "pgd": 1758,
+        "aa": 1830,
+        "joint": 1743
+      },
+      "mse": {
+        "clean": 0.013066981343802103,
+        "pgd": 0.013265331384063382,
+        "aa": 0.013236884688670488
+      },
+      "original_correct": 2390,
+      "clean_flips": 92,
+      "clean_rescues": 17,
+      "seconds": 1523.4109999999055,
+      "current_session_seconds": 1531.0320000000065,
+      "timing": {
+        "clean": 506.8310000000056,
+        "pgd": 506.73299999994924,
+        "aa": 506.9879999999539
+      },
+      "peak_allocated_bytes": 1479269376,
+      "csv_sha256": "0ad1505e5fb4743cc42978bc8f117a531dcbed8ba28b99f55b139802a467496c",
+      "scope": "fixed classifier transfer inputs; single stochastic prediction"
+    },
+    "20261208": {
+      "status": "completed",
+      "signature": "70660b762504fd17beab7bd49c1a46662be8d9fc299e1662f47a77f2aba6f0c7",
+      "identity": {
+        "protocol_sha256": "b2bbaf356da54dc975e6ea125f9c60dbffb9656368216e1af45a61d35454e292",
+        "data": {
+          "root": "E:\\edward\\projects\\AdversarialDefence\\My_AdvPurification\\tmp\\advpur_resources\\mstar",
+          "split": "test",
+          "classes": [
+            "2S1",
+            "BMP2",
+            "BRDM2",
+            "BTR60",
+            "BTR70",
+            "D7",
+            "T62",
+            "T72",
+            "ZIL131",
+            "ZSU234"
+          ],
+          "count": 2425,
+          "full_count": 2425,
+          "sample_ids_sha256": "c30ee20a4ffcbe7ec00b0ed61a555df18dd2248dffa2430e59a553cd665f2ddb",
+          "content_sha256": "5f6cc6b2ce497599d0902fad1272d00df1d56b0bf805d79b31de0748a4ae8fb7",
+          "manifest_sha256": "3c1dd57b0a8c029194dbfc7e1ec01007ec9450b0ba0b1986a81ede8d7c0eeb5c",
+          "representation": "existing_uint8_grayscale_[0,1]",
+          "dataset_version": "mstar_soc_sqrt_v3_20261109",
+          "gray_representation": "sqrt_amplitude",
+          "decoder_layout": "native_C_rows_cols_then_transpose",
+          "channels": 1,
+          "image_size": 128
+        },
+        "model": {
+          "path": "E:\\edward\\projects\\AdversarialDefence\\My_AdvPurification\\outputs\\diffpure\\research_clean_preservation\\study_20261208\\training\\b0\\last.pt",
+          "sha256": "e696cab2f924dea53f5152ca7300c0ba0ba13a8c2aab70fa4f93f4966b8eccf9",
+          "untrained": false,
+          "source_method": "diffpure",
+          "profile": "benchmark",
+          "source_run": null
+        },
+        "classifier": {
+          "path": "E:\\edward\\models\\classifiers\\mstar\\mstar_resnet18_20261201_173015_best.pt",
+          "sha256": "5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3",
+          "classes": [
+            "2S1",
+            "BMP2",
+            "BRDM2",
+            "BTR60",
+            "BTR70",
+            "D7",
+            "T62",
+            "T72",
+            "ZIL131",
+            "ZSU234"
+          ],
+          "architecture": "torchvision_resnet18_gray_mstar",
+          "model_spec": {
+            "architecture": "torchvision_resnet18_gray_mstar",
+            "in_channels": 1,
+            "image_size": 128
+          },
+          "mean": 0.35239377617836,
+          "std": 0.12491664290428162,
+          "factory_sha256": null,
+          "image_size": 128,
+          "in_channels": 1,
+          "profile": "imported_existing",
+          "source_run": null,
+          "dataset_version": "mstar_soc_sqrt_v3_20261109",
+          "dataset_manifest_sha256": "3c1dd57b0a8c029194dbfc7e1ec01007ec9450b0ba0b1986a81ede8d7c0eeb5c",
+          "provenance": null,
+          "normalization_location": "wrapper"
+        },
+        "cache": {
+          "format": "my_advdetect_mstar_standard_attacks",
+          "path": "E:\\edward\\projects\\AdversarialDefence\\My_AdvPurification\\outputs\\mstar_standard_attacks\\20261201_213617_mstar-standard-attacks_560392",
+          "run_id": "20261201_213617_mstar-standard-attacks_560392",
+          "split": "test",
+          "count": 2425,
+          "metadata_sha256": "cb8603bddbe962abbb541902b8c723221b863025cf5c96b0c018eb7f64198a68",
+          "inputs_sha256": "3d9befd02252efeaade1df2b75194b7d7b6ba6f529d9e689ed1f05e624eec344",
+          "classifier_sha256": "5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3",
+          "cases": {
+            "pgd_linf8_classifier_transfer": {
+              "group": "resnet18/pgd_8_255",
+              "attack": {
+                "name": "pgd",
+                "norm": "Linf",
+                "epsilon": 0.03137254901960784,
+                "step_size": 0.00784313725490196,
+                "steps": 20,
+                "random_start": true
+              },
+              "adv_sha256": "7c7bc8e2fdd5221c9fccc52fe3050d2d9c48e03dc7eccc6b98e012a1968bba4d",
+              "manifest_sha256": "8442c02557c0ecd492b2566d35b6c8204148df5d668a80702acef4302eba33b5"
+            },
+            "aa_linf8_classifier_transfer": {
+              "group": "resnet18/autoattack_8_255",
+              "attack": {
+                "name": "autoattack",
+                "norm": "Linf",
+                "epsilon": 0.03137254901960784,
+                "version": "standard",
+                "n_classes": 10,
+                "seed": 42,
+                "verbose": false
+              },
+              "adv_sha256": "a436c927547546044547463e87ac26c402f33bb6f7337fcf19fd7b88dbff7ffa",
+              "manifest_sha256": "a4ccf85b9aeb9e89d95bbe4490a787d62fee6bb385cfcfff326a2d3e5e5da593"
+            }
+          },
+          "scope": "Fixed classifier transfer inputs"
+        },
+        "source": {
+          "src\\advpur\\research\\sar_structure\\clean_formal_evaluation.py": "1bcfeb0934276aab6acaab6bcbdcbfc4a9d3ff0c94c935bcf4464a8cc324483a",
+          "src\\advpur\\research\\sar_structure\\clean_preservation.py": "cfc1b16a1b347b28b9dc49323347978d2c6d4100e3968017002ddae19f076796",
+          "src\\advpur\\methods\\diffpure\\sde.py": "ae30c954c106f650da17dca5e097852b347744d641479f6bd631e9d7f37b6346"
+        },
+        "seed": 20261208,
+        "group": "b0",
+        "batch_size": 32,
+        "randomness": "seed+batch_start; identical Gaussian/Brownian drive across models and clean/PGD/AA inputs"
+      },
+      "count": 2425,
+      "correct": {
+        "clean": 2305,
+        "pgd": 1748,
+        "aa": 1827,
+        "joint": 1734
+      },
+      "mse": {
+        "clean": 0.013064961083348571,
+        "pgd": 0.013261977028985,
+        "aa": 0.013235956548914775
+      },
+      "original_correct": 2390,
+      "clean_flips": 103,
+      "clean_rescues": 18,
+      "seconds": 1522.485999999917,
+      "current_session_seconds": 1529.7339999999967,
+      "timing": {
+        "clean": 506.7140000000363,
+        "pgd": 506.47200000000885,
+        "aa": 506.40600000001723
+      },
+      "peak_allocated_bytes": 1479269376,
+      "csv_sha256": "202f15a095f1f61a58d372727ca9f28ac04040b959962c20856cbdfb6ac7b6a1",
+      "scope": "fixed classifier transfer inputs; single stochastic prediction"
+    }
+  },
+  "b1": {
+    "20261114": {
+      "status": "completed",
+      "signature": "b1ab95d25612cf9422b9291a412717f01e09ebc1e57065adcdb385b35b915795",
+      "identity": {
+        "protocol_sha256": "b2bbaf356da54dc975e6ea125f9c60dbffb9656368216e1af45a61d35454e292",
+        "data": {
+          "root": "E:\\edward\\projects\\AdversarialDefence\\My_AdvPurification\\tmp\\advpur_resources\\mstar",
+          "split": "test",
+          "classes": [
+            "2S1",
+            "BMP2",
+            "BRDM2",
+            "BTR60",
+            "BTR70",
+            "D7",
+            "T62",
+            "T72",
+            "ZIL131",
+            "ZSU234"
+          ],
+          "count": 2425,
+          "full_count": 2425,
+          "sample_ids_sha256": "c30ee20a4ffcbe7ec00b0ed61a555df18dd2248dffa2430e59a553cd665f2ddb",
+          "content_sha256": "5f6cc6b2ce497599d0902fad1272d00df1d56b0bf805d79b31de0748a4ae8fb7",
+          "manifest_sha256": "3c1dd57b0a8c029194dbfc7e1ec01007ec9450b0ba0b1986a81ede8d7c0eeb5c",
+          "representation": "existing_uint8_grayscale_[0,1]",
+          "dataset_version": "mstar_soc_sqrt_v3_20261109",
+          "gray_representation": "sqrt_amplitude",
+          "decoder_layout": "native_C_rows_cols_then_transpose",
+          "channels": 1,
+          "image_size": 128
+        },
+        "model": {
+          "path": "E:\\edward\\projects\\AdversarialDefence\\My_AdvPurification\\outputs\\diffpure\\research_clean_preservation\\study_20261208\\training\\b1\\last.pt",
+          "sha256": "2883b98e0f3245ab41a43afd9fcf5ad592c196792e29e183f6a582a3d0d4ea40",
+          "untrained": false,
+          "source_method": "diffpure",
+          "profile": "benchmark",
+          "source_run": null
+        },
+        "classifier": {
+          "path": "E:\\edward\\models\\classifiers\\mstar\\mstar_resnet18_20261201_173015_best.pt",
+          "sha256": "5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3",
+          "classes": [
+            "2S1",
+            "BMP2",
+            "BRDM2",
+            "BTR60",
+            "BTR70",
+            "D7",
+            "T62",
+            "T72",
+            "ZIL131",
+            "ZSU234"
+          ],
+          "architecture": "torchvision_resnet18_gray_mstar",
+          "model_spec": {
+            "architecture": "torchvision_resnet18_gray_mstar",
+            "in_channels": 1,
+            "image_size": 128
+          },
+          "mean": 0.35239377617836,
+          "std": 0.12491664290428162,
+          "factory_sha256": null,
+          "image_size": 128,
+          "in_channels": 1,
+          "profile": "imported_existing",
+          "source_run": null,
+          "dataset_version": "mstar_soc_sqrt_v3_20261109",
+          "dataset_manifest_sha256": "3c1dd57b0a8c029194dbfc7e1ec01007ec9450b0ba0b1986a81ede8d7c0eeb5c",
+          "provenance": null,
+          "normalization_location": "wrapper"
+        },
+        "cache": {
+          "format": "my_advdetect_mstar_standard_attacks",
+          "path": "E:\\edward\\projects\\AdversarialDefence\\My_AdvPurification\\outputs\\mstar_standard_attacks\\20261201_213617_mstar-standard-attacks_560392",
+          "run_id": "20261201_213617_mstar-standard-attacks_560392",
+          "split": "test",
+          "count": 2425,
+          "metadata_sha256": "cb8603bddbe962abbb541902b8c723221b863025cf5c96b0c018eb7f64198a68",
+          "inputs_sha256": "3d9befd02252efeaade1df2b75194b7d7b6ba6f529d9e689ed1f05e624eec344",
+          "classifier_sha256": "5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3",
+          "cases": {
+            "pgd_linf8_classifier_transfer": {
+              "group": "resnet18/pgd_8_255",
+              "attack": {
+                "name": "pgd",
+                "norm": "Linf",
+                "epsilon": 0.03137254901960784,
+                "step_size": 0.00784313725490196,
+                "steps": 20,
+                "random_start": true
+              },
+              "adv_sha256": "7c7bc8e2fdd5221c9fccc52fe3050d2d9c48e03dc7eccc6b98e012a1968bba4d",
+              "manifest_sha256": "8442c02557c0ecd492b2566d35b6c8204148df5d668a80702acef4302eba33b5"
+            },
+            "aa_linf8_classifier_transfer": {
+              "group": "resnet18/autoattack_8_255",
+              "attack": {
+                "name": "autoattack",
+                "norm": "Linf",
+                "epsilon": 0.03137254901960784,
+                "version": "standard",
+                "n_classes": 10,
+                "seed": 42,
+                "verbose": false
+              },
+              "adv_sha256": "a436c927547546044547463e87ac26c402f33bb6f7337fcf19fd7b88dbff7ffa",
+              "manifest_sha256": "a4ccf85b9aeb9e89d95bbe4490a787d62fee6bb385cfcfff326a2d3e5e5da593"
+            }
+          },
+          "scope": "Fixed classifier transfer inputs"
+        },
+        "source": {
+          "src\\advpur\\research\\sar_structure\\clean_formal_evaluation.py": "1bcfeb0934276aab6acaab6bcbdcbfc4a9d3ff0c94c935bcf4464a8cc324483a",
+          "src\\advpur\\research\\sar_structure\\clean_preservation.py": "cfc1b16a1b347b28b9dc49323347978d2c6d4100e3968017002ddae19f076796",
+          "src\\advpur\\methods\\diffpure\\sde.py": "ae30c954c106f650da17dca5e097852b347744d641479f6bd631e9d7f37b6346"
+        },
+        "seed": 20261114,
+        "group": "b1",
+        "batch_size": 32,
+        "randomness": "seed+batch_start; identical Gaussian/Brownian drive across models and clean/PGD/AA inputs"
+      },
+      "count": 2425,
+      "correct": {
+        "clean": 2314,
+        "pgd": 1745,
+        "aa": 1818,
+        "joint": 1725
+      },
+      "mse": {
+        "clean": 0.01307177739717143,
+        "pgd": 0.013271090862216409,
+        "aa": 0.01324292262516839
+      },
+      "original_correct": 2390,
+      "clean_flips": 93,
+      "clean_rescues": 17,
+      "seconds": 1536.2709999999497,
+      "current_session_seconds": 1543.295999999973,
+      "timing": {
+        "clean": 512.2060000002384,
+        "pgd": 509.74599999998463,
+        "aa": 511.2099999997881
+      },
+      "peak_allocated_bytes": 1479400448,
+      "csv_sha256": "a1769ccb3322f65563d303f14c1461851d6aa1e9c5afd5f382dba4b786a84a9f",
+      "scope": "fixed classifier transfer inputs; single stochastic prediction"
+    },
+    "20261208": {
+      "status": "completed",
+      "signature": "ca5013b5c19c60b050b28c0e2cdb2e654d4b804c40b8fb77646248f5d98227b5",
+      "identity": {
+        "protocol_sha256": "b2bbaf356da54dc975e6ea125f9c60dbffb9656368216e1af45a61d35454e292",
+        "data": {
+          "root": "E:\\edward\\projects\\AdversarialDefence\\My_AdvPurification\\tmp\\advpur_resources\\mstar",
+          "split": "test",
+          "classes": [
+            "2S1",
+            "BMP2",
+            "BRDM2",
+            "BTR60",
+            "BTR70",
+            "D7",
+            "T62",
+            "T72",
+            "ZIL131",
+            "ZSU234"
+          ],
+          "count": 2425,
+          "full_count": 2425,
+          "sample_ids_sha256": "c30ee20a4ffcbe7ec00b0ed61a555df18dd2248dffa2430e59a553cd665f2ddb",
+          "content_sha256": "5f6cc6b2ce497599d0902fad1272d00df1d56b0bf805d79b31de0748a4ae8fb7",
+          "manifest_sha256": "3c1dd57b0a8c029194dbfc7e1ec01007ec9450b0ba0b1986a81ede8d7c0eeb5c",
+          "representation": "existing_uint8_grayscale_[0,1]",
+          "dataset_version": "mstar_soc_sqrt_v3_20261109",
+          "gray_representation": "sqrt_amplitude",
+          "decoder_layout": "native_C_rows_cols_then_transpose",
+          "channels": 1,
+          "image_size": 128
+        },
+        "model": {
+          "path": "E:\\edward\\projects\\AdversarialDefence\\My_AdvPurification\\outputs\\diffpure\\research_clean_preservation\\study_20261208\\training\\b1\\last.pt",
+          "sha256": "2883b98e0f3245ab41a43afd9fcf5ad592c196792e29e183f6a582a3d0d4ea40",
+          "untrained": false,
+          "source_method": "diffpure",
+          "profile": "benchmark",
+          "source_run": null
+        },
+        "classifier": {
+          "path": "E:\\edward\\models\\classifiers\\mstar\\mstar_resnet18_20261201_173015_best.pt",
+          "sha256": "5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3",
+          "classes": [
+            "2S1",
+            "BMP2",
+            "BRDM2",
+            "BTR60",
+            "BTR70",
+            "D7",
+            "T62",
+            "T72",
+            "ZIL131",
+            "ZSU234"
+          ],
+          "architecture": "torchvision_resnet18_gray_mstar",
+          "model_spec": {
+            "architecture": "torchvision_resnet18_gray_mstar",
+            "in_channels": 1,
+            "image_size": 128
+          },
+          "mean": 0.35239377617836,
+          "std": 0.12491664290428162,
+          "factory_sha256": null,
+          "image_size": 128,
+          "in_channels": 1,
+          "profile": "imported_existing",
+          "source_run": null,
+          "dataset_version": "mstar_soc_sqrt_v3_20261109",
+          "dataset_manifest_sha256": "3c1dd57b0a8c029194dbfc7e1ec01007ec9450b0ba0b1986a81ede8d7c0eeb5c",
+          "provenance": null,
+          "normalization_location": "wrapper"
+        },
+        "cache": {
+          "format": "my_advdetect_mstar_standard_attacks",
+          "path": "E:\\edward\\projects\\AdversarialDefence\\My_AdvPurification\\outputs\\mstar_standard_attacks\\20261201_213617_mstar-standard-attacks_560392",
+          "run_id": "20261201_213617_mstar-standard-attacks_560392",
+          "split": "test",
+          "count": 2425,
+          "metadata_sha256": "cb8603bddbe962abbb541902b8c723221b863025cf5c96b0c018eb7f64198a68",
+          "inputs_sha256": "3d9befd02252efeaade1df2b75194b7d7b6ba6f529d9e689ed1f05e624eec344",
+          "classifier_sha256": "5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3",
+          "cases": {
+            "pgd_linf8_classifier_transfer": {
+              "group": "resnet18/pgd_8_255",
+              "attack": {
+                "name": "pgd",
+                "norm": "Linf",
+                "epsilon": 0.03137254901960784,
+                "step_size": 0.00784313725490196,
+                "steps": 20,
+                "random_start": true
+              },
+              "adv_sha256": "7c7bc8e2fdd5221c9fccc52fe3050d2d9c48e03dc7eccc6b98e012a1968bba4d",
+              "manifest_sha256": "8442c02557c0ecd492b2566d35b6c8204148df5d668a80702acef4302eba33b5"
+            },
+            "aa_linf8_classifier_transfer": {
+              "group": "resnet18/autoattack_8_255",
+              "attack": {
+                "name": "autoattack",
+                "norm": "Linf",
+                "epsilon": 0.03137254901960784,
+                "version": "standard",
+                "n_classes": 10,
+                "seed": 42,
+                "verbose": false
+              },
+              "adv_sha256": "a436c927547546044547463e87ac26c402f33bb6f7337fcf19fd7b88dbff7ffa",
+              "manifest_sha256": "a4ccf85b9aeb9e89d95bbe4490a787d62fee6bb385cfcfff326a2d3e5e5da593"
+            }
+          },
+          "scope": "Fixed classifier transfer inputs"
+        },
+        "source": {
+          "src\\advpur\\research\\sar_structure\\clean_formal_evaluation.py": "1bcfeb0934276aab6acaab6bcbdcbfc4a9d3ff0c94c935bcf4464a8cc324483a",
+          "src\\advpur\\research\\sar_structure\\clean_preservation.py": "cfc1b16a1b347b28b9dc49323347978d2c6d4100e3968017002ddae19f076796",
+          "src\\advpur\\methods\\diffpure\\sde.py": "ae30c954c106f650da17dca5e097852b347744d641479f6bd631e9d7f37b6346"
+        },
+        "seed": 20261208,
+        "group": "b1",
+        "batch_size": 32,
+        "randomness": "seed+batch_start; identical Gaussian/Brownian drive across models and clean/PGD/AA inputs"
+      },
+      "count": 2425,
+      "correct": {
+        "clean": 2306,
+        "pgd": 1734,
+        "aa": 1820,
+        "joint": 1717
+      },
+      "mse": {
+        "clean": 0.013069928990504177,
+        "pgd": 0.013267713888865156,
+        "aa": 0.013241908698505962
+      },
+      "original_correct": 2390,
+      "clean_flips": 101,
+      "clean_rescues": 17,
+      "seconds": 1522.1250000000582,
+      "current_session_seconds": 1529.6719999999623,
+      "timing": {
+        "clean": 506.4529999999213,
+        "pgd": 506.1700000000419,
+        "aa": 506.48300000006566
+      },
+      "peak_allocated_bytes": 1479269376,
+      "csv_sha256": "a1c7f43cfad55cc85ebdc0f37e865c47baa5a7726583d096accdc0a858a25564",
+      "scope": "fixed classifier transfer inputs; single stochastic prediction"
+    }
+  }
+}
