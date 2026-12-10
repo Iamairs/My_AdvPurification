@@ -1,0 +1,27 @@
+{
+  "clean": {
+    "high_frequency_energy": 83.59059143066406,
+    "all_non_dc_energy": 243.84359741210938,
+    "mean": 0.3506600856781006
+  },
+  "baseline": {
+    "high_frequency_energy": 81.71434020996094,
+    "all_non_dc_energy": 240.3306121826172,
+    "mean": 0.3510694205760956
+  },
+  "b1": {
+    "high_frequency_energy": 8.50157356262207,
+    "all_non_dc_energy": 95.5090103149414,
+    "mean": 0.35066133737564087
+  },
+  "b2_01": {
+    "high_frequency_energy": 18.272964477539062,
+    "all_non_dc_energy": 60.952423095703125,
+    "mean": 0.3503677248954773
+  },
+  "b3_1": {
+    "high_frequency_energy": 19.08469009399414,
+    "all_non_dc_energy": 20.390338897705078,
+    "mean": 0.3399173617362976
+  }
+}

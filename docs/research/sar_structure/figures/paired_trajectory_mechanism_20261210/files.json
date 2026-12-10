@@ -1,0 +1,10 @@
+{
+  ".gitattributes": "f06202a408fef9b9ea69bb6b1cb8160dbb0378c5bb67a444d510d231813824c8",
+  "examples.png": "1278954aae1c4f916b5ed1120a33716c847f774a4cdaa70ac5054442a2d8cef0",
+  "loss_scale.json": "04dac512b79f81a625b70b32a483fe8700e29bcc404b5b939c2f1d84eec2328e",
+  "per_image.csv": "6ad161b9ea6d54e7bcf6b7222421a9d3e76208295f08936135c4c75a443e48c1",
+  "prediction_histograms.json": "72bd51bbf1592e37cc3a6a216241ff3704434767f1efcdb5eea3102088e7cb9d",
+  "spectral_summary.json": "8102868faf90dbdd9c3958fed216a3e391fe86fcbca8160c7079b3b699d07dc0",
+  "strength_intervention.json": "401f160451d31f595dc76234bea602624a0da933102d47ff9e3d0da80b419474",
+  "summary.json": "dbcc029b2aa6e9670c12e87e828c18ea91ec1cd3f5defc544485f0db6eaf1d5c"
+}
