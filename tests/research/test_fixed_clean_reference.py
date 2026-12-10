@@ -55,6 +55,8 @@ class FixedCleanReferenceTest(unittest.TestCase):
         branch(state, epsilon, time).mean().backward()
         self.assertTrue(all(torch.isfinite(parameter.grad).all() for parameter in branch.parameters()))
         self.assertGreater(float(branch.net[-1].bias.grad.abs()), 0.)
+        self.assertLess(float(branch.net[-1].bias.grad.abs()), 10.,
+                        'Zero initialization must not amplify the first gradient by the cap floor')
         with torch.no_grad():
             branch.net[-1].bias.fill_(10)
             values = branch(state, epsilon, time)

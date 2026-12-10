@@ -32,10 +32,15 @@ class BoundedResidual(TrajectoryResidual):
         raw = super().forward(state, epsilon, time)
         base_rms = rms(epsilon.detach())
         raw_norm = raw.flatten(1).square().mean(1).clamp_min(1e-16).sqrt()
-        factor = (self.kappa * base_rms / raw_norm).clamp(max=1.)
+        cap = self.kappa * base_rms
+        # Keep a zero or sub-cap initialization on the identity branch. Dividing
+        # the cap by a tiny floored norm and clamping afterward can multiply the
+        # zero-initialized final layer's first gradient by millions.
+        capped = raw_norm > cap
+        factor = torch.where(capped, cap / raw_norm.clamp_min(1e-8), torch.ones_like(raw_norm))
         bounded = raw * (factor * self.strength)[:, None, None, None]
         if self.telemetry is not None:
-            self.telemetry.append((base_rms, rms(bounded.detach()), factor.detach() < 1))
+            self.telemetry.append((base_rms, rms(bounded.detach()), capped.detach()))
         return bounded
 
 
