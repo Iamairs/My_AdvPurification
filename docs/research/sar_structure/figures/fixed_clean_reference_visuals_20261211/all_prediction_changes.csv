@@ -1,0 +1,18 @@
+seed,rule,description,sample_id,reference,group,case,true_class,reference_prediction,prediction,selected_first
+20261114,a1_clean_lost,A1 干净认对→认错,val/BMP2/HB03855.png,a0,a1,clean,BMP2,1,7,True
+20261114,a1_clean_lost,A1 干净认对→认错,val/BMP2/HB03863.png,a0,a1,clean,BMP2,1,7,False
+20261114,a1_clean_lost,A1 干净认对→认错,val/BMP2/HB03924.png,a0,a1,clean,BMP2,1,7,False
+20261114,a2_pgd_lost,A2 PGD 认对→认错,val/BMP2/HB04040.png,a0,a2,pgd,BMP2,1,7,True
+20261114,a3_pgd_gained,A3 相对 A2 的 PGD 认错→认对,val/BMP2/HB04040.png,a2,a3,pgd,BMP2,7,1,True
+20261114,a3_pgd_lost,A3 相对 A2 的 PGD 认对→认错,val/BTR70/HB04020.png,a2,a3,pgd,BTR70,4,0,True
+20261208,a1_clean_lost,A1 干净认对→认错,val/BMP2/HB03825.png,a0,a1,clean,BMP2,1,3,True
+20261208,a1_clean_lost,A1 干净认对→认错,val/BMP2/HB03855.png,a0,a1,clean,BMP2,1,7,False
+20261208,a1_clean_lost,A1 干净认对→认错,val/BMP2/HB03872.png,a0,a1,clean,BMP2,1,7,False
+20261208,a1_clean_lost,A1 干净认对→认错,val/BMP2/HB03909.png,a0,a1,clean,BMP2,1,7,False
+20261208,a1_clean_lost,A1 干净认对→认错,val/BMP2/HB03924.png,a0,a1,clean,BMP2,1,3,False
+20261208,a1_clean_lost,A1 干净认对→认错,val/BMP2/HB03980.png,a0,a1,clean,BMP2,1,7,False
+20261208,a2_pgd_gained,A2 PGD 认错→认对,val/BTR70/HB04020.png,a0,a2,pgd,BTR70,0,4,True
+20261208,a2_pgd_gained,A2 PGD 认错→认对,val/T72/HB03805.png,a0,a2,pgd,T72,1,7,False
+20261208,a2_pgd_lost,A2 PGD 认对→认错,val/BMP2/HB04040.png,a0,a2,pgd,BMP2,1,7,True
+20261208,a3_pgd_gained,A3 相对 A2 的 PGD 认错→认对,val/BMP2/HB04040.png,a2,a3,pgd,BMP2,7,1,True
+20261208,a3_pgd_lost,A3 相对 A2 的 PGD 认对→认错,val/BTR70/HB04020.png,a2,a3,pgd,BTR70,4,0,True
