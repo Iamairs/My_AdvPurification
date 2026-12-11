@@ -1,0 +1,149 @@
+{
+  "sha256": "c3ef7af84f172aaf2539b4b45ca6ab0192d80b8a7f915a248a0deb62f1014fd7",
+  "frozen": {
+    "commit": "eb677f5f94ef06e70e14de4692dfd33bca59a53d",
+    "source": {
+      "src/advpur/research/sar_structure/clean_reference.py": "aa6ecbcdafef2d630fed3789a4f2c90ae5250bb965b4c17ee69ace3704fcbe7d",
+      "src/advpur/research/sar_structure/reference_study.py": "960733eddb8d155222bad67222738b4fa06ee737d873cb1503f8216ff950ff10",
+      "src/advpur/research/sar_structure/reference_evaluation.py": "20736a8806133ced0525f96803109595c4ab1cce79d89039eab2ba2acece030a",
+      "src/advpur/research/sar_structure/paired_trajectory.py": "2ade58292ab2e8c52478fa3476bf2478c37c65cd8698cba610053a0bf0f18c07",
+      "src/advpur/research/sar_structure/paired_study.py": "07fda7c933ed2e5b997a9c317c103554f3861a3963bce51a4a1b316287de5f33",
+      "src/advpur/methods/diffpure/sde.py": "ae30c954c106f650da17dca5e097852b347744d641479f6bd631e9d7f37b6346",
+      "src/advpur/common/models/image_io.py": "95ea1094a92b3106f9c5d1b2a32aa709ba3900c05178eceb4dcbb504b1273881",
+      "third_party/diffpure/runners/diffpure_sde.py": "a085d4a6536df6b20f8c42251bc9f61a18966cca548acace80c50b576afe2ca4"
+    },
+    "base": {
+      "path": "E:\\edward\\projects\\AdversarialDefence\\My_AdvPurification\\outputs\\diffpure\\research_bridge_frequency_20261207\\training\\bridge\\diffpure\\mstar_soc\\resnet18\\train_diffusion\\2026-12-07\\benchmark__s20261114__134910_44b5fb55\\checkpoints\\best.pt",
+      "sha256": "28608c339e2e5ea3eee639a4f701a021a80ad7cf4dc3c2dba689b190a8e1ff48",
+      "untrained": false,
+      "source_method": "diffpure",
+      "profile": "benchmark",
+      "source_run": "benchmark__s20261114__134910_44b5fb55",
+      "sampler": "original_diffpure_vpsde",
+      "gradient": "direct",
+      "nfe_definition": "nominal Euler intervals; excludes solver checks and adjoint backward"
+    },
+    "preprocessing": {
+      "type": "mstar",
+      "name": "mstar_soc",
+      "root": "E:\\edward\\projects\\AdversarialDefence\\My_AdvPurification\\tmp\\advpur_resources\\mstar",
+      "version": "mstar_soc_sqrt_v3_20261109",
+      "channels": 1,
+      "image_size": 128,
+      "baseline_metrics": "E:\\edward\\projects\\AdversarialDefence\\My_AdvPurification\\tmp\\advpur_resources\\baseline_metrics.json"
+    },
+    "sampler": {
+      "noise_steps": 120,
+      "sampler": "sde",
+      "sampling_steps": 120,
+      "rounds": 1,
+      "gradient_checkpointing": true,
+      "gray_output": "first",
+      "resize_to_model": false,
+      "clip_sde_output": false,
+      "sde": {
+        "N": 1000,
+        "beta_min": 0.1,
+        "beta_max": 20.0,
+        "dt": 0.001,
+        "epsilon": 1e-05,
+        "gradient": "direct",
+        "score_type": "guided_diffusion",
+        "rand_t": false
+      }
+    },
+    "torch": "2.7.1+cu126",
+    "train": {
+      "root": "E:\\edward\\projects\\AdversarialDefence\\My_AdvPurification\\tmp\\advpur_resources\\mstar",
+      "split": "train",
+      "classes": [
+        "2S1",
+        "BMP2",
+        "BRDM2",
+        "BTR60",
+        "BTR70",
+        "D7",
+        "T62",
+        "T72",
+        "ZIL131",
+        "ZSU234"
+      ],
+      "count": 2334,
+      "full_count": 2334,
+      "sample_ids_sha256": "25f6131e5cc7dbf32ad05478438435e771bb29214cbe5f15737fe9fbb74d3776",
+      "content_sha256": "584a4ea976314eaea0adefb11cf9da2d8756374cbbf2dd07f5653f828202674b",
+      "manifest_sha256": "3c1dd57b0a8c029194dbfc7e1ec01007ec9450b0ba0b1986a81ede8d7c0eeb5c",
+      "representation": "existing_uint8_grayscale_[0,1]",
+      "dataset_version": "mstar_soc_sqrt_v3_20261109",
+      "gray_representation": "sqrt_amplitude",
+      "decoder_layout": "native_C_rows_cols_then_transpose",
+      "channels": 1,
+      "image_size": 128
+    },
+    "pair_manifest": "20ffa99f67573dd1c90663baa72482dcd43f4d52a240c6c208e0bbdf0901c005"
+  },
+  "settings": {
+    "validation_split": "docs/research/sar_structure/figures/paired_trajectory_20261210/validation_split.json",
+    "interval": [
+      16,
+      0
+    ],
+    "width": 32,
+    "kappa": 1.0,
+    "roi_size": 64,
+    "roi_offset": null,
+    "max_points": 24,
+    "point_radius": 3,
+    "huber_beta": 0.02,
+    "local_gradient_share": 0.25,
+    "calibration_batches": 16,
+    "training_seed": 20261208,
+    "learning_rate": 0.0001,
+    "batch_size": 2,
+    "max_steps": 2000,
+    "smoke_steps": 20,
+    "save_every": 100,
+    "save_at": [
+      200,
+      500,
+      1000
+    ],
+    "eval_batch_size": 32,
+    "seeds": [
+      20261114,
+      20261208
+    ],
+    "clean_tolerance": 0.01,
+    "strength_grid": [
+      0.1,
+      0.25,
+      0.5,
+      0.75,
+      1.0
+    ],
+    "strength_match_tolerance": 0.1,
+    "bootstrap_repetitions": 2000,
+    "val_relax_labels": null,
+    "test_relax_labels": null
+  },
+  "classifier_sha256": "5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3",
+  "classifier_config": {
+    "name": "resnet18_aug_20261201",
+    "architecture": "torchvision_resnet18_gray_mstar",
+    "checkpoint": "E:/edward/models/classifiers/mstar/mstar_resnet18_20261201_173015_best.pt",
+    "base_checkpoint": "E:/edward/models/classifiers/mstar/mstar_resnet18_20261201_173015_best.pt",
+    "in_channels": 1,
+    "image_size": 128,
+    "resize_input": false,
+    "stem": "standard",
+    "model_kwargs": {},
+    "factory": null,
+    "class_names": null,
+    "normalization": null,
+    "provenance": null,
+    "state_key": null,
+    "strip_prefix": "",
+    "sha256": "5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3"
+  },
+  "device": "cuda:1"
+}

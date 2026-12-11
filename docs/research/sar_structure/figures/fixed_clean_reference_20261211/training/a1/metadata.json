@@ -1,0 +1,11 @@
+{
+  "identity": "db398c27ceb09e3b9a396b178b0dabdc5d36dc96dd6959bc0a5f23da8eb8c8f3",
+  "group": "a1",
+  "steps": 2000,
+  "smoke": false,
+  "weight": 0.0,
+  "checkpoint_sha256": "2460334549443ecf29f76625ca133021b3df344be2757f3356ef8f3432f9b8dd",
+  "log_sha256": "d2864789210ee063e07645a5cffaeb80c7fe71d60405fa3c4ffd389b01d425f1",
+  "base_digest": "f7812e02d1cf4b9e51bb4076de67d0af5f74b53f60222fe0fc74b0af40d641a6",
+  "seconds_this_invocation": 19312.5
+}

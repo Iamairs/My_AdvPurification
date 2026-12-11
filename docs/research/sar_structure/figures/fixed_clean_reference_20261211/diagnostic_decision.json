@@ -1,0 +1,145 @@
+{
+  "groups": {
+    "a1": {
+      "seeds": [
+        {
+          "seed": 20261114,
+          "clean_loss": 0.009900990099009901,
+          "pgd_delta": -11,
+          "passes_base": false,
+          "local_delta_from_a2": {
+            "sobel": 0.005769725483242828,
+            "r3": null
+          },
+          "pgd_at_least_a2": false
+        },
+        {
+          "seed": 20261208,
+          "clean_loss": 0.0297029702970297,
+          "pgd_delta": -5,
+          "passes_base": false,
+          "local_delta_from_a2": {
+            "sobel": 0.005996528680961911,
+            "r3": null
+          },
+          "pgd_at_least_a2": false
+        }
+      ],
+      "passes": false
+    },
+    "a2": {
+      "seeds": [
+        {
+          "seed": 20261114,
+          "clean_loss": 0.0,
+          "pgd_delta": -1,
+          "passes_base": false,
+          "local_delta_from_a2": {
+            "sobel": 0.0,
+            "r3": null
+          },
+          "pgd_at_least_a2": true
+        },
+        {
+          "seed": 20261208,
+          "clean_loss": 0.0,
+          "pgd_delta": 1,
+          "passes_base": true,
+          "local_delta_from_a2": {
+            "sobel": 0.0,
+            "r3": null
+          },
+          "pgd_at_least_a2": true
+        }
+      ],
+      "passes": false
+    },
+    "a3": {
+      "seeds": [
+        {
+          "seed": 20261114,
+          "clean_loss": 0.0,
+          "pgd_delta": -1,
+          "passes_base": false,
+          "local_delta_from_a2": {
+            "sobel": -0.00179374631088559,
+            "r3": null
+          },
+          "pgd_at_least_a2": true
+        },
+        {
+          "seed": 20261208,
+          "clean_loss": 0.0049504950495049506,
+          "pgd_delta": 1,
+          "passes_base": true,
+          "local_delta_from_a2": {
+            "sobel": -0.0018473941795896776,
+            "r3": null
+          },
+          "pgd_at_least_a2": true
+        }
+      ],
+      "passes": false
+    }
+  },
+  "selected": null,
+  "matches": {
+    "a2": {
+      "nearest": "a1_strength_0.1",
+      "matched": null,
+      "diagnostic_distances": {
+        "a1_strength_0.1": {
+          "maximum_relative_difference": 0.8221038649446365,
+          "mean_relative_difference": 0.8157230155062289
+        },
+        "a1_strength_0.25": {
+          "maximum_relative_difference": 3.5263248539983203,
+          "mean_relative_difference": 3.510510402024976
+        },
+        "a1_strength_0.5": {
+          "maximum_relative_difference": 7.9593632798106855,
+          "mean_relative_difference": 7.927736696557753
+        },
+        "a1_strength_0.75": {
+          "maximum_relative_difference": 12.30407098754497,
+          "mean_relative_difference": 12.255894271621214
+        },
+        "a1": {
+          "maximum_relative_difference": 16.543687388181112,
+          "mean_relative_difference": 16.49705509776652
+        }
+      }
+    },
+    "a3": {
+      "nearest": "a1_strength_0.25",
+      "matched": null,
+      "diagnostic_distances": {
+        "a1_strength_0.1": {
+          "maximum_relative_difference": 0.4647427059229912,
+          "mean_relative_difference": 0.4601904558792223
+        },
+        "a1_strength_0.25": {
+          "maximum_relative_difference": 0.3593023037211131,
+          "mean_relative_difference": 0.3409632446568819
+        },
+        "a1_strength_0.5": {
+          "maximum_relative_difference": 1.6907163836128958,
+          "mean_relative_difference": 1.6541944182965116
+        },
+        "a1_strength_0.75": {
+          "maximum_relative_difference": 2.9956654385796435,
+          "mean_relative_difference": 2.940947015494409
+        },
+        "a1": {
+          "maximum_relative_difference": 4.275896111923957,
+          "mean_relative_difference": 4.201849638528965
+        }
+      }
+    }
+  },
+  "checkpoints": {
+    "a1": "2460334549443ecf29f76625ca133021b3df344be2757f3356ef8f3432f9b8dd",
+    "a2": "64c1048fc2902773edc4f9533e48abf3ee12b71a76ab7caffa584540d9aa2901",
+    "a3": "e94b2bc2ff1741aa60d1c62ef9e74dd7b2421f41c3bb82ac2fcff3c4728120f4"
+  }
+}

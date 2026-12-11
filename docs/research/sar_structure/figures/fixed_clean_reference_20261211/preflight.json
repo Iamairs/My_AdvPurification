@@ -1,0 +1,40 @@
+{
+  "max_error_clean_adv_zero": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "predictions_equal": true,
+  "identical_inputs_equal": true,
+  "roi_yxyx": [
+    32,
+    96,
+    32,
+    96
+  ],
+  "sample_ids": [
+    "val/2S1/HB19383.png",
+    "val/BMP2/HB03825.png",
+    "val/BRDM2/HB19434.png",
+    "val/BTR60/HB03814.png",
+    "val/BTR70/HB03869.png",
+    "val/D7/HB19390.png",
+    "val/T62/HB19377.png",
+    "val/T72/HB03793.png",
+    "val/ZIL131/HB19444.png",
+    "val/ZSU234/HB19416.png"
+  ],
+  "preview_ids": [
+    "train/2S1/HB19377.png",
+    "train/BMP2/HB03787.png",
+    "train/BRDM2/HB19377.png",
+    "train/BTR60/HB03787.png",
+    "train/BTR70/HB03787.png",
+    "train/D7/HB19377.png",
+    "train/T62/HB19379.png",
+    "train/T72/HB03787.png",
+    "train/ZIL131/HB19377.png",
+    "train/ZSU234/HB19377.png"
+  ],
+  "roi_preview_sha256": "8e2b9f2be65e3b9d2544bf8f4c7147f9dc30febebd02d0eca18b383408c88358"
+}

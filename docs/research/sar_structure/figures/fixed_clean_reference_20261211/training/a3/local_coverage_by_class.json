@@ -1,0 +1,142 @@
+{
+  "1": {
+    "contrast": {
+      "images": 351,
+      "empty": 0,
+      "candidates": 8424,
+      "retained": 4703
+    },
+    "edge": {
+      "images": 351,
+      "empty": 0,
+      "candidates": 8424,
+      "retained": 3049
+    }
+  },
+  "9": {
+    "contrast": {
+      "images": 435,
+      "empty": 0,
+      "candidates": 10440,
+      "retained": 4218
+    },
+    "edge": {
+      "images": 435,
+      "empty": 0,
+      "candidates": 10440,
+      "retained": 3467
+    }
+  },
+  "7": {
+    "contrast": {
+      "images": 336,
+      "empty": 0,
+      "candidates": 8064,
+      "retained": 4549
+    },
+    "edge": {
+      "images": 336,
+      "empty": 0,
+      "candidates": 8064,
+      "retained": 3126
+    }
+  },
+  "2": {
+    "contrast": {
+      "images": 443,
+      "empty": 0,
+      "candidates": 10632,
+      "retained": 5394
+    },
+    "edge": {
+      "images": 443,
+      "empty": 0,
+      "candidates": 10632,
+      "retained": 3584
+    }
+  },
+  "8": {
+    "contrast": {
+      "images": 437,
+      "empty": 0,
+      "candidates": 10488,
+      "retained": 3903
+    },
+    "edge": {
+      "images": 437,
+      "empty": 1,
+      "candidates": 10488,
+      "retained": 3022
+    }
+  },
+  "4": {
+    "contrast": {
+      "images": 338,
+      "empty": 0,
+      "candidates": 8112,
+      "retained": 4784
+    },
+    "edge": {
+      "images": 338,
+      "empty": 0,
+      "candidates": 8112,
+      "retained": 3054
+    }
+  },
+  "5": {
+    "contrast": {
+      "images": 435,
+      "empty": 0,
+      "candidates": 10440,
+      "retained": 3641
+    },
+    "edge": {
+      "images": 435,
+      "empty": 0,
+      "candidates": 10440,
+      "retained": 3206
+    }
+  },
+  "6": {
+    "contrast": {
+      "images": 419,
+      "empty": 0,
+      "candidates": 10056,
+      "retained": 3996
+    },
+    "edge": {
+      "images": 419,
+      "empty": 0,
+      "candidates": 10056,
+      "retained": 3299
+    }
+  },
+  "3": {
+    "contrast": {
+      "images": 371,
+      "empty": 0,
+      "candidates": 8904,
+      "retained": 5201
+    },
+    "edge": {
+      "images": 371,
+      "empty": 0,
+      "candidates": 8904,
+      "retained": 3504
+    }
+  },
+  "0": {
+    "contrast": {
+      "images": 435,
+      "empty": 0,
+      "candidates": 10440,
+      "retained": 4334
+    },
+    "edge": {
+      "images": 435,
+      "empty": 0,
+      "candidates": 10440,
+      "retained": 3401
+    }
+  }
+}

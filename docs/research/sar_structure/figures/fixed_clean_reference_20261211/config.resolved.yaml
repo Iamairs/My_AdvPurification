@@ -1,0 +1,215 @@
+paths:
+  advdetect: ../My_AdvDetect
+  mstar: E:\edward\projects\AdversarialDefence\My_AdvPurification\tmp\advpur_resources\mstar
+  base_classifier: E:/edward/models/classifiers/mstar/mstar_resnet18_20261201_173015_best.pt
+  base_metrics: E:\edward\projects\AdversarialDefence\My_AdvPurification\tmp\advpur_resources\baseline_metrics.json
+  outputs: outputs
+  data: data
+  checkpoints: checkpoints
+dataset:
+  type: mstar
+  name: mstar_soc
+  root: E:\edward\projects\AdversarialDefence\My_AdvPurification\tmp\advpur_resources\mstar
+  version: mstar_soc_sqrt_v3_20261109
+  channels: 1
+  image_size: 128
+  baseline_metrics: E:\edward\projects\AdversarialDefence\My_AdvPurification\tmp\advpur_resources\baseline_metrics.json
+resources:
+  manifest_sha256: 3c1dd57b0a8c029194dbfc7e1ec01007ec9450b0ba0b1986a81ede8d7c0eeb5c
+  classifier_sha256: 5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3
+classifier:
+  name: resnet18_aug_20261201
+  architecture: torchvision_resnet18_gray_mstar
+  checkpoint: E:/edward/models/classifiers/mstar/mstar_resnet18_20261201_173015_best.pt
+  base_checkpoint: E:/edward/models/classifiers/mstar/mstar_resnet18_20261201_173015_best.pt
+  in_channels: 1
+  image_size: 128
+  resize_input: false
+  stem: standard
+  model_kwargs: {}
+  factory: null
+  class_names: null
+  normalization: null
+  provenance: null
+  state_key: null
+  strip_prefix: ''
+  sha256: 5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3
+method: diffpure
+profile: benchmark
+seed: 20261208
+device: cuda:0
+cpu_threads: 4
+workers: 0
+allow_untrained: false
+limits:
+  train: null
+  val: null
+  test: null
+diffusion:
+  checkpoint: outputs/diffpure/research_bridge_frequency_20261207/training/bridge/diffpure/mstar_soc/resnet18/train_diffusion/2026-12-07/benchmark__s20261114__134910_44b5fb55/checkpoints/best.pt
+  use_ema: true
+  model:
+    image_size: 128
+    in_channels: 1
+    model_channels: 64
+    num_res_blocks: 2
+    channel_mult:
+    - 1
+    - 1
+    - 2
+    - 3
+    - 4
+    attention_resolutions:
+    - 16
+    - 8
+    num_heads: 1
+    num_head_channels: -1
+    dropout: 0.0
+    learn_sigma: true
+    diffusion_steps: 1000
+    noise_schedule: linear
+    rescale_timesteps: false
+    rescale_learned_sigmas: false
+    use_scale_shift_norm: true
+    resblock_updown: false
+    use_new_attention_order: false
+purification:
+  noise_steps: 120
+  sampler: sde
+  sampling_steps: 120
+  rounds: 1
+  gradient_checkpointing: true
+  gray_output: first
+  resize_to_model: false
+  clip_sde_output: false
+  sde:
+    N: 1000
+    beta_min: 0.1
+    beta_max: 20.0
+    dt: 0.001
+    epsilon: 1.0e-05
+    gradient: direct
+    score_type: guided_diffusion
+    rand_t: false
+training:
+  max_steps: 200000
+  batch_size: 2
+  lr: 0.0001
+  weight_decay: 0.0
+  ema_decay: 0.9999
+  grad_clip: 1.0
+  amp: false
+  save_every: 1000
+  log_every: 10
+  resume: null
+classifier_training:
+  epochs: 200
+  batch_size: 16
+  lr: 0.001
+  weight_decay: 0.0001
+  grad_clip: 5.0
+  initialize_from_existing: false
+  attack_target: base
+  purify_training_adversaries: true
+  resume: null
+evaluation:
+  split: test
+  batch_size: 2
+  prediction_repeats: 1
+  save_samples: 0
+  resume_from: null
+  save_adversarial_tensors: false
+  attack_source_run: null
+  standard_mstar_attack_run: outputs/mstar_standard_attacks/20261201_213617_mstar-standard-attacks_560392
+attacks:
+- name: pgd_linf8_classifier_transfer
+  algorithm: pgd
+  target: classifier
+  norm: linf
+  epsilon: 0.03137254901960784
+  steps: 20
+  step_size: 0.00784313725490196
+  random_start: true
+  cache_group: resnet18/pgd_8_255
+- name: aa_linf8_classifier_transfer
+  algorithm: autoattack
+  target: classifier
+  norm: linf
+  epsilon: 0.03137254901960784
+  version: standard
+  cache_group: resnet18/autoattack_8_255
+visualization:
+  source_run: null
+reproduction:
+  status: hypothesis_evaluation
+  variant: diffpure_mstar_fixed_clean_reference_residual
+  prior_training_domain: MSTAR
+  target_domain: MSTAR
+  domain_adaptation: train_from_scratch
+  mstar_diffusion_training: true
+  notes:
+  - Frozen pure paired bridge with bounded corrections at forward noise indices 16
+    to 1.
+  - Use the archived PGD10 pairs for training and validation and read-only fixed caches
+    for formal testing.
+experiment_mode: full_system
+research_paired_trajectory:
+  adversarial_pairs: data/derived/diffpure/mstar_soc/bridge_pairs_20261207
+  interval:
+  - 16
+  - 0
+  width: 32
+  pair_weight: 0.1
+  learning_rate: 0.0001
+  batch_size: 2
+  workers: 0
+  max_steps: 2000
+  save_every: 100
+  seeds:
+  - 20261114
+  - 20261208
+  ordinary_checkpoint: outputs/diffpure/mstar_soc/resnet18/train_diffusion/2026-12-04/benchmark__s20261114__142522_6746c716/checkpoints/best.pt
+  training_seed: 20261208
+  evaluation_batch_size: 32
+  smoke_steps: 10
+research_clean_reference:
+  validation_split: docs/research/sar_structure/figures/paired_trajectory_20261210/validation_split.json
+  interval:
+  - 16
+  - 0
+  width: 32
+  kappa: 1.0
+  roi_size: 64
+  roi_offset: null
+  max_points: 24
+  point_radius: 3
+  huber_beta: 0.02
+  local_gradient_share: 0.25
+  calibration_batches: 16
+  training_seed: 20261208
+  learning_rate: 0.0001
+  batch_size: 2
+  max_steps: 2000
+  smoke_steps: 20
+  save_every: 100
+  save_at:
+  - 200
+  - 500
+  - 1000
+  eval_batch_size: 32
+  seeds:
+  - 20261114
+  - 20261208
+  clean_tolerance: 0.01
+  strength_grid:
+  - 0.1
+  - 0.25
+  - 0.5
+  - 0.75
+  - 1.0
+  strength_match_tolerance: 0.1
+  bootstrap_repetitions: 2000
+  val_relax_labels: null
+  test_relax_labels: null
+config_source: E:\edward\projects\AdversarialDefence\My_AdvPurification\configs\experiments\research\sar_structure\mstar_fixed_clean_reference.yaml
+config_overlays: []
