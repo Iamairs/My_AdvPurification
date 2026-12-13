@@ -134,7 +134,10 @@ def training_loss(model, ema_model, clean, observed, head, cfg, variant, step):
     context_steps = (int(train['locked_context_steps']) if locked and
         step > int(train['updates'])-int(train['lock_context_last_updates']) else int(train['context_steps']))
     if variant not in ('single', 'disconnected') and step > int(train['warmup_updates']):
-        previous = generate_context(ema_model, cond, first, alpha, context_steps, regression=regression)
+        previous = generate_context(ema_model, cond, first, alpha, context_steps,
+            regression=regression, clip_residual=bool(train.get('clip_residual', True)))
+        if not torch.isfinite(previous).all() or previous.abs().max() > 1 + 1e-6:
+            raise FloatingPointError('Generated stage context escaped the normalized residual range')
         context_calls = 1 if regression else context_steps
     terms, active_counts, stage_losses = [], [], []
     phases = (first,) if variant == 'single' else (first, second)

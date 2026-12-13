@@ -115,3 +115,14 @@ def test_sampler_keeps_mask_and_context_detached_but_restoration_keeps_input_gra
     result=restorer(image,{'first':field,'second':field})
     result.sum().backward()
     assert image.grad is not None and torch.isfinite(image.grad).all() and image.grad.abs().sum()>0
+
+
+def test_sparse_low_snr_ddim_clips_normalized_residual_context():
+    class BiasedNoise(nn.Module):
+        def forward(self,x,t,stage):return torch.full_like(x[:,:3],10.)
+    image=torch.full((2,1,8,8),.5)
+    mean,details=decompose(image);cond=conditions(image,8/255,mean)
+    mask=torch.ones_like(details)
+    residual=sample_stage(BiasedNoise(),cond,mask,None,cosine_alpha_bar(1000,'cpu'),steps=5)
+    assert torch.isfinite(residual).all()
+    assert residual.abs().max()<=1

@@ -31,6 +31,7 @@ staged_restoration:
     log_every: 10
     save_every: 100
     grad_clip: 1.0
+    clip_residual: true
     zero_pair_fraction: 0.25
     variants: [single, uncertain_then_certain, certain_then_uncertain]
   evaluation:

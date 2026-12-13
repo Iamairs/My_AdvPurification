@@ -208,7 +208,7 @@ class ConditionalUNet(nn.Module):
 
 
 def sample_stage(model, cond, responsible, previous, alpha_bar, steps=15, eta=0., generator=None,
-                 stage=0, initial_noise=None, clip_residual=False):
+                 stage=0, initial_noise=None, clip_residual=True):
     if not 1 <= steps <= len(alpha_bar) or not 0 <= eta <= 1:
         raise ValueError("Invalid DDIM sampling steps or eta")
     b, c, h, w = responsible.shape
@@ -243,7 +243,7 @@ def sample_stage(model, cond, responsible, previous, alpha_bar, steps=15, eta=0.
 
 class StagedRestorer(nn.Module):
     def __init__(self, mean_head, denoiser, epsilon=8/255, steps=15, schedule_steps=1000,
-                 assignment="uncertain_then_certain", disconnected=False, eta=0., clip_residual=False,
+                 assignment="uncertain_then_certain", disconnected=False, eta=0., clip_residual=True,
                  regression=False):
         super().__init__()
         self.mean_head, self.denoiser = mean_head, denoiser
@@ -264,8 +264,9 @@ class StagedRestorer(nn.Module):
         def generate(mask, previous, stage, noise):
             if self.regression:
                 times = torch.zeros(len(observed), device=observed.device, dtype=torch.long)
-                return self.denoiser(make_network_input(torch.zeros_like(mask), cond, mask, previous),
-                                     times, torch.full_like(times, stage)) * mask
+                prediction = self.denoiser(make_network_input(torch.zeros_like(mask), cond, mask, previous),
+                                           times, torch.full_like(times, stage)) * mask
+                return prediction.clamp(-1, 1) if self.clip_residual else prediction
             return sample_stage(self.denoiser, cond, mask, previous, alpha,
                 2*self.steps if self.assignment == "single" else self.steps, self.eta,
                 stage=stage, initial_noise=noise, clip_residual=self.clip_residual)
@@ -303,12 +304,15 @@ def masked_regression_loss(model, target, cond, responsible, stage, previous=Non
     return per_image[count > 0], prediction*responsible
 
 
-def generate_context(ema_model, cond, responsible, alpha_bar, steps, *, regression=False):
+def generate_context(ema_model, cond, responsible, alpha_bar, steps, *, regression=False,
+                     clip_residual=True):
     """Only generated predictions; no clean target enters this inference function."""
     with torch.no_grad():
         if regression:
             t = torch.zeros(len(responsible), device=responsible.device, dtype=torch.long)
-            return (ema_model(make_network_input(torch.zeros_like(responsible), cond, responsible),
-                              t, torch.zeros_like(t))*responsible).detach()
-        return sample_stage(ema_model, cond, responsible, None, alpha_bar, steps).detach()
+            prediction = ema_model(make_network_input(torch.zeros_like(responsible), cond, responsible),
+                                   t, torch.zeros_like(t))*responsible
+            return (prediction.clamp(-1, 1) if clip_residual else prediction).detach()
+        return sample_stage(ema_model, cond, responsible, None, alpha_bar, steps,
+                            clip_residual=clip_residual).detach()
 

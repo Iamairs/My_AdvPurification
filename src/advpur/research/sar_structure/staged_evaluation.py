@@ -146,9 +146,10 @@ def evaluate_study(config, study_root, output_dir, device, *, smoke=False, limit
     positions = {r['output']: i for i,r in enumerate(data.records)}
     classifier, clf_info = load_classifier(config['paths']['base_classifier'],device,data.classes,
         expected_data=fingerprint,settings=config['classifier'])
-    expected_classifier = '5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3'
-    if not smoke and clf_info['sha256'] != expected_classifier:
-        raise ValueError('Benchmark evaluation requires the locked December ResNet-18')
+    expected_classifier = config['classifier'].get('sha256')
+    if not expected_classifier or clf_info['sha256'] != expected_classifier:
+        raise ValueError('Evaluation classifier must be explicitly pinned by SHA-256')
+    locked_classifier = '5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3'
     head_payload = torch.load(root/'mean_head.pt',map_location='cpu',weights_only=True)
     head = MeanCorrectionHead(head_payload['hidden']).to(device)
     head.load_state_dict(head_payload['state_dict']); head.eval().requires_grad_(False)
@@ -162,7 +163,8 @@ def evaluate_study(config, study_root, output_dir, device, *, smoke=False, limit
         model.load_state_dict(payload['ema_state_dict']);model.eval().requires_grad_(False)
         systems.append((variant,StagedRestorer(head,model,epsilon,cfg['training']['sampling_steps'],
             cfg['training']['diffusion_steps'],variant,disconnected=variant=='disconnected',
-            eta=cfg['evaluation']['eta'],regression=variant=='regression')))
+            eta=cfg['evaluation']['eta'],regression=variant=='regression',
+            clip_residual=bool(cfg['training'].get('clip_residual', True)))))
         checkpoint_info[variant] = {'sha256':file_hash(path),'step':payload['step']}
     native_info = None
     # Historical 128x128 DDIM has the same call budget but a different network.
@@ -180,7 +182,8 @@ def evaluate_study(config, study_root, output_dir, device, *, smoke=False, limit
     report = {'status':'running','profile':'smoke' if smoke or is_smoke else 'benchmark','partition':part,
         'count':len(ids),'seeds':seeds,'samples':ids,'classifier':clf_info,'dataset':fingerprint,
         'checkpoints':checkpoint_info,'mean_head_sha256':file_hash(root/'mean_head.pt'),
-        'native_ddim':native_info,'classifier_matches_locked_protocol':clf_info['sha256']==expected_classifier,
+        'native_ddim':native_info,'classifier_matches_locked_protocol':clf_info['sha256']==locked_classifier,
+        'classifier_matches_attack_cache':pairs.manifest['recipe']['attack_classifier']['sha256']==clf_info['sha256'],
         'source':source_identity(),'training_provenance':json.loads((root/'provenance.json').read_text(encoding='utf-8')),
         'validation_split_sha256':file_hash(resolve_path(cfg['evaluation']['validation_split'])),
         'scope':'validation-only fixed classifier-transfer PGD10; this evaluation does not measure adaptive robustness'}
