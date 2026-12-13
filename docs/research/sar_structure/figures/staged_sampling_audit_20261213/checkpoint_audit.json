@@ -1,0 +1,813 @@
+{
+  "scope": "diagnostic audit on the first saved eight images; not independent confirmation",
+  "classifier": {
+    "path": "E:\\edward\\projects\\AdversarialDefence\\My_AdvPurification\\tmp\\advpur_resources\\classifier.pt",
+    "sha256": "a5b5254a6e3d6e4f1507b8966e8acc69cf7cfe4ae1bfea024781d3ea8b900009",
+    "classes": [
+      "2S1",
+      "BMP2",
+      "BRDM2",
+      "BTR60",
+      "BTR70",
+      "D7",
+      "T62",
+      "T72",
+      "ZIL131",
+      "ZSU234"
+    ],
+    "architecture": "torchvision_resnet18_gray_mstar",
+    "model_spec": {
+      "architecture": "torchvision_resnet18_gray_mstar",
+      "in_channels": 1,
+      "image_size": 128
+    },
+    "mean": 0.35239377617836,
+    "std": 0.12491664290428162,
+    "factory_sha256": null,
+    "image_size": 128,
+    "in_channels": 1,
+    "profile": "imported_existing",
+    "source_run": null,
+    "dataset_version": "mstar_soc_sqrt_v3_20261109",
+    "dataset_manifest_sha256": "3c1dd57b0a8c029194dbfc7e1ec01007ec9450b0ba0b1986a81ede8d7c0eeb5c",
+    "provenance": null,
+    "normalization_location": "wrapper"
+  },
+  "ema_initial_weight_after_2000": 0.13519992539749945,
+  "groups": {
+    "single": {
+      "ids": [
+        "val/2S1/HB19383.png",
+        "val/2S1/HB19406.png",
+        "val/2S1/HB19414.png",
+        "val/2S1/HB19434.png",
+        "val/2S1/HB19450.png",
+        "val/2S1/HB19545.png",
+        "val/2S1/HB19547.png",
+        "val/2S1/HB19790.png"
+      ],
+      "saved_output": {
+        "correct": 0,
+        "count": 8,
+        "edit_mae": 0.02194002829492092,
+        "edit_rmse": 0.027063049376010895,
+        "edit_max": 0.09430280327796936,
+        "changed_fraction": 0.9993362426757812,
+        "mse_to_clean": 0.0013867991510778666,
+        "correction_cosine": 0.10588568449020386
+      },
+      "input": {
+        "correct": 0,
+        "count": 8,
+        "edit_mae": 0.0,
+        "edit_rmse": 0.0,
+        "edit_max": 0.0,
+        "changed_fraction": 0.0,
+        "mse_to_clean": 0.0008183318423107266,
+        "correction_cosine": 0.0
+      },
+      "weights": {
+        "ema_state_dict": {
+          "correct": 0,
+          "count": 8,
+          "edit_mae": 0.02194002829492092,
+          "edit_rmse": 0.027063049376010895,
+          "edit_max": 0.09430280327796936,
+          "changed_fraction": 0.9993362426757812,
+          "mse_to_clean": 0.0013867991510778666,
+          "correction_cosine": 0.10588568449020386,
+          "saved_max_difference": 0.0,
+          "residual_saturation": 0.0451151542365551,
+          "first_stage_teacher_forced_probes": {
+            "0": {
+              "noise_mse": 1.029722809791565,
+              "copy_noisy_state_noise_mse": 1.147487759590149,
+              "x0_mse": 4.247413016855717e-05,
+              "clipped_x0_mse": 4.2228570237057284e-05
+            },
+            "100": {
+              "noise_mse": 0.7806176543235779,
+              "copy_noisy_state_noise_mse": 0.8453969955444336,
+              "x0_mse": 0.022837573662400246,
+              "clipped_x0_mse": 0.022791706025600433
+            },
+            "500": {
+              "noise_mse": 0.13045033812522888,
+              "copy_noisy_state_noise_mse": 0.15925242006778717,
+              "x0_mse": 0.1345389485359192,
+              "clipped_x0_mse": 0.13415636122226715
+            },
+            "900": {
+              "noise_mse": 0.03731275722384453,
+              "copy_noisy_state_noise_mse": 0.0038014024030417204,
+              "x0_mse": 1.542659878730774,
+              "clipped_x0_mse": 0.6279875636100769
+            },
+            "999": {
+              "noise_mse": 0.037361990660429,
+              "copy_noisy_state_noise_mse": 3.765136258326862e-10,
+              "x0_mse": 15387035.0,
+              "clipped_x0_mse": 1.055219292640686
+            }
+          }
+        },
+        "state_dict": {
+          "correct": 0,
+          "count": 8,
+          "edit_mae": 0.020306434482336044,
+          "edit_rmse": 0.024977048859000206,
+          "edit_max": 0.09430131316184998,
+          "changed_fraction": 0.9993438720703125,
+          "mse_to_clean": 0.0011466701980680227,
+          "correction_cosine": 0.2071680724620819,
+          "saved_max_difference": 0.04988288879394531,
+          "residual_saturation": 0.0316263847053051,
+          "first_stage_teacher_forced_probes": {
+            "0": {
+              "noise_mse": 1.015844702720642,
+              "copy_noisy_state_noise_mse": 1.147487759590149,
+              "x0_mse": 4.190167601336725e-05,
+              "clipped_x0_mse": 4.156653812970035e-05
+            },
+            "100": {
+              "noise_mse": 0.7428995966911316,
+              "copy_noisy_state_noise_mse": 0.8453969955444336,
+              "x0_mse": 0.021734101697802544,
+              "clipped_x0_mse": 0.02166312001645565
+            },
+            "500": {
+              "noise_mse": 0.09744731336832047,
+              "copy_noisy_state_noise_mse": 0.15925242006778717,
+              "x0_mse": 0.10050154477357864,
+              "clipped_x0_mse": 0.10049885511398315
+            },
+            "900": {
+              "noise_mse": 0.005563936661928892,
+              "copy_noisy_state_noise_mse": 0.0038014024030417204,
+              "x0_mse": 0.23003560304641724,
+              "clipped_x0_mse": 0.22174447774887085
+            },
+            "999": {
+              "noise_mse": 0.003597352420911193,
+              "copy_noisy_state_noise_mse": 3.765136258326862e-10,
+              "x0_mse": 1481521.125,
+              "clipped_x0_mse": 1.010016918182373
+            }
+          }
+        }
+      },
+      "oracle": {
+        "correct": 8,
+        "count": 8,
+        "edit_mae": 0.02737020142376423,
+        "edit_rmse": 0.02860650047659874,
+        "edit_max": 0.031372666358947754,
+        "changed_fraction": 0.9768829345703125,
+        "mse_to_clean": 4.847134393959709e-16,
+        "correction_cosine": 1.0
+      },
+      "oracle_max_error": 1.1920928955078125e-07,
+      "oracle_sampler_max_error": 1.0728836059570312e-06,
+      "output_weight_norms": {
+        "state_dict": 0.7847363948822021,
+        "ema_state_dict": 0.6437100172042847
+      }
+    },
+    "uncertain_then_certain": {
+      "ids": [
+        "val/2S1/HB19383.png",
+        "val/2S1/HB19406.png",
+        "val/2S1/HB19414.png",
+        "val/2S1/HB19434.png",
+        "val/2S1/HB19450.png",
+        "val/2S1/HB19545.png",
+        "val/2S1/HB19547.png",
+        "val/2S1/HB19790.png"
+      ],
+      "saved_output": {
+        "correct": 0,
+        "count": 8,
+        "edit_mae": 0.025028878822922707,
+        "edit_rmse": 0.03089912235736847,
+        "edit_max": 0.09435534477233887,
+        "changed_fraction": 0.9993667602539062,
+        "mse_to_clean": 0.001566697028465569,
+        "correction_cosine": 0.11681900918483734
+      },
+      "input": {
+        "correct": 0,
+        "count": 8,
+        "edit_mae": 0.0,
+        "edit_rmse": 0.0,
+        "edit_max": 0.0,
+        "changed_fraction": 0.0,
+        "mse_to_clean": 0.0008183318423107266,
+        "correction_cosine": 0.0
+      },
+      "weights": {
+        "ema_state_dict": {
+          "correct": 0,
+          "count": 8,
+          "edit_mae": 0.025028878822922707,
+          "edit_rmse": 0.03089912235736847,
+          "edit_max": 0.09435534477233887,
+          "changed_fraction": 0.9993667602539062,
+          "mse_to_clean": 0.001566697028465569,
+          "correction_cosine": 0.11681900918483734,
+          "saved_max_difference": 0.0,
+          "residual_saturation": 0.0842692106962204,
+          "first_stage_teacher_forced_probes": {
+            "0": {
+              "noise_mse": 1.0359307527542114,
+              "copy_noisy_state_noise_mse": 1.1160377264022827,
+              "x0_mse": 4.273018930689432e-05,
+              "clipped_x0_mse": 4.267023177817464e-05
+            },
+            "100": {
+              "noise_mse": 0.7869434952735901,
+              "copy_noisy_state_noise_mse": 0.8117465376853943,
+              "x0_mse": 0.023022642359137535,
+              "clipped_x0_mse": 0.02300920896232128
+            },
+            "500": {
+              "noise_mse": 0.11115705966949463,
+              "copy_noisy_state_noise_mse": 0.13906040787696838,
+              "x0_mse": 0.114640973508358,
+              "clipped_x0_mse": 0.11459774523973465
+            },
+            "900": {
+              "noise_mse": 0.020709268748760223,
+              "copy_noisy_state_noise_mse": 0.0027841355185955763,
+              "x0_mse": 0.8562046885490417,
+              "clipped_x0_mse": 0.5158718824386597
+            },
+            "999": {
+              "noise_mse": 0.019822735339403152,
+              "copy_noisy_state_noise_mse": 2.716102898148165e-10,
+              "x0_mse": 8163728.0,
+              "clipped_x0_mse": 1.06473708152771
+            }
+          }
+        },
+        "state_dict": {
+          "correct": 0,
+          "count": 8,
+          "edit_mae": 0.013493318110704422,
+          "edit_rmse": 0.01786975935101509,
+          "edit_max": 0.08500304818153381,
+          "changed_fraction": 0.9992904663085938,
+          "mse_to_clean": 0.0009377450915053487,
+          "correction_cosine": 0.2033957540988922,
+          "saved_max_difference": 0.09891209006309509,
+          "residual_saturation": 0.011383056640625,
+          "first_stage_teacher_forced_probes": {
+            "0": {
+              "noise_mse": 1.0244492292404175,
+              "copy_noisy_state_noise_mse": 1.1160377264022827,
+              "x0_mse": 4.225659722578712e-05,
+              "clipped_x0_mse": 4.217614696244709e-05
+            },
+            "100": {
+              "noise_mse": 0.7734084725379944,
+              "copy_noisy_state_noise_mse": 0.8117465376853943,
+              "x0_mse": 0.022626664489507675,
+              "clipped_x0_mse": 0.022615129128098488
+            },
+            "500": {
+              "noise_mse": 0.09210853278636932,
+              "copy_noisy_state_noise_mse": 0.13906040787696838,
+              "x0_mse": 0.09499543160200119,
+              "clipped_x0_mse": 0.09499543160200119
+            },
+            "900": {
+              "noise_mse": 0.004816888365894556,
+              "copy_noisy_state_noise_mse": 0.0027841355185955763,
+              "x0_mse": 0.19914959371089935,
+              "clipped_x0_mse": 0.19455383718013763
+            },
+            "999": {
+              "noise_mse": 0.0027771564200520515,
+              "copy_noisy_state_noise_mse": 2.716102898148165e-10,
+              "x0_mse": 1143734.75,
+              "clipped_x0_mse": 1.0453897714614868
+            }
+          }
+        }
+      },
+      "oracle": {
+        "correct": 8,
+        "count": 8,
+        "edit_mae": 0.02737020142376423,
+        "edit_rmse": 0.02860650047659874,
+        "edit_max": 0.031372666358947754,
+        "changed_fraction": 0.9768829345703125,
+        "mse_to_clean": 4.847134393959709e-16,
+        "correction_cosine": 1.0
+      },
+      "oracle_max_error": 1.1920928955078125e-07,
+      "oracle_sampler_max_error": 3.5762786865234375e-07,
+      "output_weight_norms": {
+        "state_dict": 0.6321312785148621,
+        "ema_state_dict": 0.5179850459098816
+      }
+    },
+    "certain_then_uncertain": {
+      "ids": [
+        "val/2S1/HB19383.png",
+        "val/2S1/HB19406.png",
+        "val/2S1/HB19414.png",
+        "val/2S1/HB19434.png",
+        "val/2S1/HB19450.png",
+        "val/2S1/HB19545.png",
+        "val/2S1/HB19547.png",
+        "val/2S1/HB19790.png"
+      ],
+      "saved_output": {
+        "correct": 0,
+        "count": 8,
+        "edit_mae": 0.02487477846443653,
+        "edit_rmse": 0.030713211745023727,
+        "edit_max": 0.09435534477233887,
+        "changed_fraction": 0.9993820190429688,
+        "mse_to_clean": 0.001557813840918243,
+        "correction_cosine": 0.1160639226436615
+      },
+      "input": {
+        "correct": 0,
+        "count": 8,
+        "edit_mae": 0.0,
+        "edit_rmse": 0.0,
+        "edit_max": 0.0,
+        "changed_fraction": 0.0,
+        "mse_to_clean": 0.0008183318423107266,
+        "correction_cosine": 0.0
+      },
+      "weights": {
+        "ema_state_dict": {
+          "correct": 0,
+          "count": 8,
+          "edit_mae": 0.02487477846443653,
+          "edit_rmse": 0.030713211745023727,
+          "edit_max": 0.09435534477233887,
+          "changed_fraction": 0.9993820190429688,
+          "mse_to_clean": 0.001557813840918243,
+          "correction_cosine": 0.1160639226436615,
+          "saved_max_difference": 0.0,
+          "residual_saturation": 0.079132080078125,
+          "first_stage_teacher_forced_probes": {
+            "0": {
+              "noise_mse": 1.0137344598770142,
+              "copy_noisy_state_noise_mse": 1.18035089969635,
+              "x0_mse": 4.181463737040758e-05,
+              "clipped_x0_mse": 4.134194023208693e-05
+            },
+            "100": {
+              "noise_mse": 0.7925795316696167,
+              "copy_noisy_state_noise_mse": 0.8805592656135559,
+              "x0_mse": 0.023187527433037758,
+              "clipped_x0_mse": 0.02308475971221924
+            },
+            "500": {
+              "noise_mse": 0.11982456594705582,
+              "copy_noisy_state_noise_mse": 0.18035170435905457,
+              "x0_mse": 0.12358013540506363,
+              "clipped_x0_mse": 0.12337223440408707
+            },
+            "900": {
+              "noise_mse": 0.02417554333806038,
+              "copy_noisy_state_noise_mse": 0.004864377900958061,
+              "x0_mse": 0.9995145797729492,
+              "clipped_x0_mse": 0.4811003804206848
+            },
+            "999": {
+              "noise_mse": 0.029129421338438988,
+              "copy_noisy_state_noise_mse": 4.861305802350557e-10,
+              "x0_mse": 11996562.0,
+              "clipped_x0_mse": 0.9081501960754395
+            }
+          }
+        },
+        "state_dict": {
+          "correct": 0,
+          "count": 8,
+          "edit_mae": 0.01625911518931389,
+          "edit_rmse": 0.020545825362205505,
+          "edit_max": 0.08940553665161133,
+          "changed_fraction": 0.9993667602539062,
+          "mse_to_clean": 0.0009747634176164865,
+          "correction_cosine": 0.22972716391086578,
+          "saved_max_difference": 0.09237390756607056,
+          "residual_saturation": 0.01031494140625,
+          "first_stage_teacher_forced_probes": {
+            "0": {
+              "noise_mse": 1.0014749765396118,
+              "copy_noisy_state_noise_mse": 1.18035089969635,
+              "x0_mse": 4.1308954678243026e-05,
+              "clipped_x0_mse": 4.072092633577995e-05
+            },
+            "100": {
+              "noise_mse": 0.7737631797790527,
+              "copy_noisy_state_noise_mse": 0.8805592656135559,
+              "x0_mse": 0.02263703942298889,
+              "clipped_x0_mse": 0.02253700979053974
+            },
+            "500": {
+              "noise_mse": 0.09870252013206482,
+              "copy_noisy_state_noise_mse": 0.18035170435905457,
+              "x0_mse": 0.10179607570171356,
+              "clipped_x0_mse": 0.10178117454051971
+            },
+            "900": {
+              "noise_mse": 0.004626470617949963,
+              "copy_noisy_state_noise_mse": 0.004864377900958061,
+              "x0_mse": 0.19127696752548218,
+              "clipped_x0_mse": 0.18542851507663727
+            },
+            "999": {
+              "noise_mse": 0.00418096361681819,
+              "copy_noisy_state_noise_mse": 4.861305802350557e-10,
+              "x0_mse": 1721873.75,
+              "clipped_x0_mse": 0.8204733729362488
+            }
+          }
+        }
+      },
+      "oracle": {
+        "correct": 8,
+        "count": 8,
+        "edit_mae": 0.02737020142376423,
+        "edit_rmse": 0.02860650047659874,
+        "edit_max": 0.031372666358947754,
+        "changed_fraction": 0.9768829345703125,
+        "mse_to_clean": 4.847134393959709e-16,
+        "correction_cosine": 1.0
+      },
+      "oracle_max_error": 1.1920928955078125e-07,
+      "oracle_sampler_max_error": 1.0728836059570312e-06,
+      "output_weight_norms": {
+        "state_dict": 0.6441978812217712,
+        "ema_state_dict": 0.5227035880088806
+      }
+    }
+  },
+  "schedule": {
+    "0": {
+      "alpha_bar": 0.9999587535858154,
+      "eps_error_to_x0_gain": 0.006422469858080149
+    },
+    "100": {
+      "alpha_bar": 0.9715757966041565,
+      "eps_error_to_x0_gain": 0.17104320228099823
+    },
+    "500": {
+      "alpha_bar": 0.4922853410243988,
+      "eps_error_to_x0_gain": 1.015550136566162
+    },
+    "900": {
+      "alpha_bar": 0.02361607365310192,
+      "eps_error_to_x0_gain": 6.429933071136475
+    },
+    "999": {
+      "alpha_bar": 2.428147682920212e-09,
+      "eps_error_to_x0_gain": 20293.7578125
+    }
+  },
+  "full_diagnostic": [
+    {
+      "group": "single",
+      "weights": "ema_state_dict",
+      "seed": 20261114,
+      "input": "clean",
+      "correct": 201.0,
+      "count": 202.0,
+      "edit_mae": 0.02246995211237728,
+      "edit_rmse": 0.027727143968095874,
+      "edit_max": 0.09421315464642968,
+      "changed_fraction": 0.9984097622408725,
+      "mse_to_clean": 0.0007688381500532943,
+      "correction_cosine": 0.0
+    },
+    {
+      "group": "single",
+      "weights": "ema_state_dict",
+      "seed": 20261114,
+      "input": "pgd10",
+      "correct": 0.0,
+      "count": 202.0,
+      "edit_mae": 0.02200456979767521,
+      "edit_rmse": 0.027143175151235988,
+      "edit_max": 0.09393925418948183,
+      "changed_fraction": 0.9991234505530631,
+      "mse_to_clean": 0.0014163981662085742,
+      "correction_cosine": 0.08778796131067937
+    },
+    {
+      "group": "single",
+      "weights": "ema_state_dict",
+      "seed": 20261208,
+      "input": "clean",
+      "correct": 202.0,
+      "count": 202.0,
+      "edit_mae": 0.022434602002843772,
+      "edit_rmse": 0.027689745852557738,
+      "edit_max": 0.0940815782783055,
+      "changed_fraction": 0.9983816618966584,
+      "mse_to_clean": 0.0007667532305943199,
+      "correction_cosine": 0.0
+    },
+    {
+      "group": "single",
+      "weights": "ema_state_dict",
+      "seed": 20261208,
+      "input": "pgd10",
+      "correct": 0.0,
+      "count": 202.0,
+      "edit_mae": 0.02197829136016345,
+      "edit_rmse": 0.027117695179906223,
+      "edit_max": 0.0940054430819974,
+      "changed_fraction": 0.9991044148360149,
+      "mse_to_clean": 0.0014168678639954564,
+      "correction_cosine": 0.08665084573301939
+    },
+    {
+      "group": "single",
+      "weights": "state_dict",
+      "seed": 20261114,
+      "input": "clean",
+      "correct": 200.0,
+      "count": 202.0,
+      "edit_mae": 0.018437339324909863,
+      "edit_rmse": 0.022796695000759447,
+      "edit_max": 0.08987336937743838,
+      "changed_fraction": 0.9984221505646659,
+      "mse_to_clean": 0.0005203051836054661,
+      "correction_cosine": 0.0
+    },
+    {
+      "group": "single",
+      "weights": "state_dict",
+      "seed": 20261114,
+      "input": "pgd10",
+      "correct": 0.0,
+      "count": 202.0,
+      "edit_mae": 0.019292006822358265,
+      "edit_rmse": 0.023808248488619777,
+      "edit_max": 0.09118875374298284,
+      "changed_fraction": 0.9991288893293626,
+      "mse_to_clean": 0.0011325046410876336,
+      "correction_cosine": 0.1815900209516582
+    },
+    {
+      "group": "single",
+      "weights": "state_dict",
+      "seed": 20261208,
+      "input": "clean",
+      "correct": 199.0,
+      "count": 202.0,
+      "edit_mae": 0.018532241205915366,
+      "edit_rmse": 0.022947706355906948,
+      "edit_max": 0.08935149132025123,
+      "changed_fraction": 0.998397978225557,
+      "mse_to_clean": 0.0005272031395170505,
+      "correction_cosine": 0.0
+    },
+    {
+      "group": "single",
+      "weights": "state_dict",
+      "seed": 20261208,
+      "input": "pgd10",
+      "correct": 0.0,
+      "count": 202.0,
+      "edit_mae": 0.01947960499120821,
+      "edit_rmse": 0.024003401896593595,
+      "edit_max": 0.09087418698438324,
+      "changed_fraction": 0.9991400690362005,
+      "mse_to_clean": 0.0011419244479424883,
+      "correction_cosine": 0.1811619766867987
+    },
+    {
+      "group": "uncertain_then_certain",
+      "weights": "ema_state_dict",
+      "seed": 20261114,
+      "input": "clean",
+      "correct": 201.0,
+      "count": 202.0,
+      "edit_mae": 0.025102020047678805,
+      "edit_rmse": 0.031010186650080256,
+      "edit_max": 0.09438928578159597,
+      "changed_fraction": 0.9984575026106126,
+      "mse_to_clean": 0.0009618268606465052,
+      "correction_cosine": 0.0
+    },
+    {
+      "group": "uncertain_then_certain",
+      "weights": "ema_state_dict",
+      "seed": 20261114,
+      "input": "pgd10",
+      "correct": 0.0,
+      "count": 202.0,
+      "edit_mae": 0.024881708850659948,
+      "edit_rmse": 0.03072777019795215,
+      "edit_max": 0.09440532326698303,
+      "changed_fraction": 0.9991455078125,
+      "mse_to_clean": 0.0015888117567294895,
+      "correction_cosine": 0.09725691621551419
+    },
+    {
+      "group": "uncertain_then_certain",
+      "weights": "ema_state_dict",
+      "seed": 20261208,
+      "input": "clean",
+      "correct": 202.0,
+      "count": 202.0,
+      "edit_mae": 0.02507986008457028,
+      "edit_rmse": 0.030996461352794477,
+      "edit_max": 0.09437084611099546,
+      "changed_fraction": 0.9984306108833539,
+      "mse_to_clean": 0.0009610169846103481,
+      "correction_cosine": 0.0
+    },
+    {
+      "group": "uncertain_then_certain",
+      "weights": "ema_state_dict",
+      "seed": 20261208,
+      "input": "pgd10",
+      "correct": 0.0,
+      "count": 202.0,
+      "edit_mae": 0.02485895230628476,
+      "edit_rmse": 0.03071003237573227,
+      "edit_max": 0.09438411212793671,
+      "changed_fraction": 0.9991331194887066,
+      "mse_to_clean": 0.0015901179112825948,
+      "correction_cosine": 0.09596661478281021
+    },
+    {
+      "group": "uncertain_then_certain",
+      "weights": "state_dict",
+      "seed": 20261114,
+      "input": "clean",
+      "correct": 201.0,
+      "count": 202.0,
+      "edit_mae": 0.014094600878139534,
+      "edit_rmse": 0.018955619655328222,
+      "edit_max": 0.09254871530107933,
+      "changed_fraction": 0.9981801250193378,
+      "mse_to_clean": 0.00036849208766281017,
+      "correction_cosine": 0.0
+    },
+    {
+      "group": "uncertain_then_certain",
+      "weights": "state_dict",
+      "seed": 20261114,
+      "input": "pgd10",
+      "correct": 0.0,
+      "count": 202.0,
+      "edit_mae": 0.012813110752861099,
+      "edit_rmse": 0.017427307784114734,
+      "edit_max": 0.0897327720528782,
+      "changed_fraction": 0.9989832509862314,
+      "mse_to_clean": 0.0009947000209721598,
+      "correction_cosine": 0.1283009472754922
+    },
+    {
+      "group": "uncertain_then_certain",
+      "weights": "state_dict",
+      "seed": 20261208,
+      "input": "clean",
+      "correct": 200.0,
+      "count": 202.0,
+      "edit_mae": 0.014644786438877039,
+      "edit_rmse": 0.019442064042138583,
+      "edit_max": 0.09242077511135895,
+      "changed_fraction": 0.9982070167465965,
+      "mse_to_clean": 0.0003833593512507211,
+      "correction_cosine": 0.0
+    },
+    {
+      "group": "uncertain_then_certain",
+      "weights": "state_dict",
+      "seed": 20261208,
+      "input": "pgd10",
+      "correct": 0.0,
+      "count": 202.0,
+      "edit_mae": 0.013325809519553538,
+      "edit_rmse": 0.017825689148342254,
+      "edit_max": 0.09081363722239391,
+      "changed_fraction": 0.9990261568881498,
+      "mse_to_clean": 0.001006676830434342,
+      "correction_cosine": 0.12801052305367913
+    },
+    {
+      "group": "certain_then_uncertain",
+      "weights": "ema_state_dict",
+      "seed": 20261114,
+      "input": "clean",
+      "correct": 201.0,
+      "count": 202.0,
+      "edit_mae": 0.02517809582376244,
+      "edit_rmse": 0.031094694694522584,
+      "edit_max": 0.09439188655060117,
+      "changed_fraction": 0.9984266828782488,
+      "mse_to_clean": 0.0009670329532622922,
+      "correction_cosine": 0.0
+    },
+    {
+      "group": "certain_then_uncertain",
+      "weights": "ema_state_dict",
+      "seed": 20261114,
+      "input": "pgd10",
+      "correct": 0.0,
+      "count": 202.0,
+      "edit_mae": 0.024763497311880094,
+      "edit_rmse": 0.03057594748564286,
+      "edit_max": 0.09439083904323012,
+      "changed_fraction": 0.9991403711904393,
+      "mse_to_clean": 0.0015818917579801365,
+      "correction_cosine": 0.09655950830714537
+    },
+    {
+      "group": "certain_then_uncertain",
+      "weights": "ema_state_dict",
+      "seed": 20261208,
+      "input": "clean",
+      "correct": 202.0,
+      "count": 202.0,
+      "edit_mae": 0.02516141994902403,
+      "edit_rmse": 0.031082214160573364,
+      "edit_max": 0.09437505089410461,
+      "changed_fraction": 0.9983982803797958,
+      "mse_to_clean": 0.0009662377323014754,
+      "correction_cosine": 0.0
+    },
+    {
+      "group": "certain_then_uncertain",
+      "weights": "ema_state_dict",
+      "seed": 20261208,
+      "input": "pgd10",
+      "correct": 0.0,
+      "count": 202.0,
+      "edit_mae": 0.024748639471017488,
+      "edit_rmse": 0.030565002232347385,
+      "edit_max": 0.09435989449519923,
+      "changed_fraction": 0.9991201268564357,
+      "mse_to_clean": 0.0015834640287379228,
+      "correction_cosine": 0.09534184457642017
+    },
+    {
+      "group": "certain_then_uncertain",
+      "weights": "state_dict",
+      "seed": 20261114,
+      "input": "clean",
+      "correct": 201.0,
+      "count": 202.0,
+      "edit_mae": 0.01439344134218622,
+      "edit_rmse": 0.01912454908510836,
+      "edit_max": 0.09171900802319592,
+      "changed_fraction": 0.9982172899907178,
+      "mse_to_clean": 0.0003722155268423923,
+      "correction_cosine": 0.0
+    },
+    {
+      "group": "certain_then_uncertain",
+      "weights": "state_dict",
+      "seed": 20261114,
+      "input": "pgd10",
+      "correct": 0.0,
+      "count": 202.0,
+      "edit_mae": 0.01510441321695205,
+      "edit_rmse": 0.019464360568488,
+      "edit_max": 0.08868202744144024,
+      "changed_fraction": 0.9990533507696473,
+      "mse_to_clean": 0.0009971747605941525,
+      "correction_cosine": 0.17788262871822508
+    },
+    {
+      "group": "certain_then_uncertain",
+      "weights": "state_dict",
+      "seed": 20261208,
+      "input": "clean",
+      "correct": 199.0,
+      "count": 202.0,
+      "edit_mae": 0.014876373296622003,
+      "edit_rmse": 0.0195577639238079,
+      "edit_max": 0.09100580259714977,
+      "changed_fraction": 0.9982583829672029,
+      "mse_to_clean": 0.0003860367319113252,
+      "correction_cosine": 0.0
+    },
+    {
+      "group": "certain_then_uncertain",
+      "weights": "state_dict",
+      "seed": 20261208,
+      "input": "pgd10",
+      "correct": 0.0,
+      "count": 202.0,
+      "edit_mae": 0.015454576636600022,
+      "edit_rmse": 0.019771772630438948,
+      "edit_max": 0.08825016169264766,
+      "changed_fraction": 0.9990642283222463,
+      "mse_to_clean": 0.0010077484461506552,
+      "correction_cosine": 0.17625980329985666
+    }
+  ]
+}
