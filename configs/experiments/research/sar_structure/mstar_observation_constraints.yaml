@@ -1,0 +1,36 @@
+extends:
+- configs/experiments/diffpure/mstar_native_sde_eval.yaml
+
+device: cuda:1
+diffusion:
+  checkpoint: outputs/diffpure/mstar_soc/resnet18/train_diffusion/2026-12-04/benchmark__s20261114__142522_6746c716/checkpoints/best.pt
+  use_ema: true
+purification:
+  sampler: ddim
+  noise_steps: 120
+  sampling_steps: 30
+  rounds: 1
+  ddim_eta: 0
+  resize_to_model: false
+  gradient_checkpointing: false
+evaluation:
+  split: val
+  standard_mstar_attack_run: null
+attacks: []
+research_observation_constraints:
+  checkpoint_sha256: e30844780a9b3e654fb2ccc3dd59efdcb9467feab20f9901acf81fbc45c7bf32
+  pairs: data/derived/diffpure/mstar_soc/bridge_pairs_20261207
+  pairs_manifest_sha256: 20ffa99f67573dd1c90663baa72482dcd43f4d52a240c6c208e0bbdf0901c005
+  validation_split: docs/research/sar_structure/figures/paired_trajectory_20261210/validation_split.json
+  epsilon: 0.03137254901960784
+  batch_size: 16
+  noise_levels: [60, 120]
+  seeds: [20261114, 20261208]
+  groups: [none, final, step, copy]
+reproduction:
+  status: hypothesis_evaluation
+  variant: diffpure_mstar_local_brightness_order_ddim
+  notes:
+  - Validation only, with archived old-classifier PGD10 pairs and the December ResNet-18 evaluator.
+  - Matched 30-call DDIM screening; separate from native VP-SDE confirmation and adaptive robustness evaluation.
+  - One non-overlapping 2x2 layer; fixed observation; exact clipped pixel intervals; preserve predicted block means.

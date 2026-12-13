@@ -1,0 +1,28 @@
+{
+  "status": "passed",
+  "source": "outputs/diffpure/research_observation_constraints/2026-12-13/validation_413",
+  "rows": 13216,
+  "unique_samples": 413,
+  "group_denominator": 413,
+  "seeds": [
+    20261114,
+    20261208
+  ],
+  "source_csv_sha256": "0ef00339a7f8367cb47634a0a97cc1aaacd6d881e635a465a603e25a12d997c4",
+  "published_csv_sha256": "b79b4463d82bb706938172187ba7f88b6e6566fa40b7c66e866aa9fb64fc631b",
+  "excluded_column": "correct_sign_below_bound_count",
+  "reason": "Invalid subtraction of strict sign flips from tolerance-based violations; raw counts and all classification results remain valid.",
+  "source_identity": {
+    "src/advpur/research/sar_structure/observation_study.py": "dbd203b411d861e1d11139a507432c36f62dfda31dd602d9684da227d0a39199",
+    "src/advpur/research/sar_structure/observation_constraints.py": "7876c037693c7be0df0e0e91bcbc7e837c07ebeee9bf8f3bccd4515c86e89d2a",
+    "src/advpur/common/models/diffusion.py": "61f61817f60e15a932a7e4d18663ab23f85ec92c8fa6be653bba70c9039c90e2"
+  },
+  "checks": [
+    "unique complete sample-condition keys",
+    "finite numbers",
+    "413 per group",
+    "30 actual model calls",
+    "correct/rescued/ruined recounted",
+    "rates recomputed"
+  ]
+}
