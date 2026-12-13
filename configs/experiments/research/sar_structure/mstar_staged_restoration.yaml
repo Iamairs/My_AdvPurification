@@ -1,0 +1,49 @@
+extends:
+- configs/experiments/research/sar_structure/mstar_observation_constraints.yaml
+
+device: cuda:1
+seed: 20261114
+profile: benchmark
+staged_restoration:
+  pairs: data/derived/diffpure/mstar_soc/bridge_pairs_20261207
+  pairs_manifest_sha256: 20ffa99f67573dd1c90663baa72482dcd43f4d52a240c6c208e0bbdf0901c005
+  epsilon: 0.03137254901960784
+  mean_head:
+    hidden: 32
+    train_steps: 1000
+    batch_size: 64
+    learning_rate: 0.0001
+  model:
+    channels: [64, 128, 192]
+    blocks_per_level: 2
+  training:
+    updates: 2000
+    batch_size: 8
+    learning_rate: 0.0001
+    weight_decay: 0.0001
+    ema_decay: 0.999
+    warmup_updates: 500
+    context_steps: 5
+    lock_context_last_updates: 1000
+    locked_context_steps: 15
+    diffusion_steps: 1000
+    sampling_steps: 15
+    log_every: 10
+    save_every: 100
+    grad_clip: 1.0
+    zero_pair_fraction: 0.25
+    variants: [single, uncertain_then_certain, certain_then_uncertain]
+  evaluation:
+    split: diagnostic
+    seeds: [20261114, 20261208]
+    batch_size: 8
+    eta: 0.0
+    native_ddim_baseline: true
+    validation_split: docs/research/sar_structure/figures/paired_trajectory_20261210/validation_split.json
+  reproduction:
+    status: hypothesis_evaluation
+    variant: diffpure_mstar_staged_local_residual_restoration
+    notes:
+    - Research-only 2x2 residual diffusion, divided by exact budget-certified direction masks.
+    - Mean head is shared and frozen across all compared groups.
+    - First screening includes single-stage, uncertain-first, and reverse-order models.
