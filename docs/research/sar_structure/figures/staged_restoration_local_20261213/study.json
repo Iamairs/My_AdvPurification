@@ -1,0 +1,36 @@
+{
+  "status": "training_completed",
+  "profile": "benchmark",
+  "identity_sha256": "0489451489a1724d1f2faddfa711bfebfc9717c86554c8ff662d48ed827b5b0b",
+  "mean_sha256": "2ebbfccb259aa6962fe7cc2eea3fde29401ebc9b5cab467ea73840c0f23915a0",
+  "variants": [
+    {
+      "variant": "single",
+      "steps": 2000,
+      "status": "completed",
+      "checkpoint_sha256": "c23fdb4b546bfb441eefffbaef9afd637f9ee347d8d3294caa7d2726e0db8f8a",
+      "profile": "benchmark",
+      "context_calls": 0,
+      "training_seconds": 69.0
+    },
+    {
+      "variant": "uncertain_then_certain",
+      "steps": 2000,
+      "status": "completed",
+      "checkpoint_sha256": "aef3d734d660890009fabfcb164801c5c0b37cadd7c4355927ca8a8f319aba10",
+      "profile": "benchmark",
+      "context_calls": 7500,
+      "training_seconds": 181.1720000000205
+    },
+    {
+      "variant": "certain_then_uncertain",
+      "steps": 2000,
+      "status": "completed",
+      "checkpoint_sha256": "2e07af3c65825ed80458e538ace081f3c25118edc6e6e71c325bb2b4ddc68e32",
+      "profile": "benchmark",
+      "context_calls": 7500,
+      "training_seconds": 180.18800000008196
+    }
+  ],
+  "peak_allocated_bytes": 1637073408
+}

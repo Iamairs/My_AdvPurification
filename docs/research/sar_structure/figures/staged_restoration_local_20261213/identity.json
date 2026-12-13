@@ -1,0 +1,100 @@
+{
+  "format": "staged_restoration_v1",
+  "profile": "benchmark",
+  "seed": 20261114,
+  "settings": {
+    "pairs": "data/derived/diffpure/mstar_soc/bridge_pairs_20261207",
+    "pairs_manifest_sha256": "20ffa99f67573dd1c90663baa72482dcd43f4d52a240c6c208e0bbdf0901c005",
+    "epsilon": 0.03137254901960784,
+    "mean_head": {
+      "hidden": 32,
+      "train_steps": 1000,
+      "batch_size": 64,
+      "learning_rate": 0.0001
+    },
+    "model": {
+      "channels": [
+        64,
+        128,
+        192
+      ],
+      "blocks_per_level": 2
+    },
+    "training": {
+      "updates": 2000,
+      "batch_size": 8,
+      "learning_rate": 0.0001,
+      "weight_decay": 0.0001,
+      "ema_decay": 0.999,
+      "warmup_updates": 500,
+      "context_steps": 5,
+      "lock_context_last_updates": 1000,
+      "locked_context_steps": 15,
+      "diffusion_steps": 1000,
+      "sampling_steps": 15,
+      "log_every": 10,
+      "save_every": 100,
+      "grad_clip": 1.0,
+      "clip_residual": true,
+      "zero_pair_fraction": 0.25,
+      "variants": [
+        "single",
+        "uncertain_then_certain",
+        "certain_then_uncertain"
+      ]
+    },
+    "evaluation": {
+      "split": "diagnostic",
+      "seeds": [
+        20261114,
+        20261208
+      ],
+      "batch_size": 8,
+      "eta": 0.0,
+      "native_ddim_baseline": true,
+      "validation_split": "docs/research/sar_structure/figures/paired_trajectory_20261210/validation_split.json"
+    },
+    "reproduction": {
+      "status": "hypothesis_evaluation",
+      "variant": "diffpure_mstar_staged_local_residual_restoration",
+      "notes": [
+        "Research-only 2x2 residual diffusion, divided by exact budget-certified direction masks.",
+        "Mean head is shared and frozen across all compared groups.",
+        "First screening includes single-stage, uncertain-first, and reverse-order models."
+      ]
+    }
+  },
+  "dataset": {
+    "root": "E:\\edward\\projects\\AdversarialDefence\\My_AdvPurification\\tmp\\advpur_resources\\mstar",
+    "split": "train",
+    "classes": [
+      "2S1",
+      "BMP2",
+      "BRDM2",
+      "BTR60",
+      "BTR70",
+      "D7",
+      "T62",
+      "T72",
+      "ZIL131",
+      "ZSU234"
+    ],
+    "count": 2334,
+    "full_count": 2334,
+    "sample_ids_sha256": "25f6131e5cc7dbf32ad05478438435e771bb29214cbe5f15737fe9fbb74d3776",
+    "content_sha256": "584a4ea976314eaea0adefb11cf9da2d8756374cbbf2dd07f5653f828202674b",
+    "manifest_sha256": "3c1dd57b0a8c029194dbfc7e1ec01007ec9450b0ba0b1986a81ede8d7c0eeb5c",
+    "representation": "existing_uint8_grayscale_[0,1]",
+    "dataset_version": "mstar_soc_sqrt_v3_20261109",
+    "gray_representation": "sqrt_amplitude",
+    "decoder_layout": "native_C_rows_cols_then_transpose",
+    "channels": 1,
+    "image_size": 128
+  },
+  "source": {
+    "src/advpur/research/sar_structure/staged_restoration.py": "e392144ca033472c0830025b7eade954123fc9333f31cc0b93e6ddb68b05416c",
+    "src/advpur/research/sar_structure/staged_training.py": "6192cf6605c7bdb175955ae18ab4e95335023fadeb82ee1049847da607a7f61d",
+    "src/advpur/research/sar_structure/staged_evaluation.py": "3b20718d371f18b9b2a8f6fccbb2314f64f77a0a5b16edda2a03c90f6cca17f2",
+    "src/advpur/research/sar_structure/observation_constraints.py": "7876c037693c7be0df0e0e91bcbc7e837c07ebeee9bf8f3bccd4515c86e89d2a"
+  }
+}

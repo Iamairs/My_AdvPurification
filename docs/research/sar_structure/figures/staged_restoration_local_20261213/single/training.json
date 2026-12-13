@@ -1,0 +1,9 @@
+{
+  "variant": "single",
+  "steps": 2000,
+  "status": "completed",
+  "checkpoint_sha256": "c23fdb4b546bfb441eefffbaef9afd637f9ee347d8d3294caa7d2726e0db8f8a",
+  "profile": "benchmark",
+  "context_calls": 0,
+  "training_seconds": 69.0
+}

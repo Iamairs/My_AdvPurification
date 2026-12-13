@@ -1,0 +1,17 @@
+{
+  "config.resolved.yaml": "1293b5c5a2d0d6d43ca2d4481fbf29fa8a5ee0e9fcfec8268c95b7c113bcf353",
+  "evaluation.json": "48ff01a8499c0bf58cc91ad98537320460c0a06e5840d9d82f8d75496b8809a1",
+  "identity.json": "8fdaa276bcc999fb08188cd8d43aeb9af8d5c2f7da4f68339ff9c8409e4fa17b",
+  "mean_training.json": "1d11553539718815a44fe24655f11160d47e80ca98f4eeff75e0e0cf93cea5fd",
+  "paired_comparison.json": "4d112568612a97ee2f638cf3687e49609fd1bf0fb09bb6c5c798b3048ff8d771",
+  "per_image.csv": "f4143f71b617f865e7506de4685e1450a12a0a228fcea86ff982c711b3f752dc",
+  "provenance.json": "59e2a124de08b557fb75c7aabd064c2f0974a08b8edb36463434681c89ff9a7d",
+  "study.json": "01d3cf6656b17455408e6221e836000b1bf2ee12d882db00cb2bc4af26ff5fab",
+  "summary.json": "8eec9be12d4a7750f34a2b9ffe2474a1400e2a0bec76a5f314d68e3bdc09d524",
+  "certain_then_uncertain/training.json": "47cd5e06e76335f4817aa14fc9c4e0e25cc74f7bec191865ef44af1af09668dc",
+  "certain_then_uncertain/training.jsonl": "a30bf35caacd9906820ea2adc1080bf301ba7793008922050a937054476da152",
+  "single/training.json": "0209b1e7155bf639d216af2875c4cc8d2fda2b92bf432e3d66156679c971aa23",
+  "single/training.jsonl": "971b30b0b8a1c31f77e45d08d94f1eaad2fa2cde438c375ce476fd40626d6d79",
+  "uncertain_then_certain/training.json": "23c1e7f0b8e9dcdfe0ecf5a2069690235efd8264cf44c5ff3466c80e2ed37f30",
+  "uncertain_then_certain/training.jsonl": "607949690c309087c08b2c43d023b3ac9fce13ad3a45845390c4bf598c5da9d8"
+}

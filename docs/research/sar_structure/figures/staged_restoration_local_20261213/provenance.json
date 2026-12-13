@@ -1,0 +1,7 @@
+{
+  "git_commit": "2315333c7dba545bf958f26c45959c1543ddad0b",
+  "pair_manifest_sha256": "20ffa99f67573dd1c90663baa72482dcd43f4d52a240c6c208e0bbdf0901c005",
+  "device": "cuda:1",
+  "torch": "2.10.0+cu128",
+  "gpu": "NVIDIA GeForce RTX 4090"
+}

@@ -1,0 +1,215 @@
+allow_untrained: false
+attacks: []
+classifier:
+  architecture: torchvision_resnet18_gray_mstar
+  base_checkpoint: E:\edward\projects\AdversarialDefence\My_AdvPurification\tmp\advpur_resources\classifier.pt
+  checkpoint: E:\edward\projects\AdversarialDefence\My_AdvPurification\tmp\advpur_resources\classifier.pt
+  class_names: null
+  factory: null
+  image_size: 128
+  in_channels: 1
+  model_kwargs: {}
+  name: resnet18_20261109
+  normalization: null
+  provenance: null
+  resize_input: false
+  sha256: a5b5254a6e3d6e4f1507b8966e8acc69cf7cfe4ae1bfea024781d3ea8b900009
+  state_key: null
+  stem: standard
+  strip_prefix: ''
+classifier_training:
+  attack_target: base
+  batch_size: 16
+  epochs: 200
+  grad_clip: 5.0
+  initialize_from_existing: false
+  lr: 0.001
+  purify_training_adversaries: true
+  resume: null
+  weight_decay: 0.0001
+config_overlays: []
+config_source: E:\edward\projects\AdversarialDefence\My_AdvPurification\configs\experiments\research\sar_structure\mstar_staged_restoration.yaml
+cpu_threads: 4
+dataset:
+  baseline_metrics: E:\edward\projects\AdversarialDefence\My_AdvPurification\tmp\advpur_resources\baseline_metrics.json
+  channels: 1
+  image_size: 128
+  name: mstar_soc
+  root: E:\edward\projects\AdversarialDefence\My_AdvPurification\tmp\advpur_resources\mstar
+  type: mstar
+  version: mstar_soc_sqrt_v3_20261109
+device: cuda:1
+diffusion:
+  checkpoint: outputs/diffpure/mstar_soc/resnet18/train_diffusion/2026-12-04/benchmark__s20261114__142522_6746c716/checkpoints/best.pt
+  model:
+    attention_resolutions:
+    - 16
+    - 8
+    channel_mult:
+    - 1
+    - 1
+    - 2
+    - 3
+    - 4
+    diffusion_steps: 1000
+    dropout: 0.0
+    image_size: 128
+    in_channels: 1
+    learn_sigma: true
+    model_channels: 64
+    noise_schedule: linear
+    num_head_channels: -1
+    num_heads: 1
+    num_res_blocks: 2
+    resblock_updown: false
+    rescale_learned_sigmas: false
+    rescale_timesteps: false
+    use_new_attention_order: false
+    use_scale_shift_norm: true
+  use_ema: true
+evaluation:
+  attack_source_run: null
+  batch_size: 2
+  prediction_repeats: 1
+  resume_from: null
+  save_adversarial_tensors: false
+  save_samples: 0
+  split: val
+  standard_mstar_attack_run: null
+experiment_mode: full_system
+limits:
+  test: null
+  train: null
+  val: null
+method: diffpure
+paths:
+  advdetect: ../My_AdvDetect
+  base_classifier: E:\edward\projects\AdversarialDefence\My_AdvPurification\tmp\advpur_resources\classifier.pt
+  base_metrics: E:\edward\projects\AdversarialDefence\My_AdvPurification\tmp\advpur_resources\baseline_metrics.json
+  checkpoints: checkpoints
+  data: data
+  mstar: E:\edward\projects\AdversarialDefence\My_AdvPurification\tmp\advpur_resources\mstar
+  outputs: outputs
+profile: benchmark
+purification:
+  clip_sde_output: false
+  ddim_eta: 0
+  gradient_checkpointing: false
+  gray_output: first
+  noise_steps: 120
+  resize_to_model: false
+  rounds: 1
+  sampler: ddim
+  sampling_steps: 30
+  sde:
+    N: 1000
+    beta_max: 20.0
+    beta_min: 0.1
+    dt: 0.001
+    epsilon: 1.0e-05
+    gradient: adjoint
+    rand_t: false
+    score_type: guided_diffusion
+reproduction:
+  domain_adaptation: train_from_scratch
+  mstar_diffusion_training: true
+  notes:
+  - Validation only, with archived old-classifier PGD10 pairs and the December ResNet-18
+    evaluator.
+  - Matched 30-call DDIM screening; separate from native VP-SDE confirmation and adaptive
+    robustness evaluation.
+  - One non-overlapping 2x2 layer; fixed observation; exact clipped pixel intervals;
+    preserve predicted block means.
+  prior_training_domain: MSTAR
+  status: hypothesis_evaluation
+  target_domain: MSTAR
+  variant: diffpure_mstar_local_brightness_order_ddim
+research_observation_constraints:
+  batch_size: 16
+  checkpoint_sha256: e30844780a9b3e654fb2ccc3dd59efdcb9467feab20f9901acf81fbc45c7bf32
+  epsilon: 0.03137254901960784
+  groups:
+  - none
+  - final
+  - step
+  - copy
+  noise_levels:
+  - 60
+  - 120
+  pairs: data/derived/diffpure/mstar_soc/bridge_pairs_20261207
+  pairs_manifest_sha256: 20ffa99f67573dd1c90663baa72482dcd43f4d52a240c6c208e0bbdf0901c005
+  seeds:
+  - 20261114
+  - 20261208
+  validation_split: docs/research/sar_structure/figures/paired_trajectory_20261210/validation_split.json
+resources:
+  classifier_sha256: a5b5254a6e3d6e4f1507b8966e8acc69cf7cfe4ae1bfea024781d3ea8b900009
+  manifest_sha256: 3c1dd57b0a8c029194dbfc7e1ec01007ec9450b0ba0b1986a81ede8d7c0eeb5c
+seed: 20261114
+staged_restoration:
+  epsilon: 0.03137254901960784
+  evaluation:
+    batch_size: 8
+    eta: 0.0
+    native_ddim_baseline: true
+    seeds:
+    - 20261114
+    - 20261208
+    split: diagnostic
+    validation_split: docs/research/sar_structure/figures/paired_trajectory_20261210/validation_split.json
+  mean_head:
+    batch_size: 64
+    hidden: 32
+    learning_rate: 0.0001
+    train_steps: 1000
+  model:
+    blocks_per_level: 2
+    channels:
+    - 64
+    - 128
+    - 192
+  pairs: data/derived/diffpure/mstar_soc/bridge_pairs_20261207
+  pairs_manifest_sha256: 20ffa99f67573dd1c90663baa72482dcd43f4d52a240c6c208e0bbdf0901c005
+  reproduction:
+    notes:
+    - Research-only 2x2 residual diffusion, divided by exact budget-certified direction
+      masks.
+    - Mean head is shared and frozen across all compared groups.
+    - First screening includes single-stage, uncertain-first, and reverse-order models.
+    status: hypothesis_evaluation
+    variant: diffpure_mstar_staged_local_residual_restoration
+  training:
+    batch_size: 8
+    clip_residual: true
+    context_steps: 5
+    diffusion_steps: 1000
+    ema_decay: 0.999
+    grad_clip: 1.0
+    learning_rate: 0.0001
+    lock_context_last_updates: 1000
+    locked_context_steps: 15
+    log_every: 10
+    sampling_steps: 15
+    save_every: 100
+    updates: 2000
+    variants:
+    - single
+    - uncertain_then_certain
+    - certain_then_uncertain
+    warmup_updates: 500
+    weight_decay: 0.0001
+    zero_pair_fraction: 0.25
+training:
+  amp: false
+  batch_size: 2
+  ema_decay: 0.9999
+  grad_clip: 1.0
+  log_every: 10
+  lr: 0.0001
+  max_steps: 200000
+  resume: null
+  save_every: 1000
+  weight_decay: 0.0
+visualization:
+  source_run: null
+workers: 0

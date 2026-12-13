@@ -1,0 +1,9 @@
+{
+  "variant": "certain_then_uncertain",
+  "steps": 2000,
+  "status": "completed",
+  "checkpoint_sha256": "2e07af3c65825ed80458e538ace081f3c25118edc6e6e71c325bb2b4ddc68e32",
+  "profile": "benchmark",
+  "context_calls": 7500,
+  "training_seconds": 180.18800000008196
+}
