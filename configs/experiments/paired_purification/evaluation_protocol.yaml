@@ -1,0 +1,33 @@
+experiment_mode: purification_module
+paths:
+  base_classifier: null
+  base_metrics: null
+classifier:
+  sha256: 5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3
+resources:
+  classifier_sha256: 5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3
+evaluation:
+  split: test
+  batch_size: 8
+  prediction_repeats: 1
+  save_samples: 8
+  save_adversarial_tensors: false
+  measure_reconstruction: true
+  standard_mstar_attack_run: null
+attacks:
+- name: pgd_linf8_classifier_transfer
+  algorithm: pgd
+  target: classifier
+  norm: linf
+  epsilon: 0.03137254901960784
+  steps: 20
+  step_size: 0.00784313725490196
+  random_start: true
+  cache_group: resnet18/pgd_8_255
+- name: aa_linf8_classifier_transfer
+  algorithm: autoattack
+  target: classifier
+  norm: linf
+  epsilon: 0.03137254901960784
+  version: standard
+  cache_group: resnet18/autoattack_8_255

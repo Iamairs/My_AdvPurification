@@ -63,6 +63,8 @@ def main(default_task=None, expected_method=None):
         "rrpd": {"train_diffusion", "train_expert", "finetune_dpm", "train_joint", "build_expert_data", "evaluate", "visualize"},
         "sar_adp": {"train_diffusion", "build_references", "train_despeckler", "train_augmented_classifier", "evaluate", "visualize"},
         "sgcif_vae": {"train_sgcif", "evaluate", "visualize"},
+        "sgid": {"train_diffusion", "evaluate", "visualize"},
+        "dilca": {"train_diffusion", "evaluate", "visualize"},
     }
     if args.task not in allowed[config["method"]]:
         parser.error(f"Task {args.task} is not defined for {config['method']}")
@@ -88,6 +90,8 @@ def main(default_task=None, expected_method=None):
                     from .methods.diffpure.train import train
                 elif config["method"] == "rrpd":
                     from .methods.rrpd.train import train_prior as train
+                elif config["method"] in {"sgid", "dilca"}:
+                    from .common.training.paired_restoration import train
                 else:
                     from .methods.sar_adp.train import train_prior as train
                 train(config, run, device)

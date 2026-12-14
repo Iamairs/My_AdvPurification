@@ -31,6 +31,19 @@ def save_image(x, path: Path):
     Image.fromarray(image).save(path)
 
 
+@torch.no_grad()
+def restoration_predictions(system, observed, clean, repeats):
+    logits, loss = 0, 0
+    first = None
+    for _ in range(repeats):
+        restored = system.purify(observed)
+        if first is None:
+            first = restored
+        logits = logits + system.classify(restored)
+        loss = loss + (restored - clean).square().flatten(1).mean(dim=1)
+    return logits / repeats, (loss / repeats).cpu().tolist(), first
+
+
 def synchronize(device):
     if device.type == "cuda":
         torch.cuda.synchronize(device)
@@ -74,6 +87,9 @@ def _evaluate(config, run, device):
     settings = config["evaluation"]
     repeats = int(settings.get("prediction_repeats", 1))
     measure_response = settings.get("measure_response", False)
+    measure_reconstruction = settings.get("measure_reconstruction", False)
+    if measure_reconstruction and (measure_response or getattr(system, "batch_coupled", False) or repeats < 1):
+        raise ValueError("Reconstruction metrics require independent draws and cannot share response mode")
     if measure_response:
         if config["method"] != "diffpure" or data.channels != 1 or repeats < 1:
             raise ValueError("Local response measurement requires grayscale DiffPure and at least one draw")
@@ -169,7 +185,9 @@ def _evaluate(config, run, device):
         images, labels = images.to(device), labels.to(device)
         synchronize(device)
         started = time.perf_counter()
-        if measure_response:
+        if measure_reconstruction:
+            clean_logits, clean_mse, _ = restoration_predictions(system, images, images, repeats)
+        elif measure_response:
             clean_logits, _, clean_error = measure_predictions(system, images, images, repeats)
         else:
             clean_logits = mean_logits(system, images, repeats)
@@ -179,6 +197,9 @@ def _evaluate(config, run, device):
         clean_predictions = clean_logits.argmax(1)
         rows = [{"sample_id": sid, "label": int(y), "clean_prediction": int(p), "clean_correct": int(p == y), "all_attacks_correct": int(p == y)}
                 for sid, y, p in zip(ids, labels.cpu(), clean_predictions.cpu())]
+        if measure_reconstruction:
+            for row, error in zip(rows, clean_mse):
+                row["clean_reconstruction_mse"] = error
         if measure_response:
             for row, error in zip(rows, clean_error.cpu().tolist()):
                 row["clean_response_mae"] = error
@@ -244,7 +265,15 @@ def _evaluate(config, run, device):
             duration = 0.0 if saved_inputs is not None else time.perf_counter() - started + resumed_attack_seconds
             batch_attack_seconds[case["name"]] = duration
             attack_seconds[case["name"]] += duration
-            if fixed_companions:
+            reconstruction = None
+            if measure_reconstruction:
+                scores, reconstruction_mse, reconstruction = restoration_predictions(system, adversarial, images, repeats)
+                predictions = scores.argmax(1)
+                before = (adversarial - images).square().flatten(1).mean(dim=1).cpu().tolist()
+                for row, input_mse, error in zip(rows, before, reconstruction_mse):
+                    row[case["name"] + "_input_mse"] = input_mse
+                    row[case["name"] + "_reconstruction_mse"] = error
+            elif fixed_companions:
                 from ...methods.sgcif_vae.attacks import fixed_cohort_logits
                 predictions = fixed_cohort_logits(system, images, adversarial, repeats).argmax(1)
             elif measure_response:
@@ -275,7 +304,9 @@ def _evaluate(config, run, device):
             if remaining > 0:
                 count = min(len(images), remaining)
                 with torch.no_grad():
-                    if fixed_companions:
+                    if reconstruction is not None:
+                        purified = reconstruction[:count]
+                    elif fixed_companions:
                         from ...methods.sgcif_vae.attacks import fixed_cohort_purify
                         purified = fixed_cohort_purify(system, images, adversarial, count)
                     else:
@@ -327,6 +358,10 @@ def _evaluate(config, run, device):
                                    if getattr(system, 'batch_coupled', False) else 'independent_examples'),
                "per_class": {c: {"count": sum(r["label"] == i for r in records),
                                    "clean_correct": sum(r["label"] == i and r["clean_correct"] for r in records)} for i, c in enumerate(data.classes)}}
+    if measure_reconstruction:
+        keys = ["clean_reconstruction_mse"] + [f"{name}_{stat}" for name in names
+                                               for stat in ("input_mse", "reconstruction_mse")]
+        summary["reconstruction_mse"] = {key: sum(row[key] for row in records) / len(records) for key in keys}
     if measure_response:
         keys = ["clean_response_mae"] + [f"{name}_response_mae_{stage}" for name in names for stage in ("before", "after")]
         summary["response_mae"] = {key: sum(row[key] for row in records) / len(records) for key in keys}

@@ -1,0 +1,15 @@
+extends: configs/experiments/paired_purification/base.yaml
+method: sgid
+sgid:
+  variant: full
+  width: 32
+  beta_min: 0.1
+  beta_max: 20.0
+  min_time: 0.001
+  keypoint_temperature: 0.12
+  structure_weight: 0.1
+  detail_weight: 1.0
+purification:
+  sampler: vpsde
+reproduction:
+  variant: sgid_mstar_paired

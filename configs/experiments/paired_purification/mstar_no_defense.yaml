@@ -1,0 +1,4 @@
+extends: configs/experiments/paired_purification/base.yaml
+method: shared
+reproduction:
+  variant: mstar_identity_same_fixed_cache

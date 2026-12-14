@@ -1,0 +1,13 @@
+extends: configs/experiments/paired_purification/base.yaml
+method: dilca
+dilca:
+  width: 32
+  diffusion_steps: 1000
+  beta_start: 0.0001
+  beta_end: 0.02
+  contrast_weight: 0.1
+  temperature: 0.1
+purification:
+  sampler: ddim
+reproduction:
+  variant: dilca_mstar_paired

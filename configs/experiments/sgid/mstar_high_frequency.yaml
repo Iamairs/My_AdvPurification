@@ -1,0 +1,5 @@
+extends: configs/experiments/sgid/mstar_paired.yaml
+sgid:
+  variant: high_frequency
+reproduction:
+  variant: sgid_mstar_paired_high_frequency

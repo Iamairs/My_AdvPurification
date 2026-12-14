@@ -1,0 +1,27 @@
+extends:
+- configs/common/base.yaml
+- configs/experiments/paired_purification/evaluation_protocol.yaml
+profile: benchmark
+seed: 20261114
+diffusion:
+  checkpoint: null
+  use_ema: true
+training:
+  adversarial_pairs: null
+  epsilon: 0.03137254901960784
+  max_steps: 10000
+  batch_size: 8
+  lr: 0.00005
+  ema_decay: 0.999
+  grad_clip: 1.0
+  amp: false
+  save_every: 1000
+  log_every: 50
+  resume: null
+purification:
+  sampling_steps: 50
+  gradient_checkpointing: true
+reproduction:
+  status: sar_adversarial_purification_adaptation
+  target_domain: MSTAR
+  domain_adaptation: paired_adversarial_training_from_scratch

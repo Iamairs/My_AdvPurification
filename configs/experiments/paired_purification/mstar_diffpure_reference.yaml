@@ -1,0 +1,10 @@
+extends:
+- configs/experiments/diffpure/mstar_native_sde_eval.yaml
+- configs/experiments/paired_purification/evaluation_protocol.yaml
+seed: 20261114
+purification:
+  noise_steps: 120
+  sampling_steps: 120
+reproduction:
+  status: existing_mstar_native_diffpure_reference
+  variant: diffpure_mstar_native_on_same_fixed_cache

@@ -5,6 +5,7 @@ from ..common.artifacts import json_hash
 
 from ..common.models.classifier import classifier_identity, base_classifier_path, load_classifier
 from ..common.models.diffusion import DiffusionPurifier, load_diffusion
+from ..common.models.paired_restoration import METHODS, load_restorer
 from .base import ClassifierDefence
 from .diffpure.system import DiffPure
 from .rrpd.experts import ExpertEnsemble
@@ -12,7 +13,9 @@ from .rrpd.system import RRPD
 from .sar_adp.system import SARADP
 
 
-def make_purifier(config, device, trainable=False):
+def make_purifier(config, device, trainable=False, dataset_info=None):
+    if config["method"] in METHODS:
+        return load_restorer(config, device, dataset_info, trainable=trainable)
     sampling = config["purification"]
     frequency = sampling.get("frequency_projection")
     if frequency is not None and (config["method"] != "diffpure"
@@ -63,9 +66,9 @@ def make_system(config, device, classes, dataset_info=None):
     info = {"classifier": classifier_info, "experiment_mode": mode}
     if config["method"] == "shared":
         return ClassifierDefence(nn.Identity(), classifier).eval(), info
-    purifier, diffusion_info = make_purifier(config, device)
+    purifier, diffusion_info = make_purifier(config, device, dataset_info=dataset_info)
     info["diffusion"] = diffusion_info
-    if mode == "purification_module":
+    if mode == "purification_module" or config["method"] in METHODS:
         system = ClassifierDefence(purifier, classifier).eval().requires_grad_(False)
         info["purification_nfe"] = purifier.nfe
         return system, info

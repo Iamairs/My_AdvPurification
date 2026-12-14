@@ -138,7 +138,10 @@ def validate_config(config: dict) -> None:
                 raise ValueError('SGCIF-VAE attack must explicitly declare batch_semantics=' + expected)
             if algorithm == 'sgcif_released_pgd' and (case.get('norm') != 'linf' or int(case['steps']) < 1):
                 raise ValueError('Released SGCIF-VAE PGD alignment requires Linf and positive steps')
-    if config['method'] not in {'shared', 'sgcif_vae'}:
+    if config["method"] in {"sgid", "dilca"}:
+        if dataset.get("type", "mstar") != "mstar" or int(dataset["image_size"]) % 8:
+            raise ValueError("Paired SAR restoration requires MSTAR and an image size divisible by 8")
+    if config['method'] not in {'shared', 'sgcif_vae', 'sgid', 'dilca'}:
         shape = config.get('diffusion', {}).get('model', {})
         score_config = None
         if config.get('diffusion', {}).get('backend') == 'score_sde':
@@ -189,7 +192,7 @@ def load_config(path: str | Path, overrides: list[str] | None = None, overlays: 
     config = _interpolate(config)
     config["config_source"] = str(source)
     config['config_overlays'] = [str(resolve_path(p)) for p in overlays or []]
-    if config.get("method") not in {"shared", "diffpure", "rrpd", "sar_adp", "sgcif_vae"}:
+    if config.get("method") not in {"shared", "diffpure", "rrpd", "sar_adp", "sgcif_vae", "sgid", "dilca"}:
         raise ValueError("Unknown method")
     if config.get("profile") not in {"smoke", "benchmark", "paper"}:
         raise ValueError("profile must be smoke, benchmark or paper")

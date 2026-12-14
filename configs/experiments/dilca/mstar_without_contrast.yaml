@@ -1,0 +1,5 @@
+extends: configs/experiments/dilca/mstar_paired.yaml
+dilca:
+  contrast_weight: 0.0
+reproduction:
+  variant: dilca_mstar_paired_without_contrast
