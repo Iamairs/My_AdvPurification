@@ -147,6 +147,21 @@ def select_oracles(candidates, x):
             losses.detach().cpu().tolist(), patch_loss.detach().cpu().tolist())
 
 
+def apply_local_choices(candidates, choices):
+    """Apply a selected patch map to another paired candidate stack."""
+    output = torch.empty_like(candidates[0])
+    index = 0
+    for row in range(output.shape[-2]//PATCH):
+        for col in range(output.shape[-1]//PATCH):
+            choice = int(choices[index])
+            sl = (..., slice(row*PATCH, (row+1)*PATCH), slice(col*PATCH, (col+1)*PATCH))
+            output[sl] = candidates[choice][sl]
+            index += 1
+    if index != len(choices):
+        raise ValueError("Oracle patch map does not cover the paired candidate image")
+    return output
+
+
 def write_csv(path, rows):
     if not rows:
         raise ValueError(f"No rows for {path}")
@@ -423,7 +438,10 @@ def run(args):
             same_adv=torch.stack(repeated_adv).mean(0)
             multi_clean=cstack[1:4].mean(0); multi_adv=astack[1:4].mean(0)
             global_adv,local_adv,gidx,local_choices,local_counts,losses,patch_losses=select_oracles(astack,x)
-            global_clean,local_clean,_,_,_,_,_=select_oracles(cstack,x)
+            # Couple clean and adversarial Oracle outputs through the same
+            # selected candidate index/map so B remains a paired residual.
+            global_clean=cstack[gidx]
+            local_clean=apply_local_choices(cstack,local_choices)
             for patch_index,(choice,patch_loss_values) in enumerate(zip(local_choices,patch_losses)):
                 oracle_patch_rows.append({"sample_id":sid,"replicate":rep,"row":patch_index//(x.shape[-1]//PATCH),
                     "col":patch_index%(x.shape[-1]//PATCH),"selected_candidate":int(choice),
