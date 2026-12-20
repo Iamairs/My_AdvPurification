@@ -1,0 +1,20 @@
+{
+  "seed": 20261221,
+  "pretrained": "eecfe80db56d82a1986fdbbef65168dd81789544c177608963582e8f7ab22af9",
+  "train": "584a4ea976314eaea0adefb11cf9da2d8756374cbbf2dd07f5653f828202674b",
+  "pairs": "ebf0ac6d5c390e61337457cb58fc156ea493aed22dcf9a39a0a403cc47d317f6",
+  "n": 2334,
+  "steps": 1000,
+  "batch": 4,
+  "noise_index": [
+    0,
+    179
+  ],
+  "cap": 0.01568627450980392,
+  "loss": {
+    "pair_lowband": 1,
+    "clean_edit": 1,
+    "shape_attack": 1,
+    "shape_clean": 0.5
+  }
+}
