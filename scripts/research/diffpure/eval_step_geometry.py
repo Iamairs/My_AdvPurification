@@ -12,9 +12,17 @@ from advpur.common.data import make_dataset
 from advpur.common.evaluation.mstar_standard_cache import MstarStandardAttackInputs
 from advpur.common.models.classifier import load_classifier
 from advpur.common.models.diffusion import DiffusionPurifier, load_diffusion
-from advpur.research.diffpure.step_geometry import StepCorrection, refine_reverse
+from advpur.research.diffpure.step_geometry import (
+    StepCorrection,
+    refine_reverse,
+    ddim_steps,
+    gain_schedule,
+    action_matched_weights,
+)
 
 from aspect_bias import descriptors
+from advpur.research.diffpure.aspect_profile import match_energy, profile_update
+from eval_profile_interval import raw_references
 from eval_bias import load_models, select
 
 
@@ -26,7 +34,27 @@ def main():
     p.add_argument("--offset", type=int, default=154)
     p.add_argument("--per-class", type=int, default=12)
     p.add_argument("--timing", action="store_true")
+    p.add_argument("--timing-count", type=int, default=30)
+    p.add_argument(
+        "--transport",
+        action="store_true",
+        help="Match direct transition gain and limit RMS injection",
+    )
+    p.add_argument(
+        "--detail",
+        action="store_true",
+        help="Apply the late geometry-only head together with frozen post correction",
+    )
+    p.add_argument("--detail-per-class", type=int, default=32)
+    p.add_argument("--detail-steps", type=int, default=500)
+    p.add_argument("--match-observed", action="store_true")
     args = p.parse_args()
+    if args.match_observed and not (args.transport and args.timing_count == 30):
+        p.error("--match-observed requires the prior 30-chip transport study")
+    if args.detail and args.timing:
+        p.error("Use the detail head and the timing study separately")
+    if args.transport and not args.timing:
+        p.error("--transport requires --timing")
     root = ROOT / args.trace
     meta = json.loads((root / "metadata.json").read_text(encoding="utf8"))
     config = meta["config"]
@@ -54,29 +82,84 @@ def main():
         native, process, config["diffusion"]["model"], sampling
     ).eval()
     reference = load_models(root, device, include_mixed=True)["anchor_mean"]
-    trained = root / "spatial" / f"step_geometry_{args.trained_steps}"
-    last_ckpt = trained / "last.pt"
-    payload = torch.load(last_ckpt, map_location="cpu", weights_only=True)
-    assert (
-        payload["step"] == args.trained_steps
-        and payload["protocol"]["pretrained"] == info["sha256"]
-    )
-    head = torch.nn.ModuleDict(
-        dict(lowband=StepCorrection(), geometry=StepCorrection())
-    )
-    head.load_state_dict(payload["heads"])
-    head.eval().to(device)
+    head = None
+    last_ckpt = None
+    payload = None
+    if not args.detail:
+        trained = root / "spatial" / f"step_geometry_{args.trained_steps}"
+        last_ckpt = trained / "last.pt"
+        payload = torch.load(last_ckpt, map_location="cpu", weights_only=True)
+        assert (
+            payload["step"] == args.trained_steps
+            and payload["protocol"]["pretrained"] == info["sha256"]
+        )
+        head = torch.nn.ModuleDict(
+            dict(lowband=StepCorrection(), geometry=StepCorrection())
+        )
+        head.load_state_dict(payload["heads"])
+        head.eval().to(device)
+    detail, detail_meta = None, None
+    if args.detail:
+        loc = (
+            root
+            / "spatial"
+            / f"detail_geometry_{args.detail_per_class}_{args.detail_steps}"
+            / "last.pt"
+        )
+        detail_meta = torch.load(loc, map_location="cpu", weights_only=True)
+        frozen = detail_meta["protocol"]
+        assert frozen["pretrained"] == info["sha256"]
+        assert frozen["anchor"] == file_hash(root / "spatial/anchor_mean/bias.pt")
+        assert args.detail_steps == detail_meta["step"]
+        detail = StepCorrection(cap=frozen["cap"], detail_only=True).to(device).eval()
+        detail.load_state_dict(detail_meta["state"])
     indices = select(data, meta, args.per_class, args.offset)
     assert len(indices) == len(set(indices))
     timing = None
     if args.timing:
-        indices = indices[:30]
+        if not 1 <= args.timing_count <= len(indices):
+            p.error("--timing-count must fit the selected cohort")
+        indices = indices[: args.timing_count]
         timing = {
             "early": [0.0] * 10 + [1.0] * 10,
             "late": [1.0] * 10 + [0.0] * 10,
             "spread": [0.5] * 20,
         }
+    transport_gain = gain_schedule(pur, ddim_steps(pur.noise_steps, pur.steps))
+    budgets = {}
+    if args.transport:
+        early = timing["early"]
+        late = timing["late"]
+        target_gain = sum(k * w for k, w in zip(transport_gain, early))
+        timing = dict(
+            early=early,
+            matched_late=action_matched_weights(late, transport_gain, target_gain),
+            budgeted_late=late,
+        )
+        budgets["budgeted_late"] = 2 / 255
     ids = [data.records[i]["output"] for i in indices]
+    empirical_budgets = {}
+    if args.match_observed:
+        prior_dir = (
+            root
+            / "spatial"
+            / f"step_geometry_test_{args.offset}_{args.per_class}_timing_transport"
+        )
+        prior = json.loads((prior_dir / "protocol.json").read_text(encoding="utf8"))
+        assert prior["test_ids"] == ids and prior["head"] == file_hash(last_ckpt)
+        with (prior_dir / "pred.csv").open(encoding="utf8") as stream:
+            empirical_budgets = {
+                (r["source"], r["sample"]): float(r["direct_action_rms"]) / 255
+                for r in csv.DictReader(stream)
+                if r["method"] == "early"
+            }
+        assert len(empirical_budgets) == 3 * len(ids)
+        timing = {"observed_late": [1.0] * 10 + [0.0] * 10}
+        budgets = {}
+    if detail is not None:
+        refs = raw_references(root, data, set(ids))
+    else:
+        refs = {}
     for tag in (
         "test_0_40",
         "sde_test_40_10",
@@ -90,11 +173,25 @@ def main():
             with path.open(encoding="utf8") as f:
                 previous = {r["sample"] for r in csv.DictReader(f)}
             assert not previous.intersection(ids)
+    if detail is not None:
+        previous_path = root / "spatial/step_geometry_test_154_12/pred.csv"
+        with previous_path.open(encoding="utf8") as stream:
+            previous = {r["sample"] for r in csv.DictReader(stream)}
+        assert not previous.intersection(ids)
     seed = meta["seed"]
     gen = torch.Generator(device=device).manual_seed(seed)
     out = root / "spatial" / f"step_geometry_test_{args.offset}_{args.per_class}"
     if timing:
-        out = out.with_name(out.name + "_timing")
+        suffix = (
+            "_timing" if args.timing_count == 30 else f"_timing_{args.timing_count}"
+        )
+        out = out.with_name(
+            out.name + suffix + ("_transport" if args.transport else "")
+        )
+    if args.detail:
+        out = out.with_name(out.name + "_detail")
+    if args.match_observed:
+        out = out.with_name(out.name + "_observed")
     out.mkdir(exist_ok=False)
     protocols = dict(
         seed=seed,
@@ -102,12 +199,26 @@ def main():
         cache=cache.provenance,
         classifier=ci["sha256"],
         pretrained=info["sha256"],
-        head=file_hash(last_ckpt),
-        train=payload["protocol"],
+        head=file_hash(last_ckpt) if last_ckpt else None,
+        detail=(
+            dict(
+                sha256=file_hash(loc),
+                protocol=detail_meta["protocol"],
+                budget_rms=1 / 255,
+            )
+            if args.detail
+            else None
+        ),
+        train=payload["protocol"] if payload else detail_meta["protocol"],
         anchor=file_hash(root / "spatial/anchor_mean/bias.pt"),
         n=len(ids),
         test_ids=ids,
         timing=timing,
+        transport_gain=transport_gain,
+        budgets=budgets,
+        budget_source=(
+            file_hash(prior_dir / "pred.csv") if args.match_observed else None
+        ),
     )
     (out / "protocol.json").write_text(json.dumps(protocols, indent=2), encoding="utf8")
     t0 = time.perf_counter()
@@ -135,16 +246,54 @@ def main():
                     "base": base,
                     "post": (base - 2 * reference(image)).clamp(0, 1),
                 }
-                if timing:
+                charges = {}
+                if detail is not None:
+                    prior, action = refine_reverse(
+                        pur,
+                        state,
+                        image,
+                        detail,
+                        pur.steps,
+                        weights=[1.0] * 10 + [0.0] * 10,
+                        budget=1 / 255,
+                        return_action=True,
+                    )
+                    assert torch.all(action <= 1 / 255 + 1e-7)
+                    field = 2 * reference(image)
+                    tracked = (prior.clamp(0, 1) - field).clamp(0, 1)
+                    after = result["post"]
+                    change = tracked - after
+                    diff = detail(image, base, torch.zeros_like(t))
+                    simple = profile_update(image, after)
+                    result["detail_late_post"] = tracked
+                    result["detail_final_post"] = (
+                        after + match_energy(diff, change)
+                    ).clamp(0, 1)
+                    result["profile_equal_rms"] = (
+                        after + match_energy(simple, change)
+                    ).clamp(0, 1)
+                    charges["detail_late_post"] = (255 * action).tolist()
+                elif timing:
                     for mode, weights in timing.items():
-                        result[mode] = refine_reverse(
+                        budget = budgets.get(mode)
+                        if mode == "observed_late":
+                            budget = x.new_tensor(
+                                [empirical_budgets[name, sid] for sid in keys]
+                            )
+                        y_t, action = refine_reverse(
                             pur,
                             state,
                             image,
                             head["geometry"],
                             pur.steps,
                             weights=weights,
-                        ).clamp(0, 1)
+                            budget=budget,
+                            return_action=True,
+                        )
+                        if budget is not None:
+                            assert torch.all(action <= budget + 1e-7)
+                        result[mode] = y_t.clamp(0, 1)
+                        charges[mode] = (255 * action).tolist()
                 else:
                     for mode, adapter in head.items():
                         result[mode] = refine_reverse(
@@ -173,6 +322,22 @@ def main():
                             own_bright=bright[j],
                             own_dark=dark[j],
                             edit_rms=edit[j],
+                            direct_action_rms=(
+                                charges[mode][j] if mode in charges else ""
+                            ),
+                            near_bright=(
+                                float(
+                                    desc["bright"][j]
+                                    @ refs[sid]["bright"][0].to(device)
+                                )
+                                if sid in refs
+                                else ""
+                            ),
+                            near_dark=(
+                                float(desc["dark"][j] @ refs[sid]["dark"][0].to(device))
+                                if sid in refs
+                                else ""
+                            ),
                         )
                         if writer is None:
                             writer = csv.DictWriter(file, fieldnames=list(row))

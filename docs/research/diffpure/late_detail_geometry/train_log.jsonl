@@ -1,0 +1,51 @@
+{"phase": "native_trajectory", "n": 8, "seconds": 13.3}
+{"phase": "native_trajectory", "n": 16, "seconds": 26.1}
+{"phase": "native_trajectory", "n": 24, "seconds": 39.1}
+{"phase": "native_trajectory", "n": 32, "seconds": 52.0}
+{"phase": "native_trajectory", "n": 40, "seconds": 64.9}
+{"phase": "native_trajectory", "n": 48, "seconds": 77.8}
+{"phase": "native_trajectory", "n": 56, "seconds": 90.7}
+{"phase": "native_trajectory", "n": 64, "seconds": 103.7}
+{"phase": "native_trajectory", "n": 72, "seconds": 116.8}
+{"phase": "native_trajectory", "n": 80, "seconds": 129.8}
+{"phase": "native_trajectory", "n": 88, "seconds": 142.9}
+{"phase": "native_trajectory", "n": 96, "seconds": 155.9}
+{"phase": "native_trajectory", "n": 104, "seconds": 165.5}
+{"phase": "native_trajectory", "n": 112, "seconds": 174.2}
+{"phase": "native_trajectory", "n": 120, "seconds": 182.9}
+{"phase": "native_trajectory", "n": 128, "seconds": 192.3}
+{"phase": "native_trajectory", "n": 136, "seconds": 205.2}
+{"phase": "native_trajectory", "n": 144, "seconds": 218.2}
+{"phase": "native_trajectory", "n": 152, "seconds": 231.2}
+{"phase": "native_trajectory", "n": 160, "seconds": 244.3}
+{"phase": "native_trajectory", "n": 168, "seconds": 257.3}
+{"phase": "native_trajectory", "n": 176, "seconds": 270.4}
+{"phase": "native_trajectory", "n": 184, "seconds": 283.3}
+{"phase": "native_trajectory", "n": 192, "seconds": 296.3}
+{"phase": "native_trajectory", "n": 200, "seconds": 309.3}
+{"phase": "native_trajectory", "n": 208, "seconds": 322.3}
+{"phase": "native_trajectory", "n": 216, "seconds": 335.3}
+{"phase": "native_trajectory", "n": 224, "seconds": 348.3}
+{"phase": "native_trajectory", "n": 232, "seconds": 359.9}
+{"phase": "native_trajectory", "n": 240, "seconds": 368.7}
+{"phase": "native_trajectory", "n": 248, "seconds": 377.4}
+{"phase": "native_trajectory", "n": 256, "seconds": 386.1}
+{"phase": "native_trajectory", "n": 264, "seconds": 394.9}
+{"phase": "native_trajectory", "n": 272, "seconds": 405.6}
+{"phase": "native_trajectory", "n": 280, "seconds": 418.4}
+{"phase": "native_trajectory", "n": 288, "seconds": 431.3}
+{"phase": "native_trajectory", "n": 296, "seconds": 444.2}
+{"phase": "native_trajectory", "n": 304, "seconds": 457.1}
+{"phase": "native_trajectory", "n": 312, "seconds": 470.0}
+{"phase": "native_trajectory", "n": 320, "seconds": 483.0}
+{"phase": "train", "step": 1, "seconds": 0.3, "loss": [4.9626593589782715, 4.87052059173584, 0.0, 0.0]}
+{"phase": "train", "step": 50, "seconds": 2.2, "loss": [5.045434474945068, 4.936363220214844, 0.02703697234392166, 0.003600610187277198]}
+{"phase": "train", "step": 100, "seconds": 4.2, "loss": [5.071953773498535, 4.951852798461914, 0.08209681510925293, 0.010508572682738304]}
+{"phase": "train", "step": 150, "seconds": 6.1, "loss": [5.127596378326416, 4.99976921081543, 0.09000091254711151, 0.011188333854079247]}
+{"phase": "train", "step": 200, "seconds": 8.1, "loss": [5.032501697540283, 4.917736053466797, 0.15017613768577576, 0.018751315772533417]}
+{"phase": "train", "step": 250, "seconds": 10.0, "loss": [4.8491435050964355, 4.722879409790039, 0.3099231719970703, 0.040538862347602844]}
+{"phase": "train", "step": 300, "seconds": 11.9, "loss": [4.711916923522949, 4.5836710929870605, 0.4379010796546936, 0.05830882862210274]}
+{"phase": "train", "step": 350, "seconds": 13.8, "loss": [4.650516986846924, 4.511082649230957, 0.483197420835495, 0.06469904631376266]}
+{"phase": "train", "step": 400, "seconds": 15.8, "loss": [4.655817985534668, 4.524957180023193, 0.5026687979698181, 0.0674789771437645]}
+{"phase": "train", "step": 450, "seconds": 17.7, "loss": [4.632451057434082, 4.490893840789795, 0.5185726881027222, 0.06999702751636505]}
+{"phase": "train", "step": 500, "seconds": 19.7, "loss": [4.654085636138916, 4.522618293762207, 0.5260758996009827, 0.07107475399971008]}
