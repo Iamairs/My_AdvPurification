@@ -1,0 +1,28 @@
+{
+  "seed": 20261220,
+  "teacher": "eecfe80db56d82a1986fdbbef65168dd81789544c177608963582e8f7ab22af9",
+  "train": "584a4ea976314eaea0adefb11cf9da2d8756374cbbf2dd07f5653f828202674b",
+  "steps": 2000,
+  "batch": 8,
+  "sampling": {
+    "noise_steps": 120,
+    "sampler": "ddim",
+    "sampling_steps": 5,
+    "rounds": 1,
+    "gradient_checkpointing": true,
+    "gray_output": "first",
+    "resize_to_model": false,
+    "clip_sde_output": false,
+    "sde": {
+      "N": 1000,
+      "beta_min": 0.1,
+      "beta_max": 20.0,
+      "dt": 0.001,
+      "epsilon": 1e-05,
+      "gradient": "adjoint",
+      "score_type": "guided_diffusion",
+      "rand_t": false
+    },
+    "ddim_eta": 0.0
+  }
+}
