@@ -34,6 +34,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("trace")
     p.add_argument("--count", type=int, default=144)
+    p.add_argument("--exclude-protocol", action="append", default=[])
     args = p.parse_args()
     root = ROOT / args.trace
     folder = root / "spatial"
@@ -46,6 +47,12 @@ def main():
         with filename.open(encoding="utf8") as f:
             used.update(row["sample"] for row in csv.DictReader(f))
         history[tag] = file_hash(filename)
+    excluded_protocols = {}
+    for tag in args.exclude_protocol:
+        filename = folder / tag / "protocol.json"
+        detail = json.loads(filename.read_text(encoding="utf8"))
+        used.update(detail.get("ids", detail.get("test_ids", [])))
+        excluded_protocols[tag] = file_hash(filename)
     dataset = make_dataset(config, "test")
     groups = defaultdict(list)
     for i, record in enumerate(dataset.records):
@@ -104,6 +111,7 @@ def main():
         sampling_seed=meta["seed"],
         excluded_file_hashes=history,
         selection_seed=seed,
+        excluded_protocol_hashes=excluded_protocols,
     )
     (out / "protocol.json").write_text(json.dumps(proto, indent=2), encoding="utf8")
     gen = torch.Generator(device=dev).manual_seed(meta["seed"])

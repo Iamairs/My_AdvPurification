@@ -1,0 +1,41 @@
+{
+  "parent": "2a2fac0718e5eac963ecb878891356644753e168f2f7ce5cbef61f5d016a730f",
+  "classifier": "5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3",
+  "anchor": "f2a2fe90f9f6c686b585e9d00766598946a57506171063e917fd1ad6395df88a",
+  "trained": null,
+  "protected_mid": false,
+  "n": 120,
+  "near_references": 119,
+  "attention": "matched image-level RMS before clipping",
+  "bins_pixels": [
+    32,
+    8
+  ],
+  "physical_m": [
+    8,
+    2
+  ],
+  "protect_lambda": 0.0009765625,
+  "protect_iterations": 12,
+  "output_methods": [
+    "base",
+    "full",
+    "only_dc",
+    "without_dc",
+    "only_long",
+    "without_long",
+    "only_mid",
+    "without_mid",
+    "only_short",
+    "without_short",
+    "energy_long",
+    "energy_mid",
+    "without_dc_long",
+    "only_dc_long",
+    "zero_dc_short",
+    "dct_pixel",
+    "dct_pixel_matched",
+    "dct_physical",
+    "dct_physical_matched"
+  ]
+}

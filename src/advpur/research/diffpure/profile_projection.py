@@ -50,19 +50,26 @@ def dot(x, y):
     return (x * y).sum((1, 2, 3), keepdim=True)
 
 
-def protect_shape(image, edit, scale=1 / 1024, iterations=12):
-    """Solve min_d ||d-edit||² + ||Jd||²/scale without a dense Jacobian."""
+def protect_shape(image, edit, scale=1 / 1024, iterations=12, subspace=None):
+    """Solve min_d ||d-edit||² + ||Jd||²/scale, optionally in an orthogonal subspace."""
     if scale <= 0 or iterations <= 0:
         raise ValueError("Projection scale and iteration count must be positive")
-    # Freeze the local linear model at the current diffusion output.
-    tangent = ProfileTangent(image.detach())
+    # Linearize shape at the current image. Preserve its dependence on the input.
+    tangent = ProfileTangent(image)
+    if subspace is not None:
+        edit = subspace(edit)
+
+    def projected_adjoint(coefs):
+        lifted = tangent.transpose(coefs)
+        return subspace(lifted) if subspace is not None else lifted
+
     rhs = tangent.call(edit)
     coefficients = torch.zeros_like(rhs)
     res = rhs
     direction = res
     rs = dot(res, res)
     for _ in range(iterations):
-        action = scale * direction + tangent.call(tangent.transpose(direction))
+        action = scale * direction + tangent.call(projected_adjoint(direction))
         step = rs / dot(direction, action).clamp_min(1e-20)
         coefficients = coefficients + step * direction
         res = res - step * action
@@ -70,4 +77,4 @@ def protect_shape(image, edit, scale=1 / 1024, iterations=12):
         direction = res + (next_rs / rs.clamp_min(1e-20)) * direction
         rs = next_rs
 
-    return edit - tangent.transpose(coefficients)
+    return edit - projected_adjoint(coefficients)

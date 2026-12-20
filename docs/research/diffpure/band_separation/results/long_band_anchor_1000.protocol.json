@@ -1,0 +1,15 @@
+{
+  "seed": 20261226,
+  "steps": 1000,
+  "batch": 24,
+  "train": "584a4ea976314eaea0adefb11cf9da2d8756374cbbf2dd07f5653f828202674b",
+  "pair_hash": "ebf0ac6d5c390e61337457cb58fc156ea493aed22dcf9a39a0a403cc47d317f6",
+  "anchor": "f2a2fe90f9f6c686b585e9d00766598946a57506171063e917fd1ad6395df88a",
+  "bands": {
+    "pixel": 32,
+    "physical_m": 8
+  },
+  "cap": 0.03137254901960784,
+  "exclude_dc": true,
+  "target": "projected signed input residual with zero identity anchor"
+}

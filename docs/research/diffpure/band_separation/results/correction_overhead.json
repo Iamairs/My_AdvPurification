@@ -1,0 +1,22 @@
+{
+  "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+  "timing": "measured on real replay inputs; excludes diffusion",
+  "groups": {
+    "1_False": {
+      "milliseconds": 0.8034999918891117,
+      "maximum_pixel_error": 0.0
+    },
+    "1_True": {
+      "milliseconds": 17.209099998581223,
+      "maximum_pixel_error": 0.0
+    },
+    "10_False": {
+      "milliseconds": 0.862900007632561,
+      "maximum_pixel_error": 0.0
+    },
+    "10_True": {
+      "milliseconds": 18.285700003616512,
+      "maximum_pixel_error": 0.0
+    }
+  }
+}
