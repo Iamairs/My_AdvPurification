@@ -1,0 +1,16 @@
+{
+  "classifier": "5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3",
+  "anchor": "f2a2fe90f9f6c686b585e9d00766598946a57506171063e917fd1ad6395df88a",
+  "calibration": "2b5bff68db5a6d7f8d4925304d2d98fc062e0199854ff7141a1b8452431047e9",
+  "inference": "2a2fac0718e5eac963ecb878891356644753e168f2f7ce5cbef61f5d016a730f",
+  "n": 120,
+  "near_refs": 119,
+  "epsilon": 0.03137254901960784,
+  "gain": 0.5,
+  "cap": 0.01568627450980392,
+  "projection": {
+    "scale": 0.0009765625,
+    "iterations": 12,
+    "cap": 0.06274509803921569
+  }
+}
