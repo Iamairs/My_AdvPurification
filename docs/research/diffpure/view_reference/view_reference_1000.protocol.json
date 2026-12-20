@@ -1,0 +1,17 @@
+{
+  "seed": 20261223,
+  "steps": 1000,
+  "n": 2334,
+  "matched": 2334,
+  "train": "584a4ea976314eaea0adefb11cf9da2d8756374cbbf2dd07f5653f828202674b",
+  "pair_hash": "ebf0ac6d5c390e61337457cb58fc156ea493aed22dcf9a39a0a403cc47d317f6",
+  "anchor": "f2a2fe90f9f6c686b585e9d00766598946a57506171063e917fd1ad6395df88a",
+  "weights": "strength and repeatability, comparison with uniform profile MSE",
+  "angle_interval": [
+    0.05,
+    5
+  ],
+  "scale": 0.00784313725490196,
+  "batch": 32,
+  "cap": 0.01568627450980392
+}
