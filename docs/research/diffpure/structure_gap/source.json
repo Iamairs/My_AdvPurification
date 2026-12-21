@@ -1,0 +1,19 @@
+{
+  "old": "a5b5254a6e3d6e4f1507b8966e8acc69cf7cfe4ae1bfea024781d3ea8b900009",
+  "new": "5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3",
+  "attack": {
+    "name": "pgd_ce_exact",
+    "target": "defence",
+    "gradient": "exact",
+    "norm": "linf",
+    "epsilon": 0.03137254901960784,
+    "step_size": 0.00784313725490196,
+    "steps": 10,
+    "eot": 1,
+    "restarts": 1,
+    "random_start": true,
+    "loss": "ce"
+  },
+  "seed": 20261114,
+  "batch": 10
+}
