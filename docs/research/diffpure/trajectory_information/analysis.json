@@ -1,0 +1,18 @@
+{
+  "protocol": "c68f18ee11e7cc68ad301bb8efbc63eeda8012b823296778abaef570faff275a",
+  "scores": "922582de9149afb87b9b42ec0fe31703e68c4aa4c7023c200b94c103c75284c5",
+  "weights": [
+    "954ffc71b57dee686ce597c7444c5a69f598ca3a3090be11e5e0ff08769d734d",
+    "5b48c5ab9a547d6365747324a0c43bdef0d29e8a8dd6d2b542201e1d6495b053",
+    "6ff2e36abd8b56a9e79aa2dd920d82b7b8c42b854aaa81dfd6e62b88b6ee3f0b"
+  ],
+  "masks": "A=input B=+end C=B+frames D=B+noise E=D+frames",
+  "steps": 500,
+  "seeds": [
+    61,
+    62,
+    63
+  ],
+  "bootstrap_seed": 1729,
+  "bootstrap_samples": 5000
+}
