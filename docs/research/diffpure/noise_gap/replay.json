@@ -1,0 +1,8 @@
+{
+  "parent": "c68f18ee11e7cc68ad301bb8efbc63eeda8012b823296778abaef570faff275a",
+  "ema": "eecfe80db56d82a1986fdbbef65168dd81789544c177608963582e8f7ab22af9",
+  "alpha": 0.7122501103117389,
+  "scale": 0.31780543833953584,
+  "tick": 179,
+  "max_frame_error": 1.7881393432617188e-07
+}
