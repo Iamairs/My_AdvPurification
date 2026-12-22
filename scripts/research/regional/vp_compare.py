@@ -82,7 +82,7 @@ def comparisons(methods):
     return rows
 
 
-def summary(frame, meta, seed_list, methods, out, angles):
+def summary(frame, meta, seed_list, methods, out, angles, pairs=None):
     df = frame[frame.method.isin(methods) & frame.seed.isin(seed_list)].copy()
     validate(df, dict(meta, seeds=seed_list, methods=methods))
     if "zone_shift" in methods:
@@ -97,14 +97,15 @@ def summary(frame, meta, seed_list, methods, out, angles):
         table = tab.pivot(
             index=["method", "seed", "sample"], columns="view", values="correct"
         )[meta["views"]]
-        table["all"] = table.min(axis=1)
+        if "clean" in meta["views"]:
+            table["all"] = table.min(axis=1)
         counts = table.groupby(["method", "seed"]).sum()
         counts["n"] = len(meta["ids"])
         counts.to_csv(out / f"{stem}_counts.csv")
         scores = 100 * table.groupby("method").mean()
         scores.to_csv(out / f"{stem}_accuracy.csv")
         print(stem, scores.round(3).to_string(), flush=True)
-        paired(table, comparisons(methods), angles).to_csv(
+        paired(table, comparisons(methods) if pairs is None else pairs, angles).to_csv(
             out / f"{stem}_paired.csv", index=False
         )
 

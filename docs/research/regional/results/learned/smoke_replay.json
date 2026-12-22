@@ -1,0 +1,74 @@
+{
+  "protocol_sha256": "6adaa8bc3df1a7517f82a46d75c0b7fd560f6a5669c5541c4275048fc58d5971",
+  "predictions_sha256": "0ae4d015af94cd92799340f26a3ae3919d7fd6dc70939a96615c9ac086228180",
+  "seed": 9412,
+  "view": "pgd10",
+  "n_replay": 3,
+  "n_gradient": 1,
+  "scope": "classification replay and derivative checks only",
+  "checks": {
+    "attention": {
+      "max_abs_logit_error": 0.0,
+      "max_abs_pixel_error": 0.0,
+      "input_grad_norm": 19.259035110473633,
+      "release_grad_norm": 0.028759807348251343,
+      "gate_grad_norm": 7.821475982666016
+    },
+    "recalibrate": {
+      "max_abs_logit_error": 0.0,
+      "input_grad_norm": 19.252544403076172,
+      "release_grad_norm": 0.028753768652677536,
+      "gate_grad_norm": 7.699877738952637
+    },
+    "single": {
+      "max_abs_logit_error": 0.0,
+      "max_abs_pixel_error": 0.0,
+      "input_grad_norm": 19.265819549560547,
+      "release_grad_norm": 0.028774499893188477,
+      "gate_grad_norm": 7.853232383728027
+    },
+    "two": {
+      "max_abs_logit_error": 0.0,
+      "input_grad_norm": 19.245033264160156,
+      "release_grad_norm": 0.028748156502842903,
+      "gate_grad_norm": 7.706878185272217
+    },
+    "uniform": {
+      "max_abs_logit_error": 0.0,
+      "max_abs_pixel_error": 0.0,
+      "input_grad_norm": 21.583480834960938,
+      "release_grad_norm": 0.028840746730566025,
+      "gate_grad_norm": 11.537872314453125
+    },
+    "flat": {
+      "max_abs_logit_error": 0.0,
+      "input_grad_norm": 21.874523162841797,
+      "release_grad_norm": 0.029280660673975945,
+      "gate_grad_norm": 12.359635353088379
+    },
+    "rotate": {
+      "max_abs_logit_error": 0.0,
+      "input_grad_norm": 21.73517417907715,
+      "release_grad_norm": 0.029057040810585022,
+      "gate_grad_norm": 12.762052536010742
+    },
+    "guard": {
+      "max_abs_logit_error": 0.0,
+      "input_grad_norm": 28.5372314453125,
+      "release_grad_norm": 0.030717018991708755,
+      "gate_grad_norm": 10.267794609069824
+    },
+    "zone": {
+      "max_abs_logit_error": 0.0,
+      "input_grad_norm": 20.274545669555664,
+      "release_grad_norm": 0.02661561407148838,
+      "gate_grad_norm": 12.407370567321777
+    },
+    "single_both": {
+      "max_abs_logit_error": 0.0,
+      "input_grad_norm": 23.7801570892334,
+      "release_grad_norm": 0.031163837760686874,
+      "gate_grad_norm": 14.779047012329102
+    }
+  }
+}

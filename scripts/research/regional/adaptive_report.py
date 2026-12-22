@@ -40,8 +40,14 @@ def validate(df, meta):
     expected = low + (meta["lock"]["high"] - low) * df.gate
     if (df.mean_T - expected).abs().max() > 0.001:
         raise ValueError("Inconsistent time budgets")
-    dynamic = df[~df.method.isin(["fixed", "fixed_attention"])]
-    grouped = dynamic.groupby(["sample", "view"]).gate
+    if "gate_groups" in meta:
+        groups = df.method.map(meta["gate_groups"])
+        if groups.isna().any() or (df.loc[groups == "fixed", "gate"] != 1).any():
+            raise ValueError("Unknown gate group or changed fixed gate")
+        grouped = df.groupby(["sample", "view", groups]).gate
+    else:
+        dynamic = df[~df.method.isin(["fixed", "fixed_attention"])]
+        grouped = dynamic.groupby(["sample", "view"]).gate
     if (grouped.max() - grouped.min()).abs().max() > 1e-5:
         raise ValueError("Different gate between spatial policies")
     if {"attention", "shift"}.issubset(meta["methods"]):

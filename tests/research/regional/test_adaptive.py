@@ -165,3 +165,39 @@ def test_all_sampling_modes_share_uniform_start():
         assert grad.isfinite().all() and grad.abs().max() > 0
     with pytest.raises(ValueError):
         sample(pur, x, t, GRID, draws, 0, variance="large")
+
+
+def test_nine_call_deployment_timing_gate_and_replay():
+    from advpur.research.regional.nine import GridPurifier, diffusion_parameters
+    from advpur.research.regional.policies import times
+
+    class Texture(torch.nn.Module):
+        def forward(self, x):
+            return x.mean((-2, -1), keepdim=True), None
+
+    class Calibration(torch.nn.Module):
+        name = "texture"
+
+        def forward(self, x, texture, classifier, reference):
+            return (texture(x)[0] + 0.25).sigmoid()
+
+    spec = {"grid": GRID, "eta": 0.0, "high": 150}
+    x = torch.rand(2, 1, 128, 128, requires_grad=True)
+    pur = prior()
+    draws = innovations(x, GRID, torch.Generator().manual_seed(140))
+    rule = ["texture", "uniform", "default"]
+    with pytest.raises(ValueError, match="calibration"):
+        GridPurifier(pur, Texture(), spec, rule)
+    net = GridPurifier(pur, Texture(), spec, rule, cue=Calibration())
+    z, maps = net(x, draws, return_maps=True)
+    assert pur.process.calls == 9
+    g = (x.mean((-2, -1), keepdim=True) + 0.25).sigmoid()
+    expected = times(g, torch.zeros_like(x), 150, 240)
+    torch.testing.assert_close(maps["T"], expected)
+    torch.testing.assert_close(z, sample(pur, x, expected, GRID, draws, 0))
+    for g in torch.autograd.grad(z.square().mean(), (x, maps["T"], maps["gate"])):
+        assert g.isfinite().all() and g.abs().max() > 0
+    learned = dict(spec, eta=1.0, variance="learned")
+    assert diffusion_parameters("default", learned) == (1.0, "learned")
+    assert diffusion_parameters("ddim", learned) == (0.0, "small")
+    assert diffusion_parameters("learned_rotate", spec) == (1.0, "learned_rotate")

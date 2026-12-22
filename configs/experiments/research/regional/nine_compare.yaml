@@ -1,0 +1,39 @@
+extends:
+- configs/experiments/research/regional/learned.yaml
+nine:
+  path: learned
+  stage: validation
+  phase: first
+  # Rows are [whole-image gate, spatial layout, reverse variance].
+  rules:
+    fixed: [fixed, uniform, default]
+    uniform: [base, uniform, default]
+    attention: [base, attention, default]
+    shift: [base, shift, default]
+    center: [base, center, default]
+    zone: [base, zone, default]
+    joint: [base, joint, default]
+    guard: [base, guard, default]
+    flat: [base, uniform, learned_flat]
+    rotate: [base, uniform, learned_rotate]
+    small: [base, uniform, small]
+    large: [base, uniform, large]
+    ddim: [base, uniform, ddim]
+    ddim_attention: [base, attention, ddim]
+    flat_attention: [base, attention, learned_flat]
+    recalibrate: [texture, attention, default]
+    single: [single, attention, default]
+    single_uniform: [single, uniform, default]
+    two: [two, attention, default]
+  learned:
+    first: [fixed, uniform, attention, shift, center, zone, joint, guard, flat, rotate, small, large, ddim, ddim_attention, flat_attention, recalibrate, single, single_uniform, two]
+    repeat: [uniform, attention, flat, rotate, ddim, ddim_attention, single, single_uniform]
+    extended: [fixed, uniform, attention, recalibrate, single, single_uniform, two]
+    adjust: [uniform, attention, single]
+    save: [uniform, attention, single]
+  original:
+    first: [attention, recalibrate, single, two]
+    repeat: [attention, recalibrate, single, two]
+    extended: [attention, recalibrate, single, two]
+    adjust: []
+    save: [single]
