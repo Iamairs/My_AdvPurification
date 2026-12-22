@@ -1,6 +1,7 @@
 """Audit frozen cohort identities and summarize paired differences in percentage points."""
 import argparse
 import csv
+import json
 from collections import defaultdict
 
 import numpy as np
@@ -15,6 +16,42 @@ def write(path, rows):
         writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
+
+
+def export_protocol(out, dest, spec):
+    transfer = read(out / "transfer/protocol.json")
+    vp = read(out / "vp/protocol.json")
+    if transfer["ids"] != vp["ids"]:
+        raise ValueError("VP and DDIM extension cohorts differ")
+    cfg = spec["config"]
+    protocol = dict(
+        scope="MSTAR SOC clean transport diagnostic", source_protocol=spec["source"],
+        collected=read(out / "collected.json"), gpu=spec["gpu"], torch=spec["torch"],
+        dataset=cfg["dataset"]["version"], splits=spec["splits"], classes=spec["classifier"]["classes"],
+        manifest=cfg["resources"]["manifest_sha256"], diffusion=cfg["diffusion"],
+        ema_sha256=spec["model"]["sha256"], classifier_sha256=spec["classifier"]["sha256"],
+        training_hashes=read(out / "models/training.json"), plans=spec["plans"], batch=spec["batch"],
+        levels=spec["levels"], ddim=cfg["purification"], vp=vp["sampling"],
+        attacks=cfg["attacks"], transfer_inputs={
+            key: {name: val for name, val in cache.items() if name != "path"}
+            for key, cache in transfer["cache"].items()
+        },
+        extension={k: transfer[k] for k in ("ids", "seed", "noise", "probe", "brownian_start")},
+        train_ids=spec["ids"]["train"], val_ids=spec["ids"]["val"],
+        test_ids="predictions.csv in recorded order, first 200 are pilot",
+        scores={k: read(out / f"{k}.json") for k in ("test", "repeat", "transfer", "vp", "mobile")},
+        bootstrap=dict(unit="image", repeats=2000, seed=20261222, quantiles=[.025, .975]),
+        eot={p.parent.name: dict(protocol=read(p.parent / "protocol.json"), time=read(p))
+             for p in sorted(out.glob("eot*/complete.json"))},
+    )
+    if protocol["collected"]["protocol"] != json_hash(spec):
+        raise ValueError("Wrong collection")
+    for name in ("complete", "gradient"):
+        path = out / "guided" / f"{name}.json"
+        if path.exists():
+            protocol["guided_" + name] = read(path)
+    (dest / "protocol.json").write_text(json.dumps(protocol, ensure_ascii=False, indent=2) + "\n",
+                                       encoding="utf-8", newline="\n")
 
 
 def interval(delta):
@@ -167,6 +204,7 @@ def main(out, dest):
     write(dest / "predictions.csv", examples)
     if audits:
         write(dest / "adaptive.csv", audits)
+    export_protocol(out, dest, spec)
     for r in results:
         if r["ref"] in ("ddim", "vp") and r["method"] in ("ddim", "vp", "full", "single", "residual"):
             print(r["stage"], r["route"], r["method"], r["accuracy"], r["delta_pp"], r["low"], r["high"])
