@@ -1,0 +1,4 @@
+view,size,sum,mean
+autoattack,2225,0,0.0
+clean,2225,2192,0.9851685393258427
+pgd,2225,0,0.0
