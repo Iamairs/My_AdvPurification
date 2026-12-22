@@ -1,0 +1,14 @@
+extends:
+- configs/experiments/research/regional/nine_compare.yaml
+- configs/experiments/research/regional/vp_compare.yaml
+timing:
+  family: nine
+  batches: [1, 48]
+  repeats: 7
+  warmups: 2
+  seed: 9529
+  output: outputs/regional/mstar_timing_v1
+  methods:
+    nine: [ddim, ddim_attention, uniform, attention, attention_protect, attention_gain, single, single_both, two]
+    short: [uniform, attention]
+    unit: [uniform, attention]
