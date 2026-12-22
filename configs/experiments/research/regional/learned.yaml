@@ -1,0 +1,14 @@
+extends:
+- configs/experiments/research/regional/texture.yaml
+- configs/experiments/research/regional/consistency.yaml
+reproduction:
+  status: hypothesis_evaluation
+  variant: regional_sar_learned_variance
+learned:
+  output: outputs/regional/mstar_learned_v1
+  screen: 180847a675aabc75fc83ca405f61cadfdf99354e93aefb2f1555eddeb0f787f5
+  models: [bridge, native, direct]
+  seeds:
+    validation: [9412, 9413]
+    primary: [8741, 8742, 8743]
+    extended: [8741]

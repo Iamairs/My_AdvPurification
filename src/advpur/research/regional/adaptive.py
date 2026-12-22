@@ -5,6 +5,8 @@ import math
 
 import torch
 
+LEARNED_VARIANTS = ("learned", "learned_flat", "learned_rotate")
+
 
 def innovations(x, grid, generator=None):
     """Initial noise followed by one innovation per non-terminal reverse step."""
@@ -42,11 +44,17 @@ def ancestral_scale(mode, small, jump_variance, value):
         return small
     if mode == "large":
         return math.sqrt(jump_variance)
-    if mode == "learned":
+    if mode in LEARNED_VARIANTS:
         frac = ((value.float() + 1) / 2).clamp(0, 1)
-        return torch.exp(
+        sigma = torch.exp(
             (1 - frac) * math.log(small) + 0.5 * frac * math.log(jump_variance)
         )
+        if mode == "learned_flat":
+            # Match the spatial mean variance, not the mean standard deviation.
+            return sigma.square().mean((-2, -1), keepdim=True).sqrt()
+        if mode == "learned_rotate":
+            return sigma.flip((-2, -1))
+        return sigma
     raise ValueError("Unknown variance mode")
 
 
@@ -64,7 +72,7 @@ def sample(pur, x, times, grid, draws, eta, *, start=None, variance="small"):
         or grid[0] > pur.process.num_timesteps
     ):
         raise ValueError("Invalid DDIM schedule")
-    if variance not in ("small", "large", "learned", "euler") or (
+    if variance not in ("small", "large", "euler", *LEARNED_VARIANTS) or (
         variance != "small" and eta != 1
     ):
         raise ValueError("Ancestral and Euler comparisons require eta=1")

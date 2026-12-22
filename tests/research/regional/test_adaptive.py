@@ -3,7 +3,12 @@ from types import SimpleNamespace
 import pytest
 import torch
 
-from advpur.research.regional.adaptive import innovations, sample
+from advpur.research.regional.adaptive import (
+    LEARNED_VARIANTS,
+    ancestral_scale,
+    innovations,
+    sample,
+)
 from advpur.research.regional.gates import (
     Gate,
     LocalSuspicion,
@@ -113,7 +118,6 @@ def test_redistribution_matches_mean_and_shift():
 
 
 def test_stochastic_variance_and_minimum_time():
-    from advpur.research.regional.adaptive import ancestral_scale
     from advpur.research.regional.policies import times
 
     frac = torch.tensor([-1.0, 0.0, 1.0])
@@ -123,6 +127,20 @@ def test_stochastic_variance_and_minimum_time():
     torch.testing.assert_close(t, torch.tensor([60.0, 105.0, 150.0]))
     with pytest.raises(ValueError):
         times(t, 0.0, 150, 240, floor=160)
+
+
+def test_spatial_variance_controls_preserve_energy_per_image():
+    v = torch.linspace(-1.5, 1.5, 90).reshape(3, 1, 5, 6).requires_grad_()
+    raw, flat, rotated = [ancestral_scale(k, 0.1, 0.16, v) for k in LEARNED_VARIANTS]
+    torch.testing.assert_close(rotated, raw.rot90(2, (-2, -1)), rtol=0, atol=0)
+    assert flat.shape == (3, 1, 1, 1)
+    for s in (flat, rotated):
+        torch.testing.assert_close(
+            s.square().mean((-2, -1)), raw.square().mean((-2, -1))
+        )
+        g = torch.autograd.grad(s.sum(), v)[0]
+        assert g.isfinite().all() and g.abs().max() > 0
+    assert (flat - raw.mean((-2, -1), keepdim=True)).min() > 0
 
 
 def test_all_sampling_modes_share_uniform_start():
@@ -138,7 +156,7 @@ def test_all_sampling_modes_share_uniform_start():
     )
     x = torch.rand(2, 1, 8, 8, requires_grad=True)
     draws = innovations(x, GRID)
-    for mode in ("small", "large", "learned", "euler"):
+    for mode in ("small", "large", "euler", *LEARNED_VARIANTS):
         t = x.new_tensor(120.0)
         z = sample(pur, x, t, GRID, draws, 1, variance=mode)
         short = sample(pur, x, t, GRID, draws, 1, variance=mode, start=120)
