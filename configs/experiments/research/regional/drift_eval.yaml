@@ -1,0 +1,5 @@
+extends:
+- configs/experiments/research/regional/drift.yaml
+drift:
+  anchors: [uniform, attention, shift, joint]
+  layouts: [drift, drift_shift, joint_drift, joint_shift, joint_guard]
