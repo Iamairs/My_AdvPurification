@@ -1,0 +1,98 @@
+{
+  "config": {
+    "main": "fc6d38b6eba3b038c944d598a742f4cc83ec94d1b11436ac94457652229a6790",
+    "names": [
+      "tune_image_bare_near_8101",
+      "tune_image_bare_same_8101",
+      "tune_image_bare_ce_8101",
+      "tune_image_chain_near_8101",
+      "tune_image_chain_same_8101",
+      "tune_image_chain_ce_8101"
+    ],
+    "initial": {
+      "near": "1a17576258c036dd8b8b6dc0cd09384071bcbf651c78f4634fc99505b75e7506",
+      "same": "681275351c0999e41326bb05e4ef677e03e44bb0a424f1c6838d7b8f8d2ff11b",
+      "ce": "0251399b5eee1ac01a75a8d9c0af6b5276d0a05f23f9254982b031588a85bd33"
+    },
+    "seed": 8101,
+    "order": 48101,
+    "pairs": 58101,
+    "search": 681010,
+    "outer": 781010,
+    "inner": {
+      "norm": "linf",
+      "epsilon": 0.03137254901960784,
+      "step_size": 0.01568627450980392,
+      "steps": 3,
+      "restarts": 1,
+      "eot": 2,
+      "random_start": true,
+      "loss": "ce"
+    },
+    "epoch": 1,
+    "kind": "image",
+    "batch": 20,
+    "lr": 0.0003,
+    "weight_decay": 0.0001,
+    "minimum_fraction": 0.1,
+    "optimizer": "AdamW",
+    "clip": 5.0,
+    "views": [
+      "clean",
+      "attacked"
+    ],
+    "edit_weight": 0.05,
+    "full_input_gradient": true,
+    "code": {
+      "adversarial_tune.py": "b392c76561a8646b14bfe6f7dcaa4de110324cbcb9f1c00c261331cb7d15b546",
+      "chain.py": "7e381dab0efef337236c4db384e3b079a3169047b9f8a39ec5818814b13c0cd1",
+      "pgd.py": "f4fe0f01dd8156aaf6c4ae7e6e4bbf0d8be249b045d51fa4f2a9488bd1a21d86"
+    }
+  },
+  "hashes": {
+    "tune_image_bare_near_8101": "1730353bc456b188dad617de7bca56520dbf0b264d093f44f018c26ba4cb98df",
+    "tune_image_bare_same_8101": "a962b15fb6dd2fb249eebf1e35cac29ac8a42500cce0e2cb98d4ea07c66b6b55",
+    "tune_image_bare_ce_8101": "043a0043350568e4d5e819734b6a5ec989accbb1868da0da604fffe529ca33a2",
+    "tune_image_chain_near_8101": "75dc16f6e02d2a90bb868e34a9e3d5308f89c898b62cccac68ecec23a060e299",
+    "tune_image_chain_same_8101": "9392b0e81ef5bd8363642a2c53f77fe9e841d34dec8589de709fbe0e9869686d",
+    "tune_image_chain_ce_8101": "b64e7b25c038e959782b729d5cb2bec0afb91aa22ba49d08da592bcb9e01f0e8"
+  },
+  "pairs": [
+    {
+      "seed": "58101",
+      "kind": "near",
+      "count": "28008",
+      "mean": "3.0121750659454443",
+      "median": "3.0",
+      "max": "5.0",
+      "sha256": "fdb87f1189ce52c4fe54f6f25b47a5ccb6d25aeabca2b7bf36e4b3daf9aa822b"
+    },
+    {
+      "seed": "58101",
+      "kind": "same",
+      "count": "28008",
+      "mean": "90.23325469976434",
+      "median": "90.0",
+      "max": "180.0",
+      "sha256": "463def0ab065427e5ff24bf11b6053b9c23714b3d4b584077f152610331a4b2d"
+    },
+    {
+      "seed": "58101",
+      "kind": "across",
+      "count": "28008",
+      "mean": "88.78716879009569",
+      "median": "88.48520250000001",
+      "max": "179.91742",
+      "sha256": "bb60a06c7e5ec90dbde1d25603ba4ac2373bddfb3764518988241397907fe174"
+    },
+    {
+      "seed": "58101",
+      "kind": "aligned",
+      "count": "28008",
+      "mean": "2.537318700799772",
+      "median": "2.522178999999994",
+      "max": "4.9913629999999785",
+      "sha256": "ba9b0e849c91159f8b57478188bbe39e2bd8c4cda80c97b9ae53b53751a34134"
+    }
+  ]
+}

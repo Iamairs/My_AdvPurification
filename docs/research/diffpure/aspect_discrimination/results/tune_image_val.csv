@@ -1,0 +1,7 @@
+method,seconds,raw,clean,old,current
+tune_image_bare_near_8101,579.24,408,401,377,336
+tune_image_bare_same_8101,580.18,411,403,381,339
+tune_image_bare_ce_8101,588.56,411,403,375,336
+tune_image_chain_near_8101,5799.98,410,404,383,324
+tune_image_chain_same_8101,5787.97,410,408,382,322
+tune_image_chain_ce_8101,5949.1,411,406,378,318
