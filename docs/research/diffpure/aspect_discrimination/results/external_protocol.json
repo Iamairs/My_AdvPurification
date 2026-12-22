@@ -1,0 +1,18 @@
+{
+  "config": {
+    "source": "a35ce8a00cc03b9c05347892664956e170ca888706926796163d9e32a747b550",
+    "folders": [
+      "eoc-1-t72-a64",
+      "eoc-1-t72-132",
+      "eoc-2-cv"
+    ],
+    "code": "c0a9bdeb99c7796a6f869f946855a42ab5ccc817a0a622c592e0931b619e15ce",
+    "decoder": "e522a03bd10f51eeaf0f005a694f5b7033ffd6c80ee1312530b1271597fc9f87"
+  },
+  "checks": {
+    "protocol": "9eead471e3377a59652f6b5e3a2ae47f134f3f18d961c64091f719a0ce92619e",
+    "duplicates": 1151,
+    "dep30": "5d4200b82a8f5e663e7f4dbc5e996e810a14dcc9b98ac38fede5689e7e9c303f",
+    "cv": "431936f7f6ff4e0e21b203feb0e0f7c3a1a13973d36f6c48ce03b48aa187c8f8"
+  }
+}

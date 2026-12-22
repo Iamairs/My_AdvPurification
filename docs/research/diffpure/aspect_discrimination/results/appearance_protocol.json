@@ -1,0 +1,38 @@
+{
+  "config": {
+    "source": "bbe24020f25ac732d94fa97a0cf28233a52a467bd92714d9c20a9f9ff4956663",
+    "modes": [
+      "pixels_kpp",
+      "pixels_balanced",
+      "pixels_matched",
+      "texture_kpp",
+      "texture_balanced",
+      "order",
+      "phase5",
+      "phase10",
+      "equalangle",
+      "half",
+      "double"
+    ],
+    "starts": 12,
+    "iterations": 30,
+    "seed": 41182,
+    "code": {
+      "appearance_controls.py": "c5fbf423fb16a8b9d8d195f6dfd58c39bc858be92b7e41ba56323655e17a574d",
+      "group_controls.py": "1fe85492740352ca4b17f9e4359289a4c3bf6d664af896f156088fa8ac113477"
+    }
+  },
+  "hashes": {
+    "pixels_kpp": "d5274e33ae8592634912c84766d482272dd744852a782caf203e4c5d9be5802e",
+    "pixels_balanced": "ad3fd685174581e96227be871e77cc5861ce1554ead2ed91d2bbe22281f8e1fc",
+    "pixels_matched": "5d4063dc441e294704af946ce2fd0fb448da2211a2c21dffa28e290274053d75",
+    "texture_kpp": "485f827693fd847234d2ed9bd947a37a39ea6f4c44ff5c944d6d42be7737d2cc",
+    "texture_balanced": "5a8811d88db3d9f50c0eefcbaf1c1cdce3ad1ba5428953de086e83a5fe09be45",
+    "order": "697e745b9f7038700343770d4243e38ab50ef3a662cc750b4b843d540e1e19a6",
+    "phase5": "bc7f1cdbc27182c104d57c80c3a3380b96e96725d7df2f82147e963b46711c37",
+    "phase10": "8dd6ee0091af599996d8f72aad12abe736b830335134df908eeffcd8000c0677",
+    "equalangle": "c039ddd64b18b695bcf63b2131086fefd39af929329c4c044e8e39098b44c5f8",
+    "half": "cdb7e798ff6339635ffe85819c35deca30c9e18efe78bcfe9826397ad66ee592",
+    "double": "2f71f3317df869fe59ef8469fc7974afd7685cdc5d7332f36f5854c3bc051784"
+  }
+}

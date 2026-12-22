@@ -6,6 +6,7 @@ import numpy as np
 import torch
 
 from advpur.research.diffpure.aspect_discrimination import templates as t,box_verify as box
+from advpur.research.diffpure.aspect_discrimination import offsets,group_controls
 
 
 class TestIntegerTemplates(unittest.TestCase):
@@ -98,3 +99,32 @@ class TestIntegerTemplates(unittest.TestCase):
         self.assertTrue((b @ proof<0).all())
         self.assertTrue((proof>=lo*box.MIX).all() and (proof<=hi*box.MIX).all())
         self.assertEqual(box.solve_rival(b,lo,hi,2)[0],"open")
+
+    def test_balanced_and_size_matched(self):
+        x = torch.eye(9,dtype=torch.double)
+        target = torch.tensor([2,3,4])
+        for mode in ("balanced","matched"):
+            idx = group_controls.partition(x,3,mode,29,starts=2,target=target)
+            self.assertEqual(torch.bincount(idx).tolist(),[3,3,3] if mode=="balanced" else [2,3,4])
+
+    def test_all_translations_share_the_same_coordinates(self):
+        v = torch.arange(36,dtype=torch.long).reshape(1,1,6,6)*3
+        y = torch.tensor([0])
+        dist = offsets.integer_distances(self.w,1)
+        h,m = offsets.evaluate_lattice(v,y,self.w,1,1,dist)
+        model = offsets.WindowClassifier(self.w,1)
+        for j,(r,c) in enumerate(offsets.lattice(1)):
+            chip = torch.roll(v,(-r,-c),(-2,-1))
+            expanded = []
+            for dy,dx in offsets.lattice(1):
+                kernel = torch.zeros(3,2,6,6,dtype=torch.long)
+                kernel[:,:,2+dy:4+dy,2+dx:4+dx] = self.w.view(3,2,2,2)
+                expanded.append(kernel.flatten(2))
+            bank = torch.cat(expanded,dim=1)
+            score = bank @ chip.flatten()
+            win = bank[0,score[0].argmax()]
+            others = bank[1:].flatten(0,1)
+            lower = (win-others) @ chip.flatten()-8*(win-others).abs().sum(1)
+            self.assertEqual(int(m[0,j]),int(lower.min()))
+            pred = model(chip.double()/255).argmax(1)
+            self.assertEqual(bool(h[0,j]),bool(pred==y))
