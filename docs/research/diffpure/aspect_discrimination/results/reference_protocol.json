@@ -1,0 +1,49 @@
+{
+  "config": {
+    "source": "bbe24020f25ac732d94fa97a0cf28233a52a467bd92714d9c20a9f9ff4956663",
+    "groups": "4ab3c75322d3e560c54474108f04a32c2c832b01abe682c4576e0155023755ed",
+    "banks": [
+      "angle",
+      "pixels_kpp",
+      "texture_balanced",
+      "shuffle_2901",
+      "mean"
+    ],
+    "candidate_gain": [
+      0.1,
+      0.25,
+      0.5
+    ],
+    "windows": [
+      1,
+      5
+    ],
+    "temperature": 0.1,
+    "cap": 0.03137254901960784,
+    "code": {
+      "reference_eval.py": "1a6eff895877ed437465e2542dfae5e23ef3bcfa830d768e01120ef4b94887e8",
+      "reference.py": "79fdb8ba4e6c67f2f0c917b30a834e40acf838cf2c28baebacddec12a6db8959"
+    }
+  },
+  "choice": {
+    "source": "5503b6f69daa77933b63a2f9bfdfc49e8a5e1d3a021aae42a2e12c9c3c5558c2",
+    "best": {
+      "gain": 0.25,
+      "window": 5,
+      "n": 413,
+      "clean": 408,
+      "current": 322,
+      "old": 373,
+      "joint": 320,
+      "edit": 2.559652805328369
+    }
+  },
+  "hashes": {
+    "angle": "8d7fc3d9217207928ebc55817d674182aa267f73918ba3e77e31736f0b318fb7",
+    "pixels_kpp": "2961476cf881f5347c4bcfb81eeefb97635b123b52bd5c1de87f9a12ba60c481",
+    "texture_balanced": "eced0a8b5b704a2426b1c479b36b9f6a5dc9574d4dd10f4d877c504250edcd37",
+    "shuffle_2901": "fd89683970a2ebe4bc81bd459cf05d6a837554ad26da270de2116a9566ec9ce0",
+    "mean": "de14053b14eb74be0281edfa942408ed7e3e0f58b5564426eceee05f85e58433",
+    "observed": "dc77860d926643daadedda7e0ccfdfb64b23a1caa3533ce7a35b63d661791798"
+  }
+}

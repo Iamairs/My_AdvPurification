@@ -6,7 +6,7 @@ import numpy as np
 import torch
 
 from advpur.research.diffpure.aspect_discrimination import templates as t,box_verify as box
-from advpur.research.diffpure.aspect_discrimination import offsets,group_controls
+from advpur.research.diffpure.aspect_discrimination import offsets,group_controls,reference
 
 
 class TestIntegerTemplates(unittest.TestCase):
@@ -128,3 +128,21 @@ class TestIntegerTemplates(unittest.TestCase):
             self.assertEqual(int(m[0,j]),int(lower.min()))
             pred = model(chip.double()/255).argmax(1)
             self.assertEqual(bool(h[0,j]),bool(pred==y))
+
+    def test_soft_reference_without_query_labels(self):
+        x = torch.linspace(.3,.5,48).view(12,1,2,2)
+        y = torch.arange(3).repeat_interleave(4)
+        membership = torch.tensor([0,1,0,1]*3)
+        images = reference.mean_images(x,y,membership,2,classes=3)
+        torch.testing.assert_close(images[0],(x[0]+x[2])/2)
+        net = reference.Restore(self.w,images)
+        z = torch.full_like(x,.4,requires_grad=True)
+        x = x.requires_grad_(True)
+        out = net(x,z)
+        self.assertLessEqual(float((out-z).detach().abs().max()),8/255+1e-6)
+        grads = torch.autograd.grad(out.sum(),(x,z))
+        for g in grads:
+            self.assertTrue(torch.isfinite(g).all() and g.norm()>0)
+        alt = reference.Restore(self.w,images,observed=True)
+        torch.testing.assert_close(alt.retrieve(x),x)
+        self.assertFalse(torch.allclose(out,alt(x,z)))

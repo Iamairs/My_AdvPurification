@@ -31,6 +31,11 @@ def resolve_system(name, spec, base, device):
 
 
 def chain_for(name, spec, pur, base, device):
+    if name.startswith("reference_"):
+        from reference_eval import restore
+        from advpur.research.diffpure.aspect_discrimination.reference import ReferenceChain
+        net,digest = restore(name.split("_",1)[1],spec,device)
+        return ReferenceChain(pur,base,net).eval(),digest
     if name.startswith(("fusion_","post_")):
         from template_bank import restore, AMPLITUDE
         from advpur.research.diffpure.aspect_discrimination.templates import BoundedFusion
