@@ -94,6 +94,7 @@ def select(root):
     seeding.to_csv(root / "select_seeds.csv")
     table = seeding.groupby(keys[:2]).mean().reset_index()
     table["high"] = table.candidate.map(lambda k: candidates[k]["high"])
+    table["floor"] = table.candidate.map(lambda k: candidates[k].get("floor", 1))
     table = table.sort_values(
         ["score", "new_clean", "strong", "high"], ascending=[False, False, False, True]
     )
@@ -116,20 +117,17 @@ def select(root):
 
 
 @torch.no_grad()
-def main():
-    torch.set_num_threads(4)
-    cfg = config()
-    s, root = setup(cfg)
+def collect(cfg, choices, names, root, seeds):
+    s = cfg["adaptive"]
+    root.mkdir(parents=True, exist_ok=True)
     classifiers, views, y, ids, meta = validation(cfg)
     bank, hashes = evidence(cfg)
     views["half"] = torch.lerp(views["clean"], views["pgd10"], 0.5)
-    choices = candidates(cfg, root)
-    names = ["fixed", "legacy", "local", "texture", "fusion"]
     meta.update(
         model_hashes=hashes,
         candidates=choices,
         gates=names,
-        seeds=s["validation_seeds"],
+        seeds=seeds,
     )
     record(root / "select.json", meta)
     start = time.monotonic()
@@ -168,9 +166,23 @@ def main():
                         gates, _ = bank(x)
                         for key in names:
                             g = gates[key]
-                            t = times(g, 0.0, choice["high"], grid[0])
+                            t = times(
+                                g,
+                                0.0,
+                                choice["high"],
+                                grid[0],
+                                floor=choice.get("floor", 1),
+                            )
                             with torch.autocast("cuda", dtype=torch.bfloat16):
-                                z = sample(pur, x, t, grid, draws, choice["eta"])
+                                z = sample(
+                                    pur,
+                                    x,
+                                    t,
+                                    grid,
+                                    draws,
+                                    choice["eta"],
+                                    variance=choice.get("variance", "small"),
+                                )
                             rows = stats(z, x, ref, yy, classifiers)
                             for sid, a, b, (
                                 label,
@@ -213,6 +225,28 @@ def main():
                         flush=True,
                     )
     select(root)
+
+
+def main():
+    torch.set_num_threads(4)
+    cfg = config()
+    s, root = setup(cfg)
+    if cfg.get("floor_study", {}).get("enabled", False):
+        lock = read(root / "selection.json")
+        if file_hash(root / "select.csv") != lock["selection_sha256"]:
+            raise ValueError("Different first-stage observations")
+        base = {k: lock[k] for k in ("model", "grid_name", "grid", "eta", "high")}
+        choices = [
+            dict(base, floor=n)
+            for n in [1, *cfg["floor_study"]["lows"]]
+            if n < lock["high"]
+        ]
+        collect(
+            cfg, choices, [lock["gate"]], root / "floor", cfg["floor_study"]["seeds"]
+        )
+    else:
+        names = ["fixed", "legacy", "local", "texture", "fusion"]
+        collect(cfg, candidates(cfg, root), names, root, s["validation_seeds"])
 
 
 if __name__ == "__main__":

@@ -41,10 +41,12 @@ def measures(z, x, ref, heat, t, g):
 
 
 def allocation(key, lock, gates, fields):
+    low = lock["minimum"] if key.startswith("floor_") else 1
+    key = key.removeprefix("floor_")
     gate = "fixed" if key in ("fixed", "fixed_attention") else lock["gate"]
     layout = {"fixed": "uniform", "fixed_attention": "attention"}.get(key, key)
     g = gates[gate]
-    t = times(g, fields[layout], lock["high"], lock["grid"][0])
+    t = times(g, fields[layout], lock["high"], lock["grid"][0], floor=low)
     return t, g
 
 
@@ -63,7 +65,26 @@ def protocol(cfg, stage):
     ):
         raise ValueError("Changed deployment resources")
     heat, reference_digest = references(cfg, meta["split"], ids)
-    methods = cfg["comparison"]["extended" if stage == "extended" else "primary"]
+    methods = list(cfg["comparison"]["extended" if stage == "extended" else "primary"])
+    if cfg.get("floor_study", {}).get("compare", False):
+        extra = read(root / "floor" / "selection.json")
+        if file_hash(root / "floor" / "select.csv") != extra["selection_sha256"] or any(
+            lock[k] != extra[k]
+            for k in (
+                "model",
+                "model_hashes",
+                "gate",
+                "grid",
+                "eta",
+                "high",
+                "classifier",
+                "prior",
+            )
+        ):
+            raise ValueError("Floor search changed unrelated settings")
+        lock.update(minimum=extra["floor"], floor_sha256=extra["selection_sha256"])
+        if lock["minimum"] != 1:
+            methods += ["floor_uniform", "floor_attention"]
     seeds = (
         s["validation_seeds"]
         if stage == "validation"

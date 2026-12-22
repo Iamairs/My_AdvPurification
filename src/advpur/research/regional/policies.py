@@ -52,19 +52,30 @@ def priorities(x, classifier, local):
     }
 
 
-def times(gate, allocation, high, limit, delta=60):
-    """Convex combination of release at 1 and the chosen spatial schedule."""
-    if not 1 <= high <= limit or delta < 0:
+def times(gate, allocation, high, limit, delta=60, floor=1):
+    """Convex combination of a uniform floor and the high spatial schedule."""
+    if not 1 <= floor <= high <= limit or delta < 0:
         raise ValueError("Invalid time budget")
     amplitude = min(delta, high - 1, limit - high)
-    return 1 + gate * ((high - 1) + amplitude * allocation)
+    return floor + gate * ((high - floor) + amplitude * allocation)
 
 
 class AdaptivePurifier(nn.Module):
     """Observation-only differentiable DDIM with external noise for exact replay."""
 
     def __init__(
-        self, prior, classifier, evidence, grid, eta, high, gate, layout, delta=60
+        self,
+        prior,
+        classifier,
+        evidence,
+        grid,
+        eta,
+        high,
+        gate,
+        layout,
+        delta=60,
+        floor=1,
+        variance="small",
     ):
         super().__init__()
         self.prior = prior
@@ -76,6 +87,8 @@ class AdaptivePurifier(nn.Module):
         self.gate = gate
         self.layout = layout
         self.delta = delta
+        self.floor = floor
+        self.variance = variance
 
     def forward(self, x, draws=None, return_maps=False):
         if x.ndim != 4 or x.shape[1:] != (1, 128, 128):
@@ -85,8 +98,8 @@ class AdaptivePurifier(nn.Module):
         gates, local = self.evidence(x)
         g = gates[self.gate]
         w = priorities(x, self.classifier, local)[self.layout]
-        t = times(g, w, self.high, self.grid[0], self.delta)
-        z = sample(self.prior, x, t, self.grid, draws, self.eta)
+        t = times(g, w, self.high, self.grid[0], self.delta, self.floor)
+        z = sample(self.prior, x, t, self.grid, draws, self.eta, variance=self.variance)
         if return_maps:
             return z, {"gate": g, "local": local, "T": t, "allocation": w}
         return z

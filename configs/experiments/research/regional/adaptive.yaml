@@ -53,3 +53,6 @@ comparison:
   second_run: /root/projects/My_AdvDetect/outputs/mstar_standard_attacks/20261204_224944_mstar-standard-attacks_e26454
   primary: [fixed, fixed_attention, uniform, attention, shift, center, structure, joint]
   extended: [fixed, uniform, attention]
+floor_study:
+  lows: [30, 60, 90, 120]
+  seeds: [9412, 9413]

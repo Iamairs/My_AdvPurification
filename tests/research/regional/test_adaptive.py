@@ -110,3 +110,40 @@ def test_redistribution_matches_mean_and_shift():
     assert grad.isfinite().all() and grad.abs().max() > 0
     with pytest.raises(ValueError):
         times(gate, w, 250, 240)
+
+
+def test_stochastic_variance_and_minimum_time():
+    from advpur.research.regional.adaptive import ancestral_scale
+    from advpur.research.regional.policies import times
+
+    frac = torch.tensor([-1.0, 0.0, 1.0])
+    sigma = ancestral_scale("learned", 0.1, 0.16, frac)
+    torch.testing.assert_close(sigma, torch.tensor([0.1, 0.2, 0.4]))
+    t = times(torch.tensor([0.0, 0.5, 1.0]), 0.0, 150, 240, floor=60)
+    torch.testing.assert_close(t, torch.tensor([60.0, 105.0, 150.0]))
+    with pytest.raises(ValueError):
+        times(t, 0.0, 150, 240, floor=160)
+
+
+def test_all_sampling_modes_share_uniform_start():
+    class NativeProcess(Process):
+        def p_mean_variance(self, model, state, t, clip_denoised):
+            self.calls += 1
+            eps = model(state, t)[:, :1]
+            return {"pred_xstart": (state - 0.1 * eps).clamp(-1, 1)}
+
+    pur = SimpleNamespace(
+        process=NativeProcess(),
+        noise_model=lambda x, t: torch.cat([0.1 * x, x.tanh()], 1),
+    )
+    x = torch.rand(2, 1, 8, 8, requires_grad=True)
+    draws = innovations(x, GRID)
+    for mode in ("small", "large", "learned", "euler"):
+        t = x.new_tensor(120.0)
+        z = sample(pur, x, t, GRID, draws, 1, variance=mode)
+        short = sample(pur, x, t, GRID, draws, 1, variance=mode, start=120)
+        torch.testing.assert_close(z, short, rtol=0, atol=0)
+        grad = torch.autograd.grad(z.square().mean(), x)[0]
+        assert grad.isfinite().all() and grad.abs().max() > 0
+    with pytest.raises(ValueError):
+        sample(pur, x, t, GRID, draws, 0, variance="large")

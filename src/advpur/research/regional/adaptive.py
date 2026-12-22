@@ -14,7 +14,43 @@ def innovations(x, grid, generator=None):
     ]
 
 
-def sample(pur, x, times, grid, draws, eta, *, start=None):
+def predict(pur, state, tick, mode):
+    """Return the clean prediction and optional raw epsilon/variance channels."""
+    if mode == "small":
+        pred = pur.process.p_mean_variance(
+            pur.noise_model, state, tick, clip_denoised=True
+        )["pred_xstart"]
+        return pred, None
+    outputs = []
+
+    def capture(x, t, **kwargs):
+        out = pur.noise_model(x, t, **kwargs)
+        outputs.append(out)
+        return out
+
+    pred = pur.process.p_mean_variance(capture, state, tick, clip_denoised=True)[
+        "pred_xstart"
+    ]
+    if len(outputs) != 1 or outputs[0].size(1) != 2 * state.size(1):
+        raise ValueError("Expected epsilon and learned-range variance channels")
+    return pred, outputs[0].chunk(2, dim=1)
+
+
+def ancestral_scale(mode, small, jump_variance, value):
+    """Keep the DDPM mean and interpolate coarse step variances in log space."""
+    if mode == "small":
+        return small
+    if mode == "large":
+        return math.sqrt(jump_variance)
+    if mode == "learned":
+        frac = ((value.float() + 1) / 2).clamp(0, 1)
+        return torch.exp(
+            (1 - frac) * math.log(small) + 0.5 * frac * math.log(jump_variance)
+        )
+    raise ValueError("Unknown variance mode")
+
+
+def sample(pur, x, times, grid, draws, eta, *, start=None, variance="small"):
     """DDIM with continuous local release times. Input gradients are retained.
 
     Inactive regions follow a coupled input-conditioned path, driven by the
@@ -28,6 +64,10 @@ def sample(pur, x, times, grid, draws, eta, *, start=None):
         or grid[0] > pur.process.num_timesteps
     ):
         raise ValueError("Invalid DDIM schedule")
+    if variance not in ("small", "large", "learned", "euler") or (
+        variance != "small" and eta != 1
+    ):
+        raise ValueError("Ancestral and Euler comparisons require eta=1")
     if len(draws) != len(grid) - 1 or any(d.shape != x.shape for d in draws):
         raise ValueError("Noise schedule differs from input")
     if start is not None and (start not in grid[:-1] or not torch.all(times == start)):
@@ -54,15 +94,28 @@ def sample(pur, x, times, grid, draws, eta, *, start=None):
         tick = torch.full((len(x),), current - 1, dtype=torch.long, device=x.device)
         if state is None:
             state = process.q_sample(domain, tick, noise=eps_ref)
-        pred = process.p_mean_variance(
-            pur.noise_model, state, tick, clip_denoised=True
-        )["pred_xstart"]
+        pred, channels = predict(pur, state, tick, variance)
         if not previous:
             return ((pred + 1) / 2).clamp(0, 1)
         eps = (state - math.sqrt(alpha) * pred) / math.sqrt(1 - alpha)
-        state = math.sqrt(prev) * pred + scale * eps
-        if eta:
-            state = state + sigma * draws[k + 1]
+        if variance == "euler":
+            # Coarse Euler-Maruyama on the native linear VP schedule. Use the
+            # discrete model count minus one, and the same terminal x0 as DDIM.
+            t = current / 1000
+            amount = (0.1 + 19.9 * t) * (current - previous) / 1000
+            std = math.sqrt(1 - math.exp(-0.1 * t - 9.95 * t**2))
+            state = state + amount * (0.5 * state - channels[0].float() / std)
+            state = state + math.sqrt(amount) * draws[k + 1]
+        else:
+            state = math.sqrt(prev) * pred + scale * eps
+            if eta:
+                noise_scale = ancestral_scale(
+                    variance,
+                    sigma,
+                    1 - alpha / prev,
+                    None if channels is None else channels[1],
+                )
+                state = state + noise_scale * draws[k + 1]
         eps_ref = next_eps
         if start is None:
             known = process.q_sample(domain, tick - (current - previous), noise=eps_ref)
