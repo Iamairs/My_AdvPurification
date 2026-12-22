@@ -1,0 +1,4 @@
+view,total,unchanged,flat_rms,drift_n,rms_n
+autoattack,2225,33,33,2192,2192
+clean,2225,2225,2225,0,0
+pgd,2225,0,0,2225,2225

@@ -133,6 +133,7 @@ def main():
     axis = torch.linspace(-1, 1, 16, device="cuda")
     center = torch.exp(-4 * (axis[:, None].square() + axis.square()))
     rows = []
+    identities = []
     examples = {}
     depth = []
     for i in range(0, len(ids), s["batch"]):
@@ -163,6 +164,12 @@ def main():
             target = average16(levels)
             amp = torch.nn.functional.avg_pool2d((x - clean).square(), 8).sqrt()
             metrics = evaluate(scores, target, amp)
+            untouched = (x == clean).flatten(1).all(dim=1)
+            flat_amp = amp.flatten(1).std(dim=1, correction=0) == 0
+            for sid, flags in zip(
+                ids[sl], torch.stack([untouched, flat_amp], 1).tolist(), strict=True
+            ):
+                identities.append([sid, view, *flags])
             if i % (4 * s["batch"]) == 0:
                 examples.setdefault(ids[i], {})[view] = {
                     k: v[0].detach().cpu().clone()
@@ -194,10 +201,30 @@ def main():
         len(df) != len(ids) * len(views) * len(scores)
         or df.duplicated(["sample", "view", "method"]).any()
         or df.loc[df.view == "clean", "target_mean"].abs().max() > 1e-5
-        or df.loc[df.view != "clean", "target_std"].min() <= 0
     ):
         raise ValueError("Invalid rows or clean target alignment")
-    df.loc[df.view == "clean", ["corr", "partial", "overlap", "rms_corr"]] = np.nan
+    identity = pd.DataFrame(
+        identities, columns=["sample", "view", "untouched", "constant_rms"]
+    )
+    obs = df.merge(identity, how="left", on=["sample", "view"], validate="many_to_one")
+    if (
+        len(identity) != len(ids) * len(views)
+        or not obs.loc[obs.view == "clean", "untouched"].all()
+        or not (obs.untouched == (obs.target_std == 0)).all()
+        or (obs.loc[obs.untouched, "target_mean"] != 0).any()
+    ):
+        raise ValueError("Constant feature targets do not match unchanged pixels")
+    counts = identity.groupby("view").agg(
+        total=("sample", "size"),
+        unchanged=("untouched", "sum"),
+        flat_rms=("constant_rms", "sum"),
+    )
+    counts["drift_n"] = counts.total - counts.unchanged
+    counts["rms_n"] = counts.total - counts.flat_rms
+    counts.to_csv(out / "denominators.csv")
+    print(counts.to_string(), flush=True)
+    df.loc[obs.untouched, ["corr", "partial", "overlap"]] = np.nan
+    df.loc[obs.constant_rms, "rms_corr"] = np.nan
     df.to_csv(out / "metrics.csv", index=False)
     agg = df.groupby(["view", "method"]).mean(numeric_only=True)
     agg.to_csv(out / "summary.csv")

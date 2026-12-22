@@ -1,0 +1,4 @@
+view,total,unchanged,flat_rms,drift_n,rms_n
+clean,413,413,413,0,0
+half,413,0,0,413,413
+pgd10,413,0,0,413,413

@@ -1,0 +1,7 @@
+cohort,view,total,unchanged,wrong_clean,both
+full,clean,2425,2425,35,35
+full,pgd,2425,0,35,0
+full,autoattack,2425,35,35,35
+primary,clean,2225,2225,33,33
+primary,pgd,2225,0,33,0
+primary,autoattack,2225,33,33,33
