@@ -1,0 +1,30 @@
+{
+  "pipeline": "a657035beaeeb7857656274251a4eb500800ddeb6c05e190e2f882c14d576e52",
+  "primary": "e6a444e2f010a292c551a841933d21e2086e0d7761571e5b62b3ecb0c423879d",
+  "old_commit": "57cafe720c8fe8ded5970e8fd4ec2804a11931d8",
+  "original_n": 2425,
+  "selected_n": 2225,
+  "seed": 20261114,
+  "rows": {
+    "ordinary": {
+      "weights": "e30844780a9b3e654fb2ccc3dd59efdcb9467feab20f9901acf81fbc45c7bf32",
+      "table": "6702a72682ad8ef33bfb37061bc4b70b96971e519c90ba0ff693ca75d805b46a",
+      "calls": 120
+    },
+    "bridge": {
+      "weights": "28608c339e2e5ea3eee639a4f701a021a80ad7cf4dc3c2dba689b190a8e1ff48",
+      "table": "b4ded7993d2ae05df9d1de65e9cf2e39b0dc630361da4a457e40a1a3b0cda688",
+      "calls": 120
+    },
+    "bridge_asc": {
+      "weights": "98856c17b2bf8835106a503b45a938d1487e21dadbaae2cafe5688d413267e27",
+      "table": "0105f360fe992cf4e191a850277db71e0f685be9da1c901b4507a20c25845ce6",
+      "calls": 120
+    },
+    "direct_pairs": {
+      "weights": "d5ab0a22dd31ac3fdf36167f114cfa53a03a08cbe2f25138b9f188c8fea0a5ac",
+      "table": "77090523f31a7da5e095888ce044f6598bac3a173c24061de09f91850c166e17",
+      "calls": 120
+    }
+  }
+}

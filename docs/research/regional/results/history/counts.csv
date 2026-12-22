@@ -1,0 +1,5 @@
+method,clean,pgd,autoattack,all,n
+bridge,2127,1594,1703,1451,2225
+bridge_asc,2123,1598,1695,1449,2225
+direct_pairs,1863,1616,1656,1485,2225
+ordinary,2125,1555,1656,1399,2225
