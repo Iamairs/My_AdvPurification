@@ -1,0 +1,15 @@
+extends:
+- configs/experiments/research/regional/texture.yaml
+benefit:
+  output: outputs/regional/mstar_benefit_v1
+  grid: 8
+  seam: 4
+  blur: 9
+  batch: 24
+  tile_batch: 4
+  ridge: 0.1
+  threads: 7
+  device: cpu
+  stage: train
+  transform: 0.12
+  source: [old, target]
