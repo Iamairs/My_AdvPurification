@@ -1,0 +1,45 @@
+extends:
+- configs/experiments/research/regional/mstar.yaml
+adaptive:
+  output: outputs/regional/mstar_adaptive_v1
+  batch: 48
+  grid: [240, 210, 180, 150, 120, 90, 60, 30, 1, 0]
+  source_classifier: /root/models/mstar/mstar_resnet18_20261109_130403_best.pt
+  screen_seed: 9411
+  validation_seeds: [9412, 9413]
+  test_seeds: [8741, 8742, 8743]
+  models:
+    native:
+      path: ${diffusion.checkpoint}
+      sha256: ${regional.prior_sha256}
+    bridge:
+      path: outputs/diffpure/research_bridge_frequency_20261207/training/bridge/diffpure/mstar_soc/resnet18/train_diffusion/2026-12-07/benchmark__s20261114__134910_44b5fb55/checkpoints/best.pt
+      sha256: 28608c339e2e5ea3eee639a4f701a021a80ad7cf4dc3c2dba689b190a8e1ff48
+    direct:
+      path: outputs/diffpure/research_bridge_frequency_20261207/training/direct_pairs/diffpure/mstar_soc/resnet18/train_diffusion/2026-12-07/benchmark__s20261114__134910_0b31d119/checkpoints/best.pt
+      sha256: d5ab0a22dd31ac3fdf36167f114cfa53a03a08cbe2f25138b9f188c8fea0a5ac
+reproduction:
+  status: hypothesis_evaluation
+  variant: regional_sar_adaptive_time
+suspicion:
+  seed: 9574
+  steps: 1600
+  batch: 48
+  lr: 0.002
+  output: outputs/regional/mstar_adaptive_v1/suspicion
+refine:
+  grids:
+    coarse: [240, 210, 180, 150, 120, 90, 60, 30, 1, 0]
+    fine_tail: [240, 180, 150, 120, 90, 60, 30, 10, 1, 0]
+    quadratic: [240, 180, 135, 90, 60, 35, 16, 6, 1, 0]
+    geometric: [240, 180, 120, 80, 48, 25, 12, 5, 1, 0]
+  times: [90, 120, 150, 180]
+  etas: [0.0, 0.7, 1.0]
+  seed: 9431
+  per_class: 12
+texture:
+  output: outputs/regional/mstar_adaptive_v1/texture
+  seeds: [9590, 9591, 9592]
+  steps: 2400
+  batch: 64
+  lr: 0.001
