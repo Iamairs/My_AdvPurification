@@ -22,3 +22,11 @@ reproduction:
   status: hypothesis_evaluation
   variant: regional_sar_fixed_transfer
   notes: [MSTAR regional restoration and DDIM diagnostics with frozen classifier]
+gain:
+  output: outputs/regional/mstar_gain_v1
+  intervention_seeds: {train: 9172, val: 9173}
+  validation_seed: 9174
+  test_seed: 8741
+  batch: 48
+  ridge: 0.1
+  cost_weights: [0.5, 1.0, 2.0]
