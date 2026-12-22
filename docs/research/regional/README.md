@@ -133,6 +133,8 @@ do
   python "$dir/adaptive_report.py" --config "$cfg" --set comparison.stage="$stage" --set floor_study.compare=true
 done
 python "$dir/adaptive_variance.py" --config "$cfg"
+python "$dir/adaptive_gate_audit.py" --config "$cfg"
+python "$dir/adaptive_figure.py" --config "$cfg"   # 需要 primary 首种子的 uniform 和 attention 输出
 ```
 
 如需事后查看第一份噪声的完整输出，可在首次运行 primary 对照时额外传入 `--set 'comparison.save_images=[fixed,uniform,attention,shift,structure,joint,floor_uniform,floor_attention]'`。这些数组仅用于离线诊断，按 protocol.json 的 ID 顺序排列。读取前核对 images_8741/manifest.json、对应的预测表和数组哈希。完整预测表按种子落盘，重复调用会跳过同协议下已完成的种子。

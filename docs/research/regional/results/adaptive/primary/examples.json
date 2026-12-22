@@ -1,0 +1,16 @@
+[
+  {
+    "id": "test/D7/HB15088.png",
+    "count": 84,
+    "paired_direction": 1,
+    "margin_change": 2.4420228004455566,
+    "median": 2.458799362182617
+  },
+  {
+    "id": "test/BTR70/HB03347.png",
+    "count": 9,
+    "paired_direction": -1,
+    "margin_change": -1.6561179161071777,
+    "median": -1.6561179161071777
+  }
+]
