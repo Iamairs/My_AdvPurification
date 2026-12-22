@@ -253,7 +253,7 @@ def run(fixed_only):
             check(all(v[route]==first[k][route] for route in ROUTES),("fixed replay",k))
     confirm = "confirm_margin_eot4_n100_b20"
     check(not set(json_data(confirm+"/protocol")["config"]["excluded"])&set(ids+second),"old cohorts")
-    adaptive(confirm,second,y,states,env,5)
+    adaptive(confirm,second,y,states,env,11)
     replay("replay_primary",ids,y,states,env)
     replay("replay_confirm",second,y,states,env)
 

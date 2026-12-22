@@ -1,0 +1,10 @@
+cohort,bank,loss,n,clean,pgd,verified,missed,seconds
+primary,angle,margin,100,98,76,75,1,2.88
+primary,angle,ce,100,98,85,75,10,1.53
+primary,pixels_kpp,margin,100,97,66,65,1,2.84
+primary,pixels_kpp,ce,100,97,78,65,13,1.39
+primary,texture_balanced,margin,100,96,68,68,0,3.02
+primary,texture_balanced,ce,100,96,77,68,9,1.44
+confirm,angle,margin,100,96,72,69,3,2.95
+confirm,pixels_kpp,margin,100,96,69,68,1,2.88
+confirm,texture_balanced,margin,100,93,70,69,1,3.11

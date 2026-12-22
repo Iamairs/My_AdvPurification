@@ -169,7 +169,11 @@ def get_sources(confirm,spec,base):
             # These use only candidate inputs, never test-time metadata in the decision rule.
             for k,v in template.items():
                 pool[k+"_ddim_surround"] = replace_surround(v,pool["ddim_margin"])
-        if name in CORE and not confirm:
+        if name.startswith("reference_"):
+            for method in ("reference_angle","reference_texture_balanced"):
+                if method!=name:
+                    pool[method+"_margin"] = get("margin",method)
+        if name in CORE:
             for alt in ("image_near_8101","image_same_8101","clf_near_8101","clf_same_8101"):
                 if alt!=name:
                     pool[alt+"_margin"] = get("margin",alt)
@@ -236,7 +240,7 @@ def run(args):
     groups = {}
     if args.device:
         netbase,pur = classifier(spec,args.device),purifier(spec,args.device)
-    methods = args.methods or ((*second_cohort.DEFAULT,*POST[1:]) if args.confirm else FIRST)
+    methods = args.methods or FIRST
     for name in methods:
         pool = make(name)
         keys = list(pool)

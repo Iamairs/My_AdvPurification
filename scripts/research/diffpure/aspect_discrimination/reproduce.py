@@ -15,7 +15,7 @@ OTHERS = "fusion_angle post_angle reference_angle reference_texture_balanced".sp
 CONTINUE = [f"tune_image_{s}_{m}_8101" for s in ("bare","chain") for m in ("near","same","ce")]
 POST_CONTROLS = ["post_pixels_kpp","post_texture_balanced"]
 STRESS = [*MAIN[:3],*MAIN[4:6],*OTHERS,*POST_CONTROLS]
-SECOND = ["ddim","fusion_angle","post_angle",*POST_CONTROLS]
+SECOND = STRESS.copy()
 
 
 def plan(device):
@@ -55,6 +55,7 @@ def plan(device):
     for extra_options in ([],["--confirm","--methods",*SECOND]):
         for hardware in (gpu,[]):
             jobs["confirmation"].append(["replay_candidates",*hardware,*extra_options])
+    jobs["confirmation"].append(["paired_whitebox"])
     return jobs
 
 
