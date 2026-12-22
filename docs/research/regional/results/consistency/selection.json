@@ -1,0 +1,67 @@
+{
+  "chosen": "single",
+  "networks": {
+    "texture": "b40f321e9c1af392be59aea91320fe2183dba9ad3bdb3f1a32622c30b84094ce",
+    "target": "5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3",
+    "source": "a5b5254a6e3d6e4f1507b8966e8acc69cf7cfe4ae1bfea024781d3ea8b900009"
+  },
+  "pairs": "20ffa99f67573dd1c90663baa72482dcd43f4d52a240c6c208e0bbdf0901c005",
+  "weights": "7a6629adef45e2447fb97a0aa0c094345239a980c985e36d64a4cd0ec53c1a8d",
+  "predictions": "27124cf1ac739e1340de8863baf77311b8759ff428a569e447e6c189bd691287",
+  "settings": {
+    "output": "outputs/regional/mstar_consistency_v1",
+    "batch": 48,
+    "training_views": [
+      "clean",
+      "gain",
+      "dither",
+      "gaussian",
+      "quarter",
+      "half",
+      "pgd10"
+    ],
+    "noise_seed": 9862,
+    "fraction": 0.04,
+    "penalty": 0.005,
+    "correction": 0.12,
+    "candidates": [
+      "texture",
+      "confidence",
+      "detail",
+      "single",
+      "two"
+    ]
+  },
+  "rank": [
+    {
+      "name": "texture",
+      "clean_increase": 0.03936951234936714,
+      "on_errors": 0.01965874619781971,
+      "calls": 0
+    },
+    {
+      "name": "confidence",
+      "clean_increase": 0.03873909264802933,
+      "on_errors": 0.0354924201965332,
+      "calls": 1
+    },
+    {
+      "name": "detail",
+      "clean_increase": 0.038579441606998444,
+      "on_errors": 0.0333576537668705,
+      "calls": 3
+    },
+    {
+      "name": "single",
+      "clean_increase": 0.04169077053666115,
+      "on_errors": 0.20212918519973755,
+      "calls": 7
+    },
+    {
+      "name": "two",
+      "clean_increase": 0.046433039009571075,
+      "on_errors": 0.24312753975391388,
+      "calls": 8
+    }
+  ]
+}

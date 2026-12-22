@@ -1,0 +1,12 @@
+extends:
+- configs/experiments/research/regional/adaptive.yaml
+consistency:
+  output: outputs/regional/mstar_consistency_v1
+  batch: 48
+  training_views: [clean, gain, dither, gaussian, quarter, half, pgd10]
+  noise_seed: 9862
+  fraction: 0.04
+  penalty: 0.005
+  correction: 0.12
+  candidates: [texture, confidence, detail, single, two]
+  stage: fit
