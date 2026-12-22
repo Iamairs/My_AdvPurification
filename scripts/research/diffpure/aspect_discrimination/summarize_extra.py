@@ -1,9 +1,11 @@
 """Audit the independent seeds and ablations, counting each chip once per contrast."""
 from __future__ import annotations
 
+import argparse
 import numpy as np
 
 from paths import DOC, OUT, atomic_json, file_hash, json_hash, read, source
+import replicate
 from data import load, write_rows
 from extra import MORE_SEEDS, REPEAT, SECONDARY, extra_names, settings
 from models import SEEDS, EPOCHS
@@ -11,18 +13,20 @@ from report import contrast, csv_rows, fixed_scores, main_routes
 
 
 def name(mode, seed):
+    if seed in MORE_SEEDS and mode in SECONDARY:
+        return f"replica_image_{mode}_{seed}"
     extra = seed in MORE_SEEDS or mode in SECONDARY
     return ("extra_" if extra else "") + f"image_{mode}_{seed}"
 
 
-def audit(spec):
-    cfg = settings(spec)
+def audit(spec,replicas=False):
+    cfg = replicate.config(spec) if replicas else settings(spec)
     key = json_hash(cfg)
-    root = OUT/"extra"
+    root = replicate.ROOT if replicas else OUT/"extra"
     if read(root/"protocol.json") != cfg or read(root/"complete.json")["protocol"] != key:
         raise ValueError("Incomplete model set")
     hashes, rows = {}, []
-    for method in extra_names():
+    for method in cfg["names"]:
         path = root/(method+".pt")
         item = load(path, [key,method])
         if len(item["loss"]) != EPOCHS or not np.isfinite(item["loss"]).all():
@@ -31,8 +35,8 @@ def audit(spec):
         rows.append(dict(method=method, seconds=item["seconds"],
                          **{f"loss_{k+1}":v for k,v in enumerate(item["loss"])},
                          **{"val_"+k:v for k,v in item["validation"].items()}))
-    write_rows(DOC/"extra_training.csv",rows)
-    atomic_json(DOC/"extra_protocol.json",dict(config=cfg, hashes=hashes))
+    write_rows(DOC/f"{root.name}_training.csv",rows)
+    atomic_json(DOC/f"{root.name}_protocol.json",dict(config=cfg, hashes=hashes))
 
 
 def summarize_seeds(v, w):
@@ -45,9 +49,10 @@ def summarize_seeds(v, w):
                 worst_pp=round(float(delta.min()),4), best_pp=round(float(delta.max()),4))
 
 
-def summarize(spec,stage,metrics,differences,per_seed,images):
-    names = [name(m,s) for m in REPEAT for s in SEEDS] + extra_names()
-    if len(set(names)) != 52:
+def summarize(spec,stage,metrics,differences,per_seed,images,replicas):
+    added = extra_names() + (replicate.names() if replicas else [])
+    names = [name(m,s) for m in REPEAT for s in SEEDS] + added
+    if len(set(names)) != (80 if replicas else 52):
         raise ValueError("Incorrect model count")
     ids,y,scores = fixed_scores(spec,stage,["ddim",*names])
     meta = {r["sample"]:r for r in csv_rows(DOC/("vv_angles.csv" if stage=="vv" else "soc_angles.csv"))}
@@ -63,15 +68,16 @@ def summarize(spec,stage,metrics,differences,per_seed,images):
     for route in routes:
         for i,sid in enumerate(ids):
             images.append(dict(stage=stage,sample=sid,label=int(y[i]),route=route,
-                               **{n:int(scores[n][route]["pred"][i]) for n in extra_names()}))
+                               **{n:int(scores[n][route]["pred"][i]) for n in added}))
     subsets = [("all",np.ones(len(y),bool)),("BMP2",y==1),("T72",y==7)]
     if stage=="vv":
         serials = np.asarray([meta[s]["serial"] for s in ids])
         subsets.extend(("serial_"+s,serials==s) for s in sorted(set(serials)))
     contrasts = [("near","same"), ("near_free","same_free"), ("near","near_free"),
                  ("same","same_free"), ("near_pos","same_pos"), ("near_spatial","same_spatial")]
-    for block,seeds,modes in (("original",SEEDS,(*REPEAT,*SECONDARY)),
-                              ("replication",MORE_SEEDS,REPEAT),("pooled",SEEDS+MORE_SEEDS,REPEAT)):
+    repeated = REPEAT+SECONDARY if replicas else REPEAT
+    for block,seeds,modes in (("original",SEEDS,REPEAT+SECONDARY),
+                              ("replication",MORE_SEEDS,repeated),("pooled",SEEDS+MORE_SEEDS,repeated)):
         for route in [*routes,"joint"]:
             for subset,mask in subsets:
                 base = hit["ddim"][route][mask]
@@ -99,12 +105,14 @@ def summarize(spec,stage,metrics,differences,per_seed,images):
                                                  delta_pp=round(float((x.mean()-z.mean())*100),4)))
 
 
-def main():
+def main(replicas):
     spec = source()
     audit(spec)
+    if replicas:
+        audit(spec,replicas=True)
     metrics, differences, per_seed, images = [],[],[],[]
     for stage in ("test","repeat","vv"):
-        summarize(spec,stage,metrics,differences,per_seed,images)
+        summarize(spec,stage,metrics,differences,per_seed,images,replicas)
     for k,v in (("fixed",metrics),("paired",differences),("seeds",per_seed),("pred",images)):
         write_rows(DOC/f"extra_{k}.csv",v)
     for row in differences:
@@ -113,4 +121,6 @@ def main():
 
 
 if __name__=="__main__":
-    main()
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--replicas",action="store_true")
+    main(p.parse_args().replicas)

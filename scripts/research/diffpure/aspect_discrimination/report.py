@@ -21,7 +21,8 @@ def csv_rows(path):
 def model_digest(name,spec):
     if name=="ddim":
         return spec["classifier"]["sha256"]
-    root = "extra" if name.startswith("extra_") else "models"
+    prefix = name.split("_",1)[0]
+    root = prefix if prefix in ("extra","replica","feature","tune") else "models"
     return file_hash(OUT/root/(name+".pt"))
 
 

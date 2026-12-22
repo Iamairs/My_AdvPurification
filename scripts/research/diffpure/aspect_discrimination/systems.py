@@ -12,6 +12,15 @@ def resolve_system(name, spec, base, device):
     if name.startswith("proto_"):
         from prototype_bank import restore
         return restore(name, spec, base, device)
+    if name.startswith("replica_"):
+        from replicate import restore
+        return restore(name, spec, base, device)
+    if name.startswith("feature_"):
+        from feature_only import restore
+        return restore(name, spec, base, device)
+    if name.startswith("tune_"):
+        from adversarial_tune import restore
+        return restore(name, spec, base, device)
     if name.startswith("extra_"):
         from extra import restore
         return restore(name, spec, base, device)

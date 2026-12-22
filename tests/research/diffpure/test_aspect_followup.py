@@ -4,13 +4,16 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-import numpy as np
 import torch
 
 ROOT = Path(__file__).resolve().parents[3]
 SCRIPT = ROOT/"scripts/research/diffpure/aspect_discrimination"
 with patch.object(sys,"path",[str(ROOT/"src"),str(SCRIPT),*sys.path]):
     from advpur.research.diffpure.aspect_discrimination import prototypes as p
+    from advpur.research.diffpure.aspect_discrimination import objectives
+    from adversarial_tune import attack_and_observe, plan
+    from feature_only import criterion
+    from tests.research.diffpure.test_aspect_discrimination import DummyPurifier
     from summarize_adaptive import matched, verify_batch
     from summarize_extra import summarize_seeds
 
@@ -102,3 +105,46 @@ class TestAnalysis(unittest.TestCase):
                     dict(adv=x+.1,linf=torch.tensor([.1,.1])),dict(adv=x-1.),dict(pred={"clean":y})):
             with self.assertRaises(ValueError):
                 verify_batch({**rec,**bad},x,y,ids,8/255)
+
+
+class TestContinuation(unittest.TestCase):
+    def test_one_pass_no_replacement(self):
+        cfg = dict(order=48101,batch=20)
+        a,b = plan(2334,cfg),plan(2334,cfg)
+        self.assertEqual((len(a),len(a[-1])),(117,14))
+        torch.testing.assert_close(torch.cat(a),torch.cat(b))
+        self.assertEqual(torch.cat(a).sort().values.tolist(),list(range(2334)))
+
+    def test_remove_only_ce(self):
+        idx = torch.arange(4)
+        targets = torch.eye(4)
+        q = torch.rand(4,4,requires_grad=True)
+        pairs = dict(valid=torch.ones(4,dtype=torch.bool),near=idx.roll(1)[None],
+                     same=idx.roll(2)[None],aligned=idx.roll(-1)[None])
+        logits = torch.rand(4,4)
+        for mode in ("near","same","self"):
+            no_ce = criterion(mode,q,targets,idx,pairs,0,.2)
+            primary,terms = objectives.supervised_loss(mode,logits,q,idx,idx,targets,pairs,0)
+            torch.testing.assert_close(no_ce,primary-terms[0])
+
+    def test_outer_draw_and_input_gradient(self):
+        base = torch.nn.Sequential(torch.nn.Flatten(),torch.nn.Linear(16,2)).eval().requires_grad_(False)
+        adapter = torch.nn.Conv2d(1,1,1)
+        torch.nn.init.ones_(adapter.weight)
+        torch.nn.init.zeros_(adapter.bias)
+        x,y = torch.full((2,1,4,4),.5),torch.tensor([1,0])
+        cfg = dict(search=1823,outer=2401,inner=dict(norm="linf",epsilon=8/255,
+                   step_size=4/255,steps=2,restarts=1,eot=2,random_start=True,loss="ce"))
+        views = []
+        for target in ("chain","bare"):
+            z,d = attack_and_observe(DummyPurifier(),base,adapter,"image",target,x,y,cfg,0)
+            self.assertEqual(len(z),4)
+            self.assertTrue((d>0).all() and (d<=8/255+2e-6).all())
+            self.assertFalse(z.requires_grad)
+            self.assertTrue(all(a.requires_grad for a in adapter.parameters()))
+            self.assertTrue(all(a.grad is None for a in adapter.parameters()))
+            views.append(z[:2])
+        torch.testing.assert_close(*views)
+        torch.nn.functional.cross_entropy(base(adapter(z)),y.repeat(2)).backward()
+        self.assertGreater(float(adapter.weight.grad.norm()),0.)
+        self.assertTrue(all(a.grad is None for a in base.parameters()))
