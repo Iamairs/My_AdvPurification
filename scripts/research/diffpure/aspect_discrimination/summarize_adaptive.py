@@ -106,8 +106,8 @@ def setup(args):
     return spec,data,ids,cfg,root
 
 
-def run(args):
-    spec,data,ids,cfg,root = setup(args)
+def run(args,prepare=setup):
+    spec,data,ids,cfg,root = prepare(args)
     base = classifier(spec,"cpu")
     by_class,summary,observations,groups,hashes = [],[],[],{},{}
     for name in args.methods:

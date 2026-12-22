@@ -5,6 +5,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import torch
+import numpy as np
 
 ROOT = Path(__file__).resolve().parents[3]
 SCRIPT = ROOT/"scripts/research/diffpure/aspect_discrimination"
@@ -16,6 +17,8 @@ with patch.object(sys,"path",[str(ROOT/"src"),str(SCRIPT),*sys.path]):
     from tests.research.diffpure.test_aspect_discrimination import DummyPurifier
     from summarize_adaptive import matched, verify_batch
     from summarize_extra import summarize_seeds
+    from second_cohort import draw
+    from replay_candidates import choose, evaluate, records
 
 
 def rows():
@@ -79,6 +82,47 @@ class TestPrototype(unittest.TestCase):
 
 
 class TestAnalysis(unittest.TestCase):
+    def test_next_cohort_reproduces_the_first_before_selection(self):
+        groups = [[f"{k}_{i}" for i in range(33)] for k in range(10)]
+        rng = np.random.default_rng(7)
+        excluded = {g[0] for g in groups}
+        ordered = [rng.permutation(g[1:]) for g in groups]
+        initial = [str(g[i]) for i in range(10) for g in ordered]
+        result = draw(groups,initial,excluded,7)
+        self.assertEqual(len(result),100)
+        self.assertFalse(set(result).intersection(initial+list(excluded)))
+        with self.assertRaises(ValueError):
+            draw(groups,initial[::-1],excluded,7)
+
+    def test_replay_choice_keeps_real_error_even_on_ties(self):
+        y = torch.tensor([0,1,1])
+        data = torch.tensor([[[2.,1.],[2.,2.],[2.,2.]],[[2.,1.5],[1.,3.],[3.,1.]]])
+        selected,gaps = choose(data,y)
+        self.assertEqual(selected.tolist(),[1,0,1])
+        self.assertEqual(gaps[1].tolist(),[-.5,-2.,2.])
+        data[0,0,0] = float("nan")
+        with self.assertRaises(ValueError):
+            choose(data,y)
+
+    def test_separate_replay_draws_and_bounds(self):
+        class RandomReader(torch.nn.Module):
+            def forward(self,x):
+                return x+torch.randn_like(x)*.01
+        y = torch.zeros(2,dtype=torch.long)
+        x = torch.zeros(2,10)
+        x[:,0] = 2
+        alt = x.clone()
+        alt[0,1] = 5
+        pool = {"clean":x,"envelope":alt}
+        result = evaluate(RandomReader(),pool,y,0,[712,857,967],"cpu")
+        self.assertFalse(torch.equal(*result["final"]))
+        bounds = torch.tensor([[False,True],[True,False]])
+        rows,_ = records(result,y,bounds,"fusion_angle",list(pool),y,["a","b"])
+        self.assertEqual([r["fresh_10"] for r in rows],[1,0])
+        self.assertEqual(rows[0]["selected"],"envelope")
+        with self.assertRaises(ValueError):
+            records(result,y,bounds.flip(0),"fusion_angle",list(pool),y,["a","b"])
+
     def test_seeds_do_not_multiply_the_denominator(self):
         a = [[1,1,0,0],[1,0,1,0]]
         b = [[0,0,0,0],[0,0,0,1]]
