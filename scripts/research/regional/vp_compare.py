@@ -22,6 +22,7 @@ from vp_select import check_files, resources, specification
 
 from advpur.common.artifacts import file_hash
 from advpur.common.models.classifier import load_classifier
+from advpur.research.regional.progress import PairedProgress
 from advpur.research.regional.reverse_vp import draws, reverse
 from advpur.research.regional.vp_policy import fields, release
 
@@ -137,7 +138,7 @@ def summary(frame, meta, seed_list, methods, out, angles, pairs=None):
     )
 
 
-def storage(root, seed, views, layouts):
+def storage(root, seed, views, layouts, *, resume=False):
     out = root / f"images_{seed}"
     out.mkdir(exist_ok=True)
     arrays = {}
@@ -145,7 +146,7 @@ def storage(root, seed, views, layouts):
         for name in layouts:
             arrays[view, name] = np.lib.format.open_memmap(
                 out / f"{view}_{name}.npy",
-                mode="w+",
+                mode="r+" if resume else "w+",
                 dtype=np.float32,
                 shape=tuple(x.shape),
             )
@@ -174,33 +175,40 @@ def evaluate_seed(common, meta, models, views, y, heat, seed, root, start):
     spec = meta["lock"]
     layouts = meta["layouts"][str(seed)]
     names = meta["save_images"]
-    arrays = storage(root, seed, views, names)
     streams = noise_stream(seed)
     path = root / f"pred_{seed}.csv"
     temp = path.with_suffix(".pending")
-    with temp.open("w", encoding="utf8", newline="") as f:
+    progress = PairedProgress(temp, file_hash(root / "protocol.json"))
+    arrays = storage(root, seed, views, names, resume=bool(progress.completed))
+    progress.validate(arrays, len(ids), batch)
+    with temp.open(
+        "a" if progress.completed else "w", encoding="utf8", newline=""
+    ) as f:
         writer = csv.writer(f)
-        writer.writerow(
-            [
-                "seed",
-                "sample",
-                "view",
-                "method",
-                "label",
-                "pred",
-                "correct",
-                "raw_pred",
-                "source_pred",
-                *["mean_T", "std_T", "gate", "mse", "edit", "asc_cos", "asc_mse"],
-                *LOGITS,
-            ]
-        )
+        if not progress.completed:
+            writer.writerow(
+                [
+                    "seed",
+                    "sample",
+                    "view",
+                    "method",
+                    "label",
+                    "pred",
+                    "correct",
+                    "raw_pred",
+                    "source_pred",
+                    *["mean_T", "std_T", "gate", "mse", "edit", "asc_cos", "asc_mse"],
+                    *LOGITS,
+                ]
+            )
         for i in range(0, len(ids), batch):
             sl = slice(i, i + batch)
             yy = y[sl].cuda()
             ref = views["clean"][sl].cuda()
             h = heat[sl].cuda()
             rng = draws(ref, meta["steps"], *streams)
+            if i < progress.completed:
+                continue
             for view, tensor in views.items():
                 x = tensor[sl].cuda()
                 raw = clf(x).argmax(1)
@@ -240,7 +248,7 @@ def evaluate_seed(common, meta, models, views, y, heat, seed, root, start):
                             )
                         if k not in meta["adjust"]:
                             break
-            f.flush()
+            progress.mark(f, arrays, i, min(i + batch, len(ids)))
             print(
                 meta["tag"],
                 meta["stage"],
@@ -251,6 +259,7 @@ def evaluate_seed(common, meta, models, views, y, heat, seed, root, start):
             )
     record_arrays(root, seed, arrays, temp)
     temp.replace(path)
+    progress.file.unlink(missing_ok=True)
 
 
 def verify_anchor(table, meta, root):

@@ -18,6 +18,7 @@ from vp_grid import setup
 
 from advpur.common.artifacts import file_hash
 from advpur.research.regional.policies import times
+from advpur.research.regional.progress import PairedProgress
 from advpur.research.regional.reverse_vp import draws, reverse, schedule
 
 
@@ -233,33 +234,43 @@ def main():
             continue
         prior = get_prior(cfg, spec["model"])
         tmp = final.with_suffix(".pending")
-        with tmp.open("w", encoding="utf8", newline="") as f:
+        progress = PairedProgress(tmp, file_hash(path))
+        # Count batches, including the final short batch for each independent seed.
+        steps = len(range(0, len(ids), batch))
+        progress.validate({}, steps * len(meta["seeds"]), 1)
+        with tmp.open(
+            "a" if progress.completed else "w", encoding="utf8", newline=""
+        ) as f:
             writer = csv.writer(f)
-            writer.writerow(
-                [
-                    "candidate",
-                    "method",
-                    "sample",
-                    "seed",
-                    "view",
-                    "label",
-                    "target",
-                    "source",
-                    "mean_T",
-                    "std_T",
-                    "gate",
-                    "mse",
-                    "edit",
-                    "asc_cos",
-                    "asc_mse",
-                ]
-            )
-            for seed in meta["seeds"]:
+            if not progress.completed:
+                writer.writerow(
+                    [
+                        "candidate",
+                        "method",
+                        "sample",
+                        "seed",
+                        "view",
+                        "label",
+                        "target",
+                        "source",
+                        "mean_T",
+                        "std_T",
+                        "gate",
+                        "mse",
+                        "edit",
+                        "asc_cos",
+                        "asc_mse",
+                    ]
+                )
+            for j, seed in enumerate(meta["seeds"]):
                 streams = noise_stream(seed)
                 for i in range(0, len(ids), batch):
                     sl = slice(i, i + batch)
                     ref = views["clean"][sl].cuda()
                     randomness = draws(ref, meta["max_time"], *streams)
+                    index = j * steps + i // batch
+                    if index < progress.completed:
+                        continue
                     weights = heat[sl].cuda()
                     label = y[sl].cuda()
                     for view, v in views.items():
@@ -294,7 +305,7 @@ def main():
                                         *row[3:],
                                     ]
                                 )
-                    f.flush()
+                    progress.mark(f, {}, index, index + 1)
                     print(
                         tag,
                         seed,
@@ -303,6 +314,7 @@ def main():
                         flush=True,
                     )
         tmp.replace(final)
+        progress.file.unlink(missing_ok=True)
     select(directory, meta)
 
 

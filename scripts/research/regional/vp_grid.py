@@ -18,6 +18,7 @@ from train import config
 
 from advpur.common.artifacts import file_hash
 from advpur.common.config import resolve_path
+from advpur.research.regional.progress import resume_tasks
 from advpur.research.regional.reverse_vp import draws, reverse, schedule
 
 
@@ -159,28 +160,31 @@ def main():
         pur = get_prior(cfg, name)
         streams = noise_stream(s["grid_seed"])
         partial = final.with_suffix(".pending")
-        with partial.open("w", encoding="utf8", newline="") as f:
+        count = resume_tasks(partial, name, tasks, ids, y, views, batch)
+        print("Verified completed mesh pairs", name, count, flush=True)
+        with partial.open("a" if count else "w", encoding="utf8", newline="") as f:
             writer = csv.writer(f)
-            writer.writerow(
-                [
-                    "sample",
-                    "view",
-                    "model",
-                    "grid",
-                    "time",
-                    "calls",
-                    "high",
-                    "high_ref",
-                    "outside",
-                    "label",
-                    "mse",
-                    "edit",
-                    "target",
-                    "margin",
-                    "source",
-                    "source_margin",
-                ]
-            )
+            if not count:
+                writer.writerow(
+                    [
+                        "sample",
+                        "view",
+                        "model",
+                        "grid",
+                        "time",
+                        "calls",
+                        "high",
+                        "high_ref",
+                        "outside",
+                        "label",
+                        "mse",
+                        "edit",
+                        "target",
+                        "margin",
+                        "source",
+                        "source_margin",
+                    ]
+                )
             for i in range(0, len(ids), batch):
                 sl = slice(i, i + batch)
                 yy = y[sl].cuda()
@@ -188,6 +192,9 @@ def main():
                 path_noise = draws(ref, s["max_time"], *streams)
                 href = power(ref).tolist()
                 for task in tasks:
+                    if count:
+                        count -= 1
+                        continue
                     grid = task["mesh"]
                     for view, tensor in views.items():
                         x = tensor[sl].cuda()

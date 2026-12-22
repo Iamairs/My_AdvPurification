@@ -26,6 +26,7 @@ from vp_select import check_files
 from advpur.common.artifacts import file_hash
 from advpur.common.data import make_dataset
 from advpur.research.regional.nine import restore
+from advpur.research.regional.progress import PairedProgress
 from advpur.research.regional.vp_policy import fields
 
 
@@ -215,38 +216,45 @@ def run_seed(meta, nets, data, seed, dest, begin):
     old = other if meta["stage"] == "validation" else None
     layouts = list(dict.fromkeys(rule[1] for rule in rules.values()))
     cue_names = sorted({rule[0] for rule in rules.values()} - {"base", "fixed"})
-    arrays = storage(dest, seed, views, meta["save_images"])
     batch = meta["batch"]
     streams = noise_stream(seed)
     path = dest / f"pred_{seed}.csv"
     tmp = path.with_suffix(".pending")
-    with tmp.open("w", encoding="utf8", newline="") as f:
+    progress = PairedProgress(tmp, file_hash(dest / "protocol.json"))
+    arrays = storage(
+        dest, seed, views, meta["save_images"], resume=bool(progress.completed)
+    )
+    progress.validate(arrays, len(y), batch)
+    with tmp.open("a" if progress.completed else "w", encoding="utf8", newline="") as f:
         writer = csv.writer(f)
-        writer.writerow(
-            [
-                "seed",
-                "sample",
-                "view",
-                "method",
-                "label",
-                "pred",
-                "correct",
-                "raw_pred",
-                "source_pred",
-                "mean_T",
-                "std_T",
-                "gate",
-                "mse",
-                "edit",
-                "asc_cos",
-                "asc_mse",
-                *LOGITS,
-            ]
-        )
+        if not progress.completed:
+            writer.writerow(
+                [
+                    "seed",
+                    "sample",
+                    "view",
+                    "method",
+                    "label",
+                    "pred",
+                    "correct",
+                    "raw_pred",
+                    "source_pred",
+                    "mean_T",
+                    "std_T",
+                    "gate",
+                    "mse",
+                    "edit",
+                    "asc_cos",
+                    "asc_mse",
+                    *LOGITS,
+                ]
+            )
         for i in range(0, len(y), batch):
             sl = slice(i, i + batch)
             yy, clean, weights = y[sl].cuda(), ref[sl].cuda(), heat[sl].cuda()
             draws = noise(next(iter(views.values()))[sl].cuda(), streams, lock["grid"])
+            if i < progress.completed:
+                continue
             for view, images in views.items():
                 x = images[sl].cuda()
                 raw = clf(x).argmax(1)
@@ -276,7 +284,7 @@ def run_seed(meta, nets, data, seed, dest, begin):
                             )
                         if key not in meta["adjust"]:
                             break
-            f.flush()
+            progress.mark(f, arrays, i, min(i + batch, len(y)))
             print(
                 meta["tag"],
                 meta["stage"],
@@ -287,6 +295,7 @@ def run_seed(meta, nets, data, seed, dest, begin):
             )
     record_arrays(dest, seed, arrays, tmp)
     tmp.replace(path)
+    progress.file.unlink(missing_ok=True)
 
 
 def audit(cfg, meta, df, seed):
