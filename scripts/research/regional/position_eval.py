@@ -1,6 +1,7 @@
 """Preserve radial location or nominal noise power when testing spatial dependence."""
 
 import csv
+import shutil
 import time
 
 import numpy as np
@@ -18,6 +19,7 @@ from study import record
 from train import config
 from train_suspicion import load_split
 from train_texture import load_texture
+from vp_select import check_files
 from zone_eval import output_row, read_baseline
 
 from advpur.common.artifacts import file_hash
@@ -25,6 +27,48 @@ from advpur.common.config import resolve_path
 from advpur.research.regional.adaptive import sample
 from advpur.research.regional.policies import priorities, times
 from advpur.research.regional.position import position_controls, template, time_variance
+from advpur.research.regional.progress import PairedProgress
+
+
+def import_first(root, meta):
+    """Reuse exactly the original field and observations, never refit on test."""
+    r = meta["config"]["position"]
+    source = resolve_path(r["first"])
+    names = ["pred_8741.csv", "maps.csv"]
+    check_files(source, [*names, "protocol.json", "template.npy"])
+    original = read(source / "protocol.json")
+    original_spec = original["config"]["position"]
+    if (
+        original["seeds"] != [8741]
+        or meta["seeds"] != [8741, 8742, 8743]
+        or original["stage"] != "primary"
+        or resolve_path(original_spec["output"]) / "primary" != source
+        or r["seeds"]["validation"] != original_spec["seeds"]["validation"]
+        or any(r[k] != original_spec[k] for k in ["comparisons", "anchors", "stage"])
+        or original["parent_predictions"]["8741"] != meta["parent_predictions"]["8741"]
+        or any(
+            meta[k] != v
+            for k, v in original.items()
+            if k not in ["config", "seeds", "parent_predictions"]
+        )
+        or {
+            **meta["config"],
+            "position": original_spec,
+            "config_source": original["config"]["config_source"],
+        }
+        != original["config"]
+    ):
+        raise ValueError("Different first-seed position experiment")
+    for name in names:
+        dest = root / name
+        if not dest.exists():
+            tmp = dest.with_suffix(".copy")
+            shutil.copyfile(source / name, tmp)
+            tmp.replace(dest)
+        if file_hash(dest) != file_hash(source / name):
+            raise ValueError("Different first-seed observations")
+    meta["first_manifest"] = file_hash(source / "SHA256SUMS")
+    print("Verified original seed 8741 and position maps", flush=True)
 
 
 def metrics(obs, fields, controls, ref, heat, alpha):
@@ -185,6 +229,10 @@ def main():
         scope="post hoc centered crop controls",
     )
     protocol = root / ("maps_protocol.json" if maps_only else "protocol.json")
+    if "first" in r:
+        if maps_only:
+            raise ValueError("The first experiment already contains the maps")
+        import_first(root, meta)
     if protocol.exists() and read(protocol) != meta:
         raise ValueError("Different position study")
     record(protocol, meta)
@@ -198,9 +246,14 @@ def main():
             stats = []
             tmp = final.with_suffix(".pending")
             if not maps_only:
-                stream = tmp.open("w", encoding="utf8", newline="")
+                progress = PairedProgress(tmp, file_hash(protocol))
+                progress.validate({}, len(ids), batch)
+                stream = tmp.open(
+                    "a" if progress.completed else "w", encoding="utf8", newline=""
+                )
                 writer = csv.writer(stream)
-                writer.writerow(parent_obs[seed].columns)
+                if not progress.completed:
+                    writer.writerow(parent_obs[seed].columns)
             try:
                 for i in range(0, len(ids), batch):
                     sl = slice(i, i + batch)
@@ -209,6 +262,9 @@ def main():
                     yy = y[sl].cuda()
                     clean = priorities(ref, clf)["attention"]
                     rng = noise(ref, streams, grid)
+                    done = not maps_only and i < progress.completed
+                    if done and seed != seeds[0]:
+                        continue
                     for view, v in views.items():
                         x = v[sl].cuda()
                         g = texture(x)[0].sigmoid()
@@ -227,7 +283,7 @@ def main():
                                 [sid, view, *row]
                                 for sid, row in zip(ids[sl], arr, strict=True)
                             )
-                        if maps_only:
+                        if maps_only or done:
                             continue
                         raw = clf(x).argmax(1)
                         for k, t in controls.items():
@@ -250,8 +306,8 @@ def main():
                                     h,
                                 )
                             )
-                    if not maps_only:
-                        stream.flush()
+                    if not maps_only and not done:
+                        progress.mark(stream, {}, i, min(i + batch, len(ids)))
                         print(
                             stage,
                             seed,
@@ -276,6 +332,7 @@ def main():
             if maps_only:
                 return
             tmp.replace(final)
+            progress.file.unlink(missing_ok=True)
         history.extend([parent_obs[seed], pd.read_csv(final)])
     report(
         meta,

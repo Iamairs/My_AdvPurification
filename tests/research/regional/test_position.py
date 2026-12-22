@@ -32,3 +32,25 @@ def test_nominal_noise_power_inverse_and_gradient():
     v.sum().backward()
     for grad in (w.grad, g.grad):
         assert grad.isfinite().all() and (grad.abs() > 0).any()
+
+
+def test_rotation_preserves_the_complete_radial_histogram_and_gate():
+    axis = torch.arange(8) - 3.5
+    r2 = axis.square()[:, None] + axis.square()
+    w = torch.linspace(-1, 1, 64).view(1, 1, 8, 8)
+    field = torch.cat([w, w.transpose(-1, -2), w.flip(-1)])
+    g = torch.tensor([0.0, 0.35, 1.0]).view(-1, 1, 1, 1)
+    alpha = torch.cumprod(1 - torch.linspace(0.0001, 0.02, 1000), 0)
+    out = position_controls(g, field, w, alpha)
+    original = 1 + g * (149 + 60 * field)
+    for radius in torch.unique(r2):
+        ring = r2 == radius
+        torch.testing.assert_close(
+            out["rotated"][..., ring].sort().values,
+            original[..., ring].sort().values,
+            atol=0,
+            rtol=0,
+        )
+    torch.testing.assert_close(out["same_power"].std((-1, -2)), torch.zeros(3, 1))
+    for v in out.values():
+        torch.testing.assert_close(v[0], torch.ones_like(v[0]))

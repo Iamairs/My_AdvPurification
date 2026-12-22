@@ -1,0 +1,8 @@
+extends:
+- configs/experiments/research/regional/position.yaml
+position:
+  stage: primary
+  output: outputs/regional/mstar_position_repeat_v1
+  first: outputs/regional/mstar_position_v1/primary
+  seeds:
+    primary: [8741, 8742, 8743]
