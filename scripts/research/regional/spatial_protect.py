@@ -1,19 +1,14 @@
 """Validation-only selection and fixed comparisons for structural protection."""
 
-import csv
 import itertools
-import time
 
 import numpy as np
 import pandas as pd
 import torch
-from adaptive_compare import measures
-from adaptive_inputs import inputs
-from adaptive_protocol import read, references
-from adaptive_screen import validation
+from adaptive_protocol import read
 from adaptive_stats import paired
-from spatial_anchor import locked, manifest_path, reload_images
-from spatial_fit import fit_dir, load_evidence
+from postprocess import inputs_and_context, write_predictions
+from spatial_fit import fit_dir
 from study import record
 from train import config
 
@@ -176,30 +171,11 @@ def main():
     torch.set_num_threads(3)
     cfg = config()
     stage = cfg.get("anchors", {}).get("stage", cfg["comparison"]["stage"])
-    s, base, path, seeds, source, orig, lock = locked(cfg, stage)
+    base, meta, clf, old, views, y, heat, net = inputs_and_context(cfg, stage)
     _, root = fit_dir(cfg)
     out = root / "protection"
     sub = out / stage
     sub.mkdir(parents=True, exist_ok=True)
-    net, digest = load_evidence(cfg)
-    source_classifier = None
-    if stage == "primary":
-        clf, views, y, ids, meta = inputs(cfg, stage)
-        old = None
-    else:
-        classifiers, views, y, ids, meta = validation(cfg)
-        clf, old = classifiers["target"], classifiers["source"]
-        source_classifier = meta["source"]
-        views["half"] = torch.lerp(views["clean"], views["pgd10"], 0.5)
-    if (
-        list(ids) != orig["ids"]
-        or list(views) != orig["views"]
-        or lock["classifier"] != meta["classifier"]
-    ):
-        raise ValueError("Changed deployment inputs")
-    heat, heat_hash = references(cfg, meta["split"], ids)
-    if heat_hash != orig["labels_sha256"]:
-        raise ValueError("Changed reference")
     methods = candidates()
     chosen = {}
     if stage != "validation":
@@ -207,124 +183,20 @@ def main():
         if (
             selection["predictions"] != file_hash(out / "validation" / "pred.csv")
             or selection["methods"] != methods
-            or selection["anchor"] != s["anchor"]
-            or selection["lock"] != lock
-            or selection["net"] != digest
+            or selection["anchor"] != meta["anchor"]
+            or selection["lock"] != meta["lock"]
+            or selection["net"] != meta["net"]
             or selection["classifier"] != meta["classifier"]
-            or (old is not None and selection["source_classifier"] != source_classifier)
+            or (
+                old is not None
+                and selection["source_classifier"] != meta["source_classifier"]
+            )
         ):
             raise ValueError("Changed calibration")
         methods = controls(selection)
         chosen = selection["chosen"]
-    meta.update(
-        methods=methods,
-        stage=stage,
-        seeds=seeds,
-        ids=list(ids),
-        views=list(views),
-        chosen=chosen,
-        anchor=s["anchor"],
-        lock=lock,
-        net=digest,
-        reference_sha256=heat_hash,
-        source_classifier=source_classifier,
-        anchors={str(k): file_hash(manifest_path(path, k)) for k in seeds},
-    )
-    if (sub / "protocol.json").exists() and read(sub / "protocol.json") != meta:
-        raise ValueError("Different run in this folder")
-    record(sub / "protocol.json", meta)
-    if not (sub / "pred.csv").exists():
-        partial = sub / "pred.pending"
-        batch = orig["batch"]
-        start = time.monotonic()
-        with partial.open("w", encoding="utf8", newline="") as f:
-            writer = csv.writer(f)
-            writer.writerow(
-                [
-                    "seed",
-                    "sample",
-                    "view",
-                    "method",
-                    "label",
-                    "pred",
-                    "old_pred",
-                    "rms",
-                    "weight",
-                    "mse",
-                    "edit",
-                    "asc_cos",
-                    "asc_mse",
-                ]
-                + [f"logit_{i}" for i in range(10)]
-            )
-            for seed in seeds:
-                images, info = reload_images(cfg, stage, seed, ids)
-                if info["lock"] != lock or info["source_protocol"] != file_hash(
-                    source / "protocol.json"
-                ):
-                    raise ValueError("Different anchor source")
-                for i in range(0, len(ids), batch):
-                    sl = slice(i, i + batch)
-                    ref = views["clean"][sl].cuda()
-                    h = heat[sl].cuda()
-                    label = y[sl].cuda()
-                    for view, xs in views.items():
-                        x = xs[sl].cuda()
-                        z = images[view][sl].cuda()
-                        corrections = Corrections(x, z, net(x))
-                        stats = []
-                        for method, rule in methods.items():
-                            v, w = (
-                                corrections.apply(**rule)
-                                if rule
-                                else (z, torch.zeros_like(z))
-                            )
-                            logits = clf(v)
-                            pred = logits.argmax(1)
-                            legacy = (
-                                old(v).argmax(1)
-                                if old is not None
-                                else torch.full_like(label, -1)
-                            )
-                            a = measures(v, x, ref, h, w, w.mean((1, 2, 3)))
-                            vals = torch.stack(
-                                [
-                                    label,
-                                    pred,
-                                    legacy,
-                                    255 * (v - z).square().mean((1, 2, 3)).sqrt(),
-                                    w.mean((1, 2, 3)),
-                                    a["mse"],
-                                    a["edit"],
-                                    a["asc_cos"],
-                                    a["asc_mse"],
-                                ],
-                                1,
-                            )
-                            stats.append(torch.cat([vals, logits], 1))
-                        for method, rows in zip(
-                            methods, torch.stack(stats).tolist(), strict=True
-                        ):
-                            for sid, row in zip(ids[sl], rows, strict=True):
-                                writer.writerow(
-                                    [
-                                        seed,
-                                        sid,
-                                        view,
-                                        method,
-                                        *map(int, row[:3]),
-                                        *row[3:],
-                                    ]
-                                )
-                    f.flush()
-                    print(
-                        stage,
-                        seed,
-                        min(i + batch, len(ids)),
-                        round(time.monotonic() - start, 1),
-                        flush=True,
-                    )
-        partial.replace(sub / "pred.csv")
+    meta.update(methods=methods, chosen=chosen)
+    write_predictions(cfg, sub, meta, clf, old, views, y, heat, net, Corrections)
     df = pd.read_csv(sub / "pred.csv")
     report(df, meta, sub, base)
 

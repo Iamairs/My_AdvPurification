@@ -87,3 +87,32 @@ def test_protection_limits():
     assert (interval - x).abs().max() <= EPS + 1e-6
     equal = Corrections(x, x, {"scatter": x, "support": x})
     torch.testing.assert_close(equal.apply("interval", 1, 1, location="rms")[0], x)
+
+
+def test_texture_energy_and_separable_pooling():
+    from advpur.research.regional.spatial import average
+    from advpur.research.regional.texture import TextureAdjustment, pool
+
+    rng = torch.Generator().manual_seed(851)
+    z = 0.3 + 0.4 * torch.rand((2, 1, 128, 128), generator=rng)
+    for w in [5, 9, 17, 33, 65]:
+        torch.testing.assert_close(pool(z, w), average(z, w), rtol=3e-5, atol=1e-6)
+    x = z.detach().clone().requires_grad_()
+    clean = 0.4 + 0.2 * torch.rand(z.shape, generator=rng)
+    correction = TextureAdjustment(
+        x, clean, {"scatter": x, "support": x[:, :, ::8, ::8]}
+    )
+    rule = {"mode": "match", "highpass": 5, "width": 17, "strength": 0.2}
+    v = correction.apply(rule=rule)
+    a = correction.apply(rule=rule, layout="joint")
+    torch.testing.assert_close(
+        (v - clean).square().mean((2, 3)),
+        (a - clean).square().mean((2, 3)),
+        rtol=1e-5,
+        atol=1e-10,
+    )
+    gradient = torch.autograd.grad(a.square().mean(), x)[0]
+    assert gradient.abs().sum() > 0 and gradient.isfinite().all()
+    torch.testing.assert_close(correction.apply(rule={}), clean)
+    with pytest.raises(ValueError):
+        pool(x, 8)

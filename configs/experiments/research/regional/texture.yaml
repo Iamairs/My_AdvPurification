@@ -1,0 +1,9 @@
+extends:
+- configs/experiments/research/regional/spatial_stable.yaml
+gain_recovery:
+  scales: [0.94, 0.97, 1.03, 1.06, 1.12, 1.20, 1.32, 1.50]
+  filters: [3, 5, 9, 17]
+  energies: [0.2, 0.5, 1.0]
+  widths: [5, 9, 17, 33, 65]
+  output: outputs/regional/mstar_texture_v1
+  stage: validation
