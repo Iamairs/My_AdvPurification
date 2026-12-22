@@ -85,3 +85,27 @@ def test_euler_step_and_reference_moments():
     posterior = posterior_reference(0.71, 0.92, n1, n2)
     assert abs(float(posterior.mean())) < 0.01
     assert abs(float(posterior.std()) - 1) < 0.01
+
+
+def test_vp_module_explicit_path_and_gradient():
+    from advpur.research.regional.vp_policy import SpatialVP
+
+    class Context(torch.nn.Module):
+        def forward(self, x):
+            return (x.mean((2, 3), keepdim=True) - 0.5, x)
+
+    spec = {"mesh": schedule(60, "coarse"), "high": 45, "delta": 15, "floor": 1}
+    x = torch.rand(2, 1, 128, 128, requires_grad=True)
+    rnd = draws(x, 60)
+    u = SpatialVP(toy(), Context(), spec)
+    z, maps = u(x, rnd, return_maps=True)
+    torch.testing.assert_close(z, u(x, rnd), rtol=0, atol=0)
+    torch.testing.assert_close(
+        maps["T"].mean((2, 3)), (1 + 44 * maps["gate"]).flatten(1)
+    )
+    z.sum().backward()
+    assert x.grad.isfinite().all() and x.grad.abs().max() > 0
+    with pytest.raises(ValueError):
+        SpatialVP(toy(), Context(), spec, "attention")
+    with pytest.raises(ValueError):
+        SpatialVP(toy(), Context(), spec, "zone")

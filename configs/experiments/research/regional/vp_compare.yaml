@@ -1,0 +1,16 @@
+extends:
+- configs/experiments/research/regional/reverse_vp.yaml
+vp_compare:
+  stage: validation
+  path: short
+  seeds:
+    validation: [9412, 9413]
+    primary: [8741, 8742, 8743]
+  layouts:
+    short: [uniform, attention, shift, fixed, center, zone, zone_shift, joint, guard]
+    unit: [uniform, attention, shift]
+  repeat: [uniform, attention]
+  adjust: [uniform, attention]
+  save_images: [uniform, attention]
+  keep_steps: 240
+  phase: first

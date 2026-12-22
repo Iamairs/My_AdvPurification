@@ -1,0 +1,28 @@
+{
+  "protocol_sha256": "a036da050cdb11c9b4e0e7405ffe5fd960abe3261bdbc48635dbd42f710b28b0",
+  "seed": 9412,
+  "view": "pgd10",
+  "n_replay": 3,
+  "n_gradient": 1,
+  "scope": "input differentiation only; no attack optimization",
+  "checks": {
+    "uniform": {
+      "max_abs_pixel_replay_error": 0.0,
+      "gradient": 40.654972076416016,
+      "time_gradient": 0.11298224329948425
+    },
+    "attention": {
+      "max_abs_pixel_replay_error": 0.0,
+      "gradient": 36.314971923828125,
+      "time_gradient": 0.08927493542432785
+    },
+    "guard": {
+      "gradient": 104.83595275878906,
+      "time_gradient": 0.09662245959043503
+    },
+    "zone": {
+      "gradient": 34.72222900390625,
+      "time_gradient": 0.08423183858394623
+    }
+  }
+}
