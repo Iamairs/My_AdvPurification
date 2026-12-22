@@ -144,3 +144,27 @@ def test_heterogeneous_release_budget_and_direction():
     torch.testing.assert_close(fields["local"], fields["combined"])
     with pytest.raises(ValueError):
         allocations(h, maps, 1.1)
+
+
+def test_zone_area_and_budget():
+    from advpur.research.regional.zones import circle_sum, zone_maps
+
+    x = torch.full((1, 1, 128, 128), 0.45)
+    x[:, :, 12:32, 12:32] = 0.18
+    s = torch.zeros_like(x)
+    s[:, :, 70, 80] = 1
+    s.requires_grad_()
+    x.requires_grad_()
+    maps = {"scatter": s, "support": x[:, :, ::8, ::8]}
+    sums = circle_sum(s, 16)
+    assert sums.sum() == 797
+    fields, scores = zone_maps(x, maps)
+    assert scores["zone"][0, 0, 75, 80] > 0.2 and scores["zone"][0, 0, 15, 15] > 0.8
+    assert scores["zone"][0, 0, 110, 110] < 0.01
+    torch.testing.assert_close(
+        fields["zone_shift"], fields["zone"].roll((64, 64), (-2, -1))
+    )
+    for w in fields.values():
+        assert w.abs().max() <= 1 and w.mean().abs() <= 1e-5
+    grad = torch.autograd.grad(fields["zone"].square().mean(), (x, s))
+    assert all(item.abs().max() > 0 and item.isfinite().all() for item in grad)

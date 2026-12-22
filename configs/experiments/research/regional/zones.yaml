@@ -1,0 +1,17 @@
+extends:
+- configs/experiments/research/regional/cross.yaml
+zones:
+  output: outputs/regional/mstar_zones_v1
+  radius: 16
+  darkness: 0.23
+  transition: 0.025
+  floor: 1
+  boost: 60
+  layouts: [near, dark, zone, zone_shift, zone_local, zone_guard, bright_zone]
+  anchors: [uniform, attention, shift, center]
+  postprocess: [zone, attention]
+  stage: validation
+  seeds:
+    validation: [9412, 9413]
+    primary: [8741, 8742, 8743]
+  confirming: [zone]
