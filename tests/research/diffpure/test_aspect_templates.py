@@ -6,7 +6,7 @@ import numpy as np
 import torch
 
 from advpur.research.diffpure.aspect_discrimination import templates as t,box_verify as box
-from advpur.research.diffpure.aspect_discrimination import offsets,group_controls,reference,margin_fit
+from advpur.research.diffpure.aspect_discrimination import offsets,group_controls,reference,margin_fit,window_verify
 
 
 class TestIntegerTemplates(unittest.TestCase):
@@ -162,3 +162,62 @@ class TestIntegerTemplates(unittest.TestCase):
             margin_fit.assigned_margin(x,w,self.y,idx.roll(1),2,8/255)
         m.sum().backward()
         self.assertTrue(torch.isfinite(w.grad).all() and w.grad.norm()>0)
+
+    def test_exact_bank_embedding_and_zero_budget(self):
+        w,labels,d = window_verify.expand(self.w,1)
+        actual = np.abs(w[:,None]-w[None,:]).sum(-1)
+        np.testing.assert_array_equal(d,actual)
+        a = np.arange(16,dtype=np.int64)**2
+        score = w @ a
+        expected = np.array([score[labels==i].max() for i in range(3)])
+        net = offsets.WindowClassifier(self.w,1)
+        original = torch.from_numpy(a).double().view(1,1,4,4)/255
+        np.testing.assert_allclose(net(original).numpy()[0],expected/(255*t.SCALE))
+        for y in range(3):
+            status,*_ = window_verify.verify(a,y,score,w,labels,d,0,0)
+            self.assertEqual(status,"robust" if y==expected.argmax() else "clean_error")
+
+    def test_column_generation(self):
+        a = np.array([[1,-4],[-1,6]],dtype=np.int64)
+        z = np.zeros(2,dtype=np.int64)
+        lo,hi = np.array([0,1],dtype=np.int64),np.array([10,1],dtype=np.int64)
+        status,_,size = window_verify.close_pair(a,z,0,lo,hi,0)
+        self.assertEqual((status,size),("robust",2))
+        status,_,size = window_verify.close_pair(a,z,0,lo,hi,0,limit=1)
+        self.assertEqual(status,"open")
+
+    def test_near_tie_recheck(self):
+        from advpur.research.diffpure.aspect_discrimination import window_boundary as wb
+        x = np.array([0,1,99,255],dtype=np.float32)/255
+        wide,shared = wb.bounds(x)
+        for center in (np.array([0,1,99,255]),x.astype(np.float64)*255):
+            self.assertTrue(np.all(wide[0]/wb.Q<=np.maximum(center-8,0)))
+            self.assertTrue(np.all(wide[1]/wb.Q>=np.minimum(center+8,255)))
+            self.assertTrue(np.all(shared[0]/wb.Q>=np.maximum(center-8,0)))
+            self.assertTrue(np.all(shared[1]/wb.Q<=np.minimum(center+8,255)))
+        rival = np.zeros(2,dtype=np.int64)
+        interval = (np.array([0,1],dtype=np.int64)*wb.Q,np.array([10,1],dtype=np.int64)*wb.Q)
+        for delta,outcome in ((1,"robust"),(0,"open"),(-1,"error")):
+            own = np.array([[1,-5+delta],[-1,5+delta]],dtype=np.int64)
+            status,gap,_ = wb.refine(own,rival,interval,interval,0)
+            self.assertEqual(status,outcome)
+            if delta:
+                self.assertEqual(gap,delta/(255*t.SCALE))
+
+    def test_probability_envelope(self):
+        from advpur.research.diffpure.aspect_discrimination import fusion_bounds as fb
+        x = np.array([125,100],dtype=np.int64)
+        own = np.array([[t.SCALE,-t.SCALE]],dtype=np.int64)
+        rivals = np.array([[0,0]],dtype=np.int64)
+        for bias in (25,45,-45):
+            x[0] = x[1]+bias
+            lower = np.array([(bias-16)*t.SCALE],dtype=np.int64)
+            for sign in (-1,1):
+                status,point,index = fb.compare(x,own,rivals,lower,sign)
+                if (bias-16)/255+sign*.1>0:
+                    self.assertEqual(status,"robust")
+                    self.assertIsNone(point)
+                else:
+                    self.assertEqual((status,index),("error",0))
+                    self.assertTrue((np.abs(point/box.MIX-x)<=8).all())
+                    self.assertLess(float((own @ point)[0])/(box.MIX*t.SCALE*255)+sign*.1,0)

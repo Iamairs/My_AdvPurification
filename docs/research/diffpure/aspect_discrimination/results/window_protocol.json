@@ -1,0 +1,25 @@
+{
+  "appearance": "b616e3cd4af28a13cdf47f43b3bcd945218a04cbea49d8af5c40174a4082120f",
+  "position": 2,
+  "margin": "5cb3c5bd70dd6a46b86a52c3c12be062c407ec0357e08e16e284d95dec2aa90a",
+  "source": "a35ce8a00cc03b9c05347892664956e170ca888706926796163d9e32a747b550",
+  "methods": [
+    "angle",
+    "pixels_kpp",
+    "texture_balanced"
+  ],
+  "modes": [
+    "initial",
+    "nominal",
+    "worst"
+  ],
+  "epsilon": 8,
+  "guard": 1e-05,
+  "code": {
+    "window_study.py": "37ed1f544143731730657bb9a5ec94e362f1f3446506803e01f54ed2fffe276a",
+    "window_verify.py": "d638968cb192f65551bc6478d9621fa0a4327e6b6d099c69f8ce8a059f252d25",
+    "offsets.py": "cdef04e90444f8e62f07159284930ab378f49574b74f07ac8e5051804d9ecde3",
+    "templates.py": "f0f6cd4689c16ac963af6145f49ac2c449c08b79d1fdf0370029d34ad451d717",
+    "box_verify.py": "ea005780d7907d8f12967e0bf0952a6a5f557bea383af245f7c376deea6fba75"
+  }
+}

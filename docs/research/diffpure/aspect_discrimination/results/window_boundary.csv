@@ -1,0 +1,6 @@
+stage,method,sample,outcome,opponent,status,gap,active
+test,angle_initial,test/D7/HB14951.png,robust,3793,robust,1.3583495452693053e-06,1
+vv,texture_balanced_initial,T72-A04/HB20007.017,robust,2508,robust,1.5751933617037157e-06,2
+cv,angle_initial,eoc-2-cv/T72-A32/HB19793.021,robust,1226,robust,0.0009034672998195025,3
+cv,angle_nominal,eoc-2-cv/T72-S7/HB04016.017,robust,2441,robust,1.3205848060061057e-06,2
+cv,texture_balanced_nominal,eoc-2-cv/T72-A64/HB19530.024,robust,1227,robust,0.0014399219019124742,2

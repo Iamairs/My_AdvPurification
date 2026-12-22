@@ -1,0 +1,13 @@
+{
+  "source": "a35ce8a00cc03b9c05347892664956e170ca888706926796163d9e32a747b550",
+  "bank": "924e4d73c6e13669bf6d7c26d34e6094b89b8bb703a55a4ac31b9b0660f8d302",
+  "epsilon": 8,
+  "amplitude": 0.1,
+  "guard": 84,
+  "mix": 262144,
+  "code": {
+    "fusion_envelope.py": "698d7ad80d170c200a0c1dec6285977e62ab3f1c9b76a7082b497f5a8886222f",
+    "fusion_bounds.py": "e6fe6cc2a1a26efc3d5323e6a2d47fad097f8bfd2c6bcae36d8b5ee6703a75ac",
+    "box_verify.py": "ea005780d7907d8f12967e0bf0952a6a5f557bea383af245f7c376deea6fba75"
+  }
+}
