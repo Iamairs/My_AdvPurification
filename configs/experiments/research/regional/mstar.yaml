@@ -1,0 +1,24 @@
+extends:
+- configs/experiments/diffpure/mstar_asc_sde_eval.yaml
+paths:
+  mstar: /root/datasets/mstar_soc_sqrt_v3
+  base_classifier: /root/models/mstar/mstar_resnet18_20261201_173015_best.pt
+evaluation:
+  standard_mstar_attack_run: /root/projects/My_AdvDetect/outputs/mstar_standard_attacks/20261201_213617_mstar-standard-attacks_560392
+diffusion:
+  checkpoint: outputs/diffpure/mstar_soc/resnet18/train_diffusion/2026-12-04/benchmark__s20261114__093924_9a145446/checkpoints/best.pt
+  use_ema: true
+regional:
+  pairs: data/derived/diffpure/mstar_soc/bridge_pairs_20261207
+  pairs_sha256: 20ffa99f67573dd1c90663baa72482dcd43f4d52a240c6c208e0bbdf0901c005
+  prior_sha256: eecfe80db56d82a1986fdbbef65168dd81789544c177608963582e8f7ab22af9
+  output: outputs/regional/mstar_v1
+  train_steps: 3000
+  batch: 32
+  seeds: [6101, 6102, 6103]
+  ddim_per_class: 20
+  ddim_seeds: [772, 773]
+reproduction:
+  status: hypothesis_evaluation
+  variant: regional_sar_fixed_transfer
+  notes: [MSTAR regional restoration and DDIM diagnostics with frozen classifier]
