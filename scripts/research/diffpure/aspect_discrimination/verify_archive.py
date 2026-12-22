@@ -123,6 +123,67 @@ def trajectory(y):
     print("DDIM:",20*len(data),"trajectory decisions")
 
 
+def continuations(y):
+    cfg = json_data("tune_image_protocol")["config"]
+    names = set(cfg["names"])
+    training = unique(read("tune_image_training"),("method","batch"))
+    check(len(training)==6*117 and len(names)==6,"continuation count")
+    order = set()
+    for m in names:
+        batches = [training[m,str(i)] for i in range(117)]
+        check(sum(int(u["n"]) for u in batches)==2334,m)
+        check(all(0<float(z["grad"])<math.inf and 0<=float(z["linf"])<=8/255+2e-6 for z in batches),m)
+        order.add(tuple(z["indices"] for z in batches))
+    check(len(order)==1,"training samples differed")
+    data = unique((r for r in read("tune_image_pred") if r["stage"]=="test"),("sample","route"))
+    accuracy = unique((r for r in read("tune_image_fixed") if r["stage"]=="test" and r["subset"]=="all"),
+                      ("method","route"))
+    check(len(data)==3*len(y),"number of fixed continuation predictions")
+    for m in names:
+        for route in (*ROUTES,"joint"):
+            choices = ROUTES if route=="joint" else [route]
+            c = sum(all(data[s,k][m]==y[s] for k in choices) for s in y)
+            r = accuracy[m.rsplit("_",1)[0],route]
+            percentage(r["accuracy"],c,len(y))
+    print("Continuation:",len(training),"batches and",len(names)*len(data),"test predictions")
+
+
+def paired_results(y,first,second):
+    rows = unique(read("whitebox_images"),("method","sample"))
+    pairs = list(read("whitebox_paired"))
+    summary = unique(read("whitebox_summary"),("cohort","method"))
+    check(len(rows)==14*200 and len(summary)==3*14,"pooled result size")
+    check(all(v["label"]==y[k[1]] and v["cohort"]==("primary" if k[1] in first else "confirm")
+              for k,v in rows.items()),"pooled image labels")
+    groups = {"primary":first,"confirm":second,"pooled":first+second}
+    for (cohort,method),r in summary.items():
+        ids = groups[cohort]
+        check(int(r["n"])==len(ids),r)
+        for key,value in r.items():
+            if key in ("cohort","method","n") or value=="":
+                continue
+            check(int(value)==sum(int(rows[method,s][key]) for s in ids),(cohort,method,key))
+    for r in pairs:
+        ids = groups[r["cohort"]]
+        diffs = Counter(int(rows[r["method"],s][r["route"]])-int(rows[r["ref"],s][r["ref_route"]]) for s in ids)
+        a,b = diffs[1],diffs[-1]
+        exact = min(1,2*sum(math.comb(a+b,i) for i in range(min(a,b)+1))/2**(a+b))
+        check(float(r["saved"])==a and float(r["harmed"])==b and abs(exact-float(r["exact_p"]))<1e-8,r)
+        percentage(r["delta_pp"],a-b,len(ids))
+    direct = unique(read("static_ablation_images"),("method","sample","route"))
+    check(len(direct)==4*2*200,"same-input outcome count")
+    for r in read("static_ablation"):
+        ids = groups[r["cohort"]]
+        rr = [direct[r["method"],s,r["route"]] for s in ids]
+        for v in rr:
+            target = "margin4" if v["route"]=="direct" else "fresh_10"
+            check(v["label"]==y[v["sample"]] and 0<=float(v["linf"])<=8/255+2e-6,v)
+            check((v["label"]==v["with_ddim"])==int(rows[v["method"],v["sample"]][target]),v)
+        for key in ("static","with_ddim"):
+            check(sum(q[key]==q["label"] for q in rr)==int(r[key]),r)
+    print("Both cohorts:",len(summary),"summaries,",len(pairs),"paired differences and",len(direct),"ablations")
+
+
 def static(splits):
     status_names = {"appearance":("appearance_results","method","witness"),
                     "margin":("margin_verified","bank","witness"),"window":("window_final","method","counterexample")}
@@ -232,6 +293,7 @@ def run(fixed_only):
     y = d["test"]
     fixed(y)
     trajectory(y)
+    continuations(y)
     states = static(d)
     env = unique(read("fusion_cases"),("stage","sample"))
     for r in read("fusion_interval"):
@@ -256,6 +318,7 @@ def run(fixed_only):
     adaptive(confirm,second,y,states,env,11)
     replay("replay_primary",ids,y,states,env)
     replay("replay_confirm",second,y,states,env)
+    paired_results(y,ids,second)
 
 
 if __name__=="__main__":

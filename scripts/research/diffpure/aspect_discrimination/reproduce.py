@@ -41,7 +41,8 @@ def plan(device):
                      ["margin_verify"],["margin_check"],["window_study"],["window_audit"],["fusion_envelope"],
                      ["edit_audit"],["matched_views"],["angle_diagnostic"]],
         "continuation":[["adversarial_tune",*gpu,"--kind","image"],
-                        ["fixed",*gpu,*stage,"mobile","--methods",*CONTINUE],["supplement_report","tune_image"]],
+                        ["fixed",*gpu,*stage,"mobile","--methods",*CONTINUE],["supplement_report","tune_image"],
+                        ["tune_geometry"]],
         "adaptive":[],
         "confirmation":[["second_cohort","--prepare"],["matched_static",*gpu],["second_cohort",*gpu,"--methods",*SECOND],
                         ["second_cohort","--report","--methods",*SECOND]],
@@ -55,7 +56,7 @@ def plan(device):
     for extra_options in ([],["--confirm","--methods",*SECOND]):
         for hardware in (gpu,[]):
             jobs["confirmation"].append(["replay_candidates",*hardware,*extra_options])
-    jobs["confirmation"].append(["paired_whitebox"])
+    jobs["confirmation"].extend([["paired_whitebox"],["static_ablation"]])
     return jobs
 
 

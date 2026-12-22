@@ -20,6 +20,8 @@ with patch.object(sys,"path",[str(ROOT/"src"),str(SCRIPT),*sys.path]):
     from second_cohort import draw
     from replay_candidates import choose, evaluate, records
     from paired_edits import groups as edit_groups, measured
+    from tune_geometry import match_edits
+    from static_ablation import compose
     from matched_views import sector
     import reproduce
     import adaptive
@@ -87,6 +89,25 @@ class TestPrototype(unittest.TestCase):
 
 
 class TestAnalysis(unittest.TestCase):
+    def test_ablation_uses_selected_sample_and_index(self):
+        pool = {"a":torch.tensor([1,2,3]),"b":torch.tensor([11,12,13])}
+        self.assertEqual(compose(pool,["b","a","b"]).tolist(),[11,2,13])
+        with self.assertRaises(ValueError):
+            compose(pool,["a","b"])
+        with self.assertRaises(ValueError):
+            compose(pool,["a","b","c"])
+
+    def test_matched_continuation_only_shrinks(self):
+        z = torch.full((2,1,4,4),.5)
+        a = z+torch.tensor([.03,.02])[:,None,None,None]
+        b = z-torch.tensor([.01,.03])[:,None,None,None]
+        first,second,results = match_edits(z,a,b)
+        torch.testing.assert_close((first-z).abs(),(second-z).abs())
+        torch.testing.assert_close(results["cosine"],-torch.ones(2))
+        self.assertTrue((first<=a).all() and (second>=b).all())
+        with self.assertRaises(ValueError):
+            match_edits(z,a,z)
+
     def test_actual_pair_counts_and_geometry(self):
         self.assertEqual(len(edit_groups()["cross_paired"]),10)
         delta = torch.tensor([[[1.,1.],[1.,-1.],[-1.,-1.]]])
