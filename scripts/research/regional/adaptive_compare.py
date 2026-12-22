@@ -3,6 +3,7 @@
 import csv
 import time
 
+import numpy as np
 import torch
 import torch.nn.functional as F
 from adaptive_inputs import inputs
@@ -144,6 +145,23 @@ def run(cfg, stage):
             print("Existing seed", seed, flush=True)
             continue
         examples = {}
+        # Optional offline diagnostics. Keep full-precision predictions only
+        # for the first draw, indexed in exactly the same order as protocol.json.
+        save_images = cfg["comparison"].get("save_images", [])
+        if set(save_images) - set(meta["methods"]):
+            raise ValueError("Unknown method requested for diagnostic images")
+        saved = {}
+        if seed == meta["seeds"][0] and save_images:
+            images = root / f"images_{seed}"
+            images.mkdir(exist_ok=True)
+            for view in views:
+                for method in save_images:
+                    saved[view, method] = np.lib.format.open_memmap(
+                        images / f"{view}_{method}.npy",
+                        mode="w+",
+                        shape=tuple(reference_images.shape),
+                        dtype=np.float32,
+                    )
         partial = final.with_suffix(".pending")
         with partial.open("w", encoding="utf8", newline="") as stream:
             writer = csv.writer(stream)
@@ -194,6 +212,8 @@ def run(cfg, stage):
                         )
                         if not numbers.isfinite().all():
                             raise ValueError("Invalid output")
+                        if (view, key) in saved:
+                            saved[view, key][sl] = z.float().cpu().numpy()
                         for j, (sid, row) in enumerate(zip(ids[sl], numbers.tolist())):
                             writer.writerow(
                                 [seed, sid, view, key, *map(int, row[:4]), *row[4:]]
@@ -210,6 +230,22 @@ def run(cfg, stage):
                 )
         if examples:
             torch.save(examples, root / f"examples_{seed}.pt")
+        if saved:
+            for array in saved.values():
+                array.flush()
+            record(
+                images / "manifest.json",
+                {
+                    "protocol_sha256": file_hash(root / "protocol.json"),
+                    "pred_sha256": file_hash(partial),
+                    "images": {
+                        f"{view}_{method}.npy": file_hash(
+                            images / f"{view}_{method}.npy"
+                        )
+                        for view, method in saved
+                    },
+                },
+            )
         partial.replace(final)
         print("Completed", final, file_hash(final), flush=True)
 

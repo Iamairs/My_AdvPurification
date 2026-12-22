@@ -1,0 +1,29 @@
+{
+  "model": "bridge",
+  "grid_name": "quadratic",
+  "grid": [
+    240,
+    180,
+    135,
+    90,
+    60,
+    35,
+    16,
+    6,
+    1,
+    0
+  ],
+  "eta": 0.0,
+  "high": 150,
+  "gate": "texture",
+  "model_hashes": {
+    "restorer": "1acd82e3f0b36d0693113f1a6258d91bdd9eeb8832a7136ba154adf43b76fdc1",
+    "router": "696241058cb91d7c3aae092f5933660eb8babd671bb9a99220c23801f2333579",
+    "local": "97da1d5cc743ac7f96aaf2c1ff79b896be4a53381947af026d50bed0b5cb6191",
+    "texture": "b40f321e9c1af392be59aea91320fe2183dba9ad3bdb3f1a32622c30b84094ce"
+  },
+  "validation_score": 0.8177966101694916,
+  "selection_sha256": "649700ce67143539042361a18eda56e0ab57dc97817edf10be119099958a93fb",
+  "classifier": "5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3",
+  "prior": "28608c339e2e5ea3eee639a4f701a021a80ad7cf4dc3c2dba689b190a8e1ff48"
+}

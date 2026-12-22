@@ -1,0 +1,18 @@
+{
+  "id": "val/2S1/HB19379.png",
+  "input": "half",
+  "seed": 9441,
+  "legacy_max_abs": 0.0,
+  "uniform": {
+    "time": 406470.96875,
+    "logits": 32.03812789916992
+  },
+  "attention": {
+    "time": 413018.96875,
+    "logits": 30.859878540039062
+  },
+  "joint": {
+    "time": 409792.4375,
+    "logits": 31.56683921813965
+  }
+}

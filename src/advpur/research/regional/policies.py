@@ -35,21 +35,23 @@ class Evidence(nn.Module):
         return gates, loc
 
 
-def priorities(x, classifier, local):
+def priorities(x, classifier, local=None):
     size = x.shape[-2:]
     att = attention(classifier, x)
     w = allocate(att, size)
     axis = torch.linspace(-1, 1, 16, device=x.device, dtype=x.dtype)
     center = torch.exp(-4 * (axis[:, None].square() + axis.square())).expand_as(att)
-    return {
+    fields = {
         "uniform": torch.zeros_like(w),
         "attention": w,
         "shift": w.roll((size[0] // 2, size[1] // 2), (-2, -1)),
         "center": allocate(center, size),
         "structure": allocate(structure(x), size),
-        "joint": allocate(att * (0.5 + relative(local)), size),
         "reverse": -w,
     }
+    if local is not None:
+        fields["joint"] = allocate(att * (0.5 + relative(local)), size)
+    return fields
 
 
 def times(gate, allocation, high, limit, delta=60, floor=1):
@@ -76,6 +78,7 @@ class AdaptivePurifier(nn.Module):
         delta=60,
         floor=1,
         variance="small",
+        bf16=False,
     ):
         super().__init__()
         self.prior = prior
@@ -89,6 +92,7 @@ class AdaptivePurifier(nn.Module):
         self.delta = delta
         self.floor = floor
         self.variance = variance
+        self.bf16 = bf16
 
     def forward(self, x, draws=None, return_maps=False):
         if x.ndim != 4 or x.shape[1:] != (1, 128, 128):
@@ -97,9 +101,15 @@ class AdaptivePurifier(nn.Module):
             draws = innovations(x, self.grid)
         gates, local = self.evidence(x)
         g = gates[self.gate]
-        w = priorities(x, self.classifier, local)[self.layout]
+        if self.layout == "uniform":
+            w = torch.zeros_like(x)
+        else:
+            w = priorities(x, self.classifier, local)[self.layout]
         t = times(g, w, self.high, self.grid[0], self.delta, self.floor)
-        z = sample(self.prior, x, t, self.grid, draws, self.eta, variance=self.variance)
+        with torch.autocast(x.device.type, dtype=torch.bfloat16, enabled=self.bf16):
+            z = sample(
+                self.prior, x, t, self.grid, draws, self.eta, variance=self.variance
+            )
         if return_maps:
             return z, {"gate": g, "local": local, "T": t, "allocation": w}
         return z

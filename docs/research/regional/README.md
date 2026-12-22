@@ -94,3 +94,43 @@ z, maps = defense(x, noise=torch.randn_like(x), return_maps=True)
 ```
 
 method 可用 gain、benefit、gain_shift、gated_attention、uniform、attention。maps 中的 B 和 C 是相对得分，gate 是每图单个系数，T 是实际的逐像素时刻。示例沿用上文的 torch、resolve_path 和 x。复现本次评估精度设置时，只有 regional_ddim 在 BF16 自动混合精度下运行，具体见 gain_eval.py。评估统计启用 no_grad，整链白盒研究须另行保留输入梯度并对多个随机场使用 EOT。
+
+## 单图自适应强度
+
+[实验记录](自适应强度实验记录.md) · [配置](../../../configs/experiments/research/regional/adaptive.yaml) · [推理模块](../../../src/advpur/research/regional/bundle.py)
+
+只使用已导出的推理包时，把 inference.zip 解压至项目根目录，或把下面的 inference 换为解压目录绝对路径。按项目安装已固定的 guided-diffusion。输入 x 为浮点数、单通道、128×128，灰度表示为 MSTAR sqrt v3 的 [0,1]，分类器内部完成归一化。
+
+```python
+from advpur.research.regional.bundle import load_bundle
+model = load_bundle("inference", device="cuda", layout="uniform", floor=1, bf16=True)
+z, maps = model(x, return_maps=True)
+logits = model.classifier(z)
+```
+
+layout 可用 uniform、attention、shift、structure、center。floor 在本次复核中比较 1 和 90，fixed=True 固定全图高端时刻。maps 里的 gate、T、allocation 分别为可疑度门控、逐像素时刻与归一化空间分配。若想对齐同一批图的随机噪声，可显式传入 draws，由 9 个与 x 同尺寸的标准高斯张量组成。η=0 时仅用第一个张量。训练或梯度检查建议关闭 bf16。
+
+从头复核需先完成上文的原始分区和局部净收益实验并保留输出，再运行下列命令。测试还依赖 MSTAR 原片、两批现成缓存以及训练和验证用的 RELAX 热图。脚本根据仓库根目录解析配置中的路径。
+
+```bash
+export PYTHONPATH=src OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4
+cfg=configs/experiments/research/regional/adaptive.yaml
+dir=scripts/research/regional
+for name in adaptive_screen adaptive_refine adaptive_gates train_suspicion train_texture adaptive_select
+do
+  python "$dir/$name.py" --config "$cfg"
+done
+python "$dir/adaptive_select.py" --config "$cfg" --set floor_study.enabled=true
+for name in export_test_reference adaptive_stats adaptive_check export_adaptive adaptive_plot
+do
+  python "$dir/$name.py" --config "$cfg"
+done
+for stage in validation primary extended
+do
+  python "$dir/adaptive_compare.py" --config "$cfg" --set comparison.stage="$stage" --set floor_study.compare=true
+  python "$dir/adaptive_report.py" --config "$cfg" --set comparison.stage="$stage" --set floor_study.compare=true
+done
+python "$dir/adaptive_variance.py" --config "$cfg"
+```
+
+如需事后查看第一份噪声的完整输出，可在首次运行 primary 对照时额外传入 `--set 'comparison.save_images=[fixed,uniform,attention,shift,structure,joint,floor_uniform,floor_attention]'`。这些数组仅用于离线诊断，按 protocol.json 的 ID 顺序排列。读取前核对 images_8741/manifest.json、对应的预测表和数组哈希。完整预测表按种子落盘，重复调用会跳过同协议下已完成的种子。

@@ -1,0 +1,50 @@
+[
+  {
+    "layout": "uniform",
+    "floor": 1,
+    "seed": 9531,
+    "ids": [
+      "val/2S1/HB19379.png",
+      "val/2S1/HB19383.png",
+      "val/2S1/HB19394.png",
+      "val/2S1/HB19406.png"
+    ],
+    "views": [
+      "clean",
+      "pgd10"
+    ],
+    "max_abs": 0.0
+  },
+  {
+    "layout": "attention",
+    "floor": 1,
+    "seed": 9531,
+    "ids": [
+      "val/2S1/HB19379.png",
+      "val/2S1/HB19383.png",
+      "val/2S1/HB19394.png",
+      "val/2S1/HB19406.png"
+    ],
+    "views": [
+      "clean",
+      "pgd10"
+    ],
+    "max_abs": 0.0
+  },
+  {
+    "layout": "attention",
+    "floor": 90,
+    "seed": 9531,
+    "ids": [
+      "val/2S1/HB19379.png",
+      "val/2S1/HB19383.png",
+      "val/2S1/HB19394.png",
+      "val/2S1/HB19406.png"
+    ],
+    "views": [
+      "clean",
+      "pgd10"
+    ],
+    "max_abs": 0.0
+  }
+]
