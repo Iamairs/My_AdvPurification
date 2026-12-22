@@ -133,6 +133,7 @@ do
   python "$dir/adaptive_report.py" --config "$cfg" --set comparison.stage="$stage" --set floor_study.compare=true
 done
 python "$dir/adaptive_variance.py" --config "$cfg"
+python "$dir/adaptive_stability.py" --config "$cfg"
 python "$dir/adaptive_gate_audit.py" --config "$cfg"
 python "$dir/adaptive_figure.py" --config "$cfg"   # 需要 primary 首种子的 uniform 和 attention 输出
 ```
