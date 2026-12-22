@@ -1,0 +1,11 @@
+extends:
+- configs/experiments/research/regional/zones.yaml
+drift:
+  output: outputs/regional/mstar_drift_v1
+  ridge: 0.01
+  batch: 48
+  stage: validation
+  scores: [direct, distance, anomaly]
+  seeds:
+    validation: [9412, 9413]
+    primary: [8741]

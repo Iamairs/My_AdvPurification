@@ -1,0 +1,21 @@
+{
+  "method": "direct",
+  "rank": {
+    "direct": {
+      "corr": 0.5273904079207944,
+      "partial": 0.34083564583030257
+    },
+    "distance": {
+      "corr": 0.4309094649725213,
+      "partial": 0.23277165334883798
+    },
+    "anomaly": {
+      "corr": 0.11220503638204651,
+      "partial": 0.2244315883718047
+    }
+  },
+  "model": "dc307f405c4d6758ab48196487f9e3d2397b19d7e8ab44e59d4b025eba6ee5ea",
+  "fit": "83ee1381aeddfc4c35c7c12d80b0e7215f60092104376ba3d33f7f1cfe691918",
+  "classifier": "5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3",
+  "predictions": "31a0d16d4545f13378e8942c7aa2afbb83c745238e755aff19ef827379d34e8c"
+}
