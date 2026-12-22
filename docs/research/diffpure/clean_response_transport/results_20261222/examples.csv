@@ -1,0 +1,6 @@
+sample,route,outcome,count
+test/D7/HB15211.png,pgd,PGD · 均救回,325
+test/2S1/HB15033.png,autoattack,AA · 仅残差救回,41
+test/D7/HB15248.png,pgd,PGD · 仅传输救回,120
+test/BMP2/HB04980.png,clean,干净 · 均改错,20
+test/BTR60/HB05040.png,autoattack,AA · 仍判错,505

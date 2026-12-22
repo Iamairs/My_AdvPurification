@@ -1,0 +1,7 @@
+stage,route,method,ref,n,correct,accuracy,saved,harmed,delta_pp,low,high,edit,error
+vp,clean,guided,vp,200,189,94.5,1,2,-0.5,-2.5,1.0,1.330996,29.627551
+vp,clean,guided,residual,200,189,94.5,0,0,0.0,0.0,0.0,1.330996,29.627551
+vp,res8_pgd,guided,vp,200,159,79.5,12,0,6.0,3.0,9.5,1.690698,29.816177
+vp,res8_pgd,guided,residual,200,159,79.5,0,1,-0.5,-1.5,0.0,1.690698,29.816177
+vp,res8_autoattack,guided,vp,200,161,80.5,10,1,4.5,1.5,8.0,1.717228,29.787256
+vp,res8_autoattack,guided,residual,200,161,80.5,1,1,0.0,-1.5,1.5,1.717228,29.787256
