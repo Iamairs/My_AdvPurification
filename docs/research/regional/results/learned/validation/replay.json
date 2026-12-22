@@ -1,0 +1,74 @@
+{
+  "protocol_sha256": "546abc56dbce063b212802a1af9ad57ec34ee03d7c6548f3283ebd4deb00fc72",
+  "predictions_sha256": "29f7bc293a068f77735f0bbda0789d70a32f4deafde7918b0aaa19b87e3890ca",
+  "seed": 9412,
+  "view": "pgd10",
+  "n_replay": 48,
+  "n_gradient": 1,
+  "scope": "classification replay and derivative checks only",
+  "checks": {
+    "attention": {
+      "max_abs_logit_error": 0.0,
+      "max_abs_pixel_error": 0.0,
+      "input_grad_norm": 19.258941650390625,
+      "release_grad_norm": 0.028759701177477837,
+      "gate_grad_norm": 7.821870803833008
+    },
+    "recalibrate": {
+      "max_abs_logit_error": 0.0,
+      "input_grad_norm": 19.252742767333984,
+      "release_grad_norm": 0.028753992170095444,
+      "gate_grad_norm": 7.698925018310547
+    },
+    "single": {
+      "max_abs_logit_error": 0.0,
+      "max_abs_pixel_error": 0.0,
+      "input_grad_norm": 19.26577377319336,
+      "release_grad_norm": 0.028774339705705643,
+      "gate_grad_norm": 7.853422164916992
+    },
+    "two": {
+      "max_abs_logit_error": 0.0,
+      "input_grad_norm": 19.244979858398438,
+      "release_grad_norm": 0.02874818816781044,
+      "gate_grad_norm": 7.706717491149902
+    },
+    "uniform": {
+      "max_abs_logit_error": 0.0,
+      "max_abs_pixel_error": 0.0,
+      "input_grad_norm": 21.583538055419922,
+      "release_grad_norm": 0.02884089946746826,
+      "gate_grad_norm": 11.538196563720703
+    },
+    "flat": {
+      "max_abs_logit_error": 0.0,
+      "input_grad_norm": 21.87446403503418,
+      "release_grad_norm": 0.029280588030815125,
+      "gate_grad_norm": 12.359846115112305
+    },
+    "rotate": {
+      "max_abs_logit_error": 0.0,
+      "input_grad_norm": 21.73512077331543,
+      "release_grad_norm": 0.029056930914521217,
+      "gate_grad_norm": 12.76229476928711
+    },
+    "guard": {
+      "max_abs_logit_error": 0.0,
+      "input_grad_norm": 28.536951065063477,
+      "release_grad_norm": 0.030716855078935623,
+      "gate_grad_norm": 10.268006324768066
+    },
+    "zone": {
+      "max_abs_logit_error": 0.0,
+      "input_grad_norm": 20.274566650390625,
+      "release_grad_norm": 0.026615817099809647,
+      "gate_grad_norm": 12.407081604003906
+    },
+    "single_both": {
+      "max_abs_logit_error": 0.0,
+      "input_grad_norm": 23.780179977416992,
+      "release_grad_norm": 0.03116385079920292,
+      "gate_grad_norm": 14.779573440551758
+    }
+  }
+}

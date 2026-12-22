@@ -1,0 +1,7 @@
+extends:
+- configs/experiments/research/regional/nine_compare.yaml
+nine:
+  path: original
+  original:
+    # Preserve the exact attention replay for matched postprocessing comparisons.
+    save: [single, attention]
