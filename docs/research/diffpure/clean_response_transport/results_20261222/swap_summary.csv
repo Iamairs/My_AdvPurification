@@ -1,0 +1,13 @@
+stage,route,method,ref,n,correct,accuracy,saved,harmed,delta_pp,low,high
+all,clean,full_within,ddim,2425,2180,89.8969,13,88,-3.0928,-3.9175,-2.268
+all,clean,full_across,ddim,2425,2171,89.5258,23,107,-3.4639,-4.3711,-2.5979
+all,clean,residual_within,ddim,2425,2232,92.0412,9,32,-0.9485,-1.4443,-0.4124
+all,clean,residual_across,ddim,2425,2247,92.6598,19,27,-0.3299,-0.9072,0.2062
+all,pgd,full_within,ddim,2425,1404,57.8969,197,97,4.1237,2.7206,5.567
+all,pgd,full_across,ddim,2425,1231,50.7629,108,181,-3.0103,-4.3299,-1.6907
+all,pgd,residual_within,ddim,2425,1454,59.9588,192,42,6.1856,4.9897,7.4227
+all,pgd,residual_across,ddim,2425,1351,55.7113,122,75,1.9381,0.8247,3.0928
+all,autoattack,full_within,ddim,2425,1461,60.2474,169,110,2.433,1.1124,3.8763
+all,autoattack,full_across,ddim,2425,1256,51.7938,95,241,-6.0206,-7.4639,-4.5773
+all,autoattack,residual_within,ddim,2425,1543,63.6289,180,39,5.8144,4.701,7.0103
+all,autoattack,residual_across,ddim,2425,1374,56.6598,91,119,-1.1546,-2.3093,0.0

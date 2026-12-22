@@ -1,0 +1,16 @@
+stage,route,method,ref,n,correct,accuracy,saved,harmed,delta_pp,low,high,edit,cpu_gpu_diff
+all,clean,residual,residual,2425,2229,91.9175,0,0,0.0,0.0,0.0,1.664964,0
+all,clean,zero,residual,2425,2233,92.0825,18,14,0.1649,-0.2887,0.6186,2.16423,0
+all,clean,mean,residual,2425,2234,92.1237,18,13,0.2062,-0.2474,0.6598,2.170104,0
+all,clean,matched,residual,2425,2244,92.5361,24,9,0.6186,0.1649,1.1134,1.671505,0
+all,clean,paired_oracle,residual,2425,2255,92.9897,37,11,1.0722,0.5361,1.6495,0.0,0
+all,pgd,residual,residual,2425,1700,70.1031,0,0,0.0,0.0,0.0,2.100622,0
+all,pgd,zero,residual,2425,1806,74.4742,120,14,4.3711,3.4216,5.3196,2.529117,0
+all,pgd,mean,residual,2425,1809,74.5979,122,13,4.4948,3.5464,5.4433,2.535451,0
+all,pgd,matched,residual,2425,1738,71.6701,64,26,1.567,0.7835,2.3918,2.102475,0
+all,pgd,paired_oracle,residual,2425,1807,74.5155,129,22,4.4124,3.4227,5.4021,1.481655,0
+all,autoattack,residual,residual,2425,1750,72.1649,0,0,0.0,0.0,0.0,2.124642,1
+all,autoattack,zero,residual,2425,1863,76.8247,127,14,4.6598,3.7103,5.6495,2.601927,1
+all,autoattack,mean,residual,2425,1864,76.866,127,13,4.701,3.7515,5.6495,2.60797,1
+all,autoattack,matched,residual,2425,1792,73.8969,66,24,1.732,0.9072,2.5155,2.126409,1
+all,autoattack,paired_oracle,residual,2425,1851,76.3299,116,15,4.1649,3.2577,5.0309,1.449502,1
