@@ -1,0 +1,28 @@
+{
+  "settings": {
+    "angle_0": "103546a209d6961b99016a7fc1aabe1618d4b8a735f0b56bf940d8c6da69ebb7",
+    "angle_8": "0d59798df63aa3aaefd620c11cf2d7e3eb099cb4ffcb1539b00286d922c5b156",
+    "pixels_kpp_0": "cc034bd6a798b62eb515180dcf157154404b97c908365c253063c4b0725d74de",
+    "pixels_kpp_8": "e3013279d92e41edc7f61bb7547d49b9000bb49b6bae8d357b91327872974007",
+    "texture_balanced_0": "ab9b40415e1a0b811101dad65c7b56c345a1b5c36875aa8ec579cc7ed4396111",
+    "texture_balanced_8": "f8d1da2e81ce9d2121e9d169dbd7572e2a4ba92bb537932d867a32d965294d8c",
+    "shuffle_2901_0": "d476ec345590feea10aec595145c8ad5750515c079a5da3e85eed4e7ffd9b18b",
+    "shuffle_2901_8": "c153ed5faae4e0329f7f421b6f4a293400dcb73648f7623069cfc3405d6305b0",
+    "mean_0": "05f07c34a511d81ae94e317d83e85c5abe19f7f530005dc006d1cd0d6a472851",
+    "mean_8": "b4d199e58709f830acff285b636b886b64df8a82502461f3a7a2002af6fef973"
+  },
+  "attack": {
+    "norm": "linf",
+    "epsilon": 0.03137254901960784,
+    "step_size": 0.00784313725490196,
+    "steps": 20,
+    "restarts": 2,
+    "eot": 1,
+    "random_start": true
+  },
+  "code": {
+    "margin_check.py": "26e6f0f169be27cd080cd187e66da9fc18aafc0ecf38d8d3632e9f18ab40161e",
+    "pgd.py": "f4fe0f01dd8156aaf6c4ae7e6e4bbf0d8be249b045d51fa4f2a9488bd1a21d86",
+    "template_pgd.py": "e7fafda3136fc0d8e46580392f8660a2e4ab834f7ba4688f9df5636c87535338"
+  }
+}

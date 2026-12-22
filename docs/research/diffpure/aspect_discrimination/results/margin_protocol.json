@@ -1,0 +1,41 @@
+{
+  "config": {
+    "source": "bbe24020f25ac732d94fa97a0cf28233a52a467bd92714d9c20a9f9ff4956663",
+    "appearance": "4ab3c75322d3e560c54474108f04a32c2c832b01abe682c4576e0155023755ed",
+    "methods": [
+      "angle",
+      "pixels_kpp",
+      "texture_balanced",
+      "shuffle_2901",
+      "mean"
+    ],
+    "radius": [
+      0,
+      8
+    ],
+    "optimizer": "Adam",
+    "lr": 0.001,
+    "floor": 5e-05,
+    "updates": 60,
+    "full_batch": true,
+    "gap": 0.3,
+    "temperature": 0.1,
+    "weight": 0.1,
+    "code": {
+      "margin_train.py": "44e2c1f2c268d769ec4a8e49503c925c811b5b37ef7c834e6715809f9fa5e519",
+      "margin_fit.py": "90eed13eb7b8e9951fd34cde7c226fd58399a48b87b8e2de229c5f5ca1e2ee95"
+    }
+  },
+  "hashes": {
+    "angle_0": "103546a209d6961b99016a7fc1aabe1618d4b8a735f0b56bf940d8c6da69ebb7",
+    "angle_8": "0d59798df63aa3aaefd620c11cf2d7e3eb099cb4ffcb1539b00286d922c5b156",
+    "pixels_kpp_0": "cc034bd6a798b62eb515180dcf157154404b97c908365c253063c4b0725d74de",
+    "pixels_kpp_8": "e3013279d92e41edc7f61bb7547d49b9000bb49b6bae8d357b91327872974007",
+    "texture_balanced_0": "ab9b40415e1a0b811101dad65c7b56c345a1b5c36875aa8ec579cc7ed4396111",
+    "texture_balanced_8": "f8d1da2e81ce9d2121e9d169dbd7572e2a4ba92bb537932d867a32d965294d8c",
+    "shuffle_2901_0": "d476ec345590feea10aec595145c8ad5750515c079a5da3e85eed4e7ffd9b18b",
+    "shuffle_2901_8": "c153ed5faae4e0329f7f421b6f4a293400dcb73648f7623069cfc3405d6305b0",
+    "mean_0": "05f07c34a511d81ae94e317d83e85c5abe19f7f530005dc006d1cd0d6a472851",
+    "mean_8": "b4d199e58709f830acff285b636b886b64df8a82502461f3a7a2002af6fef973"
+  }
+}

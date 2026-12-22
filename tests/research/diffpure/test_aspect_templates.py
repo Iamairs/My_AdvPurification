@@ -6,7 +6,7 @@ import numpy as np
 import torch
 
 from advpur.research.diffpure.aspect_discrimination import templates as t,box_verify as box
-from advpur.research.diffpure.aspect_discrimination import offsets,group_controls,reference
+from advpur.research.diffpure.aspect_discrimination import offsets,group_controls,reference,margin_fit
 
 
 class TestIntegerTemplates(unittest.TestCase):
@@ -146,3 +146,19 @@ class TestIntegerTemplates(unittest.TestCase):
         alt = reference.Restore(self.w,images,observed=True)
         torch.testing.assert_close(alt.retrieve(x),x)
         self.assertFalse(torch.allclose(out,alt(x,z)))
+
+    def test_assigned_margin_sign_and_group(self):
+        x = self.x.double()/255
+        w = (self.w.flatten(0,1).double()/t.SCALE).requires_grad_(True)
+        idx = self.y*2
+        m = margin_fit.assigned_margin(x,w,self.y,idx,2,8/255)
+        vertices = torch.tensor(list(itertools.product((-1,1),repeat=4))).double()*(8/255)
+        for i,v in enumerate(x):
+            all_scores = (v+vertices) @ w.T
+            own = all_scores[:,idx[i]]
+            alt = all_scores[:,torch.arange(len(w))//2!=self.y[i]].amax(1)
+            torch.testing.assert_close(m[i],(own-alt).amin())
+        with self.assertRaises(ValueError):
+            margin_fit.assigned_margin(x,w,self.y,idx.roll(1),2,8/255)
+        m.sum().backward()
+        self.assertTrue(torch.isfinite(w.grad).all() and w.grad.norm()>0)
