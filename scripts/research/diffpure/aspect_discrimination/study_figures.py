@@ -226,8 +226,45 @@ def replay():
     fig.save("edit_replay")
 
 
+def angular_gap():
+    fig = Figure("06    方位与类别     /     静态模板 · 最坏间隔训练 · 同车型和方位配平",
+                 "匹配到近方位，为什么仍会判错？",
+                 "先按十类打分，再对真类别中得分最高的分组核对方位。图中方位角误差的阈值为 15°。",h=1080)
+    data = rows("angle_diagnostic")
+    panels = (("vv_change_vehicle_15","换车，俯仰角仍为 15°","原车","新车","BMP2、T72，7 辆新车"),
+              ("soc_same_vehicle_15_30","同车，改变俯仰角","15°","30°","2S1、BRDM2、ZSU234，3 辆原车"))
+    for j,(key,heading,ref,new,scope) in enumerate(panels):
+        left = 68+j*815
+        fig.text(left,278,heading,31,INK,True)
+        fig.text(left,328,scope,24,SUB)
+        fig.legend(left,394,ref,BLUE)
+        fig.legend(left+167,394,new,ORANGE)
+        for k,(field,label,unit) in enumerate((("near","近方位命中率",100),
+                                               ("robust_given_near","其中预算内始终正确",100),
+                                               ("gap","平均干净类别间隔",1))):
+            cy = 486+k*159
+            fig.text(left,cy,label,25,INK,True)
+            base = left+290
+            fig.line(base,cy-18,base,cy+83,SLATE)
+            for i,side in enumerate(("ref","target")):
+                row, = [r for r in data if r["comparison"]==key and r["stage"]==side]
+                value = float(row[field])
+                width = round(value*(350 if unit==100 else 300))
+                color = ORANGE if i else BLUE
+                text = f"{value*100:.1f}%" if unit==100 else f"{value:.3f}"
+                y = cy+i*57
+                fig.line(base,y,base+width,y,color,32)
+                fig.text(base+width+12,y,text,24,color,True)
+            if unit==1:
+                fig.text(left,cy+56,"真类最高分减异类最高分",20,SUB)
+    fig.footer("同车改俯仰角后，近方位命中率仍有 95.7%。在这些样本里，预算内始终正确的比例只剩 13.7%。",
+               "每个方位扇区、每辆车和每类依次等权。标签与方位只用于事后分析。最下面两条柱形为分数差，前两行均为百分数。")
+    fig.save("angle_gap")
+
+
 if __name__=="__main__":
     trajectory()
     replication()
     comparison()
     replay()
+    angular_gap()

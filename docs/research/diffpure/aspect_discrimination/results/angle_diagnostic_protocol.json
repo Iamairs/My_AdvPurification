@@ -1,0 +1,10 @@
+{
+  "source": "a35ce8a00cc03b9c05347892664956e170ca888706926796163d9e32a747b550",
+  "train": "5cb3c5bd70dd6a46b86a52c3c12be062c407ec0357e08e16e284d95dec2aa90a",
+  "code": "63e9334a2e2ca931968a62f4bed2b01b052c05cb69260af79afb457d5f759c6f",
+  "bank": "angle_8",
+  "degrees": 15,
+  "sectors": 24,
+  "grouped": 38,
+  "reference": "ed0ddc2e001f28abfcb6ec8c9231ba0d2b485dab94201b716ba92cd716bc4f4e"
+}
