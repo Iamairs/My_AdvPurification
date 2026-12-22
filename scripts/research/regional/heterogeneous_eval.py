@@ -24,6 +24,7 @@ from advpur.common.models.classifier import load_classifier
 from advpur.research.regional.adaptive import sample
 from advpur.research.regional.heterogeneous import allocations
 from advpur.research.regional.policies import times
+from advpur.research.regional.progress import PairedProgress
 from advpur.research.regional.routing import attention
 
 
@@ -189,6 +190,8 @@ def run(cfg):
     ):
         raise ValueError("Changed deployment policy")
     meta.update(spec=spec, nfe=len(grid) - 1, autocast="DDIM bfloat16")
+    if stage != "diagnostic":
+        meta["settings"] = r
     path = out / "protocol.json"
     if path.exists() and read(path) != meta:
         raise ValueError("Changed protocol at output")
@@ -201,32 +204,37 @@ def run(cfg):
             continue
         temp = final.with_suffix(".pending")
         streams = noise_stream(seed)
-        with temp.open("w", encoding="utf8", newline="") as f:
+        progress = PairedProgress(temp, file_hash(path))
+        progress.validate({}, len(ids), batch)
+        with temp.open(
+            "a" if progress.completed else "w", encoding="utf8", newline=""
+        ) as f:
             writer = csv.writer(f)
-            writer.writerow(
-                [
-                    "seed",
-                    "sample",
-                    "view",
-                    "method",
-                    "label",
-                    "pred",
-                    "old_pred",
-                    "raw_pred",
-                    "mean_T",
-                    "std_T",
-                    "gate",
-                    "mse",
-                    "edit",
-                    "asc_cos",
-                    "asc_mse",
-                    "mixed",
-                    "mse_in",
-                    "time_in",
-                    "mse_out",
-                    "time_out",
-                ]
-            )
+            if not progress.completed:
+                writer.writerow(
+                    [
+                        "seed",
+                        "sample",
+                        "view",
+                        "method",
+                        "label",
+                        "pred",
+                        "old_pred",
+                        "raw_pred",
+                        "mean_T",
+                        "std_T",
+                        "gate",
+                        "mse",
+                        "edit",
+                        "asc_cos",
+                        "asc_mse",
+                        "mixed",
+                        "mse_in",
+                        "time_in",
+                        "mse_out",
+                        "time_out",
+                    ]
+                )
             for i in range(0, len(ids), batch):
                 sl = slice(i, i + batch)
                 ref, h, m, yy = (
@@ -236,6 +244,8 @@ def run(cfg):
                     y[sl].cuda(),
                 )
                 draws = noise(ref, streams, grid)
+                if i < progress.completed:
+                    continue
                 for view, tensor in views.items():
                     x = tensor[sl].cuda()
                     g = model.evidence(x)[0][lock["gate"]]
@@ -281,7 +291,7 @@ def run(cfg):
                                     *values[4:],
                                 ]
                             )
-                f.flush()
+                progress.mark(f, {}, i, min(i + batch, len(ids)))
                 print(
                     stage,
                     seed,
@@ -290,6 +300,7 @@ def run(cfg):
                     flush=True,
                 )
         temp.replace(final)
+        progress.file.unlink(missing_ok=True)
     report(meta, out, base)
 
 

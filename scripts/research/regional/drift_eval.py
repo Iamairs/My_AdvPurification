@@ -23,6 +23,7 @@ from advpur.common.artifacts import file_hash
 from advpur.research.regional.adaptive import sample
 from advpur.research.regional.drift import drift_layouts, observed_attention, stages
 from advpur.research.regional.policies import times
+from advpur.research.regional.progress import PairedProgress
 from advpur.research.regional.routing import allocate, attention
 
 PAIRS = [
@@ -145,15 +146,22 @@ def main():
             tmp = final.with_suffix(".pending")
             streams = noise_stream(seed)
             reference = obs[obs.method == "attention"].set_index(["view", "sample"])
-            with tmp.open("w", encoding="utf8", newline="") as f:
+            progress = PairedProgress(tmp, file_hash(record_file))
+            progress.validate({}, len(ids), batch)
+            with tmp.open(
+                "a" if progress.completed else "w", encoding="utf8", newline=""
+            ) as f:
                 writer = csv.writer(f)
-                writer.writerow(obs.columns)
+                if not progress.completed:
+                    writer.writerow(obs.columns)
                 for i in range(0, len(ids), batch):
                     sl = slice(i, i + batch)
                     ref = views["clean"][sl].cuda()
                     h = heat[sl].cuda()
                     yy = y[sl].cuda()
                     draws = noise(ref, streams, grid)
+                    if i < progress.completed:
+                        continue
                     for view, tensor in views.items():
                         x = tensor[sl].cuda()
                         features = stages(clf, x)
@@ -208,7 +216,7 @@ def main():
                                     h,
                                 )
                             )
-                    f.flush()
+                    progress.mark(f, {}, i, min(i + batch, len(ids)))
                     print(
                         stage,
                         seed,
@@ -217,6 +225,7 @@ def main():
                         flush=True,
                     )
             tmp.replace(final)
+            progress.file.unlink(missing_ok=True)
         frames.extend([obs, pd.read_csv(final)])
     summarize(pd.concat(frames, ignore_index=True), meta, root, common)
 

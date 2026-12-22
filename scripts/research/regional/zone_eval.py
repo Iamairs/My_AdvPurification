@@ -22,6 +22,7 @@ from advpur.common.artifacts import file_hash
 from advpur.common.config import resolve_path
 from advpur.research.regional.adaptive import sample
 from advpur.research.regional.policies import priorities, times
+from advpur.research.regional.progress import PairedProgress
 from advpur.research.regional.zones import zone_maps
 
 
@@ -200,6 +201,7 @@ def run_layouts(
         stage=stage,
         method_sets={str(seed): per_seed(r, stage, seed) for seed in seeds},
         spec=spec,
+        settings=r,
         lock=lock,
         source=file_hash(source / "protocol.json"),
         baseline=hashes,
@@ -228,14 +230,31 @@ def run_layouts(
                 img = existing_image(source, seed, view, "attention")
                 if img:
                     cached[view] = torch.from_numpy(np.load(img, allow_pickle=False))
+            progress = PairedProgress(temp, file_hash(path))
+            progress.validate({}, len(ids), batch)
             examples = {}
-            with temp.open("w", encoding="utf8", newline="") as stream:
+            demo_paths = {}
+            if seed == seeds[0]:
+                demo_paths = {
+                    j: root / f"examples_{seed}_{j}.pending"
+                    for j in range(0, len(ids), 4 * batch)
+                }
+            with temp.open(
+                "a" if progress.completed else "w", encoding="utf8", newline=""
+            ) as stream:
                 wr = csv.writer(stream)
-                wr.writerow(df.columns)
+                if not progress.completed:
+                    wr.writerow(df.columns)
                 for i in range(0, len(ids), batch):
                     sl = slice(i, i + batch)
                     ref = views["clean"][sl].cuda()
                     draws = noise(ref, streams, grid)
+                    if i < progress.completed:
+                        if i in demo_paths:
+                            examples[ids[i]] = torch.load(
+                                demo_paths[i], map_location="cpu", weights_only=True
+                            )
+                        continue
                     h = heat[sl].cuda()
                     yy = y[sl].cuda()
                     for view, tensor in views.items():
@@ -299,7 +318,7 @@ def run_layouts(
                                             h,
                                         )
                                     )
-                                if seed == seeds[0] and (i // batch) % 4 == 0:
+                                if i in demo_paths:
                                     demo = examples.setdefault(ids[i], {}).setdefault(
                                         view, {}
                                     )
@@ -317,7 +336,9 @@ def run_layouts(
                                             )
                                 if layout not in r["postprocess"]:
                                     break
-                    stream.flush()
+                    if i in demo_paths:
+                        torch.save(examples[ids[i]], demo_paths[i])
+                    progress.mark(stream, {}, i, min(i + batch, len(ids)))
                     print(
                         stage,
                         seed,
@@ -328,6 +349,9 @@ def run_layouts(
             if examples:
                 torch.save(examples, root / f"examples_{seed}.pt")
             temp.replace(archive)
+            progress.file.unlink(missing_ok=True)
+            for sample_path in demo_paths.values():
+                sample_path.unlink(missing_ok=True)
         current = pd.concat([df, pd.read_csv(archive)], ignore_index=True)
         validate(current, dict(meta, methods=methods, seeds=[seed]))
         history.append(current)
