@@ -1,0 +1,15 @@
+extends:
+- configs/experiments/research/regional/cross.yaml
+regional_trial:
+  output: outputs/regional/mstar_spatial_time_v1
+  validation_modes: [even, attn, local, scatter, combined, shifted, shifted_scatter, conditioned]
+  test_modes: [even, attn, local, scatter, combined, shifted, shifted_scatter, conditioned]
+  mask_seed: 9730
+  diagnostic_seed: 9412
+  validation_seeds: [9412, 9413]
+  test_seeds: [8741]
+  count: 120
+  stage: diagnostic
+  level: 90
+  step: 60
+  safety: 0.65

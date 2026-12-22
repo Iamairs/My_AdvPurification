@@ -116,3 +116,31 @@ def test_texture_energy_and_separable_pooling():
     torch.testing.assert_close(correction.apply(rule={}), clean)
     with pytest.raises(ValueError):
         pool(x, 8)
+
+
+def test_heterogeneous_release_budget_and_direction():
+    from advpur.research.regional.heterogeneous import allocations, center
+    from advpur.research.regional.policies import times
+
+    x = torch.rand(3, 1, 128, 128, requires_grad=True)
+    a = torch.rand(3, 1, 16, 16, requires_grad=True)
+    h = torch.rand(3, 1, 16, 16, requires_grad=True)
+    maps = {"scatter": x, "support": a}
+    fields, extras = allocations(h, maps)
+    assert len(fields) == 8
+    g = torch.tensor([0.08, 0.45, 0.98]).reshape(-1, 1, 1, 1)
+    for w in fields.values():
+        assert w.abs().max() <= 1 + 1e-6
+        t = times(g, w, 150, 240, floor=90)
+        torch.testing.assert_close(t.mean((2, 3), keepdim=True), 90 + 60 * g)
+    torch.testing.assert_close(
+        fields["shifted"], fields["combined"].roll((64, 64), (-2, -1))
+    )
+    assert center(torch.full_like(x, 0.000004)).abs().max() < 1e-10
+    for grad in torch.autograd.grad(fields["conditioned"].square().mean(), (x, a, h)):
+        assert grad.abs().max() > 0 and grad.isfinite().all()
+    assert extras["mixed"].min() >= 0 and extras["mixed"].max() <= 1
+    fields, _ = allocations(h, {"scatter": torch.zeros_like(x), "support": a})
+    torch.testing.assert_close(fields["local"], fields["combined"])
+    with pytest.raises(ValueError):
+        allocations(h, maps, 1.1)
