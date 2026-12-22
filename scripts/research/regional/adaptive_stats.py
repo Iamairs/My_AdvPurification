@@ -13,9 +13,9 @@ sys.path.insert(0, str(ROOT))
 from asc_extraction.phoenix import read_phoenix
 
 
-def azimuths(cfg, ids):
+def azimuths(cfg, ids, split="test"):
     raw = resolve_path(cfg["regional_metrics"]["raw"])
-    data = make_dataset(cfg, "test")
+    data = make_dataset(cfg, split)
     records = {r["output"]: r for r in data.records}
     rows = []
     for sid in ids:

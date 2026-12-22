@@ -1,0 +1,13 @@
+method,view,all_right,sometimes,always_wrong,always_same_wrong,always_raw_wrong
+attention,autoattack,1009,495,721,631,606
+attention,clean,2166,26,33,33,27
+attention,pgd,914,562,749,666,654
+joint,autoattack,999,490,736,645,620
+joint,clean,2167,25,33,33,27
+joint,pgd,915,535,775,708,696
+shift,autoattack,910,439,876,811,780
+shift,clean,2168,24,33,33,28
+shift,pgd,804,479,942,895,884
+uniform,autoattack,954,464,807,737,706
+uniform,clean,2168,26,31,31,26
+uniform,pgd,857,513,855,802,790

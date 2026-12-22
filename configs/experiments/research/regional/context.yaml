@@ -1,0 +1,14 @@
+extends:
+- configs/experiments/research/regional/adaptive.yaml
+context:
+  output: outputs/regional/mstar_context_v1
+  patch: 24
+  penalty: 0.005
+  features: [levels, standardized, full]
+  source: [uniform, attention, shift, floor_uniform, floor_attention]
+  seed: 8741
+  radii: [24, 36, 48]
+  transition: 6
+  device: cuda
+  batch: 48
+  stage: validation
