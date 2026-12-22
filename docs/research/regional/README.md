@@ -1,5 +1,7 @@
 # MSTAR 分区净化
 
+[按时间查看实验进展](实验进展.md) · [强度复核](自适应强度实验记录.md) · [散射保护](散射保护实验记录.md) · [区域归因](区域归因实验记录.md)
+
 [实验结果和逐图对照](实验记录.md) · [配置](../../../configs/experiments/research/regional/mstar.yaml) · [分区实现](../../../src/advpur/research/regional/routing.py)
 
 本研究以 main 的 cd2b05a 为起点。四篇论文的原文与转写见[论文目录](../../../论文/对抗净化-新/)。Divide and Conquer 第 3 节以多层激活范数、空间 softmax 和阈值并集构造掩码，重点区域先去强噪声，其他区域沿前向轨迹，后期一起去噪。本实现用连续权重、多层标准化激活均值和 DDIM 网格作 SAR 适配。IntensPure 区分攻击强度，PuriFlow 关注细节保真，D-GDP 用去噪先验引导恢复。这里借鉴问题设置，没有复现这些论文的特定网络或宣称达到原论文指标。
