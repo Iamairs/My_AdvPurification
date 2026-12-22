@@ -134,6 +134,16 @@ class TestAnalysis(unittest.TestCase):
         with self.assertRaises(ValueError):
             choose(data,y)
 
+    def test_same_template_score_after_replacing_the_surround(self):
+        x = torch.rand(3,1,128,128)
+        a = (x+8/255).clamp(0,1)
+        b = (x-8/255).clamp(0,1)
+        z = replay_candidates.replace_surround(a,b)
+        torch.testing.assert_close(z[:,:,40:88,40:88],a[:,:,40:88,40:88])
+        torch.testing.assert_close(z[:,:,:40],b[:,:,:40])
+        self.assertTrue((z-x).abs().max()<=8/255+1e-6)
+        self.assertEqual(int((z!=b).sum()),3*48**2)
+
     def test_separate_replay_draws_and_bounds(self):
         class RandomReader(torch.nn.Module):
             def forward(self,x):

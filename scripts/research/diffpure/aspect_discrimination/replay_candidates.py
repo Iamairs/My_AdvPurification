@@ -81,6 +81,18 @@ def choose(scores,y):
     return restricted.argmax(0),gap
 
 
+def replace_surround(center,surround):
+    """Keep the raw template score fixed while changing what DDIM sees outside the crop."""
+    if (center.shape!=surround.shape or center.ndim!=4 or center.shape[-1]!=center.shape[-2]
+            or center.shape[-1]<SIZE or (center.shape[-1]-SIZE)%2):
+        raise ValueError("Invalid image pair")
+    start = (center.shape[-1]-SIZE)//2
+    patch = slice(start,start+SIZE)
+    result = surround.clone()
+    result[:,:,patch,patch] = center[:,:,patch,patch]
+    return result
+
+
 def get_sources(confirm,spec,base):
     args = argparse.Namespace(count=100,batch=20,loss="margin",eot=4)
     if confirm:
@@ -109,6 +121,10 @@ def get_sources(confirm,spec,base):
             pool["ddim_margin"] = get("margin","ddim")
         if name in HYBRIDS:
             pool.update(template)
+        if name=="fusion_angle":
+            # These use only candidate inputs, never test-time metadata in the decision rule.
+            for k,v in template.items():
+                pool[k+"_ddim_surround"] = replace_surround(v,pool["ddim_margin"])
         if name in CORE and not confirm:
             for alt in ("image_near_8101","image_same_8101","clf_near_8101","clf_same_8101"):
                 if alt!=name:
