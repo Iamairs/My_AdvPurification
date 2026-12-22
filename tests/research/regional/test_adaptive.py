@@ -90,3 +90,23 @@ def test_global_models_and_calibration():
     assert torch.equal(clf(score[:, None]).flatten() > 0.5, target.bool())
     params = calibrate(score[:2], score[2:])
     assert torch.equal(calibrated(score, params) > 0.5, target.bool())
+
+
+def test_redistribution_matches_mean_and_shift():
+    from advpur.research.regional.policies import times
+
+    x = torch.rand(3, 1, 16, 16, requires_grad=True)
+    w = allocate(x, (128, 128))
+    gate = torch.tensor([0.01, 0.63, 1.0]).view(-1, 1, 1, 1)
+    for high in (60, 150, 180, 210):
+        t = times(gate, w, high, 240)
+        assert t.min() >= 1 - 1e-5 and t.max() <= 240 + 1e-5
+        torch.testing.assert_close(
+            t.mean((2, 3), keepdim=True), times(gate, 0.0, high, 240)
+        )
+        shift = times(gate, w.roll((64, 64), (-2, -1)), high, 240)
+        torch.testing.assert_close(t.roll((64, 64), (-2, -1)), shift)
+    grad = torch.autograd.grad(t.square().mean(), x)[0]
+    assert grad.isfinite().all() and grad.abs().max() > 0
+    with pytest.raises(ValueError):
+        times(gate, w, 250, 240)

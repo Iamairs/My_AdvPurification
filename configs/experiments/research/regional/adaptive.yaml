@@ -43,3 +43,13 @@ texture:
   steps: 2400
   batch: 64
   lr: 0.001
+regional_metrics:
+  training_labels: data/derived/diffpure/mstar_soc/asc_relax24
+  test_labels: outputs/regional/mstar_adaptive_v1/test_relax24
+  raw: /root/datasets/MSTAR_binary/dataset/soc/raw
+  workers: 8
+comparison:
+  stage: validation
+  second_run: /root/projects/My_AdvDetect/outputs/mstar_standard_attacks/20261204_224944_mstar-standard-attacks_e26454
+  primary: [fixed, fixed_attention, uniform, attention, shift, center, structure, joint]
+  extended: [fixed, uniform, attention]
