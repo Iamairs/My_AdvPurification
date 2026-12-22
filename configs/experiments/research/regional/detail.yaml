@@ -1,0 +1,14 @@
+extends:
+- configs/experiments/research/regional/nine_compare.yaml
+- configs/experiments/research/regional/vp_compare.yaml
+reproduction:
+  status: hypothesis_evaluation
+  variant: regional_sar_detail_allocation
+detail:
+  output: outputs/regional/mstar_detail_v1
+  parent: floor
+  stage: validation
+  gain: 0.12
+  methods: [anchor, uniform, scatter, local, joint, rotate_a, shift_a, mean_a, reverse_a, rotate_s, rotate_joint, bright, focus]
+  validation_seeds: [9412, 9413]
+  primary_seeds: [8741, 8742, 8743]

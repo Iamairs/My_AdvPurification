@@ -1,0 +1,17 @@
+{
+  "seed": 9412,
+  "batch": 48,
+  "protocol": "7adf6a52cdbb1d4915cbe51bcafcecfc39bdcbf7fd9c936fd981c31e78d4b8de",
+  "pred": "d8ee740419f67fbd333a1d5f2725db33f735a885839d254e9cb7d8825f33a4b5",
+  "checks": {
+    "joint": {
+      "input_gradient": 43.23262405395508,
+      "max_pixel_error": 0.0
+    },
+    "focus": {
+      "input_gradient": 40.217872619628906,
+      "max_pixel_error": 0.0
+    }
+  },
+  "role": "single observation and gradient smoke"
+}
