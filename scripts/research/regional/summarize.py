@@ -24,7 +24,9 @@ def summarize(root, tag):
     df = pd.read_csv(root / f"{tag}.csv")
     ids = set(meta["ids"])
     views = ["clean", "pgd10"] if tag == "val" else ["clean", "pgd", "autoattack"]
-    seeds = meta.get("seeds", meta["config"]["regional"]["seeds"])
+    settings = meta["config"]["regional"]
+    # The initial pilot stored its inference seeds in the resolved configuration.
+    seeds = meta.get("seeds", settings["ddim_seeds" if tag == "ddim" else "seeds"])
     assert set(df.seed) == set(seeds) and set(df.view) == set(views)
     assert (df.correct == (df.label == df.pred)).all()
     assert np.isfinite(df[["mse", "edit"]]).all().all()
