@@ -1,0 +1,18 @@
+extends:
+- configs/experiments/research/regional/adaptive.yaml
+reproduction:
+  status: hypothesis_evaluation
+  variant: regional_sar_scatter_preservation
+spatial:
+  output: outputs/regional/mstar_structure_v1
+  fit:
+    batch: 48
+    steps: 3200
+    seeds: [9721, 9722, 9723]
+    lr: 0.0015
+  evidence_seed: 9721
+  mask_seed: 9730
+  calibration_seeds: [9412, 9413]
+  holdout_seeds: [9741, 9742]
+  diagnostic_fraction: 0.02
+  anchor: floor_uniform

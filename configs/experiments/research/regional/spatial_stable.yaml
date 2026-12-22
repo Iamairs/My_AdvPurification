@@ -1,0 +1,5 @@
+extends:
+- configs/experiments/research/regional/spatial.yaml
+spatial:
+  fit:
+    logit_weight: 1.0
