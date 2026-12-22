@@ -38,8 +38,15 @@ def chain_for(name, spec, pur, base, device):
         return ReferenceChain(pur,base,net).eval(),digest
     if name.startswith(("fusion_","post_")):
         from template_bank import restore, AMPLITUDE
-        from advpur.research.diffpure.aspect_discrimination.templates import BoundedFusion
+        from advpur.research.diffpure.aspect_discrimination.templates import BoundedFusion, TemplateClassifier
         kind,bank = name.split("_",1)
+        if kind=="post" and bank in ("pixels_kpp","texture_balanced"):
+            from paths import DOC
+            from compare_templates import load_bank
+            registered = read(DOC/"appearance_protocol.json")
+            net = TemplateClassifier(load_bank(spec,bank)).to(device)
+            digest = json_hash([bank,registered["config"],registered["hashes"][bank],"post"])
+            return Pipeline(pur,net).eval(),digest
         net,digest = restore(bank,spec,device)
         if kind=="post":
             return Pipeline(pur,net).eval(),json_hash([digest,"post"])

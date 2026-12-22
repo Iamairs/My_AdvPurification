@@ -18,12 +18,14 @@ from compare_templates import load_bank
 from report import csv_rows
 import summarize_adaptive as report
 import second_cohort
+import matched_static
 from systems import chain_for
 from advpur.common.attacks import pgd
 from advpur.research.diffpure.aspect_discrimination import templates as t
 
 CORE = ("ddim","image_near_8101","image_same_8101","clf_near_8101","clf_same_8101")
-HYBRIDS = ("fusion_angle","post_angle","reference_angle","reference_texture_balanced")
+POST = ("post_angle","post_pixels_kpp","post_texture_balanced")
+HYBRIDS = ("fusion_angle","post_angle","reference_angle","reference_texture_balanced",*POST[1:])
 FIRST = (*CORE,*HYBRIDS)
 SEEDS = (512305,522305,532305)
 
@@ -70,6 +72,36 @@ def template_candidates(spec,ids,data):
     return inputs,torch.tensor(bound,dtype=torch.bool),hits
 
 
+def control_candidate(spec,ids,data,bank):
+    """Recompose the exact witness for each alternate static template rule."""
+    from compare_templates import DEST
+    meta = read(DOC/"appearance_run.json")
+    if meta["source"]!=json_hash(spec):
+        raise ValueError("Unexpected comparison source")
+    all_ids = spec["ids"]["test"]
+    payload = load(DEST/"test"/(bank+".pt"),[json_hash(meta),"test",bank,json_hash(all_ids)])
+    if [r["sample"] for r in payload["rows"]]!=all_ids:
+        raise ValueError("Unexpected witness IDs")
+    points = {int(i):v for i,v in zip(payload["indices"],payload["points"])}
+    lookup = {s:i for i,s in enumerate(all_ids)}
+    expected = []
+    x = data["raw"].clone()
+    for j,s in enumerate(ids):
+        i = lookup[s]
+        r = payload["rows"][i]
+        if r["status"]=="open" or r["label"]!=int(data["y"][j]):
+            raise ValueError("Missing control verdict")
+        if r["status"]=="error":
+            if hashlib.sha256(points[i].numpy().astype("<i4").tobytes()).hexdigest()!=r["sha256"]:
+                raise ValueError("Unexpected point hash")
+            x[j:j+1] = envelope.candidate(x[j:j+1],points[i][None])
+        expected.append(r["status"]=="robust")
+    pred = t.TemplateClassifier(load_bank(spec,bank))(x).argmax(1)
+    if (pred==data["y"]).tolist()!=expected:
+        raise ValueError("Control counterexample replay failed")
+    return x
+
+
 def choose(scores,y):
     """Shape [candidates, batch, classes]. Prefer an error, then largest wrong-class gap."""
     if (scores.ndim!=3 or scores.shape[1]!=len(y) or not torch.isfinite(scores).all()
@@ -105,6 +137,13 @@ def get_sources(confirm,spec,base):
     if any(info[2]!=ids or not torch.equal(info[1]["raw"],data["raw"]) for info in sources.values()):
         raise ValueError("Unpaired attack sources")
     template,bounds,hits = template_candidates(spec,ids,data)
+    controls = {bank:control_candidate(spec,ids,data,bank) for bank in ("pixels_kpp","texture_balanced")}
+    mode = "confirm" if confirm else "primary"
+    raw_config = matched_static.protocol(spec)
+    for bank in matched_static.BANKS:
+        meta = sources["margin"][3]
+        key = matched_static.key(raw_config,ids,mode,bank,meta["config"],meta["search"])
+        controls["raw_"+bank] = load(matched_static.path(mode,bank,"margin"),key)["adv"]
     cache = {}
     def get(loss,name):
         if (loss,name) not in cache:
@@ -121,6 +160,11 @@ def get_sources(confirm,spec,base):
             pool["ddim_margin"] = get("margin","ddim")
         if name in HYBRIDS:
             pool.update(template)
+            pool.update(controls)
+        if name in POST:
+            for method in POST:
+                if method!=name:
+                    pool[method+"_margin"] = get("margin",method)
         if name=="fusion_angle":
             # These use only candidate inputs, never test-time metadata in the decision rule.
             for k,v in template.items():
@@ -186,13 +230,13 @@ def run(args):
     dest = "replay_confirm" if args.confirm else "replay_primary"
     seeds = [s+1000000*args.confirm for s in SEEDS]
     header = dict(source=json_hash(spec),ids=ids,seeds=seeds,batch=20,repeats=5,
-                  code={p.name:file_hash(p) for p in (Path(__file__),Path(pgd.__file__))})
+                  code={p.name:file_hash(p) for p in (Path(__file__),Path(pgd.__file__),Path(matched_static.__file__))})
     storage = OUT/dest
     summary,candidates,images,paired,meta = [],[],[],[],{}
     groups = {}
     if args.device:
         netbase,pur = classifier(spec,args.device),purifier(spec,args.device)
-    methods = args.methods or (second_cohort.DEFAULT if args.confirm else FIRST)
+    methods = args.methods or ((*second_cohort.DEFAULT,*POST[1:]) if args.confirm else FIRST)
     for name in methods:
         pool = make(name)
         keys = list(pool)

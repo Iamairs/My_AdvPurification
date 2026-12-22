@@ -246,14 +246,14 @@ def run(fixed_only):
     ids = json_data(main+"/protocol")["config"]["ids"]
     second = json_data("confirm_ids")["ids"]
     check(not set(ids)&set(second) and len(ids)==len(second)==100,"paired cohorts")
-    first = adaptive(main,ids,y,states,env,25)
-    for name,sample,methods in (("adaptive_margin_eot4_n100_b20",ids,9),("adaptive_ce_eot4_n40_b20",ids[:40],3)):
+    first = adaptive(main,ids,y,states,env,27)
+    for name,sample,methods in (("adaptive_margin_eot4_n100_b20",ids,11),("adaptive_ce_eot4_n40_b20",ids[:40],3)):
         other = adaptive(name,sample,y,states,env,methods)
         for k,v in other.items():
             check(all(v[route]==first[k][route] for route in ROUTES),("fixed replay",k))
     confirm = "confirm_margin_eot4_n100_b20"
     check(not set(json_data(confirm+"/protocol")["config"]["excluded"])&set(ids+second),"old cohorts")
-    adaptive(confirm,second,y,states,env,len(json_data(confirm+"/protocol")["hashes"]))
+    adaptive(confirm,second,y,states,env,5)
     replay("replay_primary",ids,y,states,env)
     replay("replay_confirm",second,y,states,env)
 

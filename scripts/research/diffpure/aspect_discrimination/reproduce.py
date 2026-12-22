@@ -13,8 +13,9 @@ MAIN = "ddim image_near_8101 image_same_8101 image_ce_8101 clf_near_8101 clf_sam
 PROTO = ["proto_soft_l3s_"+k for k in ("angle24","cluster24_2901","gallery","shuffle24_2901","mean")]
 OTHERS = "fusion_angle post_angle reference_angle reference_texture_balanced".split()
 CONTINUE = [f"tune_image_{s}_{m}_8101" for s in ("bare","chain") for m in ("near","same","ce")]
-STRESS = [*MAIN[:3],*MAIN[4:6],*OTHERS]
-SECOND = ["ddim","fusion_angle","post_angle"]
+POST_CONTROLS = ["post_pixels_kpp","post_texture_balanced"]
+STRESS = [*MAIN[:3],*MAIN[4:6],*OTHERS,*POST_CONTROLS]
+SECOND = ["ddim","fusion_angle","post_angle",*POST_CONTROLS]
 
 
 def plan(device):
@@ -42,12 +43,12 @@ def plan(device):
         "continuation":[["adversarial_tune",*gpu,"--kind","image"],
                         ["fixed",*gpu,*stage,"mobile","--methods",*CONTINUE],["supplement_report","tune_image"]],
         "adaptive":[],
-        "confirmation":[["second_cohort","--prepare"],["second_cohort",*gpu,"--methods",*SECOND],
+        "confirmation":[["second_cohort","--prepare"],["matched_static",*gpu],["second_cohort",*gpu,"--methods",*SECOND],
                         ["second_cohort","--report","--methods",*SECOND]],
         "figures":[["image_examples"],["study_figures"]],
         "audit":[["verify_archive"]]
     }
-    for names,options in ((MAIN+PROTO+OTHERS+CONTINUE,[]),(STRESS,["--eot","4","--loss","margin"]),
+    for names,options in ((MAIN+PROTO+OTHERS+CONTINUE+POST_CONTROLS,[]),(STRESS,["--eot","4","--loss","margin"]),
                           (MAIN[:3],["--eot","4","--count","40"])):
         for tool,hardware in (("adaptive",gpu),("summarize_adaptive",[])):
             jobs["adaptive"].append([tool,*hardware,*options,"--methods",*names])
