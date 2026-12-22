@@ -1,0 +1,61 @@
+{
+  "seed": 8741,
+  "view": "pgd",
+  "part": "disk_36",
+  "chosen": [
+    {
+      "sample": "test/BTR60/HB05654.png",
+      "n": 21,
+      "subgroup_median": 22.651641845703125,
+      "rms": 22.651641845703125,
+      "inner_correct": true,
+      "outer_correct": false
+    },
+    {
+      "sample": "test/BTR60/HB05672.png",
+      "n": 31,
+      "subgroup_median": 22.909587860107422,
+      "rms": 22.909587860107422,
+      "inner_correct": false,
+      "outer_correct": true
+    }
+  ],
+  "counts_by_label": {
+    "2S1": {
+      "inner_only": 7,
+      "outer_only": 56
+    },
+    "BMP2": {
+      "inner_only": 7,
+      "outer_only": 19
+    },
+    "BRDM2": {
+      "inner_only": 5,
+      "outer_only": 5
+    },
+    "BTR60": {
+      "inner_only": 21,
+      "outer_only": 31
+    },
+    "BTR70": {
+      "inner_only": 21,
+      "outer_only": 6
+    },
+    "D7": {
+      "inner_only": 4,
+      "outer_only": 64
+    },
+    "T62": {
+      "inner_only": 13,
+      "outer_only": 11
+    },
+    "T72": {
+      "inner_only": 1,
+      "outer_only": 6
+    },
+    "ZIL131": {
+      "inner_only": 2,
+      "outer_only": 5
+    }
+  }
+}
