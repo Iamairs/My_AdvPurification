@@ -1,0 +1,7 @@
+ref,n,seeds,win_every_seed,loss_every_seed,attention_correct_every_seed,reference_correct_every_seed
+uniform,2225,3,2,0,867,813
+same_power,2225,3,2,0,867,816
+center,2225,3,1,0,867,832
+template,2225,3,1,0,867,836
+rotated,2225,3,1,0,867,831
+shift,2225,3,10,0,867,757
