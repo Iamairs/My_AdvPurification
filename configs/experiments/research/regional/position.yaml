@@ -1,0 +1,10 @@
+extends:
+- configs/experiments/research/regional/adaptive.yaml
+position:
+  output: outputs/regional/mstar_position_v1
+  stage: validation
+  anchors: [uniform, attention, shift, center]
+  comparisons: [rotated, template, same_power]
+  seeds:
+    validation: [9412, 9413]
+    primary: [8741]
