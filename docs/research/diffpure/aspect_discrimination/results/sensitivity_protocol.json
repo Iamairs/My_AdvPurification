@@ -1,0 +1,10 @@
+{
+  "code": "6d547f2f62f07c27f566b186de6c7cec183319edbfbd9dbfccc9d13cf67fae09",
+  "source": "a35ce8a00cc03b9c05347892664956e170ca888706926796163d9e32a747b550",
+  "seed": 8101,
+  "pair_epoch": 1,
+  "n": 2334,
+  "level": "zero bounded residual before bilinear interpolation",
+  "seconds": 37.24,
+  "peak": 614.0
+}
