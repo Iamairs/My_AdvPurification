@@ -38,6 +38,37 @@ def matched_detail(z, d, weight):
     )
 
 
+FOCUSED = {
+    "focus",
+    "h",
+    "h_local",
+    "h_joint",
+    "rotate_h",
+    "rotate_h_focus",
+    "bright_focus",
+    "focus_matched",
+    "joint_matched",
+}
+
+
+def equal_spread(first, second):
+    """Use an equal relative spread before applying the shared scattering mask."""
+
+    def standardized(value):
+        mean = value.mean(DIMS, keepdim=True)
+        dev = value.std(DIMS, correction=0, keepdim=True)
+        return (value - mean) / dev.clamp_min(1e-7), dev / mean.clamp_min(1e-7)
+
+    u, cv1 = standardized(first)
+    v, cv2 = standardized(second)
+    peak = torch.maximum(
+        u.abs().amax(DIMS, keepdim=True), v.abs().amax(DIMS, keepdim=True)
+    )
+    limit = 0.95 / peak.clamp_min(1.0e-7)
+    cv = torch.minimum(limit, torch.minimum(cv1, cv2))
+    return 1 + cv * u, 1 + cv * v
+
+
 def weights(x, maps, salience=None):
     s = maps["scatter"]
     a = resize(maps["support"], x.shape[-2:])
@@ -57,8 +88,25 @@ def weights(x, maps, salience=None):
         "rotate_joint": (protect * amplify).flip(axes),
         "bright": (1 - smooth_brightness(x)) * amplify,
     }
+    axis = torch.linspace(-1, 1, 16, device=x.device, dtype=x.dtype)
+    center = torch.exp(-4 * (axis[None, :].square() + axis[:, None].square()))[
+        None, None
+    ]
+    result["center_focus"] = protect * (0.5 + resize(center, x.shape[-2:]))
     if salience is not None:
-        result["focus"] = protect * (0.5 + resize(salience, x.shape[-2:]))
+        h = 0.5 + resize(salience, x.shape[-2:])
+        mh, ma = equal_spread(h, amplify)
+        result.update(
+            h=h,
+            focus=protect * h,
+            h_local=h * amplify,
+            h_joint=h * protect * amplify,
+            rotate_h=h.flip(axes),
+            rotate_h_focus=protect * h.flip(axes),
+            bright_focus=(1 - smooth_brightness(x)) * h,
+            focus_matched=protect * mh,
+            joint_matched=protect * ma,
+        )
     return result
 
 
@@ -79,7 +127,7 @@ class DetailPurifier(nn.Module):
         self.classifier = classifier
         self.layout = layout
         self.gain = gain
-        if layout == "focus" and classifier is None:
+        if layout in FOCUSED and classifier is None:
             raise ValueError("Attention reference requires a classifier")
 
     def forward(self, x, *args, **kwargs):
@@ -88,7 +136,12 @@ class DetailPurifier(nn.Module):
             return z
         if self.layout == "uniform":
             return enhance(z, None, self.gain)
-        salience = attention(self.classifier, x) if self.layout == "focus" else None
+        salience = attention(self.classifier, x) if self.layout in FOCUSED else None
+        if self.layout in ("h", "rotate_h"):
+            field = 0.5 + resize(salience, x.shape[-2:])
+            if self.layout == "rotate_h":
+                field = field.flip((-2, -1))
+            return enhance(z, field, self.gain)
         maps = self.evidence(x)
         w = weights(x, maps, salience)[self.layout]
         return enhance(z, w, self.gain)

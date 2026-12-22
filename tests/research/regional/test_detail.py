@@ -51,3 +51,19 @@ def test_visible_change_gradcheck_and_single_image_independence():
     assert g.isfinite().all() and g.abs().max() > 0
     with pytest.raises(ValueError):
         DetailPurifier(torch.nn.Identity(), Evidence(), layout="focus")
+
+
+def test_control_matches_the_spread_before_scatter_and_tolerates_constant_inputs():
+    from advpur.research.regional.detail import DIMS, equal_spread
+
+    torch.manual_seed(97)
+    x = torch.rand(4, 1, 17, 18) + 0.5
+    x[0] = 1
+    y = torch.rand_like(x) + 1
+    y[1] = 1.4
+    v, w = equal_spread(x, y)
+    assert (v > 0.04999).all() and (w > 0.04999).all()
+    torch.testing.assert_close(v.mean(DIMS), torch.ones(4))
+    torch.testing.assert_close(w.mean(DIMS), torch.ones(4))
+    torch.testing.assert_close(v.std(DIMS), w.std(DIMS))
+    assert v[0].std() == 0 and w[1].std() == 0

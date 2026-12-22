@@ -1,0 +1,5 @@
+extends:
+- configs/experiments/research/regional/detail.yaml
+detail:
+  output: outputs/regional/mstar_detail_focus_v1
+  methods: [anchor, uniform, scatter, local, joint, h, focus, h_local, h_joint, rotate_h, rotate_h_focus, center_focus, bright_focus, focus_matched, joint_matched]

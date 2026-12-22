@@ -37,6 +37,21 @@ COMPARE = [
     ("scatter", "uniform"),
     ("local", "uniform"),
     ("uniform", "anchor"),
+    ("focus", "h"),
+    ("h_joint", "focus"),
+    ("h_local", "h"),
+    ("h_joint", "h_local"),
+    ("h", "uniform"),
+    ("h", "rotate_h"),
+    ("h", "anchor"),
+    ("focus", "rotate_h_focus"),
+    ("focus", "bright_focus"),
+    ("focus", "center_focus"),
+    ("focus", "uniform"),
+    ("focus", "scatter"),
+    ("focus", "anchor"),
+    ("h_joint", "uniform"),
+    ("focus_matched", "joint_matched"),
 ]
 
 
@@ -154,7 +169,10 @@ def report(df, meta, base, out, seeds):
         acc = 100 * table.groupby("method").mean()
         acc.to_csv(out / (prefix + "accuracy.csv"))
         print(prefix, acc.round(3).to_string(), flush=True)
-        paired(table, COMPARE, angles).to_csv(
+        comparisons = [
+            (a, b) for a, b in COMPARE if a in meta["methods"] and b in meta["methods"]
+        ]
+        paired(table, comparisons, angles).to_csv(
             out / (prefix + "paired.csv"), index=False
         )
     df.groupby(["method", "view"]).agg(
