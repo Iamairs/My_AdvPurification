@@ -1,0 +1,15 @@
+extends:
+- configs/experiments/research/regional/zones.yaml
+vp_study:
+  output: outputs/regional/mstar_vp_time_v1
+  max_time: 180
+  clean_floor: 1
+  grid_seed: 9431
+  models: [bridge, native, direct]
+  times: [60, 90, 120, 150, 180]
+  grids: [coarse, tail, mid, unit]
+  per_class: 12
+  stage: diagnostic
+  seeds:
+    validation: [9412, 9413]
+    primary: [8741, 8742, 8743]
