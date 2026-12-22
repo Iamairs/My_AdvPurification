@@ -1,0 +1,5 @@
+extends:
+- configs/experiments/research/regional/cross.yaml
+# Same frozen 12/01 ResNet-18 guides all layouts. Only the readout and its cache change.
+cross:
+  detail: [h, focus, joint, h_joint, rotate_h_focus, rotate_a, scatter]

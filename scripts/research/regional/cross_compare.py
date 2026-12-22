@@ -21,7 +21,10 @@ from advpur.common.artifacts import file_hash
 from advpur.common.config import resolve_path
 from advpur.research.regional.adaptive import sample
 from advpur.research.regional.bundle import load_bundle
+from advpur.research.regional.detail import enhance, weights
 from advpur.research.regional.policies import priorities, times
+from advpur.research.regional.progress import PairedProgress
+from advpur.research.regional.routing import attention
 from advpur.research.regional.texture import TextureAdjustment
 
 
@@ -76,6 +79,16 @@ def enhanced(z, x, maps, spec):
         yield tag, op.apply(rule=rule, protect=protection)
 
 
+def detail_versions(z, x, maps, spec, fields, extras):
+    yield from enhanced(z, x, maps, spec)
+    if extras and (
+        spec["texture"]["highpass"] != 5 or spec["texture"]["strength"] != 1.12
+    ):
+        raise ValueError("Changed gain calibration")
+    for layout in extras:
+        yield "_detail_" + layout, enhance(z, fields[layout])
+
+
 def summarize(df, meta, out, base):
     keys = ["method", "seed", "sample", "view"]
     expected = pd.MultiIndex.from_product(
@@ -108,6 +121,21 @@ def summarize(df, meta, out, base):
     for suffix in ["_gain", "_protect", "_both"]:
         cmp.extend([(k + suffix, k) for k in ("uniform", "attention")])
         cmp.append(("attention" + suffix, "uniform" + suffix))
+    for prefix in ("uniform", "attention"):
+        for a, b in [
+            ("h", "gain"),
+            ("focus", "h"),
+            ("focus", "rotate_h_focus"),
+            ("h_joint", "focus"),
+            ("joint", "rotate_a"),
+            ("joint", "scatter"),
+            ("joint", "gain"),
+            ("focus", "joint"),
+        ]:
+            first = f"{prefix}_detail_{a}"
+            second = f"{prefix}_detail_{b}" if b != "gain" else f"{prefix}_gain"
+            if first in meta["methods"] and second in meta["methods"]:
+                cmp.append((first, second))
     angles = pd.read_csv(base / "azimuths.csv", index_col="sample")
     paired(table, cmp, angles).to_csv(out / "paired.csv", index=False)
     df.groupby(["method", "view"])[
@@ -139,6 +167,10 @@ def run(cfg, name, model, net, spec):
         for k in layouts
         for suffix in ([""] if k == "shift" else ["", "_gain", "_protect", "_both"])
     ]
+    extras = s.get("detail", [])
+    methods.extend(
+        k + "_detail_" + layout for k in ["uniform", "attention"] for layout in extras
+    )
     lock = spec["lock"]
     grid = lock["grid"]
     meta.update(
@@ -161,40 +193,52 @@ def run(cfg, name, model, net, spec):
         if final.exists():
             continue
         tmp = final.with_suffix(".pending")
-        with tmp.open("w", encoding="utf8", newline="") as f:
+        progress = PairedProgress(tmp, file_hash(out / "protocol.json"))
+        progress.validate({}, len(ids), batch)
+        with tmp.open(
+            "a" if progress.completed else "w", encoding="utf8", newline=""
+        ) as f:
             writer = csv.writer(f)
-            writer.writerow(
-                [
-                    "seed",
-                    "sample",
-                    "view",
-                    "method",
-                    "label",
-                    "pred",
-                    "correct",
-                    "raw_pred",
-                    "mean_T",
-                    "std_T",
-                    "gate",
-                    "mse",
-                    "edit",
-                    "asc_cos",
-                    "asc_mse",
-                    *LOGITS,
-                ]
-            )
+            if not progress.completed:
+                writer.writerow(
+                    [
+                        "seed",
+                        "sample",
+                        "view",
+                        "method",
+                        "label",
+                        "pred",
+                        "correct",
+                        "raw_pred",
+                        "mean_T",
+                        "std_T",
+                        "gate",
+                        "mse",
+                        "edit",
+                        "asc_cos",
+                        "asc_mse",
+                        *LOGITS,
+                    ]
+                )
             for i in range(0, len(ids), batch):
                 sl = slice(i, i + batch)
                 ref = views["clean"][sl].cuda()
                 h = heat[sl].cuda()
                 y = labels[sl].cuda()
                 draws = noise(ref, streams, grid)
+                if i < progress.completed:
+                    continue
                 for view, tensor in views.items():
                     x = tensor[sl].cuda()
                     raw = clf(x).argmax(1)
                     gate = model.evidence(x)[0][lock["gate"]]
                     fields = priorities(x, model.classifier)
                     spatial = net(x)
+                    boost = (
+                        weights(x, spatial, attention(model.classifier, x))
+                        if extras
+                        else {}
+                    )
                     for layout in layouts:
                         t = times(
                             gate,
@@ -205,7 +249,14 @@ def run(cfg, name, model, net, spec):
                         )
                         with torch.autocast("cuda", dtype=torch.bfloat16):
                             z = sample(model.prior, x, t, grid, draws, lock["eta"])
-                        for suffix, image in enhanced(z, x, spatial, spec):
+                        for suffix, image in detail_versions(
+                            z,
+                            x,
+                            spatial,
+                            spec,
+                            boost,
+                            extras if layout != "shift" else [],
+                        ):
                             if layout == "shift" and suffix:
                                 break
                             logits = clf(image)
@@ -226,7 +277,7 @@ def run(cfg, name, model, net, spec):
                                         *row[4:],
                                     ]
                                 )
-                f.flush()
+                progress.mark(f, {}, i, min(i + batch, len(ids)))
                 print(
                     name,
                     seed,
@@ -235,6 +286,7 @@ def run(cfg, name, model, net, spec):
                     flush=True,
                 )
         tmp.replace(final)
+        progress.file.unlink(missing_ok=True)
     df = pd.concat(
         [pd.read_csv(out / f"pred_{seed}.csv") for seed in meta["seeds"]],
         ignore_index=True,
