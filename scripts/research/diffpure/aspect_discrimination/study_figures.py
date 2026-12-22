@@ -188,7 +188,46 @@ def comparison():
     fig.save("template_transfer")
 
 
+def replay():
+    fig = Figure("05    局部改动回放     /     SOC · 2,425 张 · 初始化 8101",
+                 "同一份图像改动，换个位置后还能改对几张？",
+                 "对固定 PGD 输入，保留同一张 DDIM 终点和原 ResNet。柱长按同一批图中改对与改错的张数绘制。",h=1130)
+    data = [r for r in rows("edit_measurements") if r["route"]=="pgd" and r["subset"]=="all"]
+    sections = (("image_near_8101","近方位训练"),("image_same_8101","随机同车训练"),
+                ("reference_angle","训练参考校正"))
+    modes = (("full","全部改动"),("center","仅中心"),("outer","仅外围"),
+             ("matched_center","等强中心"),("matched_outer","等强外围"),
+             ("shifted","平移改动"),("constant","训练均值"))
+    for j,(model,title) in enumerate(sections):
+        x = 331+j*494
+        fig.text(x+100,284,title,30,INK,True,"mm")
+        fig.text(x-80,344,"改错",23,ORANGE,True,"mm")
+        fig.text(x+52,344,"改对",23,TEAL,True,"mm")
+        fig.text(x+288,344,"净改对",23,SLATE,True,"mm")
+        for i,(mode,name) in enumerate(modes):
+            y = 409+i*85
+            if i==3:
+                fig.draw.rectangle((x-141,y-40,x+340,y+124),fill=PALE)
+            if j==0:
+                fig.text(68,y,name,25,INK,True)
+            row, = [r for r in data if r["method"]==model and r["edit"]==mode]
+            a,b = (int(float(row[k])) for k in ("harmed","saved"))
+            if not (0<=a<160 and 0<=b<405 and int(row["n"])==2425):
+                raise ValueError("Incorrect bar scale or incomplete edit audit")
+            for val,c,sign,anchor in ((a,ORANGE,-1,"rm"),(b,TEAL,1,"lm")):
+                end = x+sign*.49*val
+                if val:
+                    fig.line(x,y,end,y,c,22)
+                fig.text(end+sign*10,y,val,22,c,False,anchor)
+            fig.text(x+288,y,f"{b-a:+d}",25,INK,True,"mm")
+        fig.line(x,375,x,962,SLATE,2)
+    fig.footer("近方位校正净改对 258 张。将改动循环平移 32 像素后只剩 7 张，改用训练集平均改动后为 28 张。",
+               "等强组逐图配平两个区域的改动范数。中心窗是位置代理，无法准确分离车辆、阴影和背景。所有行均使用 CPU 回放。")
+    fig.save("edit_replay")
+
+
 if __name__=="__main__":
     trajectory()
     replication()
     comparison()
+    replay()

@@ -1,0 +1,54 @@
+{
+  "config": {
+    "source": "a35ce8a00cc03b9c05347892664956e170ca888706926796163d9e32a747b550",
+    "device": "cpu",
+    "batch": 48,
+    "seed": 8101,
+    "code": "1662e7b444b820539e09ee1674af2e14ad611585bf4e367ceff56eff8182956a",
+    "ids": "882c597e13115f4bcbe76b90967cc4a193338b9b9cc57982c9a4f85b8393e43b",
+    "train": "25f6131e5cc7dbf32ad05478438435e771bb29214cbe5f15737fe9fbb74d3776"
+  },
+  "seconds": 645.3,
+  "cuda_replay": [
+    {
+      "route": "pgd",
+      "method": "ddim",
+      "mismatch": 0
+    },
+    {
+      "route": "pgd",
+      "method": "image_near_8101",
+      "mismatch": 0
+    },
+    {
+      "route": "pgd",
+      "method": "image_same_8101",
+      "mismatch": 1
+    },
+    {
+      "route": "pgd",
+      "method": "reference_angle",
+      "mismatch": 0
+    },
+    {
+      "route": "clean",
+      "method": "ddim",
+      "mismatch": 0
+    },
+    {
+      "route": "clean",
+      "method": "image_near_8101",
+      "mismatch": 0
+    },
+    {
+      "route": "clean",
+      "method": "image_same_8101",
+      "mismatch": 0
+    },
+    {
+      "route": "clean",
+      "method": "reference_angle",
+      "mismatch": 0
+    }
+  ]
+}
