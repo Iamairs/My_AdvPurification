@@ -19,6 +19,11 @@ with patch.object(sys,"path",[str(ROOT/"src"),str(SCRIPT),*sys.path]):
     from summarize_extra import summarize_seeds
     from second_cohort import draw
     from replay_candidates import choose, evaluate, records
+    from paired_edits import groups as edit_groups, measured
+    from matched_views import sector
+    import reproduce
+    import adaptive
+    import replay_candidates
 
 
 def rows():
@@ -82,6 +87,31 @@ class TestPrototype(unittest.TestCase):
 
 
 class TestAnalysis(unittest.TestCase):
+    def test_actual_pair_counts_and_geometry(self):
+        self.assertEqual(len(edit_groups()["cross_paired"]),10)
+        delta = torch.tensor([[[1.,1.],[1.,-1.],[-1.,-1.]]])
+        v = measured(delta)
+        torch.testing.assert_close(v["rms_distance"][0,0],torch.tensor([0.,2**.5,2.]))
+        torch.testing.assert_close(v["cosine"][0,0],torch.tensor([1.,0.,-1.]))
+        with self.assertRaises(ValueError):
+            measured(delta*0)
+
+    def test_analysis_reuses_training_azimuth_definition(self):
+        angles = [0.,7.49,7.5,100.,180.,270.,352.5,359.9]
+        self.assertEqual([sector(a) for a in angles],p.sectors(torch.tensor(angles),24).tolist())
+
+    def test_reproduction_plan(self):
+        self.assertEqual(reproduce.MAIN,list(adaptive.PRIMARY))
+        self.assertEqual(reproduce.STRESS,list(replay_candidates.FIRST))
+        tasks = list(reproduce.commands(reproduce.STAGES,"cuda:1"))
+        self.assertGreater(len(tasks),50)
+        for _,cmd in tasks:
+            self.assertTrue((ROOT/cmd[2]).exists())
+            if "--device" in cmd:
+                self.assertEqual(cmd[cmd.index("--device")+1],"cuda:1")
+        for a,b in zip(reproduce.plan("cuda:1")["adaptive"][::2],reproduce.plan("cuda:1")["adaptive"][1::2]):
+            self.assertEqual(a[3:],b[1:])
+
     def test_next_cohort_reproduces_the_first_before_selection(self):
         groups = [[f"{k}_{i}" for i in range(33)] for k in range(10)]
         rng = np.random.default_rng(7)
