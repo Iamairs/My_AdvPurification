@@ -1,0 +1,2 @@
+sample,stage,bank,label,ticks,dyadic_ticks,dyadic_scale,margin_png,margin_float_center,score_error,both_strict
+test/BMP2/HB04954.png,test,angle,1,3,11946908080,4294967296,3.5903033088235294e-07,3.328936765112802e-07,3.4906171242329345e-11,True

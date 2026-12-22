@@ -1,0 +1,126 @@
+{
+  "config": {
+    "source": "a35ce8a00cc03b9c05347892664956e170ca888706926796163d9e32a747b550",
+    "train": "b7100a3936e06c0617c94d450856eb72d44b96831346dca6307f15547f9e4790",
+    "angles": "c0ebb198a82a36b31581354f423999e29117fcedb809fefafbecb5141c738266",
+    "scale": 32768,
+    "guard": 1e-05,
+    "bins": 24,
+    "size": 48,
+    "threshold": 0.3,
+    "amplitude": 0.1,
+    "banks": {
+      "angle": {
+        "kind": "angle",
+        "seed": 0,
+        "threshold": 0.3,
+        "size": 48,
+        "bins": 24
+      },
+      "mean": {
+        "kind": "mean",
+        "seed": 0,
+        "threshold": 0.3,
+        "size": 48,
+        "bins": 24
+      },
+      "unshrunk": {
+        "kind": "angle",
+        "seed": 0,
+        "threshold": 0.0,
+        "size": 48,
+        "bins": 24
+      },
+      "cluster_2901": {
+        "kind": "cluster",
+        "seed": 2901,
+        "threshold": 0.3,
+        "size": 48,
+        "bins": 24
+      },
+      "cluster_2902": {
+        "kind": "cluster",
+        "seed": 2902,
+        "threshold": 0.3,
+        "size": 48,
+        "bins": 24
+      },
+      "cluster_2903": {
+        "kind": "cluster",
+        "seed": 2903,
+        "threshold": 0.3,
+        "size": 48,
+        "bins": 24
+      },
+      "cluster_2904": {
+        "kind": "cluster",
+        "seed": 2904,
+        "threshold": 0.3,
+        "size": 48,
+        "bins": 24
+      },
+      "cluster_2905": {
+        "kind": "cluster",
+        "seed": 2905,
+        "threshold": 0.3,
+        "size": 48,
+        "bins": 24
+      },
+      "shuffle_2901": {
+        "kind": "shuffle",
+        "seed": 2901,
+        "threshold": 0.3,
+        "size": 48,
+        "bins": 24
+      },
+      "shuffle_2902": {
+        "kind": "shuffle",
+        "seed": 2902,
+        "threshold": 0.3,
+        "size": 48,
+        "bins": 24
+      },
+      "shuffle_2903": {
+        "kind": "shuffle",
+        "seed": 2903,
+        "threshold": 0.3,
+        "size": 48,
+        "bins": 24
+      },
+      "shuffle_2904": {
+        "kind": "shuffle",
+        "seed": 2904,
+        "threshold": 0.3,
+        "size": 48,
+        "bins": 24
+      },
+      "shuffle_2905": {
+        "kind": "shuffle",
+        "seed": 2905,
+        "threshold": 0.3,
+        "size": 48,
+        "bins": 24
+      }
+    },
+    "code": {
+      "template_bank.py": "88e4fede8a9116694751dc563ddcd7214d71016beceb4b6f07ff37bffd55037d",
+      "templates.py": "f0f6cd4689c16ac963af6145f49ac2c449c08b79d1fdf0370029d34ad451d717",
+      "prototypes.py": "6d4c6bcb6833d64ebb4f61b091167684320ae3e63e9e22657b7e1d43b18b2f6b"
+    }
+  },
+  "hashes": {
+    "angle": "924e4d73c6e13669bf6d7c26d34e6094b89b8bb703a55a4ac31b9b0660f8d302",
+    "mean": "287498a701a167026428f4609ed7fe5e48737f7b6c14949eb081b99e15f8c693",
+    "unshrunk": "c10dae9dd4f14c2fdc21c169585b551ae10099b43f4cfc3e34fb09df7be2b077",
+    "cluster_2901": "d56a93c350023df5995d74ae89f06ddeb085d2df790bcd0d0407a439e7aec3f7",
+    "cluster_2902": "1ace788d847483026b9cab4768a91fe010e83ee2bd692a1487a2a19e1ba4a6c8",
+    "cluster_2903": "388b8736d5f81895f0fabff390b37a12a05ae4eac0318cc9c5bd3cec9cfb063b",
+    "cluster_2904": "29f8461cc6f5d56cb947b77716d9f4e5f1ddcf7d2e9240a2de8219d38008bc8b",
+    "cluster_2905": "a318b68ae146634e1d68b88dd520a2044022ca2cee445b170f8a197c66278044",
+    "shuffle_2901": "6c5bfc35bfb84b3470259e545151ecbbad72bd4855ceb25b7c28686ac967ada4",
+    "shuffle_2902": "c9b68b1cdefb19cb55b152018fa38b02994d4639969a342e842c59c72cc2253a",
+    "shuffle_2903": "2b4fd2971c4da6620e8d9c261724986736d2598eb279e10ece131cc937fe0a0f",
+    "shuffle_2904": "3b83614022f9dd419856e2622820488bc7a6f26c0d4e8a932ba6c9ebc0b525fa",
+    "shuffle_2905": "bace9286a5e25f332efa475cd97a257773ecaa15d4392c914042fa31d246fc88"
+  }
+}

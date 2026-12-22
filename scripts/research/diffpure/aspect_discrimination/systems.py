@@ -31,6 +31,14 @@ def resolve_system(name, spec, base, device):
 
 
 def chain_for(name, spec, pur, base, device):
+    if name.startswith(("fusion_","post_")):
+        from template_bank import restore, AMPLITUDE
+        from advpur.research.diffpure.aspect_discrimination.templates import BoundedFusion
+        kind,bank = name.split("_",1)
+        net,digest = restore(bank,spec,device)
+        if kind=="post":
+            return Pipeline(pur,net).eval(),json_hash([digest,"post"])
+        return BoundedFusion(net,Pipeline(pur,base),AMPLITUDE).eval(),json_hash([digest,"fusion",AMPLITUDE])
     net, adapter, digest = resolve_system(name, spec, base, device)
     return Pipeline(pur, net, zero=name=="zero", adapter=adapter).eval(), digest
 

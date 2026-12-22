@@ -1,0 +1,21 @@
+{
+  "source": "bbe24020f25ac732d94fa97a0cf28233a52a467bd92714d9c20a9f9ff4956663",
+  "config": {
+    "norm": "linf",
+    "epsilon": 0.03137254901960784,
+    "step_size": 0.00784313725490196,
+    "steps": 20,
+    "restarts": 2,
+    "eot": 1,
+    "random_start": true
+  },
+  "seed": [
+    923000,
+    933000
+  ],
+  "batch": 96,
+  "code": {
+    "template_pgd.py": "e7fafda3136fc0d8e46580392f8660a2e4ab834f7ba4688f9df5636c87535338",
+    "pgd.py": "f4fe0f01dd8156aaf6c4ae7e6e4bbf0d8be249b045d51fa4f2a9488bd1a21d86"
+  }
+}

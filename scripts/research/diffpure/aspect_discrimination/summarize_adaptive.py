@@ -9,7 +9,7 @@ import torch
 from paths import BASE, DOC, OUT, atomic_json, classifier, init, json_hash, read, source
 from data import load, write_rows
 import adaptive
-from systems import resolve_system
+from systems import chain_for
 from report import contrast
 
 
@@ -113,7 +113,7 @@ def run(args):
     for name in args.methods:
         if name in groups:
             raise ValueError("Duplicate method")
-        digest = resolve_system(name,spec,base,"cpu")[2]
+        digest = chain_for(name,spec,None,base,"cpu")[1]
         hashes[name] = digest
         pred,hits,info = gather(root,name,digest,cfg,data,ids)
         groups[name] = hits
