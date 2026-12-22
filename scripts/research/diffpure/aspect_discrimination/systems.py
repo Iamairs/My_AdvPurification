@@ -9,6 +9,9 @@ from advpur.research.diffpure.aspect_discrimination.chain import Pipeline
 def resolve_system(name, spec, base, device):
     if name in ("ddim", "zero"):
         return base, None, spec["classifier"]["sha256"]
+    if name.startswith("proto_"):
+        from prototype_bank import restore
+        return restore(name, spec, base, device)
     if name.startswith("extra_"):
         from extra import restore
         return restore(name, spec, base, device)

@@ -1,0 +1,12 @@
+{
+  "seconds": {
+    "val": 3.81,
+    "test": 12.52,
+    "repeat": 14.7,
+    "vv": 24.72,
+    "transfer": 28.34
+  },
+  "peak_MiB": 476.0,
+  "settings": "a1854cd7775ad7be8a632a034b6a1d912988d97bc087edebdf0367a3cf55d586",
+  "code": "2a27c676d3748e7b00eb129c74669473899e17219a5dc920b3d169375221ccf8"
+}
