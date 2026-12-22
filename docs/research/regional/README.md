@@ -48,3 +48,49 @@ python -m pytest -q tests/research/regional
 ```
 
 训练和评估的协议、完整 ID、缓存及权重指纹、逐图 CSV、三个模型和 SHA256SUMS 保存在 outputs/regional/mstar_v1。权重和攻击缓存不入库。
+
+## 局部净收益与全图门控
+
+[干预和复核记录](实验记录.md#2026-12-22-局部净收益实验预设) · [推理模块](../../../src/advpur/research/regional/gain.py) · [诊断表和图](results/gain/)
+
+新增两种单图策略。它们复用同一个 DDIM、冻结分类器和 Restorer 6101。推理只看一张输入，训练标签由旧 PGD10 配对生成。对照组只改变强度图，DDIM 仍然调用去噪器 9 次，逐图平均时刻 180。
+
+### 估计局部处理效果
+
+1. 在 4×4 网格中均匀随机选 8 格为 +1、其余为 −1，用原来的插值和归一化得到 w。对同一张图分别按 w、−w 净化，干净和受扰两路及两个分区方案共用同一高斯场。实测的是分区 DDIM 完整输出。每幅训练图只观察一次互补分区对照。
+2. 记 M 是分类器真实类 logit 与最高其他类 logit 之差。受扰图的 B 标签为 M(w)−M(−w)，干净图的 C 标签为 M(−w)−M(w)。正的 B 表示这次调换使受扰图的间隔上升，正的 C 表示干净图的间隔下降。两者保留符号，量纲均为 logit 差。
+3. 特征取 16×16 的四层注意力 H、结构 S、局部可疑度 A、均值、最大值、归一化半径平方，以及 H、S、A 的三个两两乘积和三个平方。将 w 池化到相同尺度，每个通道用与 w 逐点乘积的空间均值作设计量。干净与受扰观察分别作为输入，监督同一对 B、C。设计量除以各通道训练 RMS 后，拟合两个无截距岭回归，目标为平均平方误差加 0.1 倍权重平方和。
+4. 推理将回归权重还原到原尺度，逐位置打分。用 B−βC 生成强度图，按原规则插值和归一化。仅 B 和净收益双轴循环平移半幅为消融。可识别的是相对空间偏好，常数项被零均值掩码消去。跨区域作用、非线性的去噪过程和噪声实现都会影响间隔，这个线性近似不能给出单个像素的独立因果贡献。归一化还会把很小的分数起伏放大。
+
+### 全图可疑度门控
+
+A 的空间定位不准时，仍可检查全图均值能否帮助决定是否启用注意力加强。设 L 为干净训练图的 A 均值 95% 分位，U 为受扰训练图的 5% 分位。令 g = sigmoid(6 × (mean(A) − (L+U)/2)/(U−L))，再令 T = 180 + 60g × allocate(H)。g 接近 0 时趋向均匀，接近 1 时趋向原注意力方案。它没有跳过净化，也不使用真实类别或已知输入类型。该策略与净收益回归分开检验，没有使用 B、C。输入类型、灰度编码或扰动来源改变时，这个标定可能失效。
+
+### 复跑与推理
+
+先按上节生成 restorer_6101.pt、ddim.json、confirm.json 和 confirm.csv，保留相同的 regional.output。用新的 gain.output 保存干预、模型与统计。训练和验证的随机分区随各自的噪声生成器推进；重复实验回放原分区并逐项断言一致。
+
+```bash
+export PYTHONPATH=src
+python scripts/research/regional/intervene.py
+python scripts/research/regional/gain_eval.py
+python scripts/research/regional/gain_repeat.py
+python scripts/research/regional/gain_alignment.py
+python scripts/research/regional/gain_plot.py
+python scripts/research/regional/gain_report.py
+python -m pytest -q tests/research/regional
+```
+
+```python
+from advpur.research.regional.gain import GainRouter, GainPurifier
+
+# prior、clf、net 分别为相同的 DDIM、冻结分类器、Restorer 6101
+payload = torch.load(resolve_path("outputs/regional/mstar_gain_v1/router.pt"),
+                     map_location="cpu", weights_only=True)
+router = GainRouter(**payload["params"])
+defense = GainPurifier(prior, clf, net, router, payload["beta"],
+                       method="gated_attention").eval().requires_grad_(False).cuda()
+z, maps = defense(x, noise=torch.randn_like(x), return_maps=True)
+```
+
+method 可用 gain、benefit、gain_shift、gated_attention、uniform、attention。maps 中的 B 和 C 是相对得分，gate 是每图单个系数，T 是实际的逐像素时刻。示例沿用上文的 torch、resolve_path 和 x。复现本次评估精度设置时，只有 regional_ddim 在 BF16 自动混合精度下运行，具体见 gain_eval.py。评估统计启用 no_grad，整链白盒研究须另行保留输入梯度并对多个随机场使用 EOT。

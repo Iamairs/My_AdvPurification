@@ -1,0 +1,6 @@
+{
+  "gain_T_l2": 292.4003601074219,
+  "gain_logits_l2": 29.137598037719727,
+  "gated_attention_T_l2": 137.91371154785156,
+  "gated_attention_logits_l2": 25.376384735107422
+}

@@ -1,0 +1,8 @@
+method,clean,pgd10,all,n
+attention,392,366,364,413
+benefit,396,372,370,413
+gain_0.5,396,372,370,413
+gain_1.0,396,371,369,413
+gain_2.0,396,369,367,413
+gated_attention,391,366,365,413
+uniform,391,367,364,413
