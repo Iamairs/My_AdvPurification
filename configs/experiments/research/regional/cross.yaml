@@ -1,0 +1,17 @@
+extends:
+- configs/experiments/research/regional/texture.yaml
+cross:
+  implementation: ../My_AdvDetect/src/advdetect/models/mstar.py
+  commit: 5bf93dee20a1bef872c0fa8a159f667ac427af71
+  file_sha256: c501ffb9596ae30a5b9f874a7c62ac781d2aa13b118d862ea131c5b34df7c1cd
+  output: outputs/regional/mstar_cross_v1
+  classifiers:
+    mobilenet_v1:
+      checkpoint: /root/models/mstar/mstar_mobilenet_v1_20261201_195113_best.pt
+      sha256: a3bce4f514a6645fe4ec948440c3061eace08fc5e50c464feca5b0815a5ef46f
+      architecture: mobilenet_v1_gray_mstar
+    vit_tiny_patch16:
+      checkpoint: /root/models/mstar/mstar_vit_tiny_patch16_20261201_203107_best.pt
+      sha256: 21a99920a1060f12e699214028fc1598ce10ced9db58dcbc57682aeddf92614e
+      architecture: vit_tiny_patch16_gray_mstar
+  seeds: [8741]

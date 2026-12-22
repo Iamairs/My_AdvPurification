@@ -148,12 +148,17 @@ def main():
     )
     batch = orig["batch"]
     start = time.monotonic()
-    for seed in seeds:
+    requested = cfg.get("anchors", {}).get("collect_seeds", seeds)
+    if not set(requested).issubset(seeds) or not requested:
+        raise ValueError("Unknown noise seed")
+    for seed in requested:
         manifest = manifest_path(root, seed)
         if manifest.is_file():
             reload_images(cfg, stage, seed, ids)
             print("verified", seed, flush=True)
             continue
+        if stage != "repeat" and not (source / f"pred_{seed}.csv").exists():
+            raise ValueError("Finish the corresponding baseline first")
         provenance = {
             "stage": stage,
             "seed": seed,
