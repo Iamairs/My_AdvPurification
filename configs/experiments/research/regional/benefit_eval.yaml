@@ -1,0 +1,15 @@
+extends:
+- configs/experiments/research/regional/benefit.yaml
+benefit_eval:
+  stage: validation
+  anchors: [uniform, attention, center, joint]
+  layouts: [benefit, benefit_structure, benefit_rotate, sensitivity, modulated, modulated_rotate, modulated_structure]
+  confirming: [benefit, modulated, modulated_structure]
+  postprocess: [attention, modulated]
+  seeds:
+    validation: [9412, 9413]
+    primary: [8741, 8742, 8743]
+  example: modulated
+  maps: [benefit_joint, sensitivity_joint, benefit_structure, attention]
+  floor: 1
+  boost: 60

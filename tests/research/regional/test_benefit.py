@@ -58,3 +58,50 @@ def test_paired_regression_has_single_image_gradients():
             )
             for g in torch.autograd.grad(w.square().mean(), (u, v)):
                 assert g.isfinite().all() and g.abs().max() > 0
+
+
+def test_local_value_map_keeps_appearance_and_change_differentiable():
+    from advpur.research.regional.benefit import BenefitMap, layouts
+    from advpur.research.regional.spatial import SpatialEvidence
+
+    class Classifier(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.normalize = torch.nn.Identity()
+            self.backbone = torch.nn.Module()
+            net = self.backbone
+            net.conv1 = torch.nn.Conv2d(1, 4, 5, 2, 2)
+            net.bn1 = torch.nn.BatchNorm2d(4)
+            net.relu = torch.nn.ReLU()
+            net.maxpool = torch.nn.AvgPool2d(2)
+            for i in range(1, 5):
+                setattr(
+                    net,
+                    f"layer{i}",
+                    torch.nn.Sequential(
+                        torch.nn.Conv2d(4, 4, 3, 1 if i == 1 else 2, 1), torch.nn.SiLU()
+                    ),
+                )
+
+    torch.manual_seed(175)
+    x = torch.rand(2, 1, 128, 128, requires_grad=True)
+    w = {"structure": torch.randn(2, 11, 1, 1), "joint": torch.randn(2, 131, 1, 1)}
+    module = BenefitMap(w)
+    net = SpatialEvidence().eval().requires_grad_(False)
+    clf = Classifier().eval().requires_grad_(False)
+    outputs = module(x, clf, net)
+    ablations = layouts(outputs, (128, 128))
+    torch.testing.assert_close(
+        ablations["benefit_rotate"], ablations["benefit"].rot90(2, (-2, -1))
+    )
+    for value in ablations.values():
+        assert value.shape == x.shape and value.abs().max() <= 1
+        torch.testing.assert_close(
+            value.mean((-2, -1)), torch.zeros(2, 1), atol=1e-5, rtol=0
+        )
+    g = torch.autograd.grad(ablations["modulated"].square().mean(), x)[0]
+    assert g.isfinite().all() and g.abs().max() > 0
+    with torch.no_grad():
+        alt = module(x, clf, net(x))
+        for name, v in outputs.items():
+            torch.testing.assert_close(v, alt[name])

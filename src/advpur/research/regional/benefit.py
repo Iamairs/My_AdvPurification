@@ -78,7 +78,7 @@ def local_features(clf, evidence, x, grid=8, strength=0.12):
     """Compute per-cell appearance and transformation consistency on the observation."""
     levels = stages(clf, x)
     h = observed_attention(levels)
-    spatial = evidence(x)
+    spatial = evidence if isinstance(evidence, dict) else evidence(x)
 
     def pool(v):
         if v.size(-1) >= grid:
@@ -171,3 +171,23 @@ class BenefitMap(nn.Module):
 
 def allocation(score, size):
     return allocate(relative(score), size)
+
+
+def layouts(maps, size):
+    b = maps["benefit_joint"]
+    base = maps["benefit_structure"]
+    h = maps["attention"]
+    r = resize(relative(b), h.shape[-2:])
+    full = allocation(b, size)
+    scores = {
+        "benefit": full,
+        "benefit_structure": allocation(base, size),
+        "benefit_rotate": full.flip((-2, -1)),
+        "sensitivity": allocation(maps["sensitivity_joint"], size),
+        "modulated": allocate(h * (0.5 + r), size),
+        "modulated_rotate": allocate(h * (0.5 + r.flip((-2, -1))), size),
+        "modulated_structure": allocate(
+            h * (0.5 + resize(relative(base), h.shape[-2:])), size
+        ),
+    }
+    return scores

@@ -78,16 +78,18 @@ def comparison(methods):
     return rows
 
 
-def report(frame, out, meta, angles, stem):
+def report(frame, out, meta, angles, stem, paired_methods=comparison):
     methods = meta["methods"]
     df = frame[frame.method.isin(methods)].copy()
     validate(df, meta)
-    if "zone_shift" in methods:
+    for a, b in (("zone", "zone_shift"), ("benefit", "benefit_rotate")):
+        if b not in methods:
+            continue
         sd = df.pivot(
             index=["seed", "sample", "view"], columns="method", values="std_T"
         )
-        if (sd.zone - sd.zone_shift).abs().max() > 0.0001:
-            raise ValueError("Shift changed time distribution")
+        if (sd[a] - sd[b]).abs().max() > 0.0001:
+            raise ValueError("Spatial control changed time distribution")
     wide = df.pivot(
         index=["method", "seed", "sample"], columns="view", values="correct"
     )[meta["views"]]
@@ -96,7 +98,7 @@ def report(frame, out, meta, angles, stem):
     acc = wide.groupby("method").mean() * 100
     acc.to_csv(out / f"{stem}_accuracy.csv")
     df.groupby(["method", "view"])[METRICS].mean().to_csv(out / f"{stem}_quality.csv")
-    paired(wide, comparison(methods), angles).to_csv(
+    paired(wide, paired_methods(methods), angles).to_csv(
         out / f"{stem}_paired.csv", index=False
     )
     print(stem, acc.round(2).to_string(), flush=True)
@@ -128,11 +130,25 @@ def read_baseline(source, seed, settings):
     return df, digest
 
 
-@torch.no_grad()
 def main():
     torch.set_num_threads(3)
     cfg = config()
-    r, stage, root, base = setup(cfg)
+    run_layouts(cfg, *setup(cfg))
+
+
+@torch.no_grad()
+def run_layouts(
+    cfg,
+    r,
+    stage,
+    root,
+    base,
+    *,
+    proposer=None,
+    paired_methods=comparison,
+    provenance=None,
+):
+    """Reuse locked baselines, exact noise streams, timing and output checks."""
     source = base / stage
     parent = read(source / "protocol.json")
     model, net, spec = policy(cfg)
@@ -163,6 +179,13 @@ def main():
     ):
         raise ValueError("Changed input, classifier or noise protocol")
     batch = parent["batch"]
+    if provenance is not None:
+        meta["estimator"] = provenance
+        if (
+            provenance["evidence"] != spec["net"]
+            or provenance["classifier"] != meta["classifier"]
+        ):
+            raise ValueError("Changed spatial estimator")
     grid = lock["grid"]
     references_by_seed, hashes = {}, {}
     for seed in seeds:
@@ -219,9 +242,12 @@ def main():
                         x = tensor[sl].cuda()
                         g = model.evidence(x)[0][lock["gate"]]
                         spatial = net(x)
-                        fields, scores = zone_maps(
-                            x, spatial, r["radius"], r["darkness"], r["transition"]
-                        )
+                        if proposer is None:
+                            fields, scores = zone_maps(
+                                x, spatial, r["radius"], r["darkness"], r["transition"]
+                            )
+                        else:
+                            fields, scores = proposer(x, clf, spatial)
                         fields["attention"] = priorities(x, clf)["attention"]
                         raw = clf(x).argmax(1)
                         for layout, field in fields.items():
@@ -280,9 +306,12 @@ def main():
                                     demo[key] = v[0].cpu().clone()
                                     if not suffix:
                                         demo[layout + "_time"] = t[0].cpu().clone()
-                                    if layout == "zone" and not suffix:
+                                    if (
+                                        layout == r.get("example", "zone")
+                                        and not suffix
+                                    ):
                                         demo["input"] = x[0].cpu().clone()
-                                        for name in ("near", "dark"):
+                                        for name in r.get("maps", ("near", "dark")):
                                             demo[name + "_score"] = (
                                                 scores[name][0].cpu().clone()
                                             )
@@ -314,6 +343,7 @@ def main():
             dict(meta, methods=per_seed(r, stage, seeds[0]), seeds=seeds[:1]),
             angles,
             "first",
+            paired_methods,
         )
     report(
         pd.concat(history, ignore_index=True),
@@ -321,6 +351,7 @@ def main():
         dict(meta, methods=per_seed(r, stage, seeds[-1])),
         angles,
         "combined",
+        paired_methods,
     )
     files = sorted(root.glob("*.csv")) + sorted(root.glob("*.pt")) + [path]
     (root / "SHA256SUMS").write_text(
