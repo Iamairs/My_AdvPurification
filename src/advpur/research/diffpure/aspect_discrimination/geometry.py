@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import numpy as np
+import torch
 
 
 def distance(a, b):
@@ -41,7 +42,9 @@ def pair_choices(groups, clean_embeddings, epochs, seed):
     if clean_embeddings.shape[0] != n:
         raise ValueError("Training geometry and embeddings disagree")
     f = clean_embeddings / np.maximum(np.linalg.norm(clean_embeddings, axis=1, keepdims=True), 1e-12)
-    similarities = f @ f.T
+    # Keep the dense BLAS call in the same runtime as the teacher on Windows.
+    tensor = torch.from_numpy(f)
+    similarities = (tensor @ tensor.T).numpy()
     out = {name: np.zeros((epochs, n), np.int64) for name in groups}
     out["valid"] = np.zeros(n, bool)
     for i in range(n):
