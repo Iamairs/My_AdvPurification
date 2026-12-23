@@ -1,0 +1,12 @@
+{
+  "code": "cc968ba542283d1d6e895d321bebbe83bece7686ce76ba4570330e544f92ff5b",
+  "device": "cuda:1",
+  "gpu": "NVIDIA GeForce RTX 4090",
+  "torch": "2.10.0+cu128",
+  "ids": [
+    "test/2S1/HB14935.png",
+    "test/BMP2/HB04971.png",
+    "test/BRDM2/HB15266.png",
+    "test/BTR60/HB05647.png"
+  ]
+}
