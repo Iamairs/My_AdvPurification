@@ -25,7 +25,9 @@ with patch.object(sys,"path",[str(ROOT/"src"),str(SCRIPT),*sys.path]):
     from replay_candidates import choose, evaluate, records
     from paired_edits import groups as edit_groups, measured
     from tune_geometry import match_edits
-    from static_ablation import compose
+    from static_ablation import compose, decompose
+    from verify_archive import paired_counts
+    from eot_sensitivity import audit as audit_noise
     from matched_views import sector
     import reproduce
     import adaptive
@@ -160,6 +162,40 @@ class TestEndpointScreen(unittest.TestCase):
 
 
 class TestAnalysis(unittest.TestCase):
+    def test_verified_inputs_cannot_be_wrong_without_diffusion(self):
+        d = [1,0,1,0,1,0]
+        s = [1,1,1,1,0,0]
+        r = [1,1,0,0,0,0]
+        report = decompose(d,s,r)
+        self.assertEqual(report["verified"],2)
+        for key in ("lost_verified","lost_unverified","both_correct_unverified","saved"):
+            self.assertEqual(report[key],1)
+        self.assertEqual(report["harmed"],2)
+        with self.assertRaises(ValueError):
+            decompose(d,s,[1,1,0,0,0,1])
+
+    def test_paired_recount_catches_reversed_and_inflated_counts(self):
+        a,b = [True,True,False,True],[False,False,True,True]
+        rec = matched(a,b)
+        paired_counts(rec,a,b)
+        for changed in (dict(saved=1),dict(harmed=2),dict(n=8),dict(exact_p=0),dict(delta_pp=0)):
+            with self.assertRaises(ValueError):
+                paired_counts({**rec,**changed},a,b)
+
+    def test_nested_eot_comparison_rejects_reordered_or_mismatched_chips(self):
+        ids = list(range(100))
+        methods = ("ddim","image_near_8101","image_same_8101")
+        def source(eot,loss,n):
+            cfg = dict(batch=20,source="source",repeats=5,check=117,search=201,decision=312,
+                       ids=ids[:n],code={"a":"same"},config=dict(loss=loss,eot=eot))
+            return dict(config=cfg,hashes={m:m for m in methods})
+        protocols = [source(2,"ce",100),source(4,"ce",40),source(4,"margin",100)]
+        self.assertEqual(audit_noise(protocols),ids[:40])
+        for changed in (dict(ids=ids[1:41]),dict(search=301),dict(code={}),dict(config=dict(loss="ce",eot=8))):
+            with self.assertRaises(ValueError):
+                middle = protocols[1]
+                audit_noise([protocols[0],dict(middle,config={**middle["config"],**changed}),protocols[2]])
+
     def test_ablation_uses_selected_sample_and_index(self):
         pool = {"a":torch.tensor([1,2,3]),"b":torch.tensor([11,12,13])}
         self.assertEqual(compose(pool,["b","a","b"]).tolist(),[11,2,13])

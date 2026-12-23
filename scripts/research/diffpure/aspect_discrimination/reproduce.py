@@ -53,6 +53,7 @@ def plan(device):
                           (MAIN[:3],["--eot","4","--count","40"])):
         for tool,hardware in (("adaptive",gpu),("summarize_adaptive",[])):
             jobs["adaptive"].append([tool,*hardware,*options,"--methods",*names])
+    jobs["adaptive"].append(["eot_sensitivity"])
     for extra_options in ([],["--confirm","--methods",*SECOND]):
         for hardware in (gpu,[]):
             jobs["confirmation"].append(["replay_candidates",*hardware,*extra_options])

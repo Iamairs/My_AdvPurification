@@ -24,12 +24,27 @@ def compose(pool,selected):
     return torch.stack([pool[k][i] for i,k in enumerate(selected)])
 
 
+def decompose(with_ddim,static,verified):
+    """Explain the gap to the static guarantee on these exact selected inputs."""
+    a,b,r = (np.asarray(x,bool) for x in (with_ddim,static,verified))
+    if a.ndim!=1 or not len(a) or a.shape!=b.shape or a.shape!=r.shape or (r & ~b).any():
+        raise ValueError("Selected input violates the static verdict")
+    lost = int((r & ~a).sum())
+    retained = int((~r & b & a).sum())
+    saved = int((~b & a).sum())
+    if int(a.sum())-int(r.sum())!=retained+saved-lost:
+        raise ValueError("Inconsistent comparison to verified static predictions")
+    return dict(verified=int(r.sum()),lost_verified=lost,both_correct_unverified=retained,
+                lost_unverified=int((~r & b & ~a).sum()),**matched(a,b))
+
+
 @torch.no_grad()
 def run():
     init("cpu",.1)
     spec = source()
     base = classifier(spec,"cpu")
     table = []
+    verdicts = unique((r for r in read("appearance_status") if r["stage"]=="test"),("sample",))
     config = dict(source=json_hash(spec),code=file_hash(Path(__file__)),cohorts=[])
     for i,(key,direct) in enumerate(zip(REPLAYS,DIRECT)):
         replay = unique(read(key+"/pred"),("method","sample"))
@@ -59,9 +74,13 @@ def run():
                 if (not torch.isfinite(x).all() or x.min()<0 or x.max()>1 or linf.max()>8/255+2e-6):
                     raise ValueError("Different display budget")
                 for j,s in enumerate(ids):
+                    verdict = verdicts[(s,)]
+                    if verdict[bank] not in ("R","E","C") or int(verdict["label"])!=int(y[j]):
+                        raise ValueError("Missing static verdict")
                     table.append(dict(cohort=("primary","confirm")[i],method=method,route=route,
                                       sample=s,label=int(y[j]),candidate="own_margin" if route=="direct" else selected[j],
-                                      static=int(u[j]),with_ddim=int(v[j]),linf=float(linf[j])))
+                                      static=int(u[j]),with_ddim=int(v[j]),linf=float(linf[j]),
+                                      verified=int(verdict[bank]=="R")))
     summary = []
     for name in METHODS:
         for route in ("direct","fresh"):
@@ -72,7 +91,7 @@ def run():
                     raise ValueError("Incorrect ablation pairing")
                 a,b = (np.array([r[k]==r["label"] for r in q]) for k in ("with_ddim","static"))
                 summary.append(dict(cohort=group,method=name,route=route,with_ddim=int(a.sum()),static=int(b.sum()),
-                                    **matched(a,b)))
+                                    **decompose(a,b,[r["verified"] for r in q])))
                 if group=="pooled":
                     print(summary[-1])
     write_rows(DOC/"static_ablation.csv",summary)

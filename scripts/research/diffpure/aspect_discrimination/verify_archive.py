@@ -40,6 +40,18 @@ def percentage(value,numerator,n):
     check(n>0 and abs(float(value)-numerator*100/n)<.00006,(value,numerator,n))
 
 
+def paired_counts(r,a,b):
+    """Check the effect size and exact paired test using only per-chip outcomes."""
+    check(len(a)==len(b)==int(r["n"])>0,r)
+    wins = sum(u and not v for u,v in zip(a,b))
+    losses = sum(v and not u for u,v in zip(a,b))
+    n = wins+losses
+    p = min(1,2*sum(math.comb(n,i) for i in range(min(wins,losses)+1))/2**n)
+    check(float(r["saved"])==wins and float(r["harmed"])==losses
+          and int(r["discordant"])==n and abs(p-float(r["exact_p"]))<1e-8,r)
+    percentage(r["delta_pp"],wins-losses,len(a))
+
+
 def labels():
     d = defaultdict(dict)
     for key in ("soc_angles","vv_angles","external_chips"):
@@ -148,7 +160,7 @@ def continuations(y):
     print("Continuation:",len(training),"batches and",len(names)*len(data),"test predictions")
 
 
-def paired_results(y,first,second):
+def paired_results(y,first,second,predictions,fresh):
     rows = unique(read("whitebox_images"),("method","sample"))
     pairs = list(read("whitebox_paired"))
     summary = unique(read("whitebox_summary"),("cohort","method"))
@@ -156,6 +168,25 @@ def paired_results(y,first,second):
     check(all(v["label"]==y[k[1]] and v["cohort"]==("primary" if k[1] in first else "confirm")
               for k,v in rows.items()),"pooled image labels")
     groups = {"primary":first,"confirm":second,"pooled":first+second}
+    static_inputs = unique((r for r in read("matched_static_images") if r["loss"]=="margin"),("bank","sample"))
+    states = unique((r for r in read("appearance_status") if r["stage"]=="test"),("sample",))
+    for (method,sid),r in rows.items():
+        if method.startswith("static_"):
+            bank = method.removeprefix("static_")
+            direct = static_inputs[bank,sid]
+            status = states[(sid,)][bank]
+            check(int(r["verified"])==(status=="R")==int(direct["robust"])
+                  and int(r["margin4"])==(direct["pred"]==y[sid])
+                  and int(r["clean"])==(status!="C")==int(direct["clean"]),r)
+        else:
+            d,f = predictions[method,sid],fresh[method,sid]
+            flags = {k:d[k]==y[sid] for k in ROUTES}
+            flags.update(margin4=d["adaptive"]==y[sid])
+            flags.update({k:f[k]==y[sid] for k in ("screening","fresh_a","fresh_b","fresh_10")})
+            for q,k in (("fresh_joint","fresh_10"),("direct_joint","margin4")):
+                flags[q] = flags[k] and all(flags[v] for v in ROUTES)
+            flags["both_fresh"] = flags["fresh_a"] and flags["fresh_b"]
+            check(r["verified"]=="" and all(int(r[k])==v for k,v in flags.items()),r)
     for (cohort,method),r in summary.items():
         ids = groups[cohort]
         check(int(r["n"])==len(ids),r)
@@ -165,22 +196,30 @@ def paired_results(y,first,second):
             check(int(value)==sum(int(rows[method,s][key]) for s in ids),(cohort,method,key))
     for r in pairs:
         ids = groups[r["cohort"]]
-        diffs = Counter(int(rows[r["method"],s][r["route"]])-int(rows[r["ref"],s][r["ref_route"]]) for s in ids)
-        a,b = diffs[1],diffs[-1]
-        exact = min(1,2*sum(math.comb(a+b,i) for i in range(min(a,b)+1))/2**(a+b))
-        check(float(r["saved"])==a and float(r["harmed"])==b and abs(exact-float(r["exact_p"]))<1e-8,r)
-        percentage(r["delta_pp"],a-b,len(ids))
+        paired_counts(r,[int(rows[r["method"],s][r["route"]]) for s in ids],
+                      [int(rows[r["ref"],s][r["ref_route"]]) for s in ids])
     direct = unique(read("static_ablation_images"),("method","sample","route"))
-    check(len(direct)==4*2*200,"same-input outcome count")
-    for r in read("static_ablation"):
+    ablations = unique(read("static_ablation"),("method","route","cohort"))
+    check(len(direct)==4*2*200 and len(ablations)==24,"same-input outcome count")
+    for r in ablations.values():
         ids = groups[r["cohort"]]
         rr = [direct[r["method"],s,r["route"]] for s in ids]
         for v in rr:
             target = "margin4" if v["route"]=="direct" else "fresh_10"
             check(v["label"]==y[v["sample"]] and 0<=float(v["linf"])<=8/255+2e-6,v)
-            check((v["label"]==v["with_ddim"])==int(rows[v["method"],v["sample"]][target]),v)
+            k = (v["method"],v["sample"])
+            source = predictions[k]["adaptive"] if target=="margin4" else fresh[k]["fresh_10"]
+            candidate = "own_margin" if target=="margin4" else fresh[k]["selected"]
+            check(v["with_ddim"]==source and v["candidate"]==candidate and v["cohort"]==rows[k]["cohort"],v)
+            status = states[(k[1],)][v["method"].split("_",1)[1]]
+            check((status=="R")==int(v["verified"]) and (status!="R" or v["static"]==v["label"]),v)
         for key in ("static","with_ddim"):
             check(sum(q[key]==q["label"] for q in rr)==int(r[key]),r)
+        paired_counts(r,[q["with_ddim"]==q["label"] for q in rr],[q["static"]==q["label"] for q in rr])
+        status = Counter((int(q["verified"]),q["static"]==q["label"],q["with_ddim"]==q["label"]) for q in rr)
+        check(int(r["lost_verified"])==status[1,True,False] and int(r["verified"])==sum(int(q["verified"]) for q in rr)
+              and int(r["both_correct_unverified"])==status[0,True,True]
+              and int(r["lost_unverified"])==status[0,True,False],r)
     print("Both cohorts:",len(summary),"summaries,",len(pairs),"paired differences and",len(direct),"ablations")
 
 
@@ -235,6 +274,9 @@ def adaptive(key,ids,y,static_status,envelope,n_methods):
     check(Counter(y[i] for i in ids)==Counter({str(i):len(ids)//10 for i in range(10)}),key+" class weights")
     table = unique(read(key+"/pred"),("method","sample"))
     models = unique(read(key+"/summary"),("method",))
+    classes = unique(read(key+"/by_class"),("method","subset"))
+    labels = {s.split("/")[1] for s in ids}
+    check(len(labels)==10 and len(classes)==10*n_methods,key+" classes")
     check(len(models)==n_methods and len(table)==n_methods*len(ids),key+" size")
     check(set(protocol["hashes"])=={k[0] for k in models},key+" weights")
     hits = {}
@@ -243,37 +285,79 @@ def adaptive(key,ids,y,static_status,envelope,n_methods):
         check(int(r["n"])==len(sub),method)
         for s,v in zip(ids,sub):
             check(v["label"]==y[s] and math.isfinite(float(v["grad"])) and float(v["grad"])>0
-                  and 0<=float(v["linf"])<=8/255+2e-6,(method,s))
+                  and 0<=float(v["linf"])<=8/255+2e-6
+                  and all(0<=int(v[k])<10 for k in (*ROUTES,"adaptive")),(method,s))
             if method=="fusion_angle" and envelope["test",s]["protected"]=="1":
                 check(all(v[k]==y[s] for k in (*ROUTES,"adaptive")),s)
         h = {k:[v[k]==v["label"] for v in sub] for k in (*ROUTES,"adaptive")}
         h["fixed_joint"] = list(map(all,zip(*(h[k] for k in ROUTES))))
         h["all_joint"] = [u and v for u,v in zip(h["fixed_joint"],h["adaptive"])]
         check(all(sum(v)==int(r[k]) for k,v in h.items()),(key,method))
+        for cls in labels:
+            stats = classes[method,cls]
+            indices = [i for i,s in enumerate(ids) if s.split("/")[1]==cls]
+            check(int(stats["n"])==len(indices) and
+                  all(sum(v[i] for i in indices)==int(stats[k]) for k,v in h.items()),stats)
         hits[method] = h
-    for r in read(key+"/paired"):
+    pairs = unique(read(key+"/paired"),("method","ref","route"))
+    check(len(pairs)==n_methods*(n_methods-1)*6,key+" paired count")
+    for r in pairs.values():
         a,b = (hits[r[k]][r["route"]] for k in ("method","ref"))
-        saved,harmed = (sum(u and not v for u,v in zip(x,z)) for x,z in ((a,b),(b,a)))
-        check(float(r["saved"])==saved and float(r["harmed"])==harmed and int(r["n"])==len(ids),r)
-        percentage(r["delta_pp"],saved-harmed,len(ids))
+        paired_counts(r,a,b)
     print(key,len(ids),"x",len(models),"checked. Static robust",sum(static_status["test","angle",s]=="robust" for s in ids))
     return table
 
 
-def replay(key,ids,y,static_status,envelope):
+def sensitivity(ids,direct):
+    keys = ("ce2","ce4","margin4")
+    rows = unique(read("eot_sensitivity_pred"),("method","sample"))
+    totals = unique(read("eot_sensitivity_summary"),("method",))
+    pairs = unique(read("eot_sensitivity_paired"),("method","condition","ref"))
+    check(len(rows)==3*len(ids) and len(totals)==3 and len(pairs)==9
+          and ids==json_data("eot_sensitivity_protocol")["ids"],"EOT comparison")
+    for (method,),r in totals.items():
+        hits = {}
+        for k,source in zip(keys,direct):
+            observed = [rows[method,s] for s in ids]
+            check(all(v[k]==source[method,s]["adaptive"] and v["label"]==source[method,s]["label"]
+                      for s,v in zip(ids,observed)),(k,method))
+            hits[k] = [v[k]==v["label"] for v in observed]
+            check(int(r["n"])==len(ids) and sum(hits[k])==int(r[k]),r)
+        check(sum(map(all,zip(*hits.values())))==int(r["joint"]),r)
+        for a,b in (("ce4","ce2"),("margin4","ce4"),("margin4","ce2")):
+            paired_counts(pairs[method,a,b],hits[a],hits[b])
+    print("EOT sensitivity:",len(rows),"matched image comparisons")
+
+
+def replay(key,ids,y,static_status,envelope,direct):
     p = unique(read(key+"/pred"),("method","sample"))
     expected = json_data(key+"/protocol")
-    check(expected["config"]["ids"]==ids and len(p)==len(ids)*len(expected["methods"]),key)
+    cfg = expected["config"]
+    check(cfg["ids"]==ids and len(p)==len(ids)*len(expected["methods"]) and cfg["repeats"]==5
+          and len(set(cfg["seeds"]))==3 and cfg["batch"]==20,key)
+    check(direct["config"]["source"]==cfg["source"] and set(direct["hashes"])==set(expected["methods"]),key)
+    seeds = [*cfg["seeds"],*(direct["config"][k] for k in ("search","check","decision"))]
+    check(len({s+i for s in seeds for i in range(0,len(ids),20)})==len(seeds)*len(ids)//20,key+" seeds")
     choices = defaultdict(list)
     for r in read(key+"/candidates"):
-        check(r["label"]==y[r["sample"]],r)
+        check(r["label"]==y[r["sample"]] and 0<=int(r["prediction"])<10 and r["selected"] in ("0","1"),r)
         choices[r["method"],r["sample"]].append(r)
-    for r in read(key+"/summary"):
+    totals = unique(read(key+"/summary"),("method",))
+    check(set(choices)==set(p) and {m[0] for m in totals}==set(expected["methods"]),key)
+    routes = ("screening","fresh_a","fresh_b","fresh_10")
+    hits = {}
+    for r in totals.values():
         name = r["method"]
+        meta = expected["methods"][name]
+        check(meta["model"]==direct["hashes"][name] and int(r["n"])==len(ids) and int(r["replay_checked"])==20
+              and int(r["candidates"])==len(meta["candidates"])==len(meta["inputs"])
+              and set(meta["candidates"])==set(meta["inputs"]),r)
         items = [p[name,s] for s in ids]
         for sid,v in zip(ids,items):
             pool = choices[name,sid]
             selected, = [q for q in pool if int(q["selected"])]
+            check(v["label"]==y[sid] and all(0<=int(v[k])<10 for k in routes)
+                  and math.isfinite(float(v["selected_gap"])),v)
             check([u["candidate"] for u in pool]==expected["methods"][name]["candidates"],v)
             check(selected["candidate"]==v["selected"] and selected["prediction"]==v["screening"],v)
             check((v["screening"]==y[sid])==all(x["prediction"]==y[sid] for x in pool),v)
@@ -283,9 +367,16 @@ def replay(key,ids,y,static_status,envelope):
                     check(all(v[k]==y[sid] for k in ("screening","fresh_a","fresh_b","fresh_10")),v)
                 if int(envelope["test",sid]["forced_error"]):
                     check(next(q["prediction"] for q in pool if q["candidate"]=="envelope")!=y[sid],v)
-        for k in ("screening","fresh_a","fresh_b","fresh_10"):
-            check(sum(v[k]==v["label"] for v in items)==int(r[k]),r)
+        for k in routes:
+            hits[name,k] = [v[k]==v["label"] for v in items]
+            check(sum(hits[name,k])==int(r[k]),r)
+        check(sum(a!=b for a,b in zip(hits[name,"fresh_a"],hits[name,"fresh_b"]))==int(r["differing_hits"]),r)
+    static = [static_status["test","angle",s]=="robust" for s in ids]
+    for r in read(key+"/paired"):
+        ref = static if r["ref"]=="static_angle" else hits[r["ref"],r["route"]]
+        paired_counts(r,hits[r["method"],r["route"]],ref)
     print(key,len(p),"fresh decisions checked")
+    return p
 
 
 def run(fixed_only):
@@ -309,16 +400,36 @@ def run(fixed_only):
     second = json_data("confirm_ids")["ids"]
     check(not set(ids)&set(second) and len(ids)==len(second)==100,"paired cohorts")
     first = adaptive(main,ids,y,states,env,27)
-    for name,sample,methods in (("adaptive_margin_eot4_n100_b20",ids,11),("adaptive_ce_eot4_n40_b20",ids[:40],3)):
+    margin = "adaptive_margin_eot4_n100_b20"
+    nested = "adaptive_ce_eot4_n40_b20"
+    direct = {}
+    for name,sample,methods in ((margin,ids,11),(nested,ids[:40],3)):
         other = adaptive(name,sample,y,states,env,methods)
+        direct[name] = other
         for k,v in other.items():
             check(all(v[route]==first[k][route] for route in ROUTES),("fixed replay",k))
+    sensitivity(ids[:40],(first,direct[nested],direct[margin]))
     confirm = "confirm_margin_eot4_n100_b20"
-    check(not set(json_data(confirm+"/protocol")["config"]["excluded"])&set(ids+second),"old cohorts")
-    adaptive(confirm,second,y,states,env,11)
-    replay("replay_primary",ids,y,states,env)
-    replay("replay_confirm",second,y,states,env)
-    paired_results(y,ids,second)
+    a,b = (json_data(k+"/protocol") for k in (margin,confirm))
+    excluded = set(b["config"]["excluded"])
+    check(len(excluded)==400 and not excluded.intersection(ids+second),"old cohorts")
+    check(a["hashes"]==b["hashes"] and all(a["config"][k]==b["config"][k]
+          for k in ("source","repeats","batch","config")),"two-cohort settings")
+    direct[confirm] = adaptive(confirm,second,y,states,env,11)
+    expanded = replay("replay_primary",ids,y,states,env,a)
+    core = replay("replay_primary_common",ids,y,states,env,a)
+    follow = replay("replay_confirm",second,y,states,env,b)
+    full,common,other = (json_data(k+"/protocol") for k in ("replay_primary","replay_primary_common","replay_confirm"))
+    check(full["config"]==common["config"],"first-cohort replay seeds")
+    for name,meta in common["methods"].items():
+        extra = full["methods"][name]
+        check(meta["candidates"]==other["methods"][name]["candidates"]==
+              [v for v in extra["candidates"] if v!="own_ce"] and "own_ce" in extra["candidates"]
+              and all(meta["inputs"][k]==extra["inputs"][k] for k in meta["candidates"]),name)
+    for k,v in expanded.items():
+        if v["selected"]!="own_ce":
+            check(v==core[k],("CE-free selection",k))
+    paired_results(y,ids,second,direct[margin]|direct[confirm],core|follow)
 
 
 if __name__=="__main__":
