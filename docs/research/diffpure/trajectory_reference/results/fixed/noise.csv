@@ -1,0 +1,13 @@
+route,method,n,original,repeat,both,changed_label
+clean,ddim,200,189,189,182,16
+clean,joint,200,188,190,183,12
+clean,edited,200,179,180,173,17
+clean,gated,200,186,186,180,14
+pgd,ddim,200,104,102,87,39
+pgd,joint,200,155,161,140,42
+pgd,edited,200,132,138,116,49
+pgd,gated,200,128,133,111,46
+aa,ddim,200,114,110,93,45
+aa,joint,200,157,160,140,42
+aa,edited,200,135,144,120,48
+aa,gated,200,132,138,115,47

@@ -1,0 +1,13 @@
+route,ddim_correct,reference_correct,n,edited_correct,gated_correct
+clean,True,True,2203,2128,2159
+clean,True,False,52,30,40
+clean,False,True,58,23,17
+clean,False,False,112,10,8
+pgd,True,True,1282,1234,1246
+pgd,True,False,22,10,14
+pgd,False,True,608,356,326
+pgd,False,False,513,46,14
+aa,True,True,1377,1309,1326
+aa,True,False,25,10,15
+aa,False,True,550,331,299
+aa,False,False,473,41,15

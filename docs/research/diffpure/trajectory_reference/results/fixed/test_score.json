@@ -1,0 +1,15 @@
+{
+  "seconds": 21.67,
+  "peak_mib": 434.0,
+  "device": "cuda:0",
+  "torch": "2.10.0+cu128",
+  "batch": 32,
+  "script": "7142946b53676813200047f21f85aa97ebf93ecac27df70a7a0684447ed2144e",
+  "training": "635adb7d1d140a118d79b48bbb36e98cf7ab8777d8e8775d92ec93d74ed3e9e9",
+  "first": "a26ce50740aef280ec3d7945446fdf3e431eeea88327f4c984752bcac21f296f",
+  "guidance": "5b7bcce5621fdd2eee633e2557763b650d3a7ca9261c09129e7993454038dbb5",
+  "steps": 4,
+  "max_step_levels": 1.5,
+  "gate": "radius > 0",
+  "ridge": 0.1
+}

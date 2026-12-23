@@ -1,0 +1,18 @@
+{
+  "protocol": {
+    "stage": "test",
+    "n": 2425,
+    "seed": 772,
+    "batch": 10,
+    "source": "a35ce8a00cc03b9c05347892664956e170ca888706926796163d9e32a747b550",
+    "ids": "882c597e13115f4bcbe76b90967cc4a193338b9b9cc57982c9a4f85b8393e43b",
+    "script": "24a68dd887c325c726c5cadb0ad9f7c610921f546ef7d8d909dca8975aa4fe32",
+    "response": "2205f22042abe80da3dcb5f9f3c3210ae6cf9adfad6e5928353ebe28894cb887",
+    "readout": "de83dc652bad9008f1874edd6e8be86d9fb31adf7ca18446c84936d3b6d034e9"
+  },
+  "device": "cuda:0",
+  "gpu": "NVIDIA GeForce RTX 4090",
+  "torch": "2.10.0+cu128",
+  "peak_mib": 770.0,
+  "seconds": 56.86
+}
