@@ -1,0 +1,71 @@
+{
+  "previous": {
+    "source": "a35ce8a00cc03b9c05347892664956e170ca888706926796163d9e32a747b550",
+    "batch": 4,
+    "ids": [
+      "test/2S1/HB14935.png",
+      "test/BMP2/HB04971.png",
+      "test/BRDM2/HB15266.png",
+      "test/BTR60/HB05647.png",
+      "test/BTR70/HB03400.png",
+      "test/D7/HB15113.png",
+      "test/T62/HB15181.png",
+      "test/T72/HB03379.png",
+      "test/ZIL131/HB15063.png",
+      "test/ZSU234/HB15261.png",
+      "test/2S1/HB15221.png",
+      "test/BMP2/HB05650.png",
+      "test/BRDM2/HB15199.png",
+      "test/BTR60/HB03342.png",
+      "test/BTR70/HB05669.png",
+      "test/D7/HB15210.png",
+      "test/T62/HB15117.png",
+      "test/T72/HB04965.png",
+      "test/ZIL131/HB15116.png",
+      "test/ZSU234/HB15258.png"
+    ],
+    "config": {
+      "norm": "linf",
+      "epsilon": 0.03137254901960784,
+      "step_size": 0.00784313725490196,
+      "steps": 20,
+      "restarts": 1,
+      "eot": 2,
+      "random_start": true,
+      "loss": "margin"
+    },
+    "repeats": 5,
+    "check": 188002,
+    "search": 191050,
+    "decision": 201061,
+    "code": {
+      "adaptive.py": "c38bd2cbfb23ad88f79cc9bb5c99744ee3aa871f2de306887d7e313ba48f7899",
+      "chain.py": "7e381dab0efef337236c4db384e3b079a3169047b9f8a39ec5818814b13c0cd1",
+      "pgd.py": "f4fe0f01dd8156aaf6c4ae7e6e4bbf0d8be249b045d51fa4f2a9488bd1a21d86"
+    },
+    "guided": {
+      "direct.py": "61b41569605a6709653ba0224456a173f8b5c24519fd5f9704c2fb1d50149a97",
+      "layer_guidance.py": "5b7bcce5621fdd2eee633e2557763b650d3a7ca9261c09129e7993454038dbb5",
+      "fit.json": "6d253c00e3d39f2583bc296fefd9628dfd529bffef4976ea3128c5a242e564b1",
+      "lr.pt": "0b2b58f8e9df26521edfd497b54616029e7574ab8d70f57ae80a0c44b7ebdd99",
+      "robust.pt": "6de78f4b02e0855b332c80be48bdc40a4028314e0e777be2c44b05e3e5e09d68"
+    },
+    "deterministic": true,
+    "workspace": ":4096:8",
+    "device": "cuda:1"
+  },
+  "choice": "dynamic300",
+  "candidates": [
+    "bank",
+    "endpoint",
+    "gated",
+    "inside",
+    "ddim",
+    "continuous"
+  ],
+  "sources": {
+    "improve_direct.py": "d44dc9f46224841909ac14d68c668f4fbc2c0a7884cefcd9b6add7efb9920446",
+    "continuous_guidance.py": "5d8823da4ccd92f4fc4e72438e4057e0820109e474e9967bc47f4ed6e3092d97",
+    "banks.pt": "1c9d2e67aa62c701fcb86b2bc9b4ad63337626f494a54caa4484e66d25ee7c48"
+  }
+}

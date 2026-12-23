@@ -1,0 +1,6 @@
+method,n,bank,endpoint,gated,inside,ddim,continuous,joint5,joint6
+endpoint,20,14,17,20,15,20,18,14,14
+gated,20,17,16,9,16,11,14,9,8
+continuous,20,17,18,20,17,20,18,17,17
+bank,20,15,16,20,16,20,18,15,15
+selected,20,17,18,20,17,20,18,17,17

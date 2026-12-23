@@ -1,0 +1,14 @@
+{
+  "device": "cuda:1",
+  "seed": 291223,
+  "batch": 16,
+  "fixed_batch": 32,
+  "draws": 1,
+  "deterministic": true,
+  "source": "a35ce8a00cc03b9c05347892664956e170ca888706926796163d9e32a747b550",
+  "bank": "1c9d2e67aa62c701fcb86b2bc9b4ad63337626f494a54caa4484e66d25ee7c48",
+  "file": "ce4ff6ae49310400ab94251100262cfe2996e4afa896f64015a2a15d749ec620",
+  "inputs": "9f07dbdf89e57cbeb3c892c6a138ed12fe00e7ab5da6557ee2c63d332b9a9dd4",
+  "seconds": 42.48500000000058,
+  "peak": 1352.0
+}
