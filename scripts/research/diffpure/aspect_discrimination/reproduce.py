@@ -46,7 +46,7 @@ def plan(device):
         "adaptive":[],
         "confirmation":[["second_cohort","--prepare"],["matched_static",*gpu],["second_cohort",*gpu,"--methods",*SECOND],
                         ["second_cohort","--report","--methods",*SECOND]],
-        "figures":[["image_examples"],["study_figures"]],
+        "figures":[["image_examples"],["matched_input_examples"],["study_figures"]],
         "audit":[["verify_archive"]]
     }
     for names,options in ((MAIN+PROTO+OTHERS+CONTINUE+POST_CONTROLS,[]),(STRESS,["--eot","4","--loss","margin"]),
@@ -57,7 +57,7 @@ def plan(device):
     for extra_options in ([],["--confirm","--methods",*SECOND]):
         for hardware in (gpu,[]):
             jobs["confirmation"].append(["replay_candidates",*hardware,*extra_options])
-    jobs["confirmation"].extend([["paired_whitebox"],["static_ablation"]])
+    jobs["confirmation"].extend([["paired_whitebox"],["static_ablation"],["matched_inputs",*gpu]])
     return jobs
 
 

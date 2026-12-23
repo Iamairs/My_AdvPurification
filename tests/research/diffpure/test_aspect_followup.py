@@ -13,6 +13,7 @@ with patch.object(sys,"path",[str(ROOT/"src"),str(SCRIPT),*sys.path]):
     from advpur.research.diffpure.aspect_discrimination import prototypes as p
     from advpur.research.diffpure.aspect_discrimination import objectives
     from advpur.research.diffpure.aspect_discrimination.cached_screen import EndpointScreen
+    from advpur.research.diffpure.aspect_discrimination.matched_readouts import measure
     from advpur.research.diffpure.aspect_discrimination.chain import Pipeline
     from advpur.research.diffpure.aspect_discrimination.reference import ReferenceChain, Restore
     from advpur.research.diffpure.aspect_discrimination.templates import BoundedFusion, TemplateClassifier, quantize
@@ -28,6 +29,7 @@ with patch.object(sys,"path",[str(ROOT/"src"),str(SCRIPT),*sys.path]):
     from static_ablation import compose, decompose
     from verify_archive import paired_counts
     from eot_sensitivity import audit as audit_noise
+    from matched_input_examples import select as select_examples
     from matched_views import sector
     import reproduce
     import adaptive
@@ -120,6 +122,37 @@ class TestEndpointScreen(unittest.TestCase):
             self.assertEqual(actual["checked"],len(y))
             self.assertEqual(actual["reused"],len(pool) if i else 0)
         self.assertEqual(len(self.screen.cache),len(pool))
+
+    def test_paired_measurement_uses_actual_edits_and_original_draws(self):
+        class Edit(torch.nn.Module):
+            def forward(self,x):
+                return x+.01
+        chains = {"base":self.chain,"near":Pipeline(self.pur,self.base,adapter=Edit()).eval()}
+        y = torch.arange(3)
+        x = torch.full_like(self.x,.5)
+        scores = measure(chains,x,y,901,example="near")
+        self.assertTrue(torch.allclose(scores["rms"]["near"],torch.full((3,),2.55)))
+        for name,model in chains.items():
+            torch.manual_seed(901)
+            mean = replay_candidates.pgd.mean_logits(model,x,5)
+            rival = mean.masked_fill(torch.nn.functional.one_hot(y,10).bool(),-torch.inf).amax(1)
+            torch.testing.assert_close(scores["gap"][name],mean[y,y]-rival,atol=0,rtol=0)
+            torch.testing.assert_close(scores["pred"][name],mean.argmax(1))
+        z = scores["preview"]["endpoint"]
+        torch.testing.assert_close(scores["preview"]["edited"],z+.01,atol=0,rtol=0)
+        with self.assertRaises(ValueError):
+            measure(chains,x,y,901,example="base")
+        with self.assertRaises(ValueError):
+            measure({"base":self.chain.train()},x,y,901)
+
+    def test_paired_gallery_groups_cannot_be_selected_by_filename(self):
+        table = {}
+        for i in reversed(range(200)):
+            for j,key in enumerate(("pgd","image_near_8101")):
+                table[key,f"{i:03d}"] = dict(label="0",cohort="a",image_near_8101=str((i//(1+j))%2))
+        rows = list(select_examples(table))
+        self.assertEqual([v[1] for v in rows],[50]*4)
+        self.assertEqual(sorted(v[2] for v in rows),["100","101","102","103"])
 
     def test_reuse_only_when_images_and_seeds_match(self):
         with torch.no_grad():

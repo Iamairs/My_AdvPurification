@@ -223,6 +223,58 @@ def paired_results(y,first,second,predictions,fresh):
     print("Both cohorts:",len(summary),"summaries,",len(pairs),"paired differences and",len(direct),"ablations")
 
 
+def matched_inputs(y,ids,second,direct):
+    p = unique(read("matched_inputs_images"),("input","sample"))
+    scores = unique(read("matched_inputs"),("cohort","input","method"))
+    cfg = json_data("matched_inputs_protocol")
+    cohorts = {"primary":ids,"confirm":second,"pooled":ids+second}
+    methods = set(cfg["runs"][0]["models"])
+    sources = set(ROUTES)|methods
+    check(len(methods)==5 and len(sources)==8 and len(p)==1600 and len(scores)==120,"matched input size")
+    n = 0
+    for run,key in zip(cfg["runs"],("adaptive_margin_eot4_n100_b20","confirm_margin_eot4_n100_b20"),strict=True):
+        meta = json_data(key+"/protocol")
+        check(run["ids"]==meta["config"]["ids"] and run["decision"]==meta["config"]["decision"]
+              and run["repeats"]==5 and run["batch"]==20 and set(run["inputs"])==sources
+              and run["models"]=={k:meta["hashes"][k] for k in methods},key)
+        for sid in run["ids"]:
+            for source in sources:
+                r = p[source,sid]
+                check(r["label"]==y[sid] and r["cohort"]==run["cohort"],r)
+                for m in methods:
+                    gap = float(r[m+"_gap"])
+                    check(0<=int(r[m])<10 and math.isfinite(gap) and
+                          (gap==0 or (gap>0)==(r[m]==y[sid])),r)
+                    if m.startswith("image_"):
+                        check(0<=float(r[m+"_rms"])<=8.0001,r)
+                    if source in ROUTES or m==source:
+                        check(r[m]==direct[m,sid][source if source in ROUTES else "adaptive"],r)
+                        n += 1
+    check(n==cfg["reproduced"]==4000,"fixed and direct decision count")
+    for (group,source,m),r in scores.items():
+        samples = [p[source,sid] for sid in cohorts[group]]
+        v,w = ([q[k]==q["label"] for q in samples] for k in (m,"ddim"))
+        paired_counts(r,v,w)
+        improved = sum(not hit and float(q[m+"_gap"])>float(q["ddim_gap"]) for hit,q in zip(w,samples))
+        check(int(r["correct"])==sum(v) and int(r["ddim"])==sum(w) and int(r["wrong_before"])==len(w)-sum(w)
+              and int(r["gap_improved_on_wrong"])==improved,r)
+        if r["edit_rms"]:
+            check(abs(float(r["edit_rms"])-sum(float(q[m+"_rms"]) for q in samples)/len(w))<1e-7,r)
+    near = "image_near_8101"
+    groups = defaultdict(list)
+    for sid in ids+second:
+        groups[tuple(p[k,sid][near]==y[sid] for k in ("pgd",near))].append(sid)
+    gallery = unique(read("matched_input_examples"),("sample","route"))
+    check(len(gallery)==len(groups)*2,"gallery size")
+    for pair,group in groups.items():
+        sid = sorted(group)[len(group)//2]
+        for k in ("pgd",near):
+            r,s = gallery[sid,k],p[k,sid]
+            check((int(r["fixed_hit"]),int(r["direct_hit"]))==pair and int(r["group_n"])==len(group)
+                  and r["near"]==s[near] and r["ddim"]==s["ddim"] and r["label"]==y[sid],r)
+    print("Matched inputs:",len(p)*len(methods),"predictions,",n,"original decisions reproduced")
+
+
 def static(splits):
     status_names = {"appearance":("appearance_results","method","witness"),
                     "margin":("margin_verified","bank","witness"),"window":("window_final","method","counterexample")}
@@ -430,6 +482,7 @@ def run(fixed_only):
         if v["selected"]!="own_ce":
             check(v==core[k],("CE-free selection",k))
     paired_results(y,ids,second,direct[margin]|direct[confirm],core|follow)
+    matched_inputs(y,ids,second,direct[margin]|direct[confirm])
 
 
 if __name__=="__main__":
