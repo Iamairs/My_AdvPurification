@@ -1,0 +1,25 @@
+{
+  "cfg": {
+    "stage": "cv",
+    "source": "a35ce8a00cc03b9c05347892664956e170ca888706926796163d9e32a747b550",
+    "bs": 16,
+    "ids": "01eb445d4634a415acadf4bac5191d1d8040e7c40c54c40cb646d968d608a5cb",
+    "draws": 1,
+    "attack": {
+      "norm": "linf",
+      "epsilon": 0.03137254901960784,
+      "step_size": 0.00784313725490196,
+      "steps": 20,
+      "random_start": true,
+      "loss": "ce",
+      "eot": 1,
+      "restarts": 1
+    },
+    "seed": 590000,
+    "script": "5c7c350cd00e53f978c8327c2a10e1107adafea8c4f17067f79830496ec11237",
+    "torch": "2.10.0+cu128"
+  },
+  "device": "cuda:1",
+  "peak": 1168.0,
+  "seconds": 247.65699999999924
+}

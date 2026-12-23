@@ -1,0 +1,7 @@
+route,method,n,correct_draws,unstable,correct_mean_logits
+clean,logits,413,3230,34,410
+clean,proposal,413,3296,0,412
+clean,shrink,413,3299,1,412
+current,logits,413,2205,225,288
+current,proposal,413,3295,1,412
+current,shrink,413,3296,0,412

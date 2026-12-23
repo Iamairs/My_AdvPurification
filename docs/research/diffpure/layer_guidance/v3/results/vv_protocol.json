@@ -1,0 +1,11 @@
+{
+  "stage": "vv",
+  "source": "a35ce8a00cc03b9c05347892664956e170ca888706926796163d9e32a747b550",
+  "samples": "a2a01c2f3fcd0debc2b70af041e84b422bfee2e85258715e13eb227faf78f35e",
+  "device": "cuda:1",
+  "head": "ABC_16_0.0",
+  "weights": "6f44991ecda7243da4bf26fd00f4d8ec6fade4dfae1ed0a1e68adb72a8cdef04",
+  "code": "cd3114425f8066f7d6f931b20f41aa32766c7aad96cb831c9c9f73e2de98612c",
+  "seconds": 29.68699999999808,
+  "peak": 506.0
+}

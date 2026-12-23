@@ -1,0 +1,31 @@
+{
+  "settings": {
+    "events": "b6c62488d25a295002abbf5e6aa73e6faeb8281809e114487eb776f2bd91ce73",
+    "code": "47b776cd1ae000ed0201ee2fc4c08cab14cec10fabe086aabd42ab591654056e",
+    "seed": 640123,
+    "train_events": [
+      6014,
+      910,
+      78
+    ],
+    "validation_events": [
+      672,
+      154,
+      0
+    ],
+    "heads": [
+      "A_16_0.3",
+      "ABC_16_0.0",
+      "ABCD_16_0.3"
+    ],
+    "single": "ABC_16_0.0",
+    "soft": {
+      "temp": 0.075,
+      "gain": 0.75,
+      "n": 826,
+      "correct": 824,
+      "nll": 0.06455112993717194
+    }
+  },
+  "sha256": "6f44991ecda7243da4bf26fd00f4d8ec6fade4dfae1ed0a1e68adb72a8cdef04"
+}

@@ -1,0 +1,16 @@
+{
+  "settings": {
+    "selected": "r0.25_p0.3",
+    "code": "ae86116884ed4aab600bb5780893e1624f74695a36c116e98d5d8b727646e40d",
+    "seed": 640123,
+    "data": "b53debe25d8ce8114023f5066a3d120b8e9fd9ba944fb0a9a5c30ebc86b5456c",
+    "events": [
+      96,
+      0,
+      536
+    ],
+    "train": 7634,
+    "validation": 41
+  },
+  "sha256": "1dc8329a8ee951ce6519a4f35424b57354cd6bb259e15674870698f5445145d2"
+}

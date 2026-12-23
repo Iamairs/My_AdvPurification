@@ -1,0 +1,15 @@
+{
+  "single": "ABC_16_0.0",
+  "soft": {
+    "temp": 0.075,
+    "gain": 0.75,
+    "n": 826,
+    "correct": 824,
+    "nll": 0.06455112993717194
+  },
+  "validation": "1ed4141ea33b8318a7f44443af770f3088c679def8ac424fb5eb07e956896ce0",
+  "heads": "19e5cba7b8d80d33ca604659454b36c74857d67f1cf13951103e0d2e565b7c5b",
+  "device": "cuda:1",
+  "code": "7e7390b30b8e3c58d2a04339b1f6e12c79ba709332c4ad978edf6fd85b111606",
+  "predeclared": "minimum validation three-event Brier, one draw"
+}

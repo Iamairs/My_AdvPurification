@@ -1,0 +1,11 @@
+{
+  "stage": "dep30",
+  "source": "a35ce8a00cc03b9c05347892664956e170ca888706926796163d9e32a747b550",
+  "samples": "00f02b3716cf392e902c407ea1a4eb96bdddcb17134db63693f7d55161632579",
+  "device": "cuda:1",
+  "head": "ABC_16_0.0",
+  "weights": "6f44991ecda7243da4bf26fd00f4d8ec6fade4dfae1ed0a1e68adb72a8cdef04",
+  "code": "cd3114425f8066f7d6f931b20f41aa32766c7aad96cb831c9c9f73e2de98612c",
+  "seconds": 9.546999999998661,
+  "peak": 506.0
+}

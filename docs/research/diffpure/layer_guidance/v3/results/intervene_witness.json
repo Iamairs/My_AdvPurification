@@ -1,0 +1,7 @@
+{
+  "device": "cuda:1",
+  "peak": 1188.0,
+  "seconds": 23.23399999999674,
+  "source": "f6bc355a2c7b284357a3fc3282fc3d37659a30388e2ee55c885e138febaa7a4d",
+  "module": "6d89947f92c81d62e30195fe1d0d159bd83cc82046495d283115ea8564efde0c"
+}
