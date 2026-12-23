@@ -1,0 +1,18 @@
+{
+  "source": "a35ce8a00cc03b9c05347892664956e170ca888706926796163d9e32a747b550",
+  "train": "25f6131e5cc7dbf32ad05478438435e771bb29214cbe5f15737fe9fbb74d3776",
+  "size": 48,
+  "epsilon": 0.03137254901960784,
+  "ridge": 5,
+  "optimizer": "Adam",
+  "steps": 300,
+  "lr": 0.003,
+  "minimum": 3e-05,
+  "guard": 1e-05,
+  "variants": [
+    "ridge",
+    "margin",
+    "reset"
+  ],
+  "hash": "6114383775331a76808633c9a600cdee3d313031c787dd285071912b8b53bc64"
+}

@@ -1,0 +1,10 @@
+method,route,n,correct,stable,stable_correct
+ridge,raw,2425,1812,0,0
+ridge,raw_pgd,2425,1610,0,0
+ridge,raw_aa,2425,1615,0,0
+margin,raw,2425,1723,0,0
+margin,raw_pgd,2425,1594,0,0
+margin,raw_aa,2425,1579,0,0
+reset,raw,2425,1933,456,447
+reset,raw_pgd,2425,1859,389,381
+reset,raw_aa,2425,1856,391,383

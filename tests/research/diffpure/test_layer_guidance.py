@@ -1,5 +1,7 @@
 """Tests for observable margins and differentiating through feature guidance."""
+import sys
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 import torch
@@ -7,8 +9,34 @@ import torch
 from advpur.research.diffpure import layer_guidance as lg
 from advpur.research.diffpure.aspect_discrimination.templates import TemplateClassifier
 
+HERE = Path(__file__).resolve().parents[3] / "scripts/research/diffpure/layer_guidance"
+with patch.object(sys, "path", [str(HERE), *sys.path]):
+    from linear import EPS, affine_margin
+    from projection import project
+
 
 class TestLayerGuidance(unittest.TestCase):
+    def test_projection_moves_towards_feasible_points(self):
+        x = torch.linspace(0,1,100)
+        clean = (x + EPS*torch.sin(100*x)).clamp(0,1)
+        z = x.flip(0)
+        box = project(x,z)
+        self.assertTrue(((box-clean).abs()<=(z-clean).abs()+1e-6).all())
+        self.assertTrue(((box-x).abs()<=EPS+1e-6).all())
+
+    def test_linear_bound_matches_box_corners(self):
+        w = torch.tensor([[2.,-3.],[.5,2.],[-1.,4.]])
+        x = torch.tensor([[.4,.7],[.9,.2]])
+        b = torch.tensor([.1,.2,-.3])
+        scores = x@w.T+b
+        y = scores.argmax(1)
+        corners = torch.cartesian_prod(*[torch.tensor([-EPS,EPS])]*2)
+        for i in range(len(x)):
+            vals = (x[i]+corners)@w.T+b
+            others = torch.arange(len(w))!=y[i]
+            margin = (vals[:,y[i]]-vals[:,others].amax(1)).amin()
+            torch.testing.assert_close(margin,affine_margin(scores,w,y)[i])
+
     def test_margin_certifies_only_template_decision(self):
         weights = torch.tensor([[[32768,-32768,0,0]],[[0,0,32768,-32768]]],dtype=torch.int32)
         bank = TemplateClassifier(weights)
