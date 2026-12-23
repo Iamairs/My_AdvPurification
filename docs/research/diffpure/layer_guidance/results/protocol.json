@@ -1,0 +1,52 @@
+{
+  "train": {
+    "recipe": {
+      "seed": 9321,
+      "epochs": 12,
+      "batch": 48,
+      "lr": 0.001,
+      "steps": 3,
+      "epsilon": 0.03137254901960784,
+      "step": 0.011764705882352941,
+      "loss": "clean MSE + attacked MSE",
+      "pool": 4
+    },
+    "source": "a35ce8a00cc03b9c05347892664956e170ca888706926796163d9e32a747b550",
+    "bank": "0a906e428e96e10c6e43db9ad1b2e6b6a2a8b73ccde55528e5f3da5d6c78f005",
+    "train": "25f6131e5cc7dbf32ad05478438435e771bb29214cbe5f15737fe9fbb74d3776",
+    "val": "303201eec1224c2efb2a8c4bda8610d707ef21bc2118afec77716c5a2be9b8bd",
+    "code": "7cda5fefb3a2397e649aa2bd4b69598819bb7294adf96661163da4882f004001"
+  },
+  "splits": {
+    "train": "584a4ea976314eaea0adefb11cf9da2d8756374cbbf2dd07f5653f828202674b",
+    "val": "53bb031ea49afd03800fd7386f769a3546ff3f3348410067202668ddcfd4390b",
+    "test": "5f6cc6b2ce497599d0902fad1272d00df1d56b0bf805d79b31de0748a4ae8fb7"
+  },
+  "cache": "20261201_213617_mstar-standard-attacks_560392",
+  "classes": [
+    "2S1",
+    "BMP2",
+    "BRDM2",
+    "BTR60",
+    "BTR70",
+    "D7",
+    "T62",
+    "T72",
+    "ZIL131",
+    "ZSU234"
+  ],
+  "classifier": "5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3",
+  "ema": "eecfe80db56d82a1986fdbbef65168dd81789544c177608963582e8f7ab22af9",
+  "batch": 32,
+  "steps": 4,
+  "step_gray": 1.5,
+  "temperature": 0.15,
+  "gate_width": 0.25,
+  "seconds": 34.65599999999904,
+  "hashes": {
+    "lr.pt": "0b2b58f8e9df26521edfd497b54616029e7574ab8d70f57ae80a0c44b7ebdd99",
+    "robust.pt": "6de78f4b02e0855b332c80be48bdc40a4028314e0e777be2c44b05e3e5e09d68",
+    "layer_guidance.py": "5b7bcce5621fdd2eee633e2557763b650d3a7ca9261c09129e7993454038dbb5"
+  },
+  "peak_mib": 386.0
+}
