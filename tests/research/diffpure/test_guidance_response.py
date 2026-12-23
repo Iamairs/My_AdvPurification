@@ -14,9 +14,44 @@ with patch.object(sys, "path", [str(HERE), *sys.path]):
     from v3_paths import separate
     from v3_learn import events, fuse
     from v3_cohort import pick
+    from v3_evidence import simultaneous
+    from v3_queue import JOBS
+    from v3_chain import config
+from advpur.research.diffpure.response_pipeline import Pipeline
 
 
 class TestResponse(unittest.TestCase):
+    def test_confirm_protocol_and_confidence_intervals(self):
+        config_main = config("confirm",8,"ce","learned")
+        self.assertEqual([config_main[k] for k in ("steps","eot","restarts")],[40,4,2])
+        self.assertEqual(config("confirm",8,"ce","bank")["eot"],1)
+        self.assertEqual(len(set(k for k,_,_ in JOBS)),len(JOBS))
+        lo,hi = simultaneous(0,0,100,6)
+        self.assertLess(lo,0)
+        self.assertGreater(hi,0)
+        self.assertGreater(simultaneous(200,2,500,6)[0],0)
+
+    def test_controller_replay_with_and_without_grad(self):
+        class Fake(torch.nn.Module):
+            def base(self,x):
+                return x.flatten(1)
+
+            def direction(self,x,z):
+                return z + x.square()*.005
+
+            def observe(self,x,z,out):
+                return torch.cat([x.flatten(1),z.flatten(1)],1),z.flatten(1),x.flatten(1)
+
+        model = Pipeline(Fake(),None,gr.Controller(4,0),{}, "learned")
+        x = torch.tensor([[[[.25,.4]]]],requires_grad=True)
+        y = model.outputs(x,x.sin(),["learned","fusion"])
+        ref = torch.autograd.grad(y["learned"].sum(),x)[0]
+        self.assertTrue(torch.isfinite(ref).all())
+        with torch.no_grad():
+            trial = model.outputs(x,x.sin(),["learned","fusion"])
+            for name in trial:
+                torch.testing.assert_close(y[name],trial[name])
+
     def test_stratified_sampling(self):
         import random
         rows = [dict(sample=(c,j),label=c,az=j*30,serial=str(j%2)) for c in range(10) for j in range(12)]

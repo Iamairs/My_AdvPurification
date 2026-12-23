@@ -1,0 +1,39 @@
+{
+  "stage": "smoke",
+  "radius": 8,
+  "ids": [
+    "test/2S1/HB14935.png",
+    "test/BMP2/HB04971.png",
+    "test/BRDM2/HB15266.png",
+    "test/BTR60/HB05647.png"
+  ],
+  "device": "cuda:1",
+  "source": "a35ce8a00cc03b9c05347892664956e170ca888706926796163d9e32a747b550",
+  "batch": 4,
+  "draws": 5,
+  "classification": "mean network output, hard selects after averaging",
+  "methods": [
+    "ddim",
+    "bank",
+    "continuous",
+    "shrink",
+    "learned",
+    "fusion",
+    "risk",
+    "fusion2",
+    "calibrated",
+    "hard"
+  ],
+  "torch": "2.10.0+cu128",
+  "code": {
+    "v3_chain.py": "0fb7738843926f2595084ace61dd2b94ea7891aa63fe1daab3b911ee5a90df7b",
+    "guidance_response.py": "6d89947f92c81d62e30195fe1d0d159bd83cc82046495d283115ea8564efde0c",
+    "response_pipeline.py": "a81e4ed0d8e3182856021136595214a17ff902132e45925ed870be12cefc8cb7",
+    "pgd.py": "f4fe0f01dd8156aaf6c4ae7e6e4bbf0d8be249b045d51fa4f2a9488bd1a21d86",
+    "adaptive.py": "c38bd2cbfb23ad88f79cc9bb5c99744ee3aa871f2de306887d7e313ba48f7899",
+    "selection.json": "7abca42a33e47c4cec674cf182b28ec5e91de0ef14a6c771a57c5d9b581a8f22",
+    "heads.json": "19e5cba7b8d80d33ca604659454b36c74857d67f1cf13951103e0d2e565b7c5b",
+    "risk_head.json": "69e2492e6e90a57fa14021c2ea0d5e87cc703b431e86427c69eb69ebe125f5a0",
+    "banks.pt": "1c9d2e67aa62c701fcb86b2bc9b4ad63337626f494a54caa4484e66d25ee7c48"
+  }
+}

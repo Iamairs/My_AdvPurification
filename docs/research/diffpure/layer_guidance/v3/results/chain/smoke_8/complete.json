@@ -1,0 +1,12 @@
+{
+  "protocol": "5b4b40d8f743d799b51c2a72aa0cc8b032a5585335dccc72ce7a35ec1d5f934e",
+  "origins": [
+    "clean",
+    "learned_margin",
+    "shrink_margin",
+    "fusion_margin",
+    "risk_margin",
+    "bank_margin"
+  ],
+  "rows": 24
+}
