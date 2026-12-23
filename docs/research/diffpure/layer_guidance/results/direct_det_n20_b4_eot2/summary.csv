@@ -1,0 +1,6 @@
+method,n,clean,pgd,aa,adaptive,all_five
+bank,20,20,20,20,15,15
+endpoint,20,20,20,20,17,14
+gated,20,18,15,16,9,9
+inside,20,20,19,20,14,13
+ddim,20,17,11,12,3,3
