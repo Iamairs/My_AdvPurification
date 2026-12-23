@@ -1,0 +1,9 @@
+stage,method,ref,n,delta_pp,low,high,saved,harmed,discordant,exact_p
+test,dynamic300,original,2425,6.1443,4.9485,7.3402,188.0,39.0,227,0.0
+test,dynamic300,assigned,2425,2.1856,1.5258,2.8866,62.0,9.0,71,0.0
+vv,dynamic300,original,3569,-0.056,-0.8686,0.7565,106.0,108.0,214,0.94552141
+vv,dynamic300,assigned,3569,0.7845,0.3075,1.2889,55.0,27.0,82,0.00264249
+dep30,dynamic300,original,1151,-1.477,-2.954,0.0,30.0,47.0,77,0.06754925
+dep30,dynamic300,assigned,1151,3.3884,2.3458,4.4309,39.0,0.0,39,0.0
+cv,dynamic300,original,2710,-0.6642,-1.4391,0.1107,48.0,66.0,114,0.11093931
+cv,dynamic300,assigned,2710,1.3284,0.8118,1.8819,45.0,9.0,54,7.3e-07

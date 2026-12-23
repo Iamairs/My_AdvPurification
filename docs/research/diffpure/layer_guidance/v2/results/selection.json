@@ -1,0 +1,19 @@
+{
+  "source": "a35ce8a00cc03b9c05347892664956e170ca888706926796163d9e32a747b550",
+  "config": {
+    "source": "a35ce8a00cc03b9c05347892664956e170ca888706926796163d9e32a747b550",
+    "steps": [
+      60,
+      150,
+      300
+    ],
+    "lr": 0.001,
+    "floor": 5e-05,
+    "recipe": "full batch, Adam, cosine, eps 8/255, softplus gap .30, prior .12",
+    "train": "25f6131e5cc7dbf32ad05478438435e771bb29214cbe5f15737fe9fbb74d3776",
+    "val": "303201eec1224c2efb2a8c4bda8610d707ef21bc2118afec77716c5a2be9b8bd",
+    "module": "5d8823da4ccd92f4fc4e72438e4057e0820109e474e9967bc47f4ed6e3092d97"
+  },
+  "selected": "dynamic300",
+  "hash": "1c9d2e67aa62c701fcb86b2bc9b4ad63337626f494a54caa4484e66d25ee7c48"
+}

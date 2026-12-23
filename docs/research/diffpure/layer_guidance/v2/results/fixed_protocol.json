@@ -1,0 +1,10 @@
+{
+  "selected": "dynamic300",
+  "device": "cuda:1",
+  "deterministic": true,
+  "reference": "1c9d2e67aa62c701fcb86b2bc9b4ad63337626f494a54caa4484e66d25ee7c48",
+  "code": "273c05ecda0e10a856d27d2a2668d4971c0f56d63972f41cc0ed6c13f2f250c1",
+  "batch": 32,
+  "seconds": 43.34300000000076,
+  "peak": 456.0
+}

@@ -1,0 +1,13 @@
+stage,name,n,correct,certified,open,failed
+test,dynamic300,2425,2350,1934,0,416
+test,original,2425,2321,1785,0,536
+test,assigned,2425,2350,1881,0,469
+vv,dynamic300,3569,2475,857,0,1618
+vv,original,3569,2442,859,0,1583
+vv,assigned,3569,2509,829,0,1680
+dep30,dynamic300,1151,783,156,0,627
+dep30,original,1151,738,173,0,565
+dep30,assigned,1151,796,117,0,679
+cv,dynamic300,2710,1721,312,0,1409
+cv,original,2710,1707,330,0,1377
+cv,assigned,2710,1780,276,0,1504
