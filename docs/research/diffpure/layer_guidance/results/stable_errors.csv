@@ -1,0 +1,4 @@
+sample,route,label,bound,bank,ddim,gated
+test/BRDM2/HB15104.png,clean,2,0.031179046258330345,3,2,2
+test/BRDM2/HB15104.png,pgd,2,0.02722800336778164,3,2,2
+test/BRDM2/HB15104.png,aa,2,0.03946772590279579,3,2,2

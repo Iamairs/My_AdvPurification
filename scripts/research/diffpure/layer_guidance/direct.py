@@ -1,5 +1,6 @@
 """Paired direct-gradient check with independent evaluation draws and matched static controls."""
 import argparse
+import os
 import time
 from pathlib import Path
 
@@ -9,27 +10,30 @@ from experiment import (DOC, ROOT, atomic_json, file_hash, gpu_memory, init, jso
                         paths, read, restore, save, source, write_rows)
 import adaptive
 from data import valid
-from summarize_adaptive import verify_batch, matched
+from summarize_adaptive import verify_batch
 from advpur.common.attacks import pgd
 from advpur.research.diffpure import layer_guidance as lg
 from advpur.research.diffpure.aspect_discrimination.chain import Pipeline
 
 
 def run(device, n, batch, eot):
-    init(device,.115)
+    os.environ["CUBLAS_WORKSPACE_CONFIG"] = ":4096:8"
+    torch.use_deterministic_algorithms(True)
+    init(device,.068)
     spec = source()
     data, ids = adaptive.cohort(spec,n)
     cfg = adaptive.protocol(spec, argparse.Namespace(batch=batch,eot=eot,loss="margin"),ids)
     cfg["guided"] = {p.name:file_hash(p) for p in (Path(__file__),Path(lg.__file__),ROOT/"fit.json",
                                                   ROOT/"lr.pt",ROOT/"robust.pt")}
-    tag = f"direct_n{n}_b{batch}_eot{eot}"
+    cfg.update(deterministic=True, workspace=os.environ["CUBLAS_WORKSPACE_CONFIG"],device=device)
+    tag = f"direct_det_n{n}_b{batch}_eot{eot}"
     root, dest = ROOT/tag, DOC/tag
     root.mkdir(exist_ok=True,parents=True)
     paths.write_once(root/"protocol.json",cfg)
     refs, pur = restore(spec,device), paths.purifier(spec,device)
-    nets = dict(bank=refs.bank, ddim=Pipeline(pur,refs.base), endpoint=lg.Guided(pur,refs,"template"),
+    nets = dict(bank=refs.bank, endpoint=lg.Guided(pur,refs,"template"),
                 gated=lg.Guided(pur,refs,"gated"),
-                inside=lg.Guided(pur,refs,"template",True))
+                inside=lg.Guided(pur,refs,"template",True), ddim=Pipeline(pur,refs.base))
     rows = []
     for name, net in nets.items():
         net.eval()
