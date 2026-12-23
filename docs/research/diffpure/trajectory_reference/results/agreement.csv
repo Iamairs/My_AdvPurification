@@ -1,0 +1,11 @@
+route,source,checks,n,agreed,agreed_wrong,margin_matched_wrong,disagreed_wrong
+clean,fc_end,fc_first+fc_mid,413,146,3,0,5
+clean,fc_end,1_path+2_path+3_path,413,395,3,3,5
+clean,2_path,1_path+3_path,413,396,3,2,4
+clean,2_path,2_first+2_mid+2_end,413,407,6,4,1
+clean,123_path,fc_end,413,409,5,4,1
+pgd,fc_end,fc_first+fc_mid,413,134,43,30,95
+pgd,fc_end,1_path+2_path+3_path,413,299,32,89,106
+pgd,2_path,1_path+3_path,413,359,35,32,26
+pgd,2_path,2_first+2_mid+2_end,413,370,41,38,20
+pgd,123_path,fc_end,413,328,55,29,8

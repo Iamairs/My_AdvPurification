@@ -1,0 +1,16 @@
+{
+  "config": {
+    "source": "a35ce8a00cc03b9c05347892664956e170ca888706926796163d9e32a747b550",
+    "split": "train",
+    "ids": "25f6131e5cc7dbf32ad05478438435e771bb29214cbe5f15737fe9fbb74d3776",
+    "n": 2334,
+    "seed": 80000,
+    "bs": 48,
+    "code": "844c51b59708124200feab8b98cfc477a0053f9498f0c87a800a5395a5830de7",
+    "module": "2205f22042abe80da3dcb5f9f3c3210ae6cf9adfad6e5928353ebe28894cb887"
+  },
+  "seconds": 89.99,
+  "peak": 3036.0,
+  "device": "cuda:0",
+  "torch": "2.10.0+cu128"
+}
