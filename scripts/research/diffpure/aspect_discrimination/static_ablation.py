@@ -44,6 +44,8 @@ def run():
             bank = method.split("_",1)[1]
             raw = TemplateClassifier(load_bank(spec,bank))
             pool = make(method)
+            if i==0:
+                del pool["own_ce"]
             if {k:fingerprint(x) for k,x in pool.items()}!=meta["methods"][method]["inputs"]:
                 raise ValueError("Unmatched inputs")
             selected = [replay[method,s]["selected"] for s in ids]

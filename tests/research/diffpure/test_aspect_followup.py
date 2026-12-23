@@ -12,6 +12,10 @@ SCRIPT = ROOT/"scripts/research/diffpure/aspect_discrimination"
 with patch.object(sys,"path",[str(ROOT/"src"),str(SCRIPT),*sys.path]):
     from advpur.research.diffpure.aspect_discrimination import prototypes as p
     from advpur.research.diffpure.aspect_discrimination import objectives
+    from advpur.research.diffpure.aspect_discrimination.cached_screen import EndpointScreen
+    from advpur.research.diffpure.aspect_discrimination.chain import Pipeline
+    from advpur.research.diffpure.aspect_discrimination.reference import ReferenceChain, Restore
+    from advpur.research.diffpure.aspect_discrimination.templates import BoundedFusion, TemplateClassifier, quantize
     from adversarial_tune import attack_and_observe, plan
     from feature_only import criterion
     from tests.research.diffpure.test_aspect_discrimination import DummyPurifier
@@ -86,6 +90,73 @@ class TestPrototype(unittest.TestCase):
         self.assertTrue((output[1]<0).all())
         grad, = torch.autograd.grad(output[:,0].sum(),x)
         self.assertTrue(torch.isfinite(grad).all() and (grad.norm(dim=1)>0).all())
+
+
+class TestEndpointScreen(unittest.TestCase):
+    def setUp(self):
+        self.pur = DummyPurifier()
+        self.screen = EndpointScreen(self.pur,"cpu")
+        self.x = torch.rand(3,1,4,4)
+        self.base = torch.nn.Sequential(torch.nn.Flatten(),torch.nn.Linear(16,10)).eval()
+        self.chain = Pipeline(self.pur,self.base).eval()
+
+    def test_full_chain_matches_shared_endpoints(self):
+        y = torch.tensor([2,5,1])
+        bank = quantize(torch.rand(20,16)).view(10,2,16)
+        templates = TemplateClassifier(bank)
+        restorer = Restore(bank,torch.rand(20,1,4,4))
+        methods = [self.chain,Pipeline(self.pur,self.base,adapter=torch.nn.Conv2d(1,1,1)),
+                   Pipeline(self.pur,templates),ReferenceChain(self.pur,self.base,restorer),
+                   BoundedFusion(templates,self.chain)]
+        pool = {"clean":self.x,"own_margin":1-self.x}
+        for i,model in enumerate(methods):
+            args = (model.eval(),pool,y,20,[213,302,456],"cpu")
+            reference = evaluate(*args)
+            actual = evaluate(*args,screen=self.screen,check=True)
+            for key in ("screen","final"):
+                torch.testing.assert_close(actual[key],reference[key],rtol=0,atol=0)
+            self.assertEqual(actual["checked"],len(y))
+            self.assertEqual(actual["reused"],len(pool) if i else 0)
+        self.assertEqual(len(self.screen.cache),len(pool))
+
+    def test_reuse_only_when_images_and_seeds_match(self):
+        with torch.no_grad():
+            def predict(x,seed):
+                return self.screen.predict(self.chain,x,x,seed)
+            a = predict(self.x,1)
+            b = predict(self.x.clone(),1)
+            torch.testing.assert_close(a,b,rtol=0,atol=0)
+            self.assertFalse(torch.equal(a,predict(self.x,2)))
+            self.assertFalse(torch.equal(a,predict(1-self.x,1)))
+            self.assertEqual((len(self.screen.cache),self.screen.hits),(3,1))
+
+    def test_ce_subset_matches_an_independent_full_replay(self):
+        class Reader(torch.nn.Module):
+            def forward(self,x):
+                return x+torch.randn_like(x)*.001
+        net = Reader().eval()
+        x = torch.eye(3,10)
+        pool = {"clean":x,"own_margin":x*.8,"own_ce":x.roll(1,1),"ddim_margin":x*.9}
+        args = (torch.arange(3),40,[311,432,543],"cpu")
+        result = evaluate(net,pool,*args)
+        subset = evaluate(net,{k:v for k,v in pool.items() if k!="own_ce"},*args)
+        torch.testing.assert_close(result["common_final"],subset["final"],atol=0,rtol=0)
+        self.assertFalse(torch.equal(result["final"],result["common_final"]))
+        pool["own_ce"] = x
+        same = evaluate(net,pool,*args)
+        torch.testing.assert_close(same["common_final"],same["final"],atol=0,rtol=0)
+
+    def test_disallow_gradient_training_and_invalid_inputs(self):
+        with self.assertRaises(RuntimeError):
+            self.screen.predict(self.chain,self.x,self.x,1)
+        with torch.no_grad():
+            with self.assertRaises(RuntimeError):
+                self.screen.predict(self.chain.train(),self.x,self.x,1)
+            with self.assertRaises(ValueError):
+                self.screen.predict(self.chain.eval(),self.x,1-self.x,1)
+            for net in (Pipeline(DummyPurifier(),self.base),Pipeline(self.pur,self.base,zero=True)):
+                with self.assertRaises(ValueError):
+                    self.screen.predict(net.eval(),self.x,self.x,1)
 
 
 class TestAnalysis(unittest.TestCase):

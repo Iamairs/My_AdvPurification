@@ -13,7 +13,7 @@ from reproduce import STRESS
 from verify_archive import unique,check,read,json_data
 
 DIRECT = ("adaptive_margin_eot4_n100_b20","confirm_margin_eot4_n100_b20")
-REPLAYS = ("replay_primary","replay_confirm")
+REPLAYS = ("replay_primary_common","replay_confirm")
 STATIC = ("angle","pixels_kpp","texture_balanced")
 COMPARISONS = (
     ("image_near_8101","image_same_8101"),("clf_near_8101","clf_same_8101"),
@@ -36,6 +36,7 @@ def collect():
     records = []
     used = set()
     method_hash = {}
+    candidate_names = {}
     for i,(direct,replay) in enumerate(zip(DIRECT,REPLAYS)):
         meta = json_data(direct+"/protocol")
         ids = meta["config"]["ids"]
@@ -49,6 +50,9 @@ def collect():
         for name in STRESS:
             digest = meta["hashes"][name]
             check(method_hash.setdefault(name,digest)==digest==rcfg["methods"][name]["model"],name)
+            keys = rcfg["methods"][name]["candidates"]
+            check("own_ce" not in keys and candidate_names.setdefault(name,keys)==keys,
+                  ("unmatched candidate sets",name))
         for sid in ids:
             row = static_cases[sid]
             label = row["label"]
@@ -71,7 +75,7 @@ def collect():
                 z = {k:"" for k in ROUTES}
                 z.update(clean=int(status!="C"),margin4=int(s["pred"]==label))
                 if bank=="angle":
-                    q = templates[sid,]
+                    q = templates[(sid,)]
                     z.update(pgd=int(q["raw_pgd"]==label),aa=int(q["raw_aa"]==label))
                     check(z["clean"]==(q["raw_clean"]==label),sid)
                 records.append(dict(cohort=cohort,method="static_"+bank,sample=sid,label=label,

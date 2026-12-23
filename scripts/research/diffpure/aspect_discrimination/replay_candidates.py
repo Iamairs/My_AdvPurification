@@ -21,6 +21,7 @@ import second_cohort
 import matched_static
 from systems import chain_for
 from advpur.common.attacks import pgd
+from advpur.research.diffpure.aspect_discrimination import cached_screen
 from advpur.research.diffpure.aspect_discrimination import templates as t
 
 CORE = ("ddim","image_near_8101","image_same_8101","clf_near_8101","clf_same_8101")
@@ -189,17 +190,45 @@ def fingerprint(v):
     return hashlib.sha256(v.contiguous().numpy().tobytes()).hexdigest()
 
 
+def common_indices(keys):
+    """Remove only the first cohort's additional CE input, without changing tie order."""
+    if keys.count("own_ce")!=1 or "own_margin" not in keys:
+        raise ValueError("Expected one CE and one margin source")
+    return [i for i,k in enumerate(keys) if k!="own_ce"]
+
+
 @torch.no_grad()
-def evaluate(net,batch,y,j,seeds,device):
+def evaluate(net,batch,y,j,seeds,device,screen=None,check=False):
     inputs = torch.stack(list(batch.values())).to(device)
     def forward(v,seed):
         torch.manual_seed(seed+j)
         return pgd.mean_logits(net,v,5).cpu()
-    screening = torch.stack([forward(x,seeds[0]) for x in inputs])
+    verified = 0
+    prior_hits = 0 if screen is None else screen.hits
+    if screen is None:
+        screening = torch.stack([forward(x,seeds[0]) for x in inputs])
+    else:
+        screening = torch.stack([screen.predict(net,v,x,seeds[0]+j) for v,x in zip(batch.values(),inputs)])
+        if check:
+            # One full, directly computed verification per chain, including all five draws.
+            ix = list(batch).index("own_margin")
+            torch.testing.assert_close(screening[ix],forward(inputs[ix],seeds[0]),atol=0,rtol=0)
+            verified = len(y)
     choice,_ = choose(screening,y)
-    chosen = inputs[choice.to(device),torch.arange(len(y),device=device)]
+    indices = torch.arange(len(y),device=device)
+    chosen = inputs[choice.to(device),indices]
     final = torch.stack([forward(chosen,s) for s in seeds[1:]])
-    return dict(screen=screening,final=final)
+    result = dict(screen=screening,final=final,checked=verified,
+                  reused=0 if screen is None else screen.hits-prior_hits)
+    if "own_ce" in batch:
+        # The second cohort has no CE search. Repeat the first cohort with the
+        # exact same candidate types as the second, using the same fresh draws.
+        keep = common_indices(list(batch))
+        reduced,_ = choose(screening[keep],y)
+        alternative = inputs[torch.tensor(keep)[reduced].to(device),indices]
+        result["common_final"] = (final if torch.equal(chosen,alternative) else
+                                  torch.stack([forward(alternative,s) for s in seeds[1:]]))
+    return result
 
 
 def records(rep,y,bounds,name,keys,chosen_hit,ids):
@@ -226,7 +255,9 @@ def records(rep,y,bounds,name,keys,chosen_hit,ids):
     return output,pred
 
 
-def run(args):
+def run(args,common=False):
+    if common and (args.device or args.confirm):
+        raise ValueError("The matched subset is read from the first cohort's saved decisions")
     init(args.device or "cpu",.40)
     spec = source()
     base = classifier(spec,"cpu")
@@ -234,12 +265,14 @@ def run(args):
     dest = "replay_confirm" if args.confirm else "replay_primary"
     seeds = [s+1000000*args.confirm for s in SEEDS]
     header = dict(source=json_hash(spec),ids=ids,seeds=seeds,batch=20,repeats=5,
-                  code={p.name:file_hash(p) for p in (Path(__file__),Path(pgd.__file__),Path(matched_static.__file__))})
+                  code={p.name:file_hash(p) for p in (Path(__file__),Path(pgd.__file__),Path(matched_static.__file__),
+                                                      Path(cached_screen.__file__))})
     storage = OUT/dest
     summary,candidates,images,paired,meta = [],[],[],[],{}
     groups = {}
     if args.device:
         netbase,pur = classifier(spec,args.device),purifier(spec,args.device)
+        screen = cached_screen.EndpointScreen(pur,args.device)
     methods = args.methods or FIRST
     for name in methods:
         pool = make(name)
@@ -252,8 +285,13 @@ def run(args):
             raise ValueError("Repeated method")
         meta[name] = dict(method=name,model=digest,candidates=keys,inputs={k:fingerprint(v) for k,v in pool.items()})
         tag = [json_hash(header),json_hash(meta[name])]
+        if common:
+            keep = common_indices(keys)
+            keys = [keys[i] for i in keep]
+            meta[name]["candidates"] = keys
+            del meta[name]["inputs"]["own_ce"]
         parts,preds = [],[]
-        elapsed = 0
+        elapsed = checked = reused = 0
         for j in range(0,len(ids),20):
             sl = slice(j,j+20)
             path = storage/name/f"{j:03d}.pt"
@@ -262,14 +300,20 @@ def run(args):
                 if not args.device:
                     raise ValueError(f"Missing {name} batch {j}")
                 start = time.monotonic()
-                r = evaluate(net,{k:v[sl] for k,v in pool.items()},y,j,seeds,args.device)
+                r = evaluate(net,{k:v[sl] for k,v in pool.items()},y,j,seeds,args.device,screen,j==0)
                 save(path,dict(**r,seconds=since(start)),[*tag,j])
             rep = load(path,[*tag,j])
+            if common:
+                rep = dict(rep,screen=rep["screen"][keep],final=rep["common_final"])
             rr,pred = records(rep,y,bounds[sl],name,keys,hits[sl],ids[sl])
             parts.extend(rr)
             preds.append(pred)
             elapsed += rep["seconds"]
+            checked += rep["checked"]
+            reused += rep["reused"]
             print(name,j+len(rr),sum(r["fresh_10"]==r["label"] for r in parts),round(elapsed,2),flush=True)
+        if checked!=20:
+            raise ValueError("Missing screening replay control")
         if args.device:
             del net
         images.extend(parts)
@@ -281,12 +325,13 @@ def run(args):
                     for field in ("screening","fresh_a","fresh_b","fresh_10")}
         groups[name] = measures
         summary.append(dict(method=name,n=len(ids),candidates=len(keys),seconds=round(elapsed,2),
+                            replay_checked=checked,reused_batches=reused,
                             **{k:int(v.sum()) for k,v in measures.items()},
                             differing_hits=int((measures["fresh_a"]!=measures["fresh_b"]).sum())))
     if args.device:
         print("Scored. Run without --device to check and archive all methods.")
         return
-    dest = DOC/dest
+    dest = DOC/(dest+"_common" if common else dest)
     for name in groups:
         for key in groups[name]:
             paired.append(dict(method=name,ref="static_angle",route=key,
@@ -302,4 +347,7 @@ if __name__=="__main__":
     p.add_argument("--device",help="Omit to verify and publish all rows from local caches")
     p.add_argument("--confirm",action="store_true")
     p.add_argument("--methods",nargs="+")
-    run(p.parse_args())
+    args = p.parse_args()
+    run(args)
+    if not args.confirm and not args.device:
+        run(args,common=True)
