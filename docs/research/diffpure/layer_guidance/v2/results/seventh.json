@@ -1,0 +1,19 @@
+{
+  "rule": "b25f00fcee2447bef6b79c21b444d742158248cdeb76c74857186b6d12f1346b",
+  "direct": "ad0d4e6ae7060fe2ccab02964fd934ceb539994b14af016e078d4cbe8dd2d40d",
+  "code": "815be4f6c47d7f6e8a05ea37e7feeb4869248b0378c5965f5fe2f3740c46239d",
+  "counts": {
+    "clean": 20,
+    "pgd": 20,
+    "aa": 20,
+    "adaptive": 17,
+    "continuous": 18,
+    "selected": 18,
+    "continuous_6": 17,
+    "continuous_7": 17,
+    "shrink_6": 17,
+    "shrink_7": 17
+  },
+  "peak": 1538.0,
+  "seconds": 521.45
+}

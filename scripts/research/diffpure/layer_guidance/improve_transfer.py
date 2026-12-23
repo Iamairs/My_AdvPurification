@@ -8,6 +8,7 @@ from experiment import DOC, file_hash, init, json_hash, paths, read, restore, so
 from improve_bank import DEST, cg, restore_selected, t
 from audit_transport_geometry import mobile_classifier
 from summarize_adaptive import matched
+from advpur.research.diffpure.guidance_shrinkage import shrink_edit
 
 
 @torch.no_grad()
@@ -39,6 +40,7 @@ def main():
         for route in ("clean", "res8_pgd", "res8_autoattack", "mob8_pgd", "mob8_autoattack"):
             x, z = (b["views"][route][k] for k in ("x", "z"))
             variants = dict(ddim=z, constant=old.edit(x, z), continuous=new.edit(x, z))
+            variants["shrink"], _ = shrink_edit(bank(x), z, variants["continuous"])
             variants["raw"] = x
             for name, image in variants.items():
                 deep, logits = cg.encode(refs.base, image)
