@@ -1,0 +1,27 @@
+{
+  "device": "cuda:1",
+  "source": "a35ce8a00cc03b9c05347892664956e170ca888706926796163d9e32a747b550",
+  "bank": "dynamic300",
+  "seconds": 129.32800000000134,
+  "peak": 1352.0,
+  "direct": "ad0d4e6ae7060fe2ccab02964fd934ceb539994b14af016e078d4cbe8dd2d40d",
+  "witness": {
+    "device": "cuda:1",
+    "seed": 291223,
+    "batch": 16,
+    "fixed_batch": 32,
+    "draws": 1,
+    "deterministic": true,
+    "source": "a35ce8a00cc03b9c05347892664956e170ca888706926796163d9e32a747b550",
+    "bank": "1c9d2e67aa62c701fcb86b2bc9b4ad63337626f494a54caa4484e66d25ee7c48",
+    "file": "ce4ff6ae49310400ab94251100262cfe2996e4afa896f64015a2a15d749ec620",
+    "inputs": "9f07dbdf89e57cbeb3c892c6a138ed12fe00e7ab5da6557ee2c63d332b9a9dd4",
+    "seconds": 42.48500000000058,
+    "peak": 1352.0
+  },
+  "sources": {
+    "improve_shrink.py": "d745a3ebfef5bc074ee9532ff33882bb156b3f54ebcad3fd9dc745dd3ecdcd29",
+    "continuous_guidance.py": "5d8823da4ccd92f4fc4e72438e4057e0820109e474e9967bc47f4ed6e3092d97",
+    "guidance_shrinkage.py": "8a3c3d15792b21f08ba1e8ef461d0c6cfa4916a0d100eef2d536ca30f63ca9f9"
+  }
+}

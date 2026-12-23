@@ -5,9 +5,22 @@ from unittest.mock import patch
 import torch
 
 from advpur.research.diffpure import continuous_guidance as cg
+from advpur.research.diffpure.guidance_shrinkage import shrink_edit
 
 
 class TestContinuous(unittest.TestCase):
+    def test_tied_reference_leaves_endpoint_unchanged(self):
+        z = torch.tensor([.1, .2, .5]).reshape(3, 1, 1, 1)
+        proposed = 1 - z
+        scores = torch.tensor([[.2, .2], [.1, .15], [-10., 10.]], requires_grad=True)
+        out, weights = shrink_edit(scores, z, proposed)
+        torch.testing.assert_close(out[0], z[0])
+        torch.testing.assert_close(weights[[0, 2]], torch.tensor([0., 1.]))
+        self.assertTrue(((out >= z) & (out <= proposed)).all())
+        grad = torch.autograd.grad(out.sum(), scores)[0]
+        self.assertTrue(torch.isfinite(grad).all())
+        self.assertGreater(float(grad[1].abs().sum()), 0)
+
     def test_dynamic_margin_matches_exhaustive_witnesses(self):
         gen = torch.Generator().manual_seed(151)
         x = torch.rand(131, 5, generator=gen, dtype=torch.double)
