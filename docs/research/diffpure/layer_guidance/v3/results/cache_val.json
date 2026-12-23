@@ -1,0 +1,16 @@
+{
+  "cfg": {
+    "stage": "val",
+    "source": "a35ce8a00cc03b9c05347892664956e170ca888706926796163d9e32a747b550",
+    "bs": 16,
+    "ids": "303201eec1224c2efb2a8c4bda8610d707ef21bc2118afec77716c5a2be9b8bd",
+    "draws": 8,
+    "attack": "cached",
+    "seed": 570000,
+    "script": "5c7c350cd00e53f978c8327c2a10e1107adafea8c4f17067f79830496ec11237",
+    "torch": "2.10.0+cu128"
+  },
+  "device": "cuda:1",
+  "peak": 1160.0,
+  "seconds": 328.70300000000134
+}
