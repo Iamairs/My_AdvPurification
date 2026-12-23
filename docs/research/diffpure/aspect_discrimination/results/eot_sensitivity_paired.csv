@@ -1,0 +1,10 @@
+method,condition,ref,n,delta_pp,low,high,saved,harmed,discordant,exact_p
+ddim,ce4,ce2,40,-12.5,-22.5625,-2.5,0.0,5.0,5,0.0625
+ddim,margin4,ce4,40,0.0,0.0,0.0,0.0,0.0,0,1.0
+ddim,margin4,ce2,40,-12.5,-22.5625,-2.5,0.0,5.0,5,0.0625
+image_near_8101,ce4,ce2,40,0.0,0.0,0.0,0.0,0.0,0,1.0
+image_near_8101,margin4,ce4,40,-2.5,-7.5,0.0,0.0,1.0,1,1.0
+image_near_8101,margin4,ce2,40,-2.5,-7.5,0.0,0.0,1.0,1,1.0
+image_same_8101,ce4,ce2,40,-2.5,-7.5,0.0,0.0,1.0,1,1.0
+image_same_8101,margin4,ce4,40,-2.5,-7.5,0.0,0.0,1.0,1,1.0
+image_same_8101,margin4,ce2,40,-5.0,-12.5,0.0,0.0,2.0,2,0.5

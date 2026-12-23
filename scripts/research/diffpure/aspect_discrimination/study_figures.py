@@ -262,9 +262,51 @@ def angular_gap():
     fig.save("angle_gap")
 
 
+def whitebox():
+    primary = {r["method"]:r for r in rows("adaptive_ce_eot2_n100_b20/summary")}
+    strong = {r["method"]:r for r in rows("adaptive_margin_eot4_n100_b20/summary")}
+    items = (("ddim","原 DDIM"),
+             ("image_near_8101","图像 · 近方位"),("image_same_8101","图像 · 随机同车"),
+             ("clf_near_8101","分类器 · 近方位"),("clf_same_8101","分类器 · 随机同车"),
+             ("reference_angle","图像 · 方位参考"),("reference_texture_balanced","图像 · 亮暗参考"),
+             ("fusion_angle","原图模板 + DDIM 概率"),("post_angle","DDIM 后 · 方位模板"),
+             ("post_pixels_kpp","DDIM 后 · 像素聚类"),("post_texture_balanced","DDIM 后 · 亮暗聚类"))
+    fig = Figure("07    整链重评     /     首批 100 张 · 每类 10 张 · 预算 8/255",
+                 "攻击直接针对防御链后，还能判对多少张？",
+                 "各模型使用同一批样本。固定输入针对原 ResNet 生成。整链分别求输入梯度，另取 5 次噪声平均分类分数。",h=1390)
+    legend = (("pgd","固定 PGD",SLATE),("adaptive","整链 CE · EOT2",BLUE),
+              ("strong","整链 margin · EOT4",ORANGE))
+    for i,(_,label,color) in enumerate(legend):
+        fig.legend(68+(0,300,667)[i],273,label,color)
+    fig.text(1620,273,"单位为判对张数",23,SUB,False,"rm")
+    xx = lambda value:408+8.6*value
+    for v in range(0,101,20):
+        fig.line(xx(v),374,xx(v),1207,LIGHT)
+        fig.text(xx(v),344,v,23,SUB,False,"mm")
+    for k,name in enumerate(("固定","CE","margin")):
+        fig.text(1365+k*115,344,name,24,legend[k][2],True,"mm")
+    for i,(k,label) in enumerate(items):
+        if primary[k]["n"]!=strong[k]["n"] or int(primary[k]["n"])!=100:
+            raise ValueError("Mismatched primary cohort")
+        if any(primary[k][z]!=strong[k][z] for z in ("clean","pgd","aa")):
+            raise ValueError("Fixed predictions changed")
+        center = 415+i*75
+        if i in (1,3,5,7):
+            fig.line(64,center-38,1653,center-38,DIM,1)
+        fig.text(65,center,label,24,INK,i in (0,7,8))
+        for j,n in enumerate((primary[k]["pgd"],primary[k]["adaptive"],strong[k]["adaptive"])):
+            cy = center+(j-1)*16
+            fig.line(xx(0),cy,xx(int(n)),cy,legend[j][2],10)
+            fig.text(1365+j*115,center,n,26,legend[j][2],True,"mm")
+    fig.footer("前七行使用 ResNet 判别。后四行更换了判别规则，应与各自去掉 DDIM 的模板对照。",
+               "CE 与 margin 两列同时改变了损失函数和噪声采样数。均为有限步搜索后的判对数，不能用作整个扰动预算内的保证。")
+    fig.save("fixed_vs_adaptive")
+
+
 if __name__=="__main__":
     trajectory()
     replication()
     comparison()
     replay()
     angular_gap()
+    whitebox()
