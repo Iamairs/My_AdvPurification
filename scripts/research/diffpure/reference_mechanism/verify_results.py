@@ -154,6 +154,7 @@ class Audit:
             self.scores += 1
 
     def capacity(self):
+        pooled = defaultdict(list)
         for seed in SEEDS:
             stem = f"capacity_{seed}_"
             self.verify(stem+"scores", stem+"items", "mode seed actual split route", ["layer_{layers}"], 40)
@@ -162,6 +163,26 @@ class Audit:
             for k in ("initial", "order", "first_noise", "final_noise_state"):
                 check(manifest[0][k] == manifest[1][k], (stem, k))
             check(all(int(m["step"]) == 25000 and int(m["seed"]) == seed for m in manifest), stem)
+            for r in rows(stem+"scores"):
+                pooled[key(r, ("split", "route", "layers", "mode", "actual"))].append(
+                    100*int(r["correct"])/int(r["n"]))
+        for r in rows("capacity_summary"):
+            obs = pooled.pop(key(r, ("split", "route", "layers", "mode", "actual")))
+            check(len(obs) == 3 and abs(statistics.mean(obs)-float(r["pct"])) < 1e-6 and
+                  abs(statistics.stdev(obs)-float(r["pct_sd"])) < 1e-6, r)
+        check(not pooled, "missing capacity summary")
+
+    def ordinary(self, stage, total):
+        prefix = f"matched_readers_{stage}_"
+        self.verify(prefix+"scores", prefix+"items", "method model route", ["mlp_{seed}"], total*3*3)
+        pooled = defaultdict(list)
+        for r in rows(prefix+"scores"):
+            pooled[r["method"], r["route"]].append(100*int(r["correct"])/int(r["n"]))
+        for r in rows(prefix+"summary"):
+            mean = pooled.pop((r["method"], r["route"]))
+            check(len(mean) == int(r["models"])*int(r["readers"]) and
+                  abs(statistics.mean(mean)-float(r["mean"])) < 1e-5, r)
+        check(not pooled, prefix+"missing summary")
 
 
 def links():
@@ -175,7 +196,7 @@ def links():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--partial", action="store_true", help="Allow pending full image or capacity results")
+    parser.add_argument("--partial", action="store_true", help="List and skip pending experiments")
     args = parser.parse_args()
     audit = Audit()
     audit.common()
@@ -184,7 +205,16 @@ def main():
             print("pending", folder)
         else:
             audit.images(folder)
-    if args.partial and not all((TABLE/f"capacity_{seed}_scores.csv").exists() for seed in SEEDS):
+    if args.partial and not (TABLE/"residual_parts.csv").exists():
+        print("pending residual_parts")
+    else:
+        audit.verify("residual_parts", "residual_parts_items", "split route condition", ["{method}"], 60)
+    for role, size in (("operators", 35), ("capacity", 12)):
+        if args.partial and not (TABLE/f"matched_readers_{role}_summary.csv").exists():
+            print("pending matched readers", role)
+        else:
+            audit.ordinary(role, size)
+    if args.partial and not (TABLE/"capacity_summary.csv").exists():
         print("pending capacity")
     else:
         audit.capacity()
