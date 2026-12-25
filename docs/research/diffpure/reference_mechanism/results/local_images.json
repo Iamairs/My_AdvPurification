@@ -1,0 +1,29 @@
+{
+  "parent": "7d4d02743d5cd5a5b0199a8eb7b6cc2d045465f7b39420da279726cc34170ad3",
+  "position": "6bd1008675aa641e36fccf1b4a46970bc82669a2023168c6beaba74638f51690",
+  "script": "fadc6c83bd424d0e0b4cae3ac2dba20b53ffbb83a86c7f9b1a7231541107aa39",
+  "reader": "mlp_4_2501",
+  "edit": "5b7bcce5621fdd2eee633e2557763b650d3a7ca9261c09129e7993454038dbb5",
+  "image": "65751ab50a04412274c7e550018a2c8863f3f15147f97a358b13ae063a88d0b2",
+  "steps": 10,
+  "device": "cpu",
+  "plans": {
+    "raw_06": [
+      "raw",
+      0.6
+    ],
+    "raw_15": [
+      "raw",
+      1.5
+    ],
+    "raw_30": [
+      "raw",
+      3.0
+    ],
+    "end_06": [
+      "ddim",
+      0.6
+    ]
+  },
+  "torch": "2.10.0+cu128"
+}
