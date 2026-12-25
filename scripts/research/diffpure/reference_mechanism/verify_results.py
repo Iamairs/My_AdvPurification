@@ -9,7 +9,7 @@ import statistics
 
 BASE = Path(__file__).resolve().parents[4]/"docs/research/diffpure/reference_mechanism"
 TABLE = BASE/"results"
-SIZES = dict(test=2425, val=413, transfer=200, BMP2=857, T72=2712, outside=2025)
+SIZES = dict(train=2334, test=2425, val=413, transfer=200, BMP2=857, T72=2712, outside=2025)
 SEEDS = (42025, 42026, 42027)
 
 
@@ -257,6 +257,48 @@ class Audit:
                   abs(statistics.mean(mean)-float(r["mean"])) < 1e-5, r)
         check(not pooled, prefix+"missing summary")
 
+    def history(self, partial):
+        pooled = defaultdict(list)
+        finished = []
+        fields = ("mode", "step", "actual", "layers", "split", "route")
+        for seed in SEEDS[1:]:
+            stem = f"capacity_history/{seed}_"
+            if partial and not (TABLE/(stem+"scores.csv")).exists():
+                print("pending development history", seed)
+                continue
+            self.verify(stem+"scores", stem+"items", "seed mode step actual split route", ["layer_{layers}"], 120)
+            check(not self.cohorts["train"].keys() & (self.cohorts["val"].keys() | self.cohorts["test"].keys()),
+                  "training and held-out overlap")
+            finished.append(seed)
+            models = {r["mode"]: r for r in rows(f"capacity_{seed}_models")}
+            snapshots = {(r["mode"], int(r["step"])): r for r in rows(stem+"checkpoints")}
+            check(len(snapshots) == 10, ("checkpoints", seed))
+            for step in (5000, 10000, 15000, 20000, 25000):
+                group = [snapshots[mode, step] for mode in ("fixed", "varied")]
+                check(group[0]["noise_state"] == group[1]["noise_state"], ("unpaired noise", step))
+            for mode, r in models.items():
+                saved = snapshots[mode, 25000]
+                check(saved["ema"] == r["ema"] and saved["checkpoint"] == r["sha256"], ("EMA", mode, seed))
+            final = {key(r, ("mode", "actual", "layers", "route")): r
+                     for r in rows(f"capacity_{seed}_scores") if r["split"] == "val"}
+            for r in rows(stem+"scores"):
+                check(r["split"] in ("train", "val") and int(r["seed"]) == seed, (stem, "cohort"))
+                if r["split"] == "val" and r["step"] == "25000":
+                    ref = final.pop(key(r, ("mode", "actual", "layers", "route")))
+                    check(all(r[k] == ref[k] for k in ("correct", "direct", "n")), ("final scores", r))
+                pooled[key(r, fields)].append(r)
+            check(not final, "Missing final development result")
+        if partial and (len(finished) != 2 or not (TABLE/"capacity_history/summary.csv").exists()):
+            print("pending history summary")
+            return
+        for r in rows("capacity_history/summary"):
+            group = pooled.pop(key(r, fields))
+            check(len(group) == 2, r)
+            for k in ("rmse", "concentration", "variance", "correct", "direct"):
+                check(abs(statistics.mean(float(t[k]) for t in group)-float(r[k])) < 1e-6, r)
+            check(abs(100*float(r["correct"])/int(r["n"])-float(r["pct"])) < 1e-6, r)
+        check(not pooled, "missing history summary")
+
     def alignment(self, partial):
         pooled = defaultdict(list)
         finished = []
@@ -390,6 +432,7 @@ def main():
     else:
         audit.capacity_effects()
     audit.alignment(args.partial)
+    audit.history(args.partial)
     links()
     print("verified", audit.rows, "item rows and", audit.scores, "accuracies, plus local links and JSON")
 
