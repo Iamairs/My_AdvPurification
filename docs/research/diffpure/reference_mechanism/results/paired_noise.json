@@ -1,0 +1,13 @@
+{
+  "parent": "fabcd3329a308cd03e8acd6d7802f6117453d94812f63684666011e8f3b623b3",
+  "negative_seeds": [
+    772,
+    1772
+  ],
+  "script": "43a106bbbf568d90845039012bedf4f1fd963433f849d025436621e5878242fe",
+  "reference": "de83dc652bad9008f1874edd6e8be86d9fb31adf7ca18446c84936d3b6d034e9",
+  "eps_batch": 10,
+  "bs": 12,
+  "device": "cuda:1",
+  "torch": "2.10.0+cu128"
+}
