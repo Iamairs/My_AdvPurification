@@ -3,7 +3,7 @@ from unittest.mock import patch
 
 import torch
 
-from advpur.research.diffpure.reference_mechanism import denoiser, embedding, filters, regression
+from advpur.research.diffpure.reference_mechanism import ablation, denoiser, embedding, filters, regression
 from advpur.research.diffpure.reference_mechanism import decision, feedback, image_measures, matching, mobile
 from advpur.common.models.diffusion import DiffusionPurifier
 from .test_trajectory_reference import Process
@@ -12,6 +12,34 @@ from advpur.research.diffpure.trajectory_readout import SemanticReference
 
 
 class ReferenceMechanism(unittest.TestCase):
+    def test_matched_time_preserves_the_original_noise(self):
+        pur = DiffusionPurifier(torch.nn.Identity(), Process(), {},
+                                dict(noise_steps=180, sampling_steps=20, sampler="ddim"))
+        x = torch.rand(3, 1, 16, 16, requires_grad=True)
+        eps = torch.randn_like(x)
+        calc = lambda q, e: ablation.estimate(pur.process, pur.noise_model, x, e, q, 180)
+        torch.testing.assert_close(calc(180, eps), filters.transform("dm_180", pur, x, eps), rtol=0, atol=0)
+        torch.testing.assert_close(calc(0, eps), calc(0, -eps), rtol=0, atol=0)
+        self.assertFalse(torch.allclose(calc(60, eps), calc(180, eps)))
+        grad, = torch.autograd.grad(calc(180, eps).sum(), x)
+        self.assertTrue(torch.isfinite(grad).all() and grad.abs().sum() > 0)
+        with self.assertRaises(ValueError):
+            calc(-1, eps)
+
+    def test_residual_denoising_and_noise_loss_at_fixed_scale(self):
+        model = ablation.NoiseEstimator()
+        x = torch.rand(2, 1, 24, 24, requires_grad=True)
+        eps = torch.randn_like(x)
+        a = torch.tensor([.71, .62])[:, None, None, None]
+        sigma = (1-a).sqrt()
+        z = a.sqrt()*(2*x-1)+sigma*eps
+        pred = model(z, sigma)
+        unc = ((z-sigma*pred)/a.sqrt()+1)*.5
+        torch.testing.assert_close(unc.clamp(0, 1), model.clean(z, a))
+        torch.testing.assert_close((unc-x).square(), ((1-a)/(4*a))*(eps-pred).square())
+        grad, = torch.autograd.grad(model.clean(z, a).sum(), x)
+        self.assertTrue(torch.isfinite(grad).all() and grad.abs().sum() > 0)
+
     def test_equalized_image_edits_are_shrunk_per_sample(self):
         x = torch.zeros(2, 1, 3, 3)
         a = torch.ones_like(x)
