@@ -1,0 +1,18 @@
+{
+  "parent": "5c38034cd47b225933963d8cfb96898bf7406916afd330eb738deccef306c71d",
+  "code": "b95306fe865225c887011940d04e8bd941337c88cc3f1b7362c0b30bc1f8a210",
+  "script": "2f80b971c2f36096d2af9e26c29d83cd33a8e8c73d408d8a4682dc659c72d64b",
+  "device": "cuda:1",
+  "references": {
+    "krr_123": "dd5c8c438380ad7340f0fa39b11e8540bbe5283996ea6ba5549c44c53b8534e9",
+    "mlp_4_2501": "eaf6bb9c47d4190fb9ea4fe53177ea491dfc53b5da6b9db5675ae8f68eeefc81"
+  },
+  "actual": 100,
+  "condition": 180,
+  "schedule": "B3",
+  "torch": "2.10.0+cu128",
+  "noise": "shared_9417",
+  "deterministic": true,
+  "workspace": ":4096:8",
+  "baseline": "replayed_B3"
+}
