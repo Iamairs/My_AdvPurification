@@ -3,7 +3,7 @@ from unittest.mock import patch
 
 import torch
 
-from advpur.research.diffpure.reference_mechanism import ablation, denoiser, embedding, filters, regression
+from advpur.research.diffpure.reference_mechanism import ablation, denoiser, embedding, filters, regression, spectral
 from advpur.research.diffpure.reference_mechanism import decision, feedback, image_measures, matching, mobile
 from advpur.common.models.diffusion import DiffusionPurifier
 from .test_trajectory_reference import Process
@@ -12,6 +12,22 @@ from advpur.research.diffpure.trajectory_readout import SemanticReference
 
 
 class ReferenceMechanism(unittest.TestCase):
+    def test_frequency_decomposition_preserves_the_edit(self):
+        x = torch.randn(4, 1, 31, 32, dtype=torch.double)
+        lo, hi = spectral.split_edit(x)
+        torch.testing.assert_close(lo+hi, x)
+        self.assertAlmostEqual(float((lo*hi).sum()), 0., places=9)
+        torch.testing.assert_close(spectral.split_edit(lo)[0], lo)
+        self.assertLess(float(hi.mean((2, 3)).abs().max()), 1e-10)
+
+    def test_target_projection_and_distance_are_distinct(self):
+        x = torch.zeros(3, 1, 12, 12)
+        target = torch.full_like(x, .2)
+        edits = target*torch.tensor([.5, 1., 3.])[:, None, None, None]
+        result = spectral.toward(x, edits, target)
+        torch.testing.assert_close(result["closer"], torch.tensor([1., 1., 0.]))
+        torch.testing.assert_close(result["cos"], torch.ones(3, dtype=torch.double))
+
     def test_matched_time_preserves_the_original_noise(self):
         pur = DiffusionPurifier(torch.nn.Identity(), Process(), {},
                                 dict(noise_steps=180, sampling_steps=20, sampler="ddim"))

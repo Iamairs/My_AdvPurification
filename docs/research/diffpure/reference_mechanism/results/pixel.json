@@ -1,0 +1,17 @@
+{
+  "parent": "5c38034cd47b225933963d8cfb96898bf7406916afd330eb738deccef306c71d",
+  "script": "fbd78999a7032842b2fb2c68e1432bf3ceb785828412946ff8c4dd489715d70d",
+  "code": "fdfc769bf3c0f3f56860d88d2e2e6fbe62cc9d4a8ee6ee438f2e11e4380fa7c2",
+  "edit": "462ec568e7a3920d7bcd820a223f2e203ad800cf3446c703d06c40b6231d9507",
+  "metrics": "65751ab50a04412274c7e550018a2c8863f3f15147f97a358b13ae063a88d0b2",
+  "cutoff": 0.125,
+  "modes": [
+    "ddim",
+    "ramp",
+    "low",
+    "high",
+    "equal_low",
+    "equal_high"
+  ],
+  "device": "cpu"
+}

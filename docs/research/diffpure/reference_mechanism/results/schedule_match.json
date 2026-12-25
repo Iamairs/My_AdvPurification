@@ -1,0 +1,21 @@
+{
+  "transfer": "5c38034cd47b225933963d8cfb96898bf7406916afd330eb738deccef306c71d",
+  "pairs": [
+    [
+      "ramp",
+      "flat"
+    ],
+    [
+      "ramp",
+      "late"
+    ],
+    [
+      "ramp_matched",
+      "flat"
+    ]
+  ],
+  "code": "462ec568e7a3920d7bcd820a223f2e203ad800cf3446c703d06c40b6231d9507",
+  "script": "987d30e5742d488e89a873ec6dd1c359ed6bc1a46ec7215dc55eaa5c9255dfd1",
+  "spectral": "fdfc769bf3c0f3f56860d88d2e2e6fbe62cc9d4a8ee6ee438f2e11e4380fa7c2",
+  "device": "cpu"
+}
