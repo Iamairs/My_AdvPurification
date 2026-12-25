@@ -1,0 +1,29 @@
+{
+  "train": "d4e2fad09f35755af62dc78ee755d3c424cdd57422f07545d9403df83b907a4b",
+  "epochs": 60,
+  "seeds": [
+    2501,
+    2502,
+    2503
+  ],
+  "modes": [
+    "mlp",
+    "masked",
+    "online",
+    "ema",
+    "joint_only"
+  ],
+  "script": "408db82dcbe15736da895680dc022ffdb4800a87c499b63b8a797d217e4dfa1f",
+  "code": "02107dd5a74bf07bfafa26698bad0a240a9c7b5544095c9fea42aa4a1d0f18aa",
+  "splits": {
+    "train": "25f6131e5cc7dbf32ad05478438435e771bb29214cbe5f15737fe9fbb74d3776",
+    "val": "303201eec1224c2efb2a8c4bda8610d707ef21bc2118afec77716c5a2be9b8bd",
+    "test": "882c597e13115f4bcbe76b90967cc4a193338b9b9cc57982c9a4f85b8393e43b"
+  },
+  "torch": "2.10.0+cu128",
+  "device": "cpu",
+  "batch": 128,
+  "mask": 0.25,
+  "ema": 0.99,
+  "aux": 0.25
+}
