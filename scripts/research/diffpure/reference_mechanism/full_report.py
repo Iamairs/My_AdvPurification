@@ -10,7 +10,7 @@ from paired_readouts import draws, paired
 
 def compute(partial=False):
     meta = read(DEST/"protocol.json")
-    plans = ["ddim", "late"] if partial else ["ddim", "late", "ramp"]
+    plans = ["ddim", "late"] if partial else ["ddim", "late", "ramp", "mlp"]
     previous = read_csv(capture.DOC/"fixed/test_images.csv")
     history = {(r["sample"], r["route"]): r for r in previous}
     expected = [r["sample"] for r in previous if r["route"] == "clean"]
@@ -37,7 +37,8 @@ def compute(partial=False):
             ix = draws(y, n=5000)
             for name in plans:
                 assert [r["sample"] for r in table[name]] == ids
-                assert [r["reference"] for r in table[name]] == [r["reference"] for r in initial]
+                if name != "mlp":
+                    assert [r["reference"] for r in table[name]] == [r["reference"] for r in initial]
             def field(name, key):
                 return np.array([float(r[key]) for r in table[name]])
             def old(key):
@@ -47,6 +48,8 @@ def compute(partial=False):
                 results = {p: field(p, reader) for p in plans}
                 if reader == "resnet":
                     results.update(reference=field("ddim", "reference"), endpoint=old("pred_edited"))
+                    if "mlp" in plans:
+                        results["mlp_reference"] = field("mlp", "reference")
                 hits = {m: v == y for m, v in results.items()}
                 for m, h in hits.items():
                     scores.append(dict(**tag, reader=reader, method=m, n=len(y), correct=int(h.sum()),
@@ -77,6 +80,13 @@ def compute(partial=False):
                         direction.append(row)
                 print(split, route, reader, [f"{k}={int(v.sum())}" for k, v in hits.items()], flush=True)
             for m in plans:
+                for reader in ("resnet", "mobile"):
+                    raw = field(m, reader)
+                    png = field(m, "png_"+reader)
+                    differences.append(dict(**tag, reader=reader, method="png_"+m, baseline=m,
+                                            switches=int((png != raw).sum()), **paired(png == y, raw == y, ix)))
+                    scores.append(dict(**tag, reader=reader, method="png_"+m, n=len(y),
+                                       correct=int((png == y).sum()), pct=round(100*float((png == y).mean()), 4)))
                 for k in ("change", "rmse", "ssim", "bright_iou", "edge_cos", "cos_resnet", "cos_mobile", "paired_rms"):
                     v = field(m, k)
                     diff = v-field("ddim", k)

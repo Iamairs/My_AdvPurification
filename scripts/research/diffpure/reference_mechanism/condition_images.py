@@ -1,4 +1,5 @@
 """Only replace the clean reference. DDIM initial noise, schedule, classifier and strength stay fixed."""
+import os
 import sys
 import time
 
@@ -15,7 +16,9 @@ NAMES = ("krr_123", "mlp_4_2501")
 
 @torch.no_grad()
 def main(device):
-    spec = begin(device, .10)
+    os.environ["CUBLAS_WORKSPACE_CONFIG"] = ":4096:8"
+    torch.use_deterministic_algorithms(True)
+    spec = begin(device, .12)
     net, mobile, group, prior = tf.readers(spec, device)
     pur = paths.purifier(spec, device)
     old = read(tf.DEST/"protocol.json")
@@ -24,12 +27,15 @@ def main(device):
     assert old["metric"] == sha(tf.im.__file__)
     meta = dict(parent=json_hash(old), code=sha(conditioned.__file__), script=sha(__file__), device=device,
                 references={k: json_hash(read(DOC/f"export_{k}.json")) for k in NAMES}, actual=100,
-                condition=180, schedule="B3", torch=str(torch.__version__), noise="shared_9417")
+                condition=180, schedule="B3", torch=str(torch.__version__), noise="shared_9417",
+                deterministic=True, workspace=os.environ["CUBLAS_WORKSPACE_CONFIG"], baseline="replayed_B3")
     paths.write_once(DOC/"condition_images.json", meta)
     start, output = time.monotonic(), []
-    for name in NAMES:
-        reader = ex.restore(spec, name).to(device)
-        method = conditioned.FirstObservation(pur, net, reader).eval()
+    heads = tf.heads(spec, device)
+    for name in ("replayed_B3", *NAMES):
+        if name in NAMES:
+            reader = ex.restore(spec, name).to(device)
+            method = conditioned.FirstObservation(pur, net, reader).eval()
         for j in range(0, 200, 10):
             path, key = ROOT/name/f"{j:04d}.pt", [json_hash(meta), name, j]
             if not valid(path, key):
@@ -38,23 +44,33 @@ def main(device):
                 teacher = tr.responses(net, clean)[1]
                 noise = torch.randn(clean.shape, device=device,
                                     generator=torch.Generator(device=device).manual_seed(group["noise"]+100*j))
-                if j == 0:
+                if name == "replayed_B3":
                     old_pack = load(tf.ROOT/"base"/f"{j:04d}.pt", [meta["parent"], "base", j])
                     previous = load(tf.ROOT/"late"/f"{j:04d}.pt", [meta["parent"], "late", j])
                 block, images = [], {}
                 for rt in tf.ROUTES:
                     x = data["views"][rt]["x"].to(device)
                     z = data["views"][rt]["z"].to(device)
-                    if j == 0:
-                        first = old_pack["targets"][rt][0].to(device)
-                        original = conditioned.guide_from_reference(pur, net, x, noise, first)
-                        torch.testing.assert_close(original.cpu(), previous["images"][rt], rtol=0, atol=0)
-                    target = method.reference(x, noise)
+                    is_base = name == "replayed_B3"
+                    target = old_pack["targets"][rt][0].to(device) if is_base else method.reference(x, noise)
                     result = conditioned.guide_from_reference(pur, net, x, noise, target)
-                    if j == 0:
-                        torch.testing.assert_close(result, method.purify(x, noise), rtol=0, atol=0)
+                    if j in (0, 190):
+                        if is_base:
+                            check, predicted = tf.fb.edit(pur, net, heads, x, noise, "late")
+                            torch.testing.assert_close(target, predicted[0], rtol=0, atol=0)
+                        else:
+                            check = method.purify(x, noise)
+                        torch.testing.assert_close(result, check, rtol=0, atol=0)
                     images[rt] = result.cpu()
-                    block.extend(tf.rows(net, mobile, data, rt, name, result, [target], clean, z, teacher, prior))
+                    rows = tf.rows(net, mobile, data, rt, name, result, [target], clean, z, teacher, prior)
+                    if is_base:
+                        difference = result.cpu()-previous["images"][rt]
+                        error = difference.flatten(1).square().mean(1).sqrt()*255
+                        if error.max() > .1:
+                            raise ValueError("Unexpected difference from the original B3 images")
+                    for i, row in enumerate(rows):
+                        row["historical_rms"] = float(error[i]) if is_base else ""
+                    block.extend(rows)
                 save(path, dict(rows=block, images=images), key)
                 if j % 50 == 0:
                     print(name, j+10, round(time.monotonic()-start, 1), flush=True)

@@ -27,13 +27,13 @@ def main():
             assert np.array_equal([int(r["label"]) for r in g], labels)
             value = np.array([float(r[k]) for r in g])
             return (value == labels).astype(float)*100 if k in ("resnet", "mobile", "reference") else value
-        for name in ("ddim", "late", *NAMES):
+        for name in ("ddim", "late", "replayed_B3", *NAMES):
             metrics = {k: field(name, k) for k in ("resnet", "mobile", "reference", "cosine", "rmse", "ssim",
                                                     "edge_cos", "bright_iou", "reference_cos", "change")}
             scores.append(dict(route=rt, method=name, n=len(ids), **{k: round(float(v.mean()), 7)
                                                                      for k, v in metrics.items()}))
             if name in NAMES:
-                for baseline in ("late", "ddim", "own_ref"):
+                for baseline in ("replayed_B3", "ddim", "own_ref"):
                     for k, v in metrics.items():
                         if baseline == "own_ref" and k != "resnet":
                             continue

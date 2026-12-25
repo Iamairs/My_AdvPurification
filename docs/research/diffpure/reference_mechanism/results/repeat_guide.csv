@@ -1,0 +1,15 @@
+stage,comparison,n,gray_max,gray_rms,changed
+default,ddim_vs_cache,10,0.0,0.0,0
+default,late_repeat,10,0.14541059732437134,0.0028280550613999367,0
+default,late_fixed_callback,10,0.13170093297958374,0.002703588455915451,0
+default,ramp_repeat,10,0.166347473859787,0.0026003250386565924,0
+default,ramp_fixed_callback,10,0.19772619009017944,0.0033059148117899895,0
+default,transfer_repeat,10,0.19988447427749634,0.002963827922940254,0
+default,transfer_old,10,0.20040124654769897,0.0031739422120153904,0
+deterministic,ddim_vs_cache,10,0.0,0.0,0
+deterministic,late_repeat,10,0.0,0.0,0
+deterministic,late_fixed_callback,10,0.0,0.0,0
+deterministic,ramp_repeat,10,0.0,0.0,0
+deterministic,ramp_fixed_callback,10,0.0,0.0,0
+deterministic,transfer_repeat,10,0.0,0.0,0
+deterministic,transfer_old,10,0.1780964434146881,0.0031325214076787233,0
