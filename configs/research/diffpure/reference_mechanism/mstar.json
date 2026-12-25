@@ -1,0 +1,71 @@
+{
+  "profile": "benchmark",
+  "dataset": "tmp/advpur_resources/mstar",
+  "train_sha256": "584a4ea976314eaea0adefb11cf9da2d8756374cbbf2dd07f5653f828202674b",
+  "classes": [
+    "2S1",
+    "BMP2",
+    "BRDM2",
+    "BTR60",
+    "BTR70",
+    "D7",
+    "T62",
+    "T72",
+    "ZIL131",
+    "ZSU234"
+  ],
+  "resources": {
+    "manifest_sha256": "3c1dd57b0a8c029194dbfc7e1ec01007ec9450b0ba0b1986a81ede8d7c0eeb5c",
+    "classifier_sha256": "5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3",
+    "diffusion_sha256": "eecfe80db56d82a1986fdbbef65168dd81789544c177608963582e8f7ab22af9"
+  },
+  "diffusion": {
+    "checkpoint": "outputs/diffpure/mstar_soc/resnet18/train_diffusion/2026-12-04/benchmark__s20261114__093924_9a145446/checkpoints/best.pt",
+    "use_ema": true,
+    "model": {
+      "image_size": 128,
+      "in_channels": 1,
+      "model_channels": 64,
+      "num_res_blocks": 2,
+      "channel_mult": [
+        1,
+        1,
+        2,
+        3,
+        4
+      ],
+      "attention_resolutions": [
+        16,
+        8
+      ],
+      "num_heads": 1,
+      "num_head_channels": -1,
+      "dropout": 0,
+      "learn_sigma": true,
+      "diffusion_steps": 1000,
+      "noise_schedule": "linear",
+      "rescale_timesteps": false,
+      "rescale_learned_sigmas": false,
+      "use_scale_shift_norm": true,
+      "resblock_updown": false,
+      "use_new_attention_order": false
+    }
+  },
+  "purification": {
+    "noise_steps": 180,
+    "sampler": "ddim",
+    "sampling_steps": 20,
+    "rounds": 1,
+    "gradient_checkpointing": true,
+    "gray_output": "first",
+    "resize_to_model": false,
+    "ddim_eta": 0
+  },
+  "reference": {
+    "actual": 100,
+    "condition": 180,
+    "layers": "4",
+    "seed": 2501,
+    "train_noise_seed": 80000
+  }
+}

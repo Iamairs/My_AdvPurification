@@ -1,0 +1,63 @@
+{
+  "train": "584a4ea976314eaea0adefb11cf9da2d8756374cbbf2dd07f5653f828202674b",
+  "n": 2334,
+  "model": {
+    "image_size": 128,
+    "in_channels": 1,
+    "model_channels": 64,
+    "num_res_blocks": 2,
+    "channel_mult": [
+      1,
+      1,
+      2,
+      3,
+      4
+    ],
+    "attention_resolutions": [
+      16,
+      8
+    ],
+    "num_heads": 1,
+    "num_head_channels": -1,
+    "dropout": 0.0,
+    "learn_sigma": true,
+    "diffusion_steps": 1000,
+    "noise_schedule": "linear",
+    "rescale_timesteps": false,
+    "rescale_learned_sigmas": false,
+    "use_scale_shift_norm": true,
+    "resblock_updown": false,
+    "use_new_attention_order": false
+  },
+  "params": 23777218,
+  "modes": [
+    "fixed",
+    "varied"
+  ],
+  "seeds": [
+    42025,
+    42026,
+    42027
+  ],
+  "steps": 25000,
+  "batch": 16,
+  "observations": 400000,
+  "ema": 0.9992002799440071,
+  "objective": "epsilon_only",
+  "fixed": 180,
+  "random_range": [
+    1,
+    1000
+  ],
+  "grad_norm": 1.0,
+  "lr": 0.0001,
+  "weight_decay": 0.0,
+  "amp": "bf16",
+  "optimizer": "AdamW_fused",
+  "deterministic": true,
+  "checkpoint": 2500,
+  "device": "cuda:0",
+  "torch": "2.10.0+cu128",
+  "script": "13e3e4a22609ee2e847fd42df5cf3f50622790974923e5972bf41be2b6206112",
+  "code": "61f61817f60e15a932a7e4d18663ab23f85ec92c8fa6be653bba70c9039c90e2"
+}

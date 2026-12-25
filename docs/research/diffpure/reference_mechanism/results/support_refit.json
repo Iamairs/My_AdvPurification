@@ -1,0 +1,28 @@
+{
+  "parent": "23c5f785e86baa64bcfd0f9d1b5f1acb3b7d6fc0dea9414ffa0f0c8ebafbbcf7",
+  "train": "25f6131e5cc7dbf32ad05478438435e771bb29214cbe5f15737fe9fbb74d3776",
+  "test": "882c597e13115f4bcbe76b90967cc4a193338b9b9cc57982c9a4f85b8393e43b",
+  "groups": {
+    "block": "864ff59db15dc6e5a5ce1bdc02f8a5247a5cb84af9fb76dac72a4cbd6a58983c",
+    "random": "337fd51649c6bd9af82badd80a36be93cb94b0f60427f3da6c29fe3d5b8e4e65"
+  },
+  "fold": "ee01f7b7c1c1ced7eeb07260bd87c1076595f2e0755edab5cf6998e025e8a834",
+  "assignment": "clean_top50",
+  "script": "f7373a6fb9f031b4f45dd2dd92d48c63ff909b345b0bcabcf7e194bf516660ae",
+  "code": "0c8a78322bb0220691e346c5cb85478011d206c38a7b7701adfbfcb2d3267ed1",
+  "reg": "803a9ac4e30d612ae9aa4f9217129a1c30eddc30190410c4da608c58c50625a8",
+  "kernel": "de83dc652bad9008f1874edd6e8be86d9fb31adf7ca18446c84936d3b6d034e9",
+  "fit": "408db82dcbe15736da895680dc022ffdb4800a87c499b63b8a797d217e4dfa1f",
+  "net": "02107dd5a74bf07bfafa26698bad0a240a9c7b5544095c9fea42aa4a1d0f18aa",
+  "device": "cpu",
+  "k": 5,
+  "seed": 51918,
+  "seeds": [
+    2501,
+    2502,
+    2503
+  ],
+  "actual": 100,
+  "condition": 180,
+  "layers": "4"
+}
