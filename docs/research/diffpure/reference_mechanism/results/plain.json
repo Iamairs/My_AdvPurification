@@ -1,0 +1,12 @@
+{
+  "train": "d4e2fad09f35755af62dc78ee755d3c424cdd57422f07545d9403df83b907a4b",
+  "code": "757d3c161a14da4780d7b1a31fbf81f29cfc5ce5b11ceba25d920647d8afecdf",
+  "script": "02631d20148fbfa36d517ba746cd602110da5df468160fe658a0919cb39c415d",
+  "seed": 42025,
+  "parameters": 265105,
+  "device": "cuda:1",
+  "batch": 12,
+  "epochs": 24,
+  "level": 180,
+  "torch": "2.10.0+cu128"
+}

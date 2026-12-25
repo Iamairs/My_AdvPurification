@@ -2,11 +2,22 @@ import unittest
 
 import torch
 
-from advpur.research.diffpure.reference_mechanism import embedding, filters, regression
+from advpur.research.diffpure.reference_mechanism import denoiser, embedding, filters, regression
 from advpur.research.diffpure.trajectory_readout import SemanticReference
 
 
 class ReferenceMechanism(unittest.TestCase):
+    def test_gaussian_reconstruction_is_samplewise(self):
+        torch.manual_seed(44)
+        net = denoiser.Denoiser().eval()
+        x = torch.randn(2, 1, 32, 32, requires_grad=True)
+        pred = net(x)
+        self.assertEqual(pred.shape, x.shape)
+        self.assertTrue(pred.min() > 0 and pred.max() < 1)
+        torch.testing.assert_close(pred[:1], net(x[:1]))
+        g, = torch.autograd.grad(pred[0].mean(), x)
+        self.assertTrue(g[0].abs().sum() > 0 and g[1].abs().sum() == 0)
+
     def test_kernel_deletion_matches_independent_refits(self):
         gen = torch.Generator().manual_seed(9201)
         x = torch.randn(15, 1, 4, generator=gen, dtype=torch.double)

@@ -1,0 +1,36 @@
+{
+  "winners": {
+    "dm_constrained": "dm_220",
+    "dm_balanced": "dm_220",
+    "dm_attack": "dm_260",
+    "gauss_constrained": "gauss_4",
+    "gauss_balanced": "gauss_4",
+    "gauss_attack": "gauss_4",
+    "add_constrained": "add_32",
+    "add_balanced": "add_64",
+    "add_attack": "add_64",
+    "median_constrained": "median_5",
+    "median_balanced": "median_5",
+    "median_attack": "median_5",
+    "wiener_constrained": "wiener_5",
+    "wiener_balanced": "wiener_5",
+    "wiener_attack": "wiener_5",
+    "q_constrained": "q_60",
+    "q_balanced": "q_180",
+    "q_attack": "q_180"
+  },
+  "confirm": [
+    "raw",
+    "dm_180",
+    "q_180",
+    "dm_220",
+    "dm_260",
+    "gauss_4",
+    "add_32",
+    "add_64",
+    "median_5",
+    "wiener_5",
+    "q_60"
+  ],
+  "validation": "1bb74db9d6ff5c3ccc4e7ecbe5387415063457c972a1e9a3054298bea4f56c2e"
+}
