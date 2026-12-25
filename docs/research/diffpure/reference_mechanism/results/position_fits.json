@@ -1,0 +1,22 @@
+{
+  "input": "6bd1008675aa641e36fccf1b4a46970bc82669a2023168c6beaba74638f51690",
+  "script": "17b0d011fc30e8f1f2ef4c086066afa1a5ab740ab1d74be62c40ad737c501050",
+  "code": "02107dd5a74bf07bfafa26698bad0a240a9c7b5544095c9fea42aa4a1d0f18aa",
+  "reference": "de83dc652bad9008f1874edd6e8be86d9fb31adf7ca18446c84936d3b6d034e9",
+  "seeds": [
+    2501,
+    2502,
+    2503
+  ],
+  "steps": 60,
+  "batch": 128,
+  "modes": [
+    "once",
+    "fixed",
+    "shift"
+  ],
+  "device": "cpu",
+  "torch": "2.10.0+cu128",
+  "ridge": 0.1,
+  "targets": "unshifted_clean_gap"
+}

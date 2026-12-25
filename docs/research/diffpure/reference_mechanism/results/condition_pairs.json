@@ -1,0 +1,20 @@
+{
+  "parent": "6bd1008675aa641e36fccf1b4a46970bc82669a2023168c6beaba74638f51690",
+  "script": "9a59ac1208e690ea59d3158cbd79d7b7ae9220d75f800ea8a253c2892275254f",
+  "code": "9fc86df3d9b72b8935eb2853f144fa104aa7e3f23e13f1b8888c3d8b09e2824c",
+  "actual": 100,
+  "condition": 180,
+  "seeds": [
+    772,
+    1772,
+    2772,
+    3772
+  ],
+  "batch": 12,
+  "device": "cuda:1",
+  "models": {
+    "krr_123": "dd5c8c438380ad7340f0fa39b11e8540bbe5283996ea6ba5549c44c53b8534e9",
+    "mlp_4_2501": "eaf6bb9c47d4190fb9ea4fe53177ea491dfc53b5da6b9db5675ae8f68eeefc81"
+  },
+  "n": 2425
+}

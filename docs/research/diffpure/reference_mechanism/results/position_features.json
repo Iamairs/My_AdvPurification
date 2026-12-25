@@ -1,0 +1,72 @@
+{
+  "parent": "23c5f785e86baa64bcfd0f9d1b5f1acb3b7d6fc0dea9414ffa0f0c8ebafbbcf7",
+  "seed": 303901,
+  "conditions": [
+    [
+      180,
+      180
+    ],
+    [
+      100,
+      180
+    ],
+    [
+      180,
+      260
+    ]
+  ],
+  "split": "25f6131e5cc7dbf32ad05478438435e771bb29214cbe5f15737fe9fbb74d3776",
+  "transfer": "26c0a902ffaf77b7a993dc440f729108871267d10f2cb066fc8a06855d80cac4",
+  "script": "fd59ccd9584fb144c32e39d9d8923ed0d51465c7d2a391533f1a73e3dac2e2de",
+  "code": "9fc86df3d9b72b8935eb2853f144fa104aa7e3f23e13f1b8888c3d8b09e2824c",
+  "shifts": "844c51b59708124200feab8b98cfc477a0053f9498f0c87a800a5395a5830de7",
+  "offsets": [
+    [
+      0,
+      0
+    ],
+    [
+      2,
+      -2
+    ],
+    [
+      4,
+      -4
+    ],
+    [
+      8,
+      -8
+    ],
+    [
+      -8,
+      8
+    ],
+    [
+      0,
+      12
+    ],
+    [
+      12,
+      0
+    ],
+    [
+      7,
+      -5
+    ],
+    [
+      -11,
+      3
+    ]
+  ],
+  "device": "cuda:1",
+  "train_views": 4,
+  "batch": 12,
+  "torch": "2.10.0+cu128",
+  "routes": [
+    "clean",
+    "res8_pgd",
+    "res8_autoattack",
+    "mob8_pgd",
+    "mob8_autoattack"
+  ]
+}
