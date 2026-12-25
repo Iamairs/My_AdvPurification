@@ -1,0 +1,17 @@
+{
+  "source": "a35ce8a00cc03b9c05347892664956e170ca888706926796163d9e32a747b550",
+  "train": "25f6131e5cc7dbf32ad05478438435e771bb29214cbe5f15737fe9fbb74d3776",
+  "test": "882c597e13115f4bcbe76b90967cc4a193338b9b9cc57982c9a4f85b8393e43b",
+  "classifier": "5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3",
+  "script": "2d37c13e3fea33e31499fb2d722feadd309e00b3475f753ef88c82454cf37dff",
+  "code": "c7502ca3013aa1efd36366a152437dbb008f69e459e3174016f2f4e2fa794efc",
+  "reference": "de83dc652bad9008f1874edd6e8be86d9fb31adf7ca18446c84936d3b6d034e9",
+  "dimension": 512,
+  "rank": 9,
+  "levels": [
+    180,
+    220
+  ],
+  "device": "cpu",
+  "torch": "2.10.0+cu128"
+}

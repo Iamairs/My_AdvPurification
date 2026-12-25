@@ -4,7 +4,7 @@ from unittest.mock import patch
 import torch
 
 from advpur.research.diffpure.reference_mechanism import denoiser, embedding, filters, regression
-from advpur.research.diffpure.reference_mechanism import feedback, image_measures
+from advpur.research.diffpure.reference_mechanism import decision, feedback, image_measures
 from advpur.common.models.diffusion import DiffusionPurifier
 from .test_trajectory_reference import Process
 from .test_trajectory_schedule import Tiny
@@ -12,6 +12,39 @@ from advpur.research.diffpure.trajectory_readout import SemanticReference
 
 
 class ReferenceMechanism(unittest.TestCase):
+    def test_feature_and_classification_kernel_solves_are_equivalent(self):
+        torch.manual_seed(103)
+        h = torch.randn(24, 11, dtype=torch.double)
+        x = [torch.randn(24, 1, 7, dtype=torch.double)]
+        q = [torch.randn(10, 1, 7, dtype=torch.double)]
+        fc = torch.nn.Linear(11, 4).double()
+        feature = SemanticReference(x, h)(q)
+        torch.testing.assert_close(fc(feature), SemanticReference(x, fc(h))(q), atol=1e-11, rtol=0)
+
+    def test_decision_subspace_includes_all_score_differences(self):
+        torch.manual_seed(104)
+        h = torch.randn(17, 15, dtype=torch.double, requires_grad=True)
+        fc = torch.nn.Linear(15, 5).double()
+        basis = decision.decision_basis(fc.weight)
+        self.assertEqual(len(basis), 4)
+        edited = decision.replace_residual(h, basis, h.mean(0))
+        torch.testing.assert_close(edited.norm(dim=1), h.norm(dim=1))
+        self.assertFalse(torch.allclose(h, edited))
+        for result in (edited, decision.projected(h, basis)):
+            torch.testing.assert_close(decision.centered(fc(result)), decision.centered(fc(h)))
+        grad, = torch.autograd.grad(edited.square().sum(), h)
+        torch.testing.assert_close(grad, 2*h)
+        with self.assertRaises(ValueError):
+            decision.replace_residual(h, basis, torch.zeros_like(h[0]))
+
+    def test_pairing_excludes_self_and_other_classes(self):
+        h = torch.tensor([[1., 0.], [0., 1.], [1., 0.], [1., 0.]])
+        own, other = decision.within_class_match(h, h, torch.tensor([1, 1, 2, 2]))
+        torch.testing.assert_close(own, torch.ones(4))
+        torch.testing.assert_close(other, torch.tensor([0., 0., 1., 1.]))
+        with self.assertRaises(ValueError):
+            decision.within_class_match(h, h, torch.tensor([1, 1, 1, 2]))
+
     def test_exact_matching_of_injected_bound(self):
         pur = DiffusionPurifier(torch.nn.Identity(), Process(), {},
                                 dict(noise_steps=180, sampling_steps=20, sampler="ddim"))

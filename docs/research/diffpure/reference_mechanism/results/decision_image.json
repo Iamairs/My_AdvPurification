@@ -1,0 +1,12 @@
+{
+  "transfer": "5c38034cd47b225933963d8cfb96898bf7406916afd330eb738deccef306c71d",
+  "script": "9270576e8e13d7a8d1fb388f0f8652ffca7c0d2bc3b217472eba373925697091",
+  "code": "c7502ca3013aa1efd36366a152437dbb008f69e459e3174016f2f4e2fa794efc",
+  "reference": "2aca96218d58fa8c62f70090190a41641149ed9209db6f883ecd6427ab100ff2",
+  "dimension": 512,
+  "rank": 9,
+  "device": "cpu",
+  "torch": "2.10.0+cu128",
+  "steps": 4,
+  "strength": 1.5
+}
