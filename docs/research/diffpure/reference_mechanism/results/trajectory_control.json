@@ -1,0 +1,43 @@
+{
+  "parent": "1e07306b5f4d72171091c93ff7bfec86b3a4b885f88d93cffc3cfcafbc545215",
+  "script": "52d169d7949beef151e27a3cd1d40d1effba51571309cd312523185f2b817b0e",
+  "code": "60c277238d4bd5df710e413cc312046c5375aa1d82b1ad729875f53fb13db51e",
+  "data": "303201eec1224c2efb2a8c4bda8610d707ef21bc2118afec77716c5a2be9b8bd",
+  "source": "a35ce8a00cc03b9c05347892664956e170ca888706926796163d9e32a747b550",
+  "device": "cuda:1",
+  "torch": "2.10.0+cu128",
+  "seed": 616903,
+  "routes": [
+    "pgd",
+    "sign",
+    "roll"
+  ],
+  "bs": 12,
+  "times": [
+    179,
+    170,
+    160,
+    151,
+    141,
+    132,
+    122,
+    113,
+    104,
+    94,
+    85,
+    75,
+    66,
+    57,
+    47,
+    38,
+    28,
+    19,
+    9,
+    0
+  ],
+  "roll": [
+    16,
+    112
+  ],
+  "spectrum": "fdfc769bf3c0f3f56860d88d2e2e6fbe62cc9d4a8ee6ee438f2e11e4380fa7c2"
+}
