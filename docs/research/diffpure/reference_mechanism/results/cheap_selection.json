@@ -1,0 +1,27 @@
+{
+  "validation": "e76665e0b4e4dc2128f395e3ce81c8f5e3b3c5acf1477cc06c36be2859b6ffd1",
+  "winners": {
+    "gauss_constrained": "gauss_6",
+    "gauss_balanced": "gauss_8",
+    "gauss_attack": "gauss_16",
+    "add_balanced": "add_80",
+    "add_attack": "add_96",
+    "median_constrained": "median_9",
+    "median_balanced": "median_9",
+    "median_attack": "median_9",
+    "mix_constrained": "mix_6_16",
+    "mix_balanced": "mix_6_48",
+    "mix_attack": "mix_6_80"
+  },
+  "confirm": [
+    "gauss_6",
+    "gauss_8",
+    "gauss_16",
+    "add_80",
+    "add_96",
+    "median_9",
+    "mix_6_16",
+    "mix_6_48",
+    "mix_6_80"
+  ]
+}

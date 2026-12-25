@@ -36,7 +36,7 @@ def inputs(cohort, j):
     if read(path.with_suffix(".json")) != [json_hash(cohort), sha(path)]:
         raise ValueError("Changed transfer source")
     d = torch.load(path, weights_only=True, map_location="cpu")
-    if d["ids"] != cohort["ids"][j:j+10]:
+    if list(d["ids"]) != cohort["ids"][j:j+10]:
         raise ValueError("Transfer input order changed")
     return d
 
