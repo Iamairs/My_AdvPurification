@@ -153,6 +153,35 @@ class Audit:
                 score(archive[route, method, split], col, r)
             self.scores += 1
 
+    def matched_images(self):
+        batches = defaultdict(list)
+        for r in rows("local_full/matched_items"):
+            batches[r["route"]].append(r)
+            distance = min(float(r[m+"_size"]) for m in ("generated", "end_06"))
+            check(abs(distance-float(r["matched"])) < 2e-5, ("distance", r["sample"]))
+            check(-1.00001 <= float(r["cosine"]) <= 1.00001, ("cosine", r["sample"]))
+            self.rows += 1
+        check(len(batches) == 5, "missing matched routes")
+        for block in batches.values():
+            self.identities(block, "test")
+        expected = {(route, reader) for route in batches for reader in ("resnet", "mobile")}
+        for r in rows("local_full/matched"):
+            route, reader = r["route"], r["reader"]
+            expected.remove((route, reader))
+            block = batches[route]
+            for name in ("generated", "end_06"):
+                score(block, name+"_"+reader, r, name, None)
+                self.scores += 1
+            for name in ("generated_size", "end_06_size", "matched", "cosine"):
+                check(abs(statistics.mean(float(s[name]) for s in block)-float(r[name])) < 1e-6,
+                      ("matched", route, name))
+            before = [s["generated_"+reader] == s["label"] for s in block]
+            after = [s["end_06_"+reader] == s["label"] for s in block]
+            check(int(r["rescue"]) == sum(b and not a for a, b in zip(before, after)) and
+                  int(r["spoiled"]) == sum(a and not b for a, b in zip(before, after)) and
+                  abs(100*(sum(after)-sum(before))/len(block)-float(r["net_pp"])) < .0001, r)
+        check(not expected, "missing matched comparison")
+
     def capacity(self):
         pooled = defaultdict(list)
         for seed in SEEDS:
@@ -205,6 +234,10 @@ def main():
             print("pending", folder)
         else:
             audit.images(folder)
+    if args.partial and not (TABLE/"local_full/matched.csv").exists():
+        print("pending distance matching")
+    else:
+        audit.matched_images()
     if args.partial and not (TABLE/"residual_parts.csv").exists():
         print("pending residual_parts")
     else:

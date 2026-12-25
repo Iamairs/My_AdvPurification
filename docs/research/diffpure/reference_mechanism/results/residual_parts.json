@@ -1,0 +1,27 @@
+{
+  "parent": "9d1b486f256f732c52cf0501045318ba6ba461e4a597c1880bc01b53f3ca6824",
+  "script": "a3e7db6d83f40811a4ff6a617d07a9446123e602901defcbbd001104ca19c7d5",
+  "conditions": [
+    100,
+    180
+  ],
+  "cases": [
+    "base",
+    "correction",
+    "subtract",
+    "both",
+    "independent",
+    "reverse"
+  ],
+  "actual": 100,
+  "outputs": [
+    100,
+    180
+  ],
+  "seed": 817420,
+  "kernel": "de83dc652bad9008f1874edd6e8be86d9fb31adf7ca18446c84936d3b6d034e9",
+  "metrics": "fdfc769bf3c0f3f56860d88d2e2e6fbe62cc9d4a8ee6ee438f2e11e4380fa7c2",
+  "batch": 12,
+  "device": "cuda:1",
+  "torch": "2.10.0+cu128"
+}

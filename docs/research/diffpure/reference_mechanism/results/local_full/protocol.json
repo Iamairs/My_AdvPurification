@@ -1,0 +1,41 @@
+{
+  "parent": "d1a5a560619fdf5f9f9095199048d718ba9a6bad575c8d545d2cee2c62765fc9",
+  "local": "09406a0e742e2942ea3076c7dcc1c4748df9f0439800563723ddd17d1cd1e46e",
+  "script": "4ec44c963d72d263cc290bdd3b71804c43ce62f6b688c75233d04982ca8372ce",
+  "cache": "708e3aee736ec9c6f19e51164d2bd672e1ba49ed609ac4b8a790ffbbdba8d3a0",
+  "full": "d45ddc94ce82114e82b55382181e6617aef10ab1b913740c96db360b0729ba64",
+  "split": "882c597e13115f4bcbe76b90967cc4a193338b9b9cc57982c9a4f85b8393e43b",
+  "outside": "3f31c1f77dbb656ee75c6617ba25652e3ba9a8ecfd1b10e94d125684a3215db9",
+  "device": "cuda:1",
+  "routes": [
+    "clean",
+    "res8_pgd",
+    "res8_autoattack",
+    "mob8_pgd",
+    "mob8_autoattack"
+  ],
+  "methods": [
+    "raw",
+    "ddim",
+    "generated",
+    "raw_15",
+    "end_06"
+  ],
+  "reader": "mlp_4_2501",
+  "scheduled": "B3",
+  "edits": {
+    "raw_15": [
+      "raw",
+      1.5
+    ],
+    "end_06": [
+      "ddim",
+      0.6
+    ]
+  },
+  "steps": 10,
+  "batch": 10,
+  "deterministic": true,
+  "torch": "2.10.0+cu128",
+  "noise_seed": 772
+}

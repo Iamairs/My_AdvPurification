@@ -1,0 +1,8 @@
+{
+  "parent": "591930029d8a7bf369fa5cb35ead60b3be18cc5e3197120083d0a957bb250b88",
+  "script": "af75f73fb793b2b99775844c091d6fda76a7a29bacf057d772128f0c4562951f",
+  "code": "462ec568e7a3920d7bcd820a223f2e203ad800cf3446c703d06c40b6231d9507",
+  "metrics": "fdfc769bf3c0f3f56860d88d2e2e6fbe62cc9d4a8ee6ee438f2e11e4380fa7c2",
+  "device": "cpu",
+  "torch": "2.10.0+cu128"
+}
