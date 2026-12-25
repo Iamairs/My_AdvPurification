@@ -1,0 +1,29 @@
+{
+  "parent": {
+    "transfer": "5c38034cd47b225933963d8cfb96898bf7406916afd330eb738deccef306c71d",
+    "script": "9270576e8e13d7a8d1fb388f0f8652ffca7c0d2bc3b217472eba373925697091",
+    "code": "c7502ca3013aa1efd36366a152437dbb008f69e459e3174016f2f4e2fa794efc",
+    "reference": "2aca96218d58fa8c62f70090190a41641149ed9209db6f883ecd6427ab100ff2",
+    "dimension": 512,
+    "rank": 9,
+    "device": "cpu",
+    "torch": "2.10.0+cu128",
+    "steps": 4,
+    "strength": 1.5
+  },
+  "script": "8a9918078dbf6fc45d3147f1fd79fcfe00462276b28a67762f0377dff0a045ac",
+  "matching": "462ec568e7a3920d7bcd820a223f2e203ad800cf3446c703d06c40b6231d9507",
+  "edit": "5b7bcce5621fdd2eee633e2557763b650d3a7ca9261c09129e7993454038dbb5",
+  "metrics": "65751ab50a04412274c7e550018a2c8863f3f15147f97a358b13ae063a88d0b2",
+  "conditions": [
+    "raw",
+    "first",
+    "ddim",
+    "edit_raw",
+    "edit_first",
+    "edit_ddim",
+    "equal_full",
+    "equal_common",
+    "equal_projected"
+  ]
+}

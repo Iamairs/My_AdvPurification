@@ -4,7 +4,7 @@ from unittest.mock import patch
 import torch
 
 from advpur.research.diffpure.reference_mechanism import denoiser, embedding, filters, regression
-from advpur.research.diffpure.reference_mechanism import decision, feedback, image_measures
+from advpur.research.diffpure.reference_mechanism import decision, feedback, image_measures, matching, mobile
 from advpur.common.models.diffusion import DiffusionPurifier
 from .test_trajectory_reference import Process
 from .test_trajectory_schedule import Tiny
@@ -12,6 +12,25 @@ from advpur.research.diffpure.trajectory_readout import SemanticReference
 
 
 class ReferenceMechanism(unittest.TestCase):
+    def test_equalized_image_edits_are_shrunk_per_sample(self):
+        x = torch.zeros(2, 1, 3, 3)
+        a = torch.ones_like(x)
+        b = a.clone()
+        b[0, :, 1:] = 0
+        b[1] = 0
+        result = matching.equal_displacements(x, {"a": a, "b": b})
+        torch.testing.assert_close(result["b"], b)
+        torch.testing.assert_close(result["a"].flatten(1).norm(dim=1), b.flatten(1).norm(dim=1))
+        self.assertTrue((result["a"] <= a).all())
+        self.assertEqual(float(result["a"][1].sum()), 0)
+        with self.assertRaises(ValueError):
+            matching.equal_displacements(x, {"bad": a[:1]})
+
+    def test_mobile_selection_is_stage_specific(self):
+        h = torch.randn(4, 3840)
+        self.assertEqual([x.size(2) for x in mobile.select(h)], [256, 512, 1024])
+        torch.testing.assert_close(mobile.select(h, "4")[0].squeeze(1), h[:, 1792:])
+
     def test_feature_and_classification_kernel_solves_are_equivalent(self):
         torch.manual_seed(103)
         h = torch.randn(24, 11, dtype=torch.double)
