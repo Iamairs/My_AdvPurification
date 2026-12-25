@@ -1,0 +1,29 @@
+{
+  "source": "a35ce8a00cc03b9c05347892664956e170ca888706926796163d9e32a747b550",
+  "cache": "c1b0fdafd0cb278cebfd8f5c7b9b47ffcef16b1997d8ca244e8cbb53b68a4c4b",
+  "split": "train",
+  "ids": "25f6131e5cc7dbf32ad05478438435e771bb29214cbe5f15737fe9fbb74d3776",
+  "batch": 12,
+  "device": "cuda:1",
+  "levels": [
+    180,
+    220
+  ],
+  "n": 2334,
+  "torch": "2.10.0+cu128",
+  "script": "708e3aee736ec9c6f19e51164d2bd672e1ba49ed609ac4b8a790ffbbdba8d3a0",
+  "code": "351f197cfa899eb65a6aeee8d243741b10716a6ad7ae6eb1fe19f0335f9c1605",
+  "filters": "b91dd8373fc4cb70234e85278ff1bd8f5e00f2ab8f8772a1f453d5b5d99e5e31",
+  "trajectory": "2205f22042abe80da3dcb5f9f3c3210ae6cf9adfad6e5928353ebe28894cb887",
+  "mobile": "a3bce4f514a6645fe4ec948440c3061eace08fc5e50c464feca5b0815a5ef46f",
+  "regression": "de83dc652bad9008f1874edd6e8be86d9fb31adf7ca18446c84936d3b6d034e9",
+  "routes": [
+    "clean"
+  ],
+  "stages": [
+    20,
+    32,
+    68,
+    80
+  ]
+}
