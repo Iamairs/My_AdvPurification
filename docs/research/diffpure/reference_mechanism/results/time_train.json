@@ -1,0 +1,49 @@
+{
+  "key": "bd33ec878ec70dd4f2cc08fa20c75cf182b10ec11e5e5f23baea445b273f2009",
+  "seconds": 353.81,
+  "config": {
+    "source": "a35ce8a00cc03b9c05347892664956e170ca888706926796163d9e32a747b550",
+    "split": "train",
+    "ids": "25f6131e5cc7dbf32ad05478438435e771bb29214cbe5f15737fe9fbb74d3776",
+    "n": 2334,
+    "bs": 12,
+    "times": [
+      179,
+      170,
+      160,
+      151,
+      141,
+      132,
+      122,
+      113,
+      104,
+      94,
+      85,
+      75,
+      66,
+      57,
+      47,
+      38,
+      28,
+      19,
+      9,
+      0
+    ],
+    "module": "2205f22042abe80da3dcb5f9f3c3210ae6cf9adfad6e5928353ebe28894cb887",
+    "filters": "b91dd8373fc4cb70234e85278ff1bd8f5e00f2ab8f8772a1f453d5b5d99e5e31",
+    "script": "60c277238d4bd5df710e413cc312046c5375aa1d82b1ad729875f53fb13db51e",
+    "observed": [
+      0,
+      4,
+      9,
+      14,
+      17,
+      18,
+      19
+    ],
+    "original": "844c51b59708124200feab8b98cfc477a0053f9498f0c87a800a5395a5830de7"
+  },
+  "peak": 926.0,
+  "device": "cuda:1",
+  "torch": "2.10.0+cu128"
+}

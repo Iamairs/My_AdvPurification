@@ -1,0 +1,29 @@
+{
+  "train": "25f6131e5cc7dbf32ad05478438435e771bb29214cbe5f15737fe9fbb74d3776",
+  "source": "a35ce8a00cc03b9c05347892664956e170ca888706926796163d9e32a747b550",
+  "time": [
+    179,
+    170,
+    160,
+    151,
+    141,
+    132,
+    122,
+    113,
+    104,
+    94,
+    85,
+    75,
+    66,
+    57,
+    47,
+    38,
+    28,
+    19,
+    9,
+    0
+  ],
+  "script": "dd3633d99f2b24c2608b2ea8df77fa05ba3a8df6e98bb7ffde2bcc033cceabad",
+  "reg": "803a9ac4e30d612ae9aa4f9217129a1c30eddc30190410c4da608c58c50625a8",
+  "readout": "de83dc652bad9008f1874edd6e8be86d9fb31adf7ca18446c84936d3b6d034e9"
+}

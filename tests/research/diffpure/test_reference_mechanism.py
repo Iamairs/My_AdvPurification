@@ -1,12 +1,58 @@
 import unittest
+from unittest.mock import patch
 
 import torch
 
 from advpur.research.diffpure.reference_mechanism import denoiser, embedding, filters, regression
+from advpur.research.diffpure.reference_mechanism import feedback, image_measures
+from advpur.common.models.diffusion import DiffusionPurifier
+from .test_trajectory_reference import Process
+from .test_trajectory_schedule import Tiny
 from advpur.research.diffpure.trajectory_readout import SemanticReference
 
 
 class ReferenceMechanism(unittest.TestCase):
+    def test_exact_matching_of_injected_bound(self):
+        pur = DiffusionPurifier(torch.nn.Identity(), Process(), {},
+                                dict(noise_steps=180, sampling_steps=20, sampler="ddim"))
+        dot = lambda plan: sum(c*w for c, w in zip(feedback.coefficients(pur), feedback.levels(pur, plan)))
+        self.assertAlmostEqual(dot("flat"), dot("ramp_matched"))
+        self.assertAlmostEqual(sum(feedback.levels(pur, "ramp")), 6.)
+
+    def test_reference_update_uses_preceding_step(self):
+        pur = DiffusionPurifier(torch.nn.Identity(), Process(), {},
+                                dict(noise_steps=180, sampling_steps=20, sampler="ddim"))
+        x = torch.tensor([[[[.25]], [[.70]]]], dtype=torch.double, requires_grad=True)
+        net, eps = Tiny(), torch.zeros_like(x)
+        def fake(net, index, image):
+            return image.flatten(1).flip(1)+index
+        with patch.object(feedback, "predict", fake):
+            heads = list(range(20))
+            for name in ("lag", "live", "post", "replay", "anchor", "ramp"):
+                z, h = feedback.edit(pur, net, heads, x, eps, name)
+                self.assertEqual(len(h), 20)
+                expect = {"lag": 18, "live": 19, "post": 18, "replay": 18,
+                          "anchor": 4.5, "ramp": 0}
+                self.assertTrue(((h[-1] >= expect[name]) & (h[-1] <= expect[name]+1.)).all())
+                g, = torch.autograd.grad(z.sum(), x)
+                self.assertTrue(torch.isfinite(g).all() and g.abs().sum() > 0)
+            run = lambda v: feedback.edit(pur, net, heads, v, eps, "post")[0]
+            self.assertTrue(torch.autograd.gradcheck(run, (x,), atol=1e-5, rtol=1e-4))
+
+    def test_image_identity_and_translation(self):
+        x = torch.rand(3, 1, 25, 25)
+        same = image_measures.measures(x, x)
+        for key in ("bright_iou", "ssim", "edge_cos"):
+            torch.testing.assert_close(same[key], torch.ones(3))
+        self.assertEqual(float(same["rmse"].max()), 0)
+        moved = image_measures.measures(x.roll(2, 2), x)
+        self.assertTrue((moved["ssim"] < .5).all() and (moved["bright_iou"] < .5).all())
+
+    def test_spatial_resolution_does_not_change_the_selection(self):
+        h = torch.randn(4, 1920)
+        self.assertEqual(regression.flat(h, "123").shape, (4, 896))
+        torch.testing.assert_close(regression.flat(h, "4"), h[:, 896:])
+
     def test_gaussian_reconstruction_is_samplewise(self):
         torch.manual_seed(44)
         net = denoiser.Denoiser().eval()
