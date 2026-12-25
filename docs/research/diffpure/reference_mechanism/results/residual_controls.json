@@ -1,0 +1,19 @@
+{
+  "parent": "9d1b486f256f732c52cf0501045318ba6ba461e4a597c1880bc01b53f3ca6824",
+  "actual": 100,
+  "condition": 100,
+  "ratio": 1.875908195361806,
+  "seed": 817420,
+  "widths": [
+    1,
+    2,
+    4,
+    8
+  ],
+  "script": "4f37f2b58322e5f795246d550b09059e939e852486612a319fc4274b57c4f19e",
+  "filters": "b91dd8373fc4cb70234e85278ff1bd8f5e00f2ab8f8772a1f453d5b5d99e5e31",
+  "batch": 12,
+  "torch": "2.10.0+cu128",
+  "reference": "de83dc652bad9008f1874edd6e8be86d9fb31adf7ca18446c84936d3b6d034e9",
+  "device": "cuda:1"
+}
