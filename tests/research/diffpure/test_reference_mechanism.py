@@ -55,6 +55,16 @@ class ReferenceMechanism(unittest.TestCase):
             self.assertTrue(torch.autograd.gradcheck(evaluate, (x,), atol=1e-5, rtol=1e-4))
             with torch.no_grad():
                 torch.testing.assert_close(evaluate(x), value)
+            def paired(z):
+                return fixed_correction.correct_image(predictor, z, eps, source=source, second_noise=-eps)
+            with patch.object(predictor, "reference", wraps=predictor.reference) as calls:
+                both = paired(x)
+                self.assertEqual(calls.call_count, 2)
+            self.assertTrue(torch.autograd.gradcheck(paired, (x,), atol=1e-5, rtol=1e-4))
+            with torch.no_grad():
+                torch.testing.assert_close(paired(x), both)
+                torch.testing.assert_close(fixed_correction.correct_image(
+                    predictor, x, eps, source=source, second_noise=eps), value)
         with self.assertRaises(ValueError):
             fixed_correction.correct_image(predictor, x, eps, source="unknown")
 

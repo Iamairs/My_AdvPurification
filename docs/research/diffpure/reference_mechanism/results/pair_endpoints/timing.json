@@ -1,0 +1,26 @@
+{
+  "reader": "eaf6bb9c47d4190fb9ea4fe53177ea491dfc53b5da6b9db5675ae8f68eeefc81",
+  "code": "affe18d63f650a0566364d43cd185308d971df6b18d307e5800fe062876cc567",
+  "script": "2a0daf7e681dfb314e1bb705fcb36133d147190fcc567c2034cd2789cb47e50f",
+  "nfe": {
+    "direct": 1,
+    "antithetic": 2,
+    "input": 1,
+    "ddim": 20,
+    "guided": 21,
+    "endpoint": 21,
+    "pair_endpoint": 22
+  },
+  "warmup": 2,
+  "repeats": 14,
+  "device": "cuda:1",
+  "torch": "2.10.0+cu128",
+  "gpu": "NVIDIA GeForce RTX 4090",
+  "deterministic": true,
+  "batch_sizes": [
+    1,
+    10
+  ],
+  "seed": 98190,
+  "split": "53bb031ea49afd03800fd7386f769a3546ff3f3348410067202668ddcfd4390b"
+}

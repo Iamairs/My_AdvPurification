@@ -1,0 +1,28 @@
+{
+  "local": "591930029d8a7bf369fa5cb35ead60b3be18cc5e3197120083d0a957bb250b88",
+  "source": "e064f7b33b18344964892b7201e18e56beaa9209788e6dc7c9536c6371e51a91",
+  "script": "cfdb487997457c15b3572f22c68a6f9804f663fbbc8e5b2e0acc84bdaf1c01ad",
+  "code": "affe18d63f650a0566364d43cd185308d971df6b18d307e5800fe062876cc567",
+  "batch": 10,
+  "device": "cuda:1",
+  "torch": "2.10.0+cu128",
+  "methods": [
+    "single",
+    "mean2",
+    "pair2"
+  ],
+  "nfe": {
+    "single": 21,
+    "mean2": 22,
+    "pair2": 22
+  },
+  "deterministic": true,
+  "steps": 10,
+  "strength": 0.6,
+  "seeds": [
+    772,
+    1772
+  ],
+  "split": "882c597e13115f4bcbe76b90967cc4a193338b9b9cc57982c9a4f85b8393e43b",
+  "outside": "3f31c1f77dbb656ee75c6617ba25652e3ba9a8ecfd1b10e94d125684a3215db9"
+}

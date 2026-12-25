@@ -5,11 +5,12 @@ from ..layer_guidance import refine
 from .feedback import initial
 
 
-def correct_image(predictor, images, noise=None, *, source):
+def correct_image(predictor, images, noise=None, *, source, second_noise=None):
     """Apply the registered 10 local updates to the input or the unguided DDIM endpoint.
 
-    Both paths share a single first observation with fixed noise. The input path
-    uses one noise-model call. The endpoint path adds the 20 DDIM calls. This
+    The input path uses one observation. Supplying second_noise adds a second
+    observation and averages their features. The endpoint path adds the 20 DDIM
+    calls using only the first noise field. This
     function preserves outer derivatives in grad mode, including through the
     reference branch. Use torch.no_grad() for evaluation only.
     """
@@ -18,6 +19,8 @@ def correct_image(predictor, images, noise=None, *, source):
     if noise is None:
         noise = torch.randn_like(images)
     target = predictor.reference(images, noise)
+    if second_noise is not None:
+        target = (target+predictor.reference(images, second_noise))*.5
     if source == "input":
         # A distinct node keeps the inner image gradient local. Both branches
         # still reach the original input when differentiating the whole map.

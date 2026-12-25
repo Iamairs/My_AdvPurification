@@ -106,14 +106,21 @@ class Audit:
         self.timing()
 
     @staticmethod
-    def timing():
-        runs = rows("timing_runs")
-        check(len(runs) == 96, "timing repetitions")
-        for r in rows("timing"):
+    def timing(prefix=""):
+        meta = json.loads((TABLE/(prefix+"timing.json")).read_bytes())
+        expected = {(str(b), m) for b in meta["batch_sizes"] for m in meta["nfe"]}
+        runs = rows(prefix+"timing_runs")
+        n = meta["repeats"]
+        check(len(runs) == n*len(expected), "timing repetitions")
+        for r in rows(prefix+"timing"):
+            expected.remove((r["batch"], r["method"]))
             batch = [s for s in runs if key(s, ("batch", "method")) == key(r, ("batch", "method"))]
-            check(len(batch) == 12 and len({s["repeat"] for s in batch}) == 12, ("timing", r))
+            check(len(batch) == n and {int(s["repeat"]) for s in batch} == set(range(n)), ("timing", r))
             ms = statistics.median(float(s["batch_ms"]) for s in batch)
-            check(abs(ms-float(r["median_ms"])) < 1e-6 and all(s["nfe"] == r["nfe"] for s in batch), r)
+            check(int(r["nfe"]) == meta["nfe"][r["method"]] and all(s["nfe"] == r["nfe"] for s in batch), r)
+            check(abs(ms-float(r["median_ms"])) < 1e-6 and
+                  abs(ms/int(r["batch"])-float(r["median_per_image_ms"])) < 1e-6, r)
+        check(not expected, "missing benchmark methods")
 
     def images(self, directory):
         names = ("ddim", "late", "ramp", "mlp") if directory == "full" else (
@@ -182,6 +189,43 @@ class Audit:
                   abs(100*(sum(after)-sum(before))/len(block)-float(r["net_pp"])) < .0001, r)
         check(not expected, "missing matched comparison")
 
+    def pair_endpoints(self):
+        batches, indexed = defaultdict(list), {}
+        cols = ("reference", "resnet", "mobile", "png_resnet", "png_mobile")
+        for r in rows("pair_endpoints/items"):
+            batches["full", r["route"], r["method"]].append(r)
+            if r["outside"] == "1":
+                batches["outside", r["route"], r["method"]].append(r)
+            if r["method"] == "single":
+                indexed[r["route"], r["sample"]] = key(r, cols)
+            self.rows += 1
+        check(len(batches) == 30, "missing pair_endpoints groups")
+        for (split, _, _), block in batches.items():
+            self.identities(block, "test" if split == "full" else split)
+        for r in rows("local_full/items"):
+            if r["method"] == "end_06":
+                check(indexed.pop((r["route"], r["sample"])) == key(r, cols), ("baseline", r["sample"]))
+        check(not indexed, "single baseline missing")
+        missing = {(k, c) for k in batches for c in cols}
+        for r in rows("pair_endpoints/scores"):
+            k, col = key(r, ("split", "route", "method")), r["reader"]
+            missing.remove((k, col))
+            score(batches[k], col, r)
+            self.scores += 1
+        check(not missing, "missing pair_endpoints scores")
+        for r in rows("pair_endpoints/paired"):
+            split, route, method, col, base = key(r, ("split", "route", "method", "reader", "baseline"))
+            if base not in ("single", "mean2", "reference"):
+                continue
+            data = batches[split, route, method]
+            alt = data if base == "reference" else batches[split, route, base]
+            other = "reference" if base == "reference" else col
+            check([a["sample"] for a in data] == [b["sample"] for b in alt], ("order", r))
+            delta = [(a[col] == a["label"])-(b[other] == b["label"]) for a, b in zip(data, alt)]
+            check(len(delta) == int(r["n"]) and delta.count(1) == int(r["rescue"])
+                  and delta.count(-1) == int(r["spoiled"])
+                  and abs(100*sum(delta)/len(delta)-float(r["net_pp"])) < .0001, r)
+
     def capacity(self):
         pooled = defaultdict(list)
         for seed in SEEDS:
@@ -238,6 +282,14 @@ def main():
         print("pending distance matching")
     else:
         audit.matched_images()
+    if args.partial and not (TABLE/"pair_endpoints/scores.csv").exists():
+        print("pending paired endpoints")
+    else:
+        audit.pair_endpoints()
+    if args.partial and not (TABLE/"pair_endpoints/timing.csv").exists():
+        print("pending endpoint timing")
+    else:
+        audit.timing("pair_endpoints/")
     if args.partial and not (TABLE/"residual_parts.csv").exists():
         print("pending residual_parts")
     else:
