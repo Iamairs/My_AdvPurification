@@ -257,6 +257,49 @@ class Audit:
                   abs(statistics.mean(mean)-float(r["mean"])) < 1e-5, r)
         check(not pooled, prefix+"missing summary")
 
+    def alignment(self, partial):
+        pooled = defaultdict(list)
+        finished = []
+        for seed in SEEDS:
+            stem = f"capacity_alignment/{seed}_"
+            if partial and not (TABLE/(stem+"scores.csv")).exists():
+                print("pending readout calibration", seed)
+                continue
+            self.verify(stem+"scores", stem+"items", "seed mode actual layers route", ["{method}"], 168)
+            finished.append(seed)
+            original = {key(r, ("mode", "actual", "route", "sample")): r
+                        for r in rows(f"capacity_{seed}_items") if r["split"] == "test"}
+            for r in rows(stem+"items"):
+                base = original[key(r, ("mode", "actual", "route", "sample"))]
+                check(r["train_full"] == base["layer_"+r["layers"]] and r["label"] == base["label"],
+                      (stem, "mismatched baseline", r["sample"]))
+            for r in rows(stem+"scores"):
+                method = "subset_mean" if r["method"].startswith("subset_") else r["method"]
+                name = key(r, ("mode", "actual", "layers", "route"))+(method,)
+                pooled[name, seed].append(100*int(r["correct"])/int(r["n"]))
+        if partial and (len(finished) != len(SEEDS) or not (TABLE/"capacity_alignment/summary.csv").exists()):
+            print("pending readout calibration summary")
+            return
+        averaged = {}
+        for r in rows("capacity_alignment/summary"):
+            group = key(r, ("mode", "actual", "layers", "route", "method"))
+            obs = []
+            for seed in SEEDS:
+                v = pooled.pop((group, seed))
+                check(len(v) == (3 if r["method"] == "subset_mean" else 1), r)
+                obs.append(statistics.mean(v))
+            check(abs(statistics.mean(obs)-float(r["pct"])) < 1e-6 and
+                  abs(statistics.stdev(obs)-float(r["sd"])) < 1e-6 and int(r["n"]) == 2425, r)
+            averaged[group] = obs
+        check(not pooled and len(averaged) == 120, "missing calibration statistic")
+        paired = rows("capacity_alignment/paired")
+        check(len(paired) == 96, "calibration paired effects")
+        for r in paired:
+            name = key(r, ("mode", "actual", "layers", "route"))
+            diff = [a-b for a, b in zip(averaged[name+(r["method"],)], averaged[name+(r["baseline"],)])]
+            check(abs(statistics.mean(diff)-float(r["net_pp"])) < 1e-6 and
+                  abs(statistics.stdev(diff)-float(r["sd"])) < 1e-6, r)
+
     def capacity_effects(self):
         pooled = defaultdict(list)
         for seed in SEEDS:
@@ -346,6 +389,7 @@ def main():
         print("pending capacity effects")
     else:
         audit.capacity_effects()
+    audit.alignment(args.partial)
     links()
     print("verified", audit.rows, "item rows and", audit.scores, "accuracies, plus local links and JSON")
 
