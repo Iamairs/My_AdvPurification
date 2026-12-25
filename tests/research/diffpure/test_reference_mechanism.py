@@ -4,7 +4,7 @@ from unittest.mock import patch
 import torch
 
 from advpur.research.diffpure.reference_mechanism import ablation, denoiser, embedding, filters, regression, spectral
-from advpur.research.diffpure.reference_mechanism import conditioned, fixed_correction
+from advpur.research.diffpure.reference_mechanism import conditioned, fixed_correction, separate_observation
 from advpur.research.diffpure.reference_mechanism import decision, feedback, image_measures, matching, mobile
 from advpur.common.models.diffusion import DiffusionPurifier
 from .test_trajectory_reference import Process
@@ -67,6 +67,35 @@ class ReferenceMechanism(unittest.TestCase):
                     predictor, x, eps, source=source, second_noise=eps), value)
         with self.assertRaises(ValueError):
             fixed_correction.correct_image(predictor, x, eps, source="unknown")
+
+    def test_independent_observer_only_changes_the_guidance_target(self):
+        def build():
+            return DiffusionPurifier(torch.nn.Identity(), Process(), {},
+                                     dict(noise_steps=180, sampling_steps=20, sampler="ddim"))
+
+        class Reader(torch.nn.Module):
+            def forward(self, z):
+                return z[:, :2].flip(1)
+
+        x = torch.tensor([[[[.25]], [[.70]]]], dtype=torch.double, requires_grad=True)
+        eps = torch.full_like(x, .12)
+        observer = conditioned.FirstObservation(build(), Tiny(), Reader())
+        with self.assertRaises(ValueError):
+            separate_observation.SeparateObservation(observer, observer.purifier)
+        generator = build()
+        method = separate_observation.SeparateObservation(observer, generator)
+        for paired in (False, True):
+            def evaluate(z):
+                return method(z, eps, paired=paired)
+            with patch.object(observer, "reference", wraps=observer.reference) as calls, \
+                    patch.object(generator, "_reverse", wraps=generator._reverse) as reverse, \
+                    patch.object(observer.purifier, "_reverse", side_effect=AssertionError):
+                output = evaluate(x)
+                self.assertEqual(reverse.call_count, 1)
+                self.assertEqual(calls.call_count, 2 if paired else 1)
+            self.assertTrue(torch.autograd.gradcheck(evaluate, (x,), atol=1e-5, rtol=1e-4))
+            with torch.no_grad():
+                torch.testing.assert_close(output, evaluate(x))
 
     def test_ordinary_export_matches_the_trained_head(self):
         torch.manual_seed(110)
