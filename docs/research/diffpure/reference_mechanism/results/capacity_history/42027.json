@@ -1,0 +1,24 @@
+{
+  "config": "5db6bfd0d4b6d225afd0c6630a88a2aafb4879c7443e97957e16855d4792ed72",
+  "source": "a35ce8a00cc03b9c05347892664956e170ca888706926796163d9e32a747b550",
+  "steps": [
+    5000,
+    10000,
+    15000,
+    20000,
+    25000
+  ],
+  "seed": 42027,
+  "train": "25f6131e5cc7dbf32ad05478438435e771bb29214cbe5f15737fe9fbb74d3776",
+  "val": "303201eec1224c2efb2a8c4bda8610d707ef21bc2118afec77716c5a2be9b8bd",
+  "device": "cuda:0",
+  "levels": [
+    180,
+    100
+  ],
+  "script": "5f4da278755e222337cf94c3c7e0ca4ab8e54746145087ad3c8a349eeded49b1",
+  "model": "9fc86df3d9b72b8935eb2853f144fa104aa7e3f23e13f1b8888c3d8b09e2824c",
+  "kernel": "de83dc652bad9008f1874edd6e8be86d9fb31adf7ca18446c84936d3b6d034e9",
+  "eval_script": "c720a1f8a6902204f0b6b81cc815b7b7ee09712554cdd365864a3d35a80afb6b",
+  "batch": 12
+}

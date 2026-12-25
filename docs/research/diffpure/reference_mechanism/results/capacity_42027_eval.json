@@ -1,0 +1,19 @@
+{
+  "source": "a35ce8a00cc03b9c05347892664956e170ca888706926796163d9e32a747b550",
+  "parent": "5db6bfd0d4b6d225afd0c6630a88a2aafb4879c7443e97957e16855d4792ed72",
+  "models": "c3a9eb2eb9df1073ef91a00d32f29e0f4c432b1dd1873d121845aed583068ebb",
+  "batch": 12,
+  "seed": 42027,
+  "levels": [
+    180,
+    100
+  ],
+  "layers": [
+    "123",
+    "4"
+  ],
+  "script": "c720a1f8a6902204f0b6b81cc815b7b7ee09712554cdd365864a3d35a80afb6b",
+  "code": "9fc86df3d9b72b8935eb2853f144fa104aa7e3f23e13f1b8888c3d8b09e2824c",
+  "kernel": "de83dc652bad9008f1874edd6e8be86d9fb31adf7ca18446c84936d3b6d034e9",
+  "device": "cuda:0"
+}

@@ -78,6 +78,9 @@ class Audit:
                     score(batches[name], field, r, None, field)
                 elif summary == "support_refit":
                     score(batches[name], field, r, field.split("_")[-1], None)
+                elif summary.startswith("capacity_history/"):
+                    # Individual snapshots report integer counts. Only the two-seed summary has pct.
+                    score(batches[name], field, r, pct=None)
                 else:
                     score(batches[name], field, r)
                 self.scores += 1
