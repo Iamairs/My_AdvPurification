@@ -1,0 +1,5 @@
+route,title,sample,index,n,change,median,label,amplification,old_reference,old_resnet,old_mobile,new_reference,new_resnet,new_mobile
+res8_pgd,首步参考和 R 末图同时纠正,test/T62/HB15111.png,1629,63,1.5356483459472656,1.5356483459472656,6,32,5,5,6,6,6,6
+res8_pgd,新参考判错，R 末图跟随同一错误,test/BRDM2/HB15161.png,806,109,1.4864307641983032,1.4864307641983032,2,32,8,8,2,8,8,2
+mob8_pgd,参考和 R 末图纠正，M 仍然读错,test/BRDM2/HB15154.png,802,25,1.3764383792877197,1.3764383792877197,2,32,9,9,9,2,2,9
+clean,干净图原本正确，新参考和 R 末图都错,test/2S1/HB14973.png,236,38,1.6868993043899536,1.7212048768997192,0,32,2,2,2,8,8,2

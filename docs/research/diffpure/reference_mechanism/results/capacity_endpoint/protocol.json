@@ -1,0 +1,36 @@
+{
+  "local": "591930029d8a7bf369fa5cb35ead60b3be18cc5e3197120083d0a957bb250b88",
+  "previous": "4b978f55e409265141a98d25bd4c6eef50a60565d6209ad1b4ab12b961b95f33",
+  "identity": {
+    "mlp": "5f83eb2b6625d3afa2eb725618c1ff45a369612e3d548984216afde958a8981a",
+    "fit": "0b27f1ae34030c0fb42e1ca7813a6b2475df01e5889f74b26eb5ba6dc886522a",
+    "model": 42026,
+    "reader": 2501,
+    "name": "large_varied_100_180",
+    "ema": "af60783283894b52b03546aea653051e2037c02d972fd65bca13ec640fe456bb",
+    "native": "eecfe80db56d82a1986fdbbef65168dd81789544c177608963582e8f7ab22af9",
+    "classifier": "5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3",
+    "extra_parameters": 23777218
+  },
+  "device": "cuda:0",
+  "split": "882c597e13115f4bcbe76b90967cc4a193338b9b9cc57982c9a4f85b8393e43b",
+  "outside": "3f31c1f77dbb656ee75c6617ba25652e3ba9a8ecfd1b10e94d125684a3215db9",
+  "script": "694c2b36de0aceb6b5b66c146685ed5299f753e5bc6976654a2badd68d6d47eb",
+  "torch": "2.10.0+cu128",
+  "code": "43187d6e4ad50770a765f4c3b59238baefb3bf3bc56011f7054127a9a0ebc875",
+  "edit": "affe18d63f650a0566364d43cd185308d971df6b18d307e5800fe062876cc567",
+  "observation": "b95306fe865225c887011940d04e8bd941337c88cc3f1b7362c0b30bc1f8a210",
+  "seed": 772,
+  "methods": [
+    "single",
+    "pair2"
+  ],
+  "steps": 10,
+  "strength": 0.6,
+  "batch": 10,
+  "nfe": {
+    "single": 21,
+    "pair2": 22
+  },
+  "deterministic": true
+}

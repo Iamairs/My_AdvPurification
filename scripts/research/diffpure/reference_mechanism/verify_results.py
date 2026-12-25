@@ -278,6 +278,35 @@ class Audit:
             check(int(r["n"]) == len(delta) and delta.count(1) == int(r["rescue"])
                   and delta.count(-1) == int(r["spoiled"])
                   and abs(100*sum(delta)/len(delta)-float(r["net_pp"])) < .0001, r)
+        # Check both readers against the same source image, before and after rounding.
+        joint = rows("capacity_endpoint/joint")
+        rounding = rows("capacity_endpoint/quantization")
+        conditional = rows("capacity_endpoint/reference")
+        check((len(joint), len(rounding), len(conditional)) == (20, 40, 80), "endpoint group counts")
+        for r in joint:
+            block = groups[key(r, ("split", "route", "method"))]
+            tests = [("both", True, True), ("only_resnet", True, False),
+                     ("only_mobile", False, True), ("neither", False, False)]
+            for name, a, b in tests:
+                n = sum((t["resnet"] == t["label"]) == a and (t["mobile"] == t["label"]) == b for t in block)
+                check(n == int(r[name]) and len(block) == int(r["n"]), r)
+        for r in rounding:
+            block = groups[key(r, ("split", "route", "method"))]
+            col = r["reader"]
+            output = "png_"+col
+            effect = [(t[output] == t["label"])-(t[col] == t["label"]) for t in block]
+            check(int(r["n"]) == len(block) and int(r["switches"]) == sum(t[col] != t[output] for t in block)
+                  and int(r["rescue"]) == effect.count(1) and int(r["spoiled"]) == effect.count(-1)
+                  and abs(100*sum(effect)/len(block)-float(r["net_pp"])) < .0001, r)
+        for r in conditional:
+            block = groups[key(r, ("split", "route", "method"))]
+            subset = [t for t in block if (t["reference"] == t["label"]) == (r["reference"] == "hit")]
+            col = r["reader"]
+            effect = [(t[col] == t["label"])-(baseline[t["route"], t["sample"], "raw"][col] == t["label"])
+                      for t in subset]
+            check(len(subset) == int(r["n"]) and sum(t[col] == t["label"] for t in subset) == int(r["correct"])
+                  and sum(t[col] == t["reference"] for t in subset) == int(r["follows"])
+                  and int(r["rescued"]) == effect.count(1) and int(r["lost"]) == effect.count(-1), r)
 
     def capacity(self):
         pooled = defaultdict(list)
@@ -506,6 +535,11 @@ def main():
         print("pending separate observer")
     else:
         audit.capacity_endpoint()
+        if args.partial and not (TABLE/"capacity_endpoint/examples.csv").exists():
+            print("pending reference transitions")
+        else:
+            import capacity_outcomes
+            capacity_outcomes.main(check=True)
     links()
     print("verified", audit.rows, "item rows and", audit.scores, "accuracies, plus local links and JSON")
 
