@@ -257,6 +257,45 @@ class Audit:
                   abs(statistics.mean(mean)-float(r["mean"])) < 1e-5, r)
         check(not pooled, prefix+"missing summary")
 
+    def capacity_effects(self):
+        pooled = defaultdict(list)
+        for seed in SEEDS:
+            for r in rows(f"capacity_{seed}_scores"):
+                if r["split"] == "test":
+                    pooled["krr_"+r["layers"], r["route"], seed, r["mode"], r["actual"]].append(
+                        100*int(r["correct"])/int(r["n"]))
+        for r in rows("matched_readers_capacity_scores"):
+            _, mode, q, e = r["method"].split("_")
+            check(e == "180", r)
+            pooled["mlp_4", r["route"], int(r["model"]), mode, q].append(
+                100*int(r["correct"])/int(r["n"]))
+        missing = {(reader, route, name) for reader in ("krr_123", "krr_4", "mlp_4")
+                   for route in ("clean", "pgd", "aa") for name in (
+                       "varied_minus_fixed_at_180", "varied_minus_fixed_at_100",
+                       "100_minus_180_in_fixed", "100_minus_180_in_varied", "interaction")}
+        for r in rows("capacity_effects"):
+            reader, route, name = key(r, ("reader", "route", "effect"))
+            missing.remove((reader, route, name))
+            effects = []
+            for seed in SEEDS:
+                def value(mode, q):
+                    values = pooled[reader, route, seed, mode, str(q)]
+                    check(len(values) == (3 if reader == "mlp_4" else 1), r)
+                    return statistics.mean(values)
+                a = value("fixed", 100)-value("fixed", 180)
+                b = value("varied", 100)-value("varied", 180)
+                if name.startswith("varied_minus_fixed_at_"):
+                    level = name.split("_")[-1]
+                    delta = value("varied", level)-value("fixed", level)
+                else:
+                    delta = {"100_minus_180_in_fixed": a, "100_minus_180_in_varied": b,
+                             "interaction": b-a}[name]
+                check(abs(delta-float(r[f"diff_{seed}"])) < 1e-6, r)
+                effects.append(delta)
+            check(int(r["n"]) == SIZES["test"] and abs(statistics.mean(effects)-float(r["net_pp"])) < 1e-6
+                  and abs(statistics.stdev(effects)-float(r["sd"])) < 1e-6, r)
+        check(not missing, "missing capacity contrasts")
+
 
 def links():
     for path in BASE.glob("*.md"):
@@ -303,6 +342,10 @@ def main():
         print("pending capacity")
     else:
         audit.capacity()
+    if args.partial and not (TABLE/"capacity_effects.csv").exists():
+        print("pending capacity effects")
+    else:
+        audit.capacity_effects()
     links()
     print("verified", audit.rows, "item rows and", audit.scores, "accuracies, plus local links and JSON")
 
