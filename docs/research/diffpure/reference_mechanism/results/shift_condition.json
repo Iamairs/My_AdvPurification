@@ -1,0 +1,79 @@
+{
+  "parent": "6bd1008675aa641e36fccf1b4a46970bc82669a2023168c6beaba74638f51690",
+  "seed": 303901,
+  "level": [
+    100,
+    180
+  ],
+  "script": "1cf49a5b146e34c80aab8114c4d31a0f9a547d58aab178fea4401d12a1e4ce02",
+  "shifts": {
+    "1": "31c8c9c06de87d734c7074f728898125ee67db958a24e91a3b2ae5fa683e7487",
+    "2": "1dbd4af7a6524fd772fef61339a3c9893154b00040baf21d18225f7aacd70509",
+    "3": "427199787acefb9944f234cd7bf7f9752cd103260aed84a218886c290312dd03"
+  },
+  "offsets": [
+    [
+      0,
+      0
+    ],
+    [
+      2,
+      -2
+    ],
+    [
+      4,
+      -4
+    ],
+    [
+      8,
+      -8
+    ],
+    [
+      -8,
+      8
+    ],
+    [
+      0,
+      12
+    ],
+    [
+      12,
+      0
+    ],
+    [
+      7,
+      -5
+    ],
+    [
+      -11,
+      3
+    ],
+    [
+      5,
+      9
+    ],
+    [
+      -9,
+      -5
+    ],
+    [
+      10,
+      4
+    ],
+    [
+      -4,
+      -10
+    ]
+  ],
+  "device": "cuda:1",
+  "train_views": 4,
+  "batch": 12,
+  "torch": "2.10.0+cu128",
+  "routes": [
+    "clean",
+    "res8_pgd",
+    "res8_autoattack",
+    "mob8_pgd",
+    "mob8_autoattack"
+  ]
+}

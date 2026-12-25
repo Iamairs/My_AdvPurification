@@ -1,0 +1,24 @@
+{
+  "parent": "ee46a53c8858bd27933dae82b12be19bad69c30b5c6ab8770690ae46188067e0",
+  "script": "2e1960a6ad176f352859487153e40f48c18f012f1fbc0a99ce8a712eed41df46",
+  "code": "02107dd5a74bf07bfafa26698bad0a240a9c7b5544095c9fea42aa4a1d0f18aa",
+  "seeds": [
+    2501,
+    2502,
+    2503
+  ],
+  "layers": [
+    "123",
+    "4",
+    "1234"
+  ],
+  "epochs": 60,
+  "batch": 128,
+  "modes": [
+    "once",
+    "fixed",
+    "shift"
+  ],
+  "device": "cpu",
+  "torch": "2.10.0+cu128"
+}
