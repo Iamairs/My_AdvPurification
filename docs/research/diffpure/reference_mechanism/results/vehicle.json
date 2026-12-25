@@ -1,0 +1,15 @@
+{
+  "data": "79ee5cefb6741e9b59b465265a368957b9830f379c97f7358ec8007bfbaf1360",
+  "source": "a35ce8a00cc03b9c05347892664956e170ca888706926796163d9e32a747b550",
+  "bs": 12,
+  "seed": 420260,
+  "ids": "a2a01c2f3fcd0debc2b70af041e84b422bfee2e85258715e13eb227faf78f35e",
+  "architecture": "02107dd5a74bf07bfafa26698bad0a240a9c7b5544095c9fea42aa4a1d0f18aa",
+  "code": "05d5b94d1a08847189dd0259ce59ca6ea9d2f1a8b9879f43d88128a6eb9a483a",
+  "device": "cuda:1",
+  "stages": [
+    180,
+    220
+  ],
+  "teacher": "e3da95e75a7dd384d60e2914546cae3d3ed4e771976c7fa2cb220fc2577c6bac"
+}
