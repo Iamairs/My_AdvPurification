@@ -394,6 +394,17 @@ class Audit:
             diff = [a-b for a, b in zip(averaged[name+(r["method"],)], averaged[name+(r["baseline"],)])]
             check(abs(statistics.mean(diff)-float(r["net_pp"])) < 1e-6 and
                   abs(statistics.stdev(diff)-float(r["sd"])) < 1e-6, r)
+        if partial and not (TABLE/"capacity_alignment/effects.csv").exists():
+            print("pending clean-fit contrasts")
+            return
+        matched = rows("capacity_alignment/effects")
+        check(len(matched) == 120, "unexpected clean-fit contrasts")
+        for fit in ("centered", "affine", "subset_mean", "dev_fit"):
+            data = {("krr_"+layers, route, seed, mode, q): [v]
+                    for (mode, q, layers, route, method), values in averaged.items() if method == fit
+                    for seed, v in zip(SEEDS, values)}
+            contrasts = [r for r in matched if r["fit"] == fit]
+            self.check_contrasts(data, ("krr_123", "krr_4"), contrasts)
 
     def capacity_effects(self):
         pooled = defaultdict(list)
@@ -407,11 +418,15 @@ class Audit:
             check(e == "180", r)
             pooled["mlp_4", r["route"], int(r["model"]), mode, q].append(
                 100*int(r["correct"])/int(r["n"]))
-        missing = {(reader, route, name) for reader in ("krr_123", "krr_4", "mlp_4")
+        self.check_contrasts(pooled, ("krr_123", "krr_4", "mlp_4"), rows("capacity_effects"))
+
+    @staticmethod
+    def check_contrasts(pooled, readers, contrasts):
+        missing = {(reader, route, name) for reader in readers
                    for route in ("clean", "pgd", "aa") for name in (
                        "varied_minus_fixed_at_180", "varied_minus_fixed_at_100",
                        "100_minus_180_in_fixed", "100_minus_180_in_varied", "interaction")}
-        for r in rows("capacity_effects"):
+        for r in contrasts:
             reader, route, name = key(r, ("reader", "route", "effect"))
             missing.remove((reader, route, name))
             effects = []
@@ -430,7 +445,8 @@ class Audit:
                              "interaction": b-a}[name]
                 check(abs(delta-float(r[f"diff_{seed}"])) < 1e-6, r)
                 effects.append(delta)
-            check(int(r["n"]) == SIZES["test"] and abs(statistics.mean(effects)-float(r["net_pp"])) < 1e-6
+            check(float(r["lo"]) <= float(r["hi"]) and int(r["n"]) == SIZES["test"]
+                  and abs(statistics.mean(effects)-float(r["net_pp"])) < 1e-6
                   and abs(statistics.stdev(effects)-float(r["sd"])) < 1e-6, r)
         check(not missing, "missing capacity contrasts")
 

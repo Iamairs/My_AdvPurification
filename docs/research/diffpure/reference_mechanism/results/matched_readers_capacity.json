@@ -1,0 +1,24 @@
+{
+  "source": "a35ce8a00cc03b9c05347892664956e170ca888706926796163d9e32a747b550",
+  "train": "25f6131e5cc7dbf32ad05478438435e771bb29214cbe5f15737fe9fbb74d3776",
+  "test": "882c597e13115f4bcbe76b90967cc4a193338b9b9cc57982c9a4f85b8393e43b",
+  "inputs": {
+    "capacity": "5db6bfd0d4b6d225afd0c6630a88a2aafb4879c7443e97957e16855d4792ed72",
+    "capacity_42025_eval": "3972a0057383cd9dcbef52b4d5fa695019c5ba4b1183d90319d8017118f537f1",
+    "capacity_42026_eval": "fe7ae97125d7ffe4576e40cc28fb307dc9179c9bf5b5c8a5ee63e618d6d69a38",
+    "capacity_42027_eval": "8eb58cc2153972e7f47c7945d2d23b7a2276f46802a91a4f14758b805609d8f2"
+  },
+  "script": "371506e53c72c2f0fe06bc70776a3fcf3bae24a5e66f9b06892393c82a214cf3",
+  "architecture": "02107dd5a74bf07bfafa26698bad0a240a9c7b5544095c9fea42aa4a1d0f18aa",
+  "fit": "408db82dcbe15736da895680dc022ffdb4800a87c499b63b8a797d217e4dfa1f",
+  "extraction": "803a9ac4e30d612ae9aa4f9217129a1c30eddc30190410c4da608c58c50625a8",
+  "layers": "4",
+  "seeds": [
+    2501,
+    2502,
+    2503
+  ],
+  "epochs": 60,
+  "torch": "2.10.0+cu128",
+  "cpu_threads": 5
+}

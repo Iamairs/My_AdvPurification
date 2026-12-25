@@ -1,4 +1,5 @@
 """Pair the two noise-training regimes with both observation levels and the same readers."""
+import argparse
 from collections import defaultdict
 from statistics import mean, stdev
 
@@ -50,12 +51,33 @@ def compare(values, ix, reader, route):
             or np.min(values) < 0 or np.max(values) > 1):
         raise ValueError("Unpaired predictions")
     for effect, coef in EFFECTS.items():
-        delta = 100*np.tensordot(np.array(coef, dtype=float), values, axes=(0, 0))
+        # A four-term elementwise sum needs no BLAS dispatch or second OpenMP runtime.
+        delta = 100*(np.asarray(coef, dtype=float)[:, None, None]*values).sum(axis=0)
         by_seed = delta.mean(1).tolist()
         low, high = np.quantile(delta.mean(0)[ix].mean(1), [.025, .975])
         yield dict(reader=reader, route=route, effect=effect, n=ix.shape[1], net_pp=round(mean(by_seed), 6),
                    sd=round(stdev(by_seed), 6), lo=round(float(low), 6), hi=round(float(high), 6),
                    **{f"diff_{s}": round(v, 6) for s, v in zip(SEEDS, by_seed)})
+
+
+def alignment_effects():
+    """Keep the readout fit fixed across the four paired denoising conditions."""
+    import capacity_alignment as alignment
+
+    table, labels = alignment.collect()
+    ix = draws(labels, n=5000)
+    rows = []
+    for layers in report.evaluation.LAYERS:
+        for route in alignment.ROUTES:
+            for fit in ("dev_fit", "subset_mean", "centered", "affine"):
+                hits = np.asarray([[run[fit] for run in table[mode, str(q), layers, route]]
+                                   for mode, q in CONDITIONS])
+                for row in compare(hits, ix, "krr_"+layers, route):
+                    rows.append(dict(fit=fit, **row))
+    write_rows(alignment.DEST/"effects.csv", rows)
+    for r in rows:
+        if r["fit"] == "dev_fit" and r["route"] == "pgd":
+            print(r["reader"], r["effect"], r["net_pp"], r["lo"], r["hi"])
 
 
 def main():
@@ -89,4 +111,9 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--alignment", action="store_true", help="Compare clean calibration strategies separately")
+    if parser.parse_args().alignment:
+        alignment_effects()
+    else:
+        main()

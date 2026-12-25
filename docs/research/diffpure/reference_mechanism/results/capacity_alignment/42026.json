@@ -1,0 +1,26 @@
+{
+  "seed": 42026,
+  "evaluation": "fe7ae97125d7ffe4576e40cc28fb307dc9179c9bf5b5c8a5ee63e618d6d69a38",
+  "dev": "303201eec1224c2efb2a8c4bda8610d707ef21bc2118afec77716c5a2be9b8bd",
+  "script": "4946d44ee7a3fef8e93cc2b78df294ad92c5a8e8e9d9f4553efa8670fc35a139",
+  "readout": "de83dc652bad9008f1874edd6e8be86d9fb31adf7ca18446c84936d3b6d034e9",
+  "subset_seeds": [
+    6501,
+    6502,
+    6503
+  ],
+  "methods": [
+    "train_full",
+    "centered",
+    "affine",
+    "dev_fit",
+    "subset_6501",
+    "subset_6502",
+    "subset_6503"
+  ],
+  "subsets": {
+    "subset_6501": "22b7c087d7f603d06379535ce88614c4b5690fd64b392ef26f4e11bee3f51f6a",
+    "subset_6502": "fcfd5da76f345f5c725999568016e2e913abc29f36e28b6896aa7d2fc1771bec",
+    "subset_6503": "dd6a7bb4f9492cc211ec3257994f0b13b4df262e1ae7735841b128fd8e1ee2ae"
+  }
+}
