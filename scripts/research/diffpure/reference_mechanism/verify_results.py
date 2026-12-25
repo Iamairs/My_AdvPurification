@@ -1,0 +1,196 @@
+"""Recount archived decisions without importing PyTorch, downloading weights or using a GPU."""
+import argparse
+import csv
+from collections import defaultdict
+import json
+from pathlib import Path
+import re
+import statistics
+
+BASE = Path(__file__).resolve().parents[4]/"docs/research/diffpure/reference_mechanism"
+TABLE = BASE/"results"
+SIZES = dict(test=2425, val=413, transfer=200, BMP2=857, T72=2712, outside=2025)
+SEEDS = (42025, 42026, 42027)
+
+
+def check(test, context):
+    if not test:
+        raise ValueError(f"Inconsistent archive: {context}")
+
+
+def rows(name):
+    with (TABLE/(name+".csv")).open(encoding="utf-8-sig", newline="") as stream:
+        return list(csv.DictReader(stream))
+
+
+def key(row, fields):
+    return tuple(row[k] for k in fields)
+
+
+def domain(row):
+    d = row.get("domain")
+    if d in ("new", "origin", "seen"):
+        return "transfer"
+    return row.get("split", "test") if d in (None, "soc") else d
+
+
+def score(block, col, summary, count="correct", pct="pct"):
+    hits = sum(r[col] == r["label"] for r in block)
+    check(int(summary["n"]) == len(block) and (count is None or hits == int(summary[count])), (col, summary))
+    if pct is not None:
+        check(abs(100*hits/len(block)-float(summary[pct])) < .0001, (col, hits, summary))
+
+
+class Audit:
+    def __init__(self):
+        self.labels = {}
+        self.cohorts = {}
+        self.rows = 0
+        self.scores = 0
+
+    def identities(self, block, group):
+        labels = {r["sample"]: r["label"] for r in block}
+        check(len(block) == len(labels) == SIZES[group], (group, "sample count", len(block), len(labels)))
+        check(set(labels.values()) <= set(map(str, range(10))), "class index")
+        check(labels == self.cohorts.setdefault(group, labels), (group, "id/label alignment"))
+        for sid, value in labels.items():
+            check(value == self.labels.setdefault(sid, value), (sid, value))
+
+    def verify(self, summary, items, match, columns, expected, group=None):
+        matching = match.split()
+        batches = defaultdict(list)
+        for r in rows(items):
+            batches[key(r, matching)].append(r)
+        for block in batches.values():
+            self.identities(block, group or domain(block[0]))
+            self.rows += len(block)
+        records, used = rows(summary), set()
+        check(len(records) == expected, (summary, len(records), expected))
+        for r in records:
+            name = key(r, matching)
+            check(name in batches, (summary, name))
+            for col in columns:
+                field = col.format(**r)
+                identity = name, field
+                check(identity not in used, (summary, "duplicate", identity))
+                used.add(identity)
+                if summary == "local_images":
+                    score(batches[name], field, r, None, field)
+                elif summary == "support_refit":
+                    score(batches[name], field, r, field.split("_")[-1], None)
+                else:
+                    score(batches[name], field, r)
+                self.scores += 1
+        check(set(batches) == {k for k, _ in used}, (summary, "orphan samples"))
+
+    def common(self):
+        self.verify("endpoints", "endpoints_items", "route", ["{method}"], 15)
+        self.verify("factor", "factor_items", "split route variant", ["prediction"], 30)
+        self.verify("residual_controls", "residual_controls_items", "route", ["{method}"], 45)
+        self.verify("condition_readout", "condition_items", "actual condition route", ["{method}"], 120)
+        self.verify("condition_pairs", "condition_pairs_items", "reader route", ["{method}"], 30)
+        self.verify("condition_swap", "condition_swap_items", "route", ["{model}"], 98)
+        self.verify("noise_matrix_test", "noise_matrix_test_items", "actual condition route", ["joint"], 18)
+        self.verify("embedding_scores", "embedding_items", "split route", ["{mode}_{seed}"], 75)
+        self.verify("decision_scores", "decision_items", "level route", ["{method}"], 54)
+        self.verify("support_refit", "support_refit_items", "route",
+                    ["{model}_complete", "{model}_block", "{model}_random"], 12)
+        self.verify("ordinary_condition_scores", "ordinary_condition_items", "mode seed route layers",
+                    ["predicted"], 63)
+        self.verify("noise_training_scores", "noise_training_items", "split mode seed route", ["joint"], 30)
+        self.verify("shift_scores", "shift_items", "domain route dy dx", ["{mode}_{layers}_{seed}"], 1944)
+        self.verify("local_images", "local_images_items", "route method",
+                    ["resnet", "mobile", "reference"], 35, "transfer")
+        check(not self.cohorts["val"].keys() & self.cohorts["test"].keys(), "validation and test overlap")
+        check(self.cohorts["transfer"].items() <= self.cohorts["test"].items(), "transfer subset")
+        self.timing()
+
+    @staticmethod
+    def timing():
+        runs = rows("timing_runs")
+        check(len(runs) == 96, "timing repetitions")
+        for r in rows("timing"):
+            batch = [s for s in runs if key(s, ("batch", "method")) == key(r, ("batch", "method"))]
+            check(len(batch) == 12 and len({s["repeat"] for s in batch}) == 12, ("timing", r))
+            ms = statistics.median(float(s["batch_ms"]) for s in batch)
+            check(abs(ms-float(r["median_ms"])) < 1e-6 and all(s["nfe"] == r["nfe"] for s in batch), r)
+
+    def images(self, directory):
+        names = ("ddim", "late", "ramp", "mlp") if directory == "full" else (
+            "raw", "ddim", "generated", "raw_15", "end_06")
+        archive = defaultdict(list)
+        for suffix in names if directory == "full" else ("items",):
+            for r in rows(directory+"/"+suffix):
+                check(r["method"] in names and suffix in (r["method"], "items"), (directory, suffix))
+                archive[r["route"], r["method"], "full"].append(r)
+                self.rows += 1
+                if r["outside"] == "1":
+                    archive[r["route"], r["method"], "outside"].append(r)
+        check(len(archive) == (24 if directory == "full" else 50), directory)
+        for (_, _, split), block in archive.items():
+            self.identities(block, "test" if split == "full" else split)
+        check(not self.cohorts["transfer"].keys() & self.cohorts["outside"].keys(), "outside mask")
+        items = rows(directory+"/scores")
+        check(len(items) == (114 if directory == "full" else 210), ("images", directory, len(items)))
+        seen = set()
+        for r in items:
+            identity = key(r, ("split", "route", "reader", "method"))
+            check(identity not in seen, (directory, identity))
+            seen.add(identity)
+            split, route, col, method = identity
+            if method == "endpoint":
+                # This historical method is under trajectory_reference rather than this archive.
+                prior = BASE.parent/"trajectory_reference/results/fixed/test_images.csv"
+                with prior.open(encoding="utf-8-sig", newline="") as stream:
+                    ids = {x["sample"] for x in archive[route, "ddim", split]}
+                    source = [v for v in csv.DictReader(stream) if v["route"] == route and v["sample"] in ids]
+                score(source, "pred_edited", r)
+            else:
+                if method.startswith("png_"):
+                    method, col = method[4:], "png_"+col
+                elif method in ("reference", "mlp_reference"):
+                    method, col = ("mlp" if method == "mlp_reference" else "ddim"), "reference"
+                score(archive[route, method, split], col, r)
+            self.scores += 1
+
+    def capacity(self):
+        for seed in SEEDS:
+            stem = f"capacity_{seed}_"
+            self.verify(stem+"scores", stem+"items", "mode seed actual split route", ["layer_{layers}"], 40)
+            manifest = rows(stem+"models")
+            check({m["mode"] for m in manifest} == {"fixed", "varied"} and len(manifest) == 2, stem)
+            for k in ("initial", "order", "first_noise", "final_noise_state"):
+                check(manifest[0][k] == manifest[1][k], (stem, k))
+            check(all(int(m["step"]) == 25000 and int(m["seed"]) == seed for m in manifest), stem)
+
+
+def links():
+    for path in BASE.glob("*.md"):
+        for target in re.findall(r"\]\(([^ )]+)\)", path.read_text(encoding="utf-8-sig")):
+            if "://" not in target:
+                check((path.parent/target.split("#")[0]).exists(), (path, target))
+    for path in TABLE.rglob("*.json"):
+        json.loads(path.read_bytes())
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--partial", action="store_true", help="Allow pending full image or capacity results")
+    args = parser.parse_args()
+    audit = Audit()
+    audit.common()
+    for folder in ("full", "local_full"):
+        if args.partial and not (TABLE/folder/"scores.csv").exists():
+            print("pending", folder)
+        else:
+            audit.images(folder)
+    if args.partial and not all((TABLE/f"capacity_{seed}_scores.csv").exists() for seed in SEEDS):
+        print("pending capacity")
+    else:
+        audit.capacity()
+    links()
+    print("verified", audit.rows, "item rows and", audit.scores, "accuracies, plus local links and JSON")
+
+
+if __name__ == "__main__":
+    main()
