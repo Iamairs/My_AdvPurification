@@ -229,6 +229,56 @@ class Audit:
                   and delta.count(-1) == int(r["spoiled"])
                   and abs(100*sum(delta)/len(delta)-float(r["net_pp"])) < .0001, r)
 
+    def capacity_endpoint(self):
+        baseline = {}
+        cols = ("reference", "resnet", "mobile", "png_resnet", "png_mobile")
+        for r in rows("pair_endpoints/items"):
+            if r["method"] in ("single", "pair2"):
+                baseline[r["route"], r["sample"], "native_"+r["method"]] = r
+        for r in rows("local_full/items"):
+            if r["method"] in ("raw", "ddim"):
+                baseline[r["route"], r["sample"], r["method"]] = r
+        direct = {(r["sample"], r["route"]): r["mlp_2501"] for r in rows("matched_readers_capacity_items")
+                  if r["method"] == "large_varied_100_180" and r["model"] == "42026"}
+        routes = dict(clean="clean", res8_pgd="pgd", res8_autoattack="aa")
+        groups = defaultdict(list)
+        changes = 0
+        for r in rows("capacity_endpoint/items"):
+            route, sample, method = key(r, ("route", "sample", "method"))
+            base = baseline[route, sample, "native_"+method]
+            check(base["outside"] == r["outside"] and base["label"] == r["label"], (route, sample))
+            if method == "single" and route in routes:
+                diff = direct.pop((sample, routes[route])) != r["reference"]
+                check(int(diff) == int(r["prior_disagreement"]), sample)
+                changes += diff
+            groups["full", route, method].append(r)
+            if r["outside"] == "1":
+                groups["outside", route, method].append(r)
+            baseline[route, sample, method] = r
+            self.rows += 1
+        check(not direct and changes <= 3 and len(groups) == 20, "bad separate observer replay")
+        missing = {(k, c) for k in groups for c in cols}
+        for (split, _, _), v in groups.items():
+            self.identities(v, "test" if split == "full" else "outside")
+        for r in rows("capacity_endpoint/scores"):
+            k, col = key(r, ("split", "route", "method")), r["reader"]
+            missing.remove((k, col))
+            score(groups[k], col, r)
+            self.scores += 1
+        check(not missing, "missing separate observer results")
+        paired = rows("capacity_endpoint/paired")
+        check(len(paired) == 270, "missing paired results")
+        for r in paired:
+            k = key(r, ("split", "route", "method"))
+            col, ref = r["reader"], r["baseline"]
+            delta = []
+            for item in groups[k]:
+                other = item["reference"] if ref == "reference" else baseline[k[1], item["sample"], ref][col]
+                delta.append((item[col] == item["label"])-(other == item["label"]))
+            check(int(r["n"]) == len(delta) and delta.count(1) == int(r["rescue"])
+                  and delta.count(-1) == int(r["spoiled"])
+                  and abs(100*sum(delta)/len(delta)-float(r["net_pp"])) < .0001, r)
+
     def capacity(self):
         pooled = defaultdict(list)
         for seed in SEEDS:
@@ -436,6 +486,10 @@ def main():
         audit.capacity_effects()
     audit.alignment(args.partial)
     audit.history(args.partial)
+    if args.partial and not (TABLE/"capacity_endpoint/scores.csv").exists():
+        print("pending separate observer")
+    else:
+        audit.capacity_endpoint()
     links()
     print("verified", audit.rows, "item rows and", audit.scores, "accuracies, plus local links and JSON")
 
