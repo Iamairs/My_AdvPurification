@@ -1,0 +1,41 @@
+{
+  "parent": "5c38034cd47b225933963d8cfb96898bf7406916afd330eb738deccef306c71d",
+  "offsets": [
+    [
+      0,
+      0
+    ],
+    [
+      2,
+      -2
+    ],
+    [
+      4,
+      -4
+    ],
+    [
+      8,
+      -8
+    ],
+    [
+      -8,
+      8
+    ],
+    [
+      0,
+      12
+    ],
+    [
+      12,
+      0
+    ]
+  ],
+  "level": 180,
+  "shift": "reflection",
+  "seed": 9417,
+  "script": "ae6db022021194fd501fa24c2bcac65568070fb6284b77aa6af4c6f03743dba9",
+  "code": "844c51b59708124200feab8b98cfc477a0053f9498f0c87a800a5395a5830de7",
+  "reference": "de83dc652bad9008f1874edd6e8be86d9fb31adf7ca18446c84936d3b6d034e9",
+  "transforms": "b91dd8373fc4cb70234e85278ff1bd8f5e00f2ab8f8772a1f453d5b5d99e5e31",
+  "device": "cuda:1"
+}

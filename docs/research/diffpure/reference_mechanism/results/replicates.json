@@ -1,0 +1,22 @@
+{
+  "source": "a35ce8a00cc03b9c05347892664956e170ca888706926796163d9e32a747b550",
+  "stages": [
+    180,
+    220
+  ],
+  "seeds": [
+    772,
+    1772,
+    2772,
+    3772
+  ],
+  "ids": "882c597e13115f4bcbe76b90967cc4a193338b9b9cc57982c9a4f85b8393e43b",
+  "batch": 12,
+  "eps_batch": 10,
+  "script": "27df5fe7eb20e5550d8e0cc0aafc790f5cd7ec8469942eee38996f29bf7a00ad",
+  "code": "b91dd8373fc4cb70234e85278ff1bd8f5e00f2ab8f8772a1f453d5b5d99e5e31",
+  "trajectory": "2205f22042abe80da3dcb5f9f3c3210ae6cf9adfad6e5928353ebe28894cb887",
+  "sweep": "4acfd360565b3ca4547ea5c207ac7fa39eaa549fe5f68d88724f6102f1679918",
+  "torch": "2.10.0+cu128",
+  "device": "cuda:1"
+}

@@ -1,0 +1,25 @@
+{
+  "parent": "e3da95e75a7dd384d60e2914546cae3d3ed4e771976c7fa2cb220fc2577c6bac",
+  "inputs": "fabcd3329a308cd03e8acd6d7802f6117453d94812f63684666011e8f3b623b3",
+  "script": "50c63b6563bad5d388718424cb5bd079146b297c64a9968f0be70fc05d0a2c46",
+  "seeds": [
+    2501,
+    2502,
+    2503
+  ],
+  "layers": [
+    "123",
+    "4",
+    "1234"
+  ],
+  "levels": [
+    180,
+    220
+  ],
+  "calls": [
+    1,
+    4
+  ],
+  "mode": "mlp",
+  "device": "cpu"
+}
