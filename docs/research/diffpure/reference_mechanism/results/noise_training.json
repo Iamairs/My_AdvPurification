@@ -1,0 +1,27 @@
+{
+  "source": "a35ce8a00cc03b9c05347892664956e170ca888706926796163d9e32a747b550",
+  "train": "25f6131e5cc7dbf32ad05478438435e771bb29214cbe5f15737fe9fbb74d3776",
+  "batch": 12,
+  "seeds": [
+    42025,
+    42026,
+    42027
+  ],
+  "modes": [
+    "fixed",
+    "varied"
+  ],
+  "epochs": 24,
+  "parameters": 265321,
+  "torch": "2.10.0+cu128",
+  "device": "cuda:1",
+  "code": "9fc86df3d9b72b8935eb2853f144fa104aa7e3f23e13f1b8888c3d8b09e2824c",
+  "base": "757d3c161a14da4780d7b1a31fbf81f29cfc5ce5b11ceba25d920647d8afecdf",
+  "script": "39658b724b187e087da06ea16f3497457e618dfec229f96c4d0b56bdb3566ba1",
+  "steps": 1000,
+  "level": 180,
+  "target": "epsilon",
+  "lr": 0.001,
+  "end_lr": 5e-05,
+  "decay": 0.0001
+}

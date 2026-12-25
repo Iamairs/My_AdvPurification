@@ -4,6 +4,7 @@ from unittest.mock import patch
 import torch
 
 from advpur.research.diffpure.reference_mechanism import ablation, denoiser, embedding, filters, regression, spectral
+from advpur.research.diffpure.reference_mechanism import conditioned
 from advpur.research.diffpure.reference_mechanism import decision, feedback, image_measures, matching, mobile
 from advpur.common.models.diffusion import DiffusionPurifier
 from .test_trajectory_reference import Process
@@ -12,6 +13,38 @@ from advpur.research.diffpure.trajectory_readout import SemanticReference
 
 
 class ReferenceMechanism(unittest.TestCase):
+    def test_decoupled_readout_does_not_detach_the_observation(self):
+        pur = DiffusionPurifier(torch.nn.Identity(), Process(), {},
+                                dict(noise_steps=180, sampling_steps=20, sampler="ddim"))
+        x = torch.tensor([[[[.25]], [[.70]]]], dtype=torch.double, requires_grad=True)
+        net, eps = Tiny(), torch.full_like(x, .12)
+        class Reader(torch.nn.Module):
+            def forward(self, z):
+                return z[:, :2].flip(1)
+        estimate = conditioned.FirstObservation(pur, net, Reader(), actual=100, condition=180)
+        with patch.object(conditioned, "steer", wraps=conditioned.steer) as spy:
+            out = estimate.purify(x, eps)
+            self.assertEqual(spy.call_count, 10)
+        with torch.no_grad():
+            torch.testing.assert_close(estimate.purify(x, eps), out)
+        self.assertTrue(torch.autograd.gradcheck(lambda z: estimate(z, eps), (x,)))
+        self.assertTrue(torch.autograd.gradcheck(lambda z: estimate.purify(z, eps), (x,), atol=1e-5, rtol=1e-4))
+        with self.assertRaises(ValueError):
+            estimate.purify(x, eps, plan="wrong")
+
+    def test_ordinary_export_matches_the_trained_head(self):
+        torch.manual_seed(110)
+        h = torch.randn(4, 1920)
+        model = embedding.Regression(1024)
+        x = regression.flat(h, "4")
+        center = torch.randn(512)
+        scale = torch.tensor(.91)
+        reader = conditioned.OrdinaryReadout(model.encoder, model.head, x.mean(0), x.std(0, unbiased=False),
+                                            center, scale)
+        torch.testing.assert_close(reader(h), model(embedding.standardize(x, x))*scale+center)
+        self.assertNotIn("teacher", str(reader.state_dict().keys()))
+        self.assertNotIn("predictor", str(reader.state_dict().keys()))
+
     def test_frequency_decomposition_preserves_the_edit(self):
         x = torch.randn(4, 1, 31, 32, dtype=torch.double)
         lo, hi = spectral.split_edit(x)

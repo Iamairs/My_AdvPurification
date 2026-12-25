@@ -1,0 +1,16 @@
+{
+  "reader": "mlp_4_2501",
+  "layers": "4",
+  "source": "a35ce8a00cc03b9c05347892664956e170ca888706926796163d9e32a747b550",
+  "classifier": "5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3",
+  "diffusion": "eecfe80db56d82a1986fdbbef65168dd81789544c177608963582e8f7ab22af9",
+  "actual": 100,
+  "condition": 180,
+  "n": 7275,
+  "script": "8ab29e727fa3810a649a0754b4eae56b218ed29b2fc049cbcf3ffcafa0dd08bb",
+  "code": "b95306fe865225c887011940d04e8bd941337c88cc3f1b7362c0b30bc1f8a210",
+  "ablation": "9fc86df3d9b72b8935eb2853f144fa104aa7e3f23e13f1b8888c3d8b09e2824c",
+  "architecture": "02107dd5a74bf07bfafa26698bad0a240a9c7b5544095c9fea42aa4a1d0f18aa",
+  "reference": "de83dc652bad9008f1874edd6e8be86d9fb31adf7ca18446c84936d3b6d034e9",
+  "elements": 791809
+}
