@@ -1,0 +1,9 @@
+{
+  "parent": "3dc3ef0190f97d859f5548c4b2a33cfd6aa9b58e1ba13db20a68ffa88634ecfd",
+  "original": "02b87fc3dfb1498e9c99be595bf9b53cc6e0655cbd33eac4885084a3261b4454",
+  "q": 100,
+  "t": 180,
+  "network": "9fc86df3d9b72b8935eb2853f144fa104aa7e3f23e13f1b8888c3d8b09e2824c",
+  "script": "d927c2db54b13d1788cbf5a40e99170324894d9a7e912597302be6c1f70e2edf",
+  "device": "cuda:1"
+}

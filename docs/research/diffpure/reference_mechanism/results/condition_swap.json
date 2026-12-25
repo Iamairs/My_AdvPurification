@@ -1,0 +1,15 @@
+{
+  "parent": "23c5f785e86baa64bcfd0f9d1b5f1acb3b7d6fc0dea9414ffa0f0c8ebafbbcf7",
+  "script": "d1b5c311fc07697b55e2a2b68ad71935d1d91f6be4653ca5a69eeb3380b0bf0c",
+  "code": "708e3aee736ec9c6f19e51164d2bd672e1ba49ed609ac4b8a790ffbbdba8d3a0",
+  "reference": "de83dc652bad9008f1874edd6e8be86d9fb31adf7ca18446c84936d3b6d034e9",
+  "transfer": "26c0a902ffaf77b7a993dc440f729108871267d10f2cb066fc8a06855d80cac4",
+  "actual": 100,
+  "condition": 180,
+  "swap": {
+    "train": "9d071e9e3b7197e6ee07d38464f1b68ad932c0d5539e879cbb89b1e9811748b6",
+    "test": "6479e2ee372d149037dfe2dc55e79503713439876969d1aeaaba0a2257421a49"
+  },
+  "device": "cuda:1",
+  "torch": "2.10.0+cu128"
+}
