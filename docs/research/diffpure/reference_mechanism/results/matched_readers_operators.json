@@ -1,0 +1,27 @@
+{
+  "source": "a35ce8a00cc03b9c05347892664956e170ca888706926796163d9e32a747b550",
+  "train": "25f6131e5cc7dbf32ad05478438435e771bb29214cbe5f15737fe9fbb74d3776",
+  "test": "882c597e13115f4bcbe76b90967cc4a193338b9b9cc57982c9a4f85b8393e43b",
+  "inputs": {
+    "noise_matrix": "23c5f785e86baa64bcfd0f9d1b5f1acb3b7d6fc0dea9414ffa0f0c8ebafbbcf7",
+    "selection": "9da19442c7239ee12623bbd75b13ac5f02891087a0228ef37f25a5301a43d7a3",
+    "cheap": "880f4cc0076c8a1a9d4253e0986c45046b28a6effded6a27812340f548d689d1",
+    "cheap_selection": "aed34e7c31af6e80d13be2a17127c2fc3d338cdf6ed523588d6c9caa54a01b64",
+    "plain": "02b87fc3dfb1498e9c99be595bf9b53cc6e0655cbd33eac4885084a3261b4454",
+    "noise_training": "3dc3ef0190f97d859f5548c4b2a33cfd6aa9b58e1ba13db20a68ffa88634ecfd",
+    "ordinary_condition": "18edb01e4105ce5c7b8f1ef71fb12bf1d5a2388a31ec232556b52ed0b0a71f60"
+  },
+  "script": "371506e53c72c2f0fe06bc70776a3fcf3bae24a5e66f9b06892393c82a214cf3",
+  "architecture": "02107dd5a74bf07bfafa26698bad0a240a9c7b5544095c9fea42aa4a1d0f18aa",
+  "fit": "408db82dcbe15736da895680dc022ffdb4800a87c499b63b8a797d217e4dfa1f",
+  "extraction": "803a9ac4e30d612ae9aa4f9217129a1c30eddc30190410c4da608c58c50625a8",
+  "layers": "4",
+  "seeds": [
+    2501,
+    2502,
+    2503
+  ],
+  "epochs": 60,
+  "torch": "2.10.0+cu128",
+  "cpu_threads": 5
+}
