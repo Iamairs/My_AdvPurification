@@ -402,3 +402,25 @@ class TestSharedEvaluation(unittest.TestCase):
         with patch.object(self.plan.tables, "read_rows", side_effect=[raw, rows[3:]]):
             with self.assertRaisesRegex(ValueError, "fourteen"):
                 self.plan.selected("unregistered")
+
+    def test_swapping_descriptor_never_translates_or_swaps_the_image(self):
+        from types import SimpleNamespace
+        swap = importlib.import_module("swap_instance")
+        x = torch.linspace(.1, .6, 8*8*8).reshape(8, 1, 8, 8)
+        y = torch.tensor([0, 0, 1, 1, 1, 2, 2, 2])
+        indices = swap.paired_fields(y)
+        self.assertTrue((y[indices["within"]] == y).all())
+        self.assertFalse((indices["within"] == torch.arange(8)).any())
+        self.assertFalse((y[indices["between"]] == y).any())
+        source = {"pair": torch.rand(8, 512), "low": torch.rand(8, 512)}
+        options = {"pair": {"source": "pair"}, "low": {"source": "self"}}
+        def edit(image, reference):
+            return image+reference[:, 0, None, None, None]*.02
+        model = SimpleNamespace(estimate=lambda a, b: (edit(a, b), None))
+        runner = SimpleNamespace(low=lambda a, b: dict(image=edit(a, b)))
+        results = swap.controls(model, runner, source, slice(5, 8), indices, x[5:], options, 0)
+        self.assertEqual(list(results), swap.METHODS)
+        for key in source:
+            for branch, order in indices.items():
+                target = edit(x[5:], source[key][order[5:]])
+                torch.testing.assert_close(results[key+"_"+branch], target, atol=0, rtol=0)
