@@ -1,0 +1,56 @@
+{
+  "archive": {
+    "protocol": "887fb501d7c96fa88f6fb56521657db953752f1500ab338d868731886d02b631",
+    "features": "d98bd3b93cd414c4d3bd6ef517f29af9283d77557e577789683091792e244d64"
+  },
+  "fit": "clean_train_only",
+  "modes": {
+    "low_skip": [
+      "low_skip"
+    ],
+    "low_mid": [
+      "low_mid"
+    ],
+    "high_skip": [
+      "high_skip"
+    ],
+    "high_mid": [
+      "high_mid"
+    ],
+    "low_joint": [
+      "low_skip",
+      "low_mid"
+    ],
+    "high_joint": [
+      "high_skip",
+      "high_mid"
+    ],
+    "both_mid": [
+      "low_mid",
+      "high_mid"
+    ],
+    "all": [
+      "low_mid",
+      "low_skip",
+      "high_mid",
+      "high_skip"
+    ]
+  },
+  "ridge": 0.01,
+  "relu": true,
+  "code": {
+    "spatial_readout": "ca90aadc55a0e057bf60b2b957c8a47dffe2360473e40e8a64532d53d2c02e2c"
+  },
+  "input": "128x128",
+  "map": "256x8x8",
+  "models": {
+    "low_skip": "9337fd7b6e127f45faeccd8d1c94b331adb2a9d617e83b9d79107bd6899502c6",
+    "low_mid": "3881423ccbb1a5dda3351f1997e2e6e4f338109966d151c44218dfb238f886bc",
+    "high_skip": "ef25f31d61d010f2a552092da2fccbe4703779dcf7c51c8db489b06981377f21",
+    "high_mid": "a25e9e9d3b6c29f68aa6e3dca42dc15017d92a519900581a1388b7250051360f",
+    "low_joint": "265345a4c41a89bb02ef0510eda87e2f10ca6669835f0294bc9f0a5a19702e23",
+    "high_joint": "4ca52cbaf944db93163ca83d0ed479b0262bbea7aae1023c114b2aaf9bf4fbdc",
+    "both_mid": "17a0fc0ea7524644e05ee6f9f98b522c83679be3f39c3b519e62b96b8a760757",
+    "all": "2f1e8610e6a6a079594278286d5bf6e5f907136210d8e3742b7ee5ad98125e1e"
+  }
+}

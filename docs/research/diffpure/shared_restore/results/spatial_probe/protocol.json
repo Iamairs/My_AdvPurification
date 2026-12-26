@@ -1,0 +1,29 @@
+{
+  "export": "c43235ed5a8c472e5a369d5bb994e2a21dc306c014bf0f4b0ef8a7e07d5c820b",
+  "plan": "6a52b102779602436dd5ea0928aff185afb38d32a5f77a1aa09ee3e662fd9cc1",
+  "teacher": "5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3",
+  "data": {
+    "train": "584a4ea976314eaea0adefb11cf9da2d8756374cbbf2dd07f5653f828202674b",
+    "val": "53bb031ea49afd03800fd7386f769a3546ff3f3348410067202668ddcfd4390b",
+    "test": "5f6cc6b2ce497599d0902fad1272d00df1d56b0bf805d79b31de0748a4ae8fb7"
+  },
+  "channels": [
+    "low_mid",
+    "low_skip",
+    "high_mid",
+    "high_skip"
+  ],
+  "batch": 8,
+  "field": {
+    "train": 34121,
+    "val": 34122
+  },
+  "device": "cpu",
+  "precision": "float32",
+  "fit": "clean_train_only",
+  "code": {
+    "spatial_probe": "c0cbc3b0c9a1485198602692c83173678c7466f9d45620f519d947a46c334457",
+    "single": "4c49160924752d8dd683de10191766d55c7af758cbea7d34617a5e3a1b1f3640",
+    "joint": "a0db74875a1d07677a043f5e32c96b2b78dab940000b7940f2af38dbc28ad19c"
+  }
+}

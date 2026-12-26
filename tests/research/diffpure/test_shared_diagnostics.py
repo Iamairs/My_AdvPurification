@@ -14,6 +14,7 @@ class TestPairedDiagnostics(unittest.TestCase):
         sys.path.insert(0, str(Path(__file__).resolve().parents[3]/"scripts/research/diffpure/shared_restore"))
         cls.transfer = importlib.import_module("diagnose_transfer")
         cls.identity = importlib.import_module("descriptor_identity")
+        cls.spatial = importlib.import_module("spatial_readout")
 
     @classmethod
     def tearDownClass(cls):
@@ -59,3 +60,22 @@ class TestPairedDiagnostics(unittest.TestCase):
         self.assertAlmostEqual(rows[0]["needed"], .25)
         self.assertAlmostEqual(rows[1]["needed"], .75)
         self.assertAlmostEqual(rows[1]["restored"], .5)
+
+    def test_linear_probe_is_shared_across_space_and_pairs_are_class_restricted(self):
+        import torch
+        rng = torch.Generator().manual_seed(17)
+        x = torch.randn(4, 5, 8, 8, generator=rng)
+        y = torch.cat((2*x[:, :2]+.3, x[:, 2:3]*0+.1), 1)
+        w, b = self.spatial.train(x, y, .000001)
+        out = torch.nn.functional.conv2d(x, w, b)
+        torch.testing.assert_close(out, y, rtol=2e-5, atol=2e-5)
+        shifted = torch.nn.functional.conv2d(x.roll(2, 2), w, b)
+        torch.testing.assert_close(shifted, out.roll(2, 2))
+        labels = torch.tensor([0, 0, 1, 1])
+        q = torch.eye(4)
+        q[2] = q[0]
+        self.assertEqual(self.spatial.identify(q, q, labels)[1].tolist(), [1, 1, 1, 1])
+        q[1] = q[0]
+        self.assertEqual(self.spatial.identify(q, q, labels)[1].tolist(), [2, 2, 1, 1])
+        with self.assertRaises(ValueError):
+            self.spatial.train(x, y[:3])
