@@ -1,0 +1,79 @@
+{
+  "extension": "paired_position",
+  "previous": "7a937ffe2bbd6f0996197e62c662242e28e85af830bc8b7d8661557fec48b3e7",
+  "analysis": "a0082c941004458ec8ab4c71159a662f63f0defde797eab213c2ee517e9376fd",
+  "panel": {
+    "tag": "paired_position",
+    "groups": 8,
+    "outputs": 586850,
+    "tables": 14,
+    "verified": "e920a5d3ad5816c9f2f0e4ec5dc2933495a2272c443e47940f59cc54cfe94c10",
+    "recomputed": {
+      "classification": 1210,
+      "same": 352,
+      "own": 880
+    }
+  },
+  "groups": [
+    {
+      "group": "paired_anchor",
+      "routes": 11,
+      "methods": 1,
+      "outputs": 26675,
+      "decisions": 133375,
+      "cache_blocks": 2673,
+      "cache_bytes": 1808759909,
+      "images": "3f6942cd3fbf95f554da848a92fc36cb19565a06e2b00b1bbdff315c6713da5d",
+      "scores": "7c06ecbf7dc3177ef839317b47183989f44fb1aa8621be0f39f547f784e57681"
+    },
+    {
+      "group": "paired_combined",
+      "routes": 11,
+      "methods": 1,
+      "outputs": 26675,
+      "decisions": 133375,
+      "cache_blocks": 2673,
+      "cache_bytes": 1808759909,
+      "images": "064609eaa4c4099d787a4e6a3132e96f764f00cd31c48e4b71ac246e73f54d24",
+      "scores": "1d4e421bcb81ce89f42e48d7153c3efa0608a6d78ba11302220a0769fb3311a9"
+    },
+    {
+      "group": "paired_symmetric",
+      "routes": 11,
+      "methods": 1,
+      "outputs": 26675,
+      "decisions": 133375,
+      "cache_blocks": 2673,
+      "cache_bytes": 1808759909,
+      "images": "5a37bec88f5629fdbc7ec4c4cf499181e95a976a2319bd5ea986fda602090b73",
+      "scores": "c838b750e5211d3beeb1c4c8136f10c719d9bbcb1bb9ea5b0ecc391197667660"
+    },
+    {
+      "group": "paired_uniform",
+      "routes": 11,
+      "methods": 1,
+      "outputs": 26675,
+      "decisions": 133375,
+      "cache_blocks": 2673,
+      "cache_bytes": 1808759909,
+      "images": "e26563c535d07a70de483542a8439cc8e60ccabbc48eaa3d6cf51c3330e5c7f4",
+      "scores": "da700fd9f6b5ba95bd8d937128e7c6e9a1343f1df66f578acecaaaa4fc89cfd4"
+    }
+  ],
+  "added": {
+    "outputs": 106700,
+    "decisions": 533500,
+    "routes": 44,
+    "methods": 4,
+    "cache_blocks": 10692,
+    "cache_bytes": 7235039636
+  },
+  "totals": {
+    "outputs": 1988500,
+    "decisions": 9942500,
+    "routes": 522,
+    "methods": 80,
+    "cache_blocks": 126846,
+    "cache_bytes": 133465209674
+  }
+}

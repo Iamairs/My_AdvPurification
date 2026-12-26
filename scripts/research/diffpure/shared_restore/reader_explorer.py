@@ -47,6 +47,12 @@ TITLES = {
         "amp_mixed": "变强度训练", "amp_interval": "越界惩罚", "amp_both": "变强度与越界惩罚"})
 }
 
+# The supplemental training must first pass its development criterion. Keep older nine-panel runs usable.
+if (audit.RESULTS/"cross_reader/paired_position/verified.json").exists():
+    TITLES["paired_position"] = ("双位置续训", {
+        "paired_uniform": "两次随机", "paired_anchor": "保留一次原位",
+        "paired_symmetric": "两次随机加一致性", "paired_combined": "保留一次原位加一致性"})
+
 
 def table(root, verified, name, columns, accept=lambda r: True):
     file = root/(name+".csv")

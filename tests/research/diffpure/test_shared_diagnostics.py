@@ -23,6 +23,7 @@ class TestPairedDiagnostics(unittest.TestCase):
         cls.amplitude_shared = importlib.import_module("amplitude_shared")
         cls.geometry = importlib.import_module("edit_geometry")
         cls.audit = importlib.import_module("audit_results")
+        cls.extension = importlib.import_module("audit_paired_position")
         cls.position = importlib.import_module("position_joint")
         cls.placements = importlib.import_module("paired_position_table")
         cls.stability = importlib.import_module("position_stability")
@@ -57,6 +58,28 @@ class TestPairedDiagnostics(unittest.TestCase):
             z[key] = saved
         raw["rmse"] = 0.
         self.assertEqual(events()[1], set())
+
+    def test_audit_extension_excludes_reused_controls_and_binds_prior_hashes(self):
+        ext = self.extension
+        def group(name, cached=False):
+            return dict(group=name, outputs=11*2425, decisions=55*2425, routes=11, methods=1,
+                        cache_blocks=2673 if cached else 0, cache_bytes=12345 if cached else 0, scores="a")
+        def report(groups, tags):
+            return dict(panels=[dict(tag=k) for k in tags], groups=groups, readers=["res"], analysis="same", n=2425,
+                        totals={key: sum(r[key] for r in groups) for key in ext.TOTALS})
+        prior = report([group("control", True)], ["primary"])
+        current = report([group(k) for k in ("control", *sorted(ext.NEW))], ["primary", ext.TAG])
+        extra = ext.add_payloads(current, prior, False)
+        self.assertEqual(extra["added"]["outputs"], 106700)
+        self.assertEqual(extra["totals"]["outputs"], 5*11*2425)
+        self.assertEqual(extra["totals"]["cache_blocks"], 2673)
+        current["groups"][0]["scores"] = "b"
+        with self.assertRaises(ValueError):
+            ext.add_payloads(current, prior, False)
+        current["groups"][0]["scores"] = "a"
+        current["groups"].pop()
+        with self.assertRaises(ValueError):
+            ext.add_payloads(current, prior, False)
 
     def test_shift_joint_is_an_intersection_over_the_same_examples(self):
         def view(preds, changes, errors):
