@@ -1,0 +1,24 @@
+{
+  "inputs": "d482bd01a79c37c10e1bf5d3f8aae9a85d34b0d51896919a0a0b1a2ad596b4d7",
+  "old": "a5b5254a6e3d6e4f1507b8966e8acc69cf7cfe4ae1bfea024781d3ea8b900009",
+  "res": "5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3",
+  "source": "45a752b802c501b4c6b50a344794e9a030fbc316360e242364511a36e2be586d",
+  "diagnostic": "clean-only-oracle",
+  "support": "bcf3478f7e0b144c909de76a00bd29d0d49207609d5c0c6339ce86655def18ed",
+  "fractions": [
+    0.0,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    1.0
+  ],
+  "n": 413,
+  "batch": 20,
+  "device": "cpu"
+}

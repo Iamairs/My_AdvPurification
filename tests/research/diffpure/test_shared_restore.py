@@ -8,6 +8,7 @@ from advpur.common.models.diffusion import DiffusionPurifier
 from advpur.research.diffpure.reference_mechanism.fixed_correction import correct_image
 from advpur.research.diffpure.shared_restore.shared import SharedRestore
 from advpur.research.diffpure.shared_restore import structure, fusion, cues, local, guided
+from advpur.research.diffpure.shared_restore import calibration as ca, regional
 from .test_trajectory_reference import Process
 from .test_trajectory_schedule import Tiny
 
@@ -166,3 +167,42 @@ class TestSharedRestore(unittest.TestCase):
         torch.testing.assert_close(guided.match_size(x, x+.04, x+.02), x+.02)
         with self.assertRaises(ValueError):
             guided.box(x, z, radius=-1)
+
+    def test_components_and_regional_controls(self):
+        torch.manual_seed(9603)
+        x, y = [torch.rand(2, 1, 25, 30, dtype=torch.double) for _ in range(2)]
+        error = y-x
+        torch.testing.assert_close(sum(ca.components(error)), error)
+        torch.testing.assert_close(ca.rescale(x, y, (0., 0., 0.)), x)
+        torch.testing.assert_close(ca.rescale(x, y), y)
+        z = x+.02*error
+        torch.testing.assert_close(ca.sharpen(x, z, 1.), z)
+        self.assertTrue((ca.sharpen(x, z, 3.)-x).abs().max() <= 8/255+1e-10)
+        a = regional.support(x)
+        self.assertTrue(a.min() >= 0 and a.max() <= 1)
+        torch.testing.assert_close(regional.combine(x, y, a*0), y)
+        torch.testing.assert_close(regional.combine(x, y, a*0+1), x)
+        torch.testing.assert_close(regional.combine(x, y, a, amount=0.), x)
+        x = x.requires_grad_()
+        def guarded(t):
+            return regional.combine(t, y, regional.support(t), amount=.3)
+        self.assertTrue(torch.autograd.gradcheck(guarded, (x,), fast_mode=True))
+
+    def test_agreement_calibration_reuses_the_reference(self):
+        torch.manual_seed(814)
+        net = self.model.classifier
+        net.backbone.conv1 = nn.Conv2d(1, 2, 1).double()
+        net.forward = lambda t: net.backbone.fc(net.backbone.avgpool(net.backbone.conv1(t)).flatten(1))
+        x = (.2+.6*torch.rand(2, 1, 20, 20, dtype=torch.double)).requires_grad_()
+        field = torch.randn_like(x)*.1
+        spatial = local.SpatialReadout("all", width=4).double()
+        model = ca.CalibratedRestore(self.model, spatial, bands=(1., 1.5, 1.5), protect=True)
+        out = model(x, field)
+        self.assertEqual(self.noise.calls, [179, 179, 15, 47])
+        self.assertTrue((out-x).abs().max() <= 8/255+1e-10)
+        self.assertTrue(torch.autograd.gradcheck(lambda v: model(v, field), (x,), fast_mode=True))
+        with torch.no_grad():
+            torch.testing.assert_close(out, model(x, field))
+            u, v = cues.early(self.model, x, field)
+            torch.testing.assert_close(ca.iterate(net, x, x, v, rule="constant", bound=False),
+                                       guided.corrected(net, x, x, v, steps=6))
