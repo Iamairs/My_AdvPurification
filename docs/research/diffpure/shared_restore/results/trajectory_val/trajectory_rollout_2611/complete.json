@@ -1,0 +1,10 @@
+{
+  "protocol": "f1265ae12be65a7350daca8b086953cf7ae8f277aed2155080ae14abbccad3b5",
+  "hashes": {
+    "scores": "fd9e6650df18a4d7c5959cb5d62c29faafeed50ce7c0752896713e66588f746b",
+    "items": "4e263f896ac320d7e72cb4fe4a966a1f6e48d9fb4c82f2c2a6f6d0f593713dae",
+    "estimates": "7446bb67ed8bf0cb914885226ed36fdd615b24dcf99dc57caa41fb32de6f9902",
+    "latency": "ad9cdc661d23343a96b0bc29303b7aaa17711fb8b4dbc3d53cc76107af0421fd"
+  },
+  "n": 6195
+}

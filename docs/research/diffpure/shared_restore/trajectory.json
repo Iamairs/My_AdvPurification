@@ -1,0 +1,176 @@
+{
+  "tag": "trajectory",
+  "panel": "3d7b2780c9a69f185fce4d69194cf39d182d7b97b8a25e2d2eef55a8856c5f1a",
+  "plan": "6a52b102779602436dd5ea0928aff185afb38d32a5f77a1aa09ee3e662fd9cc1",
+  "registered": "00e93bde178768cff82898ba7a70ebf95350f16ccd7b9102cccd52fa62da90ba",
+  "groups": [
+    "foundation",
+    "selected",
+    "iso_low",
+    "path_single",
+    "path_bridge",
+    "path_bridge_single",
+    "path_rollout"
+  ],
+  "models": [
+    {
+      "group": "iso_low",
+      "scope": "all",
+      "run": "iso_low_2611",
+      "parameters": "b8a71a93ef0d8cdfabba5305f32d5dd2efbe6e04f06ff0fd83dc69b5945c6329",
+      "step": 6000,
+      "methods": {
+        "iso_low": {
+          "source": "self"
+        }
+      },
+      "extra_fields": []
+    },
+    {
+      "group": "path_single",
+      "scope": "all",
+      "run": "trajectory_single_2611",
+      "mode": "single",
+      "parameters": "8b6308c077bab74ccf60cf72abd1536cbe8a2011db1a62e3d52d9157ac38c814",
+      "step": 6000,
+      "methods": {
+        "path_single": {
+          "steps": 1,
+          "single": true,
+          "source": "update",
+          "constant_time": false
+        }
+      }
+    },
+    {
+      "group": "path_bridge",
+      "scope": "all",
+      "run": "trajectory_bridge_2611",
+      "mode": "bridge",
+      "parameters": "15b3fcc3b9336a9cb2ddc0a2305a0018cc4069b4852bfc7c16b77fab8bfa2191",
+      "step": 6000,
+      "methods": {
+        "path_bridge": {
+          "steps": 4,
+          "single": false,
+          "source": "update",
+          "constant_time": false
+        },
+        "path_bridge_one": {
+          "steps": 1,
+          "single": false,
+          "source": "update",
+          "constant_time": false
+        },
+        "path_bridge_fixed": {
+          "steps": 4,
+          "single": false,
+          "source": "fixed",
+          "constant_time": false
+        }
+      }
+    },
+    {
+      "group": "path_bridge_single",
+      "scope": "all",
+      "run": "trajectory_bridge_single_2611",
+      "mode": "bridge_single",
+      "parameters": "662a498e025d75621bad8091c8cd105acce2249585da857b3198d4bb459277d4",
+      "step": 6000,
+      "methods": {
+        "path_bridge_single": {
+          "steps": 4,
+          "single": true,
+          "source": "update",
+          "constant_time": false
+        }
+      }
+    },
+    {
+      "group": "path_rollout",
+      "scope": "all",
+      "run": "trajectory_rollout_2611",
+      "mode": "rollout",
+      "parameters": "b867c953ad6df70d8f70ce9901074bff0aaeec086115a296ba2d6a91310a4ba6",
+      "step": 6000,
+      "methods": {
+        "path_rollout": {
+          "steps": 2,
+          "single": false,
+          "source": "update",
+          "constant_time": false
+        }
+      }
+    }
+  ],
+  "comparisons": [
+    [
+      "path_single",
+      "iso_low"
+    ],
+    [
+      "path_single",
+      "integrated"
+    ],
+    [
+      "path_bridge",
+      "iso_low"
+    ],
+    [
+      "path_bridge",
+      "integrated"
+    ],
+    [
+      "path_bridge_one",
+      "iso_low"
+    ],
+    [
+      "path_bridge_one",
+      "integrated"
+    ],
+    [
+      "path_bridge_fixed",
+      "iso_low"
+    ],
+    [
+      "path_bridge_fixed",
+      "integrated"
+    ],
+    [
+      "path_bridge_single",
+      "iso_low"
+    ],
+    [
+      "path_bridge_single",
+      "integrated"
+    ],
+    [
+      "path_rollout",
+      "iso_low"
+    ],
+    [
+      "path_rollout",
+      "integrated"
+    ],
+    [
+      "path_bridge",
+      "path_bridge_one"
+    ],
+    [
+      "path_bridge",
+      "path_bridge_fixed"
+    ],
+    [
+      "path_bridge_single",
+      "path_bridge"
+    ],
+    [
+      "path_bridge_single",
+      "path_single"
+    ],
+    [
+      "path_rollout",
+      "path_bridge"
+    ]
+  ]
+}
