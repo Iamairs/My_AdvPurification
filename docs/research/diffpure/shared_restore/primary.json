@@ -1,0 +1,419 @@
+{
+  "tag": "primary",
+  "source": "development",
+  "choices": {
+    "primary": {
+      "model": "fidelity_soft_2631_from_2611",
+      "method": "pair",
+      "clean": 411,
+      "clean_rmse": 0.451076,
+      "current_correct": 234,
+      "previous_correct": 250,
+      "current_five": 208,
+      "previous_five": 232,
+      "worst_five": 208,
+      "total_five": 440,
+      "worst_correct": 234,
+      "eligible": true,
+      "recognition_ok": true
+    },
+    "recognition": {
+      "model": "fidelity_soft_2631_from_2611",
+      "method": "pair_medium",
+      "clean": 411,
+      "clean_rmse": 0.643316,
+      "current_correct": 345,
+      "previous_correct": 324,
+      "current_five": 103,
+      "previous_five": 195,
+      "worst_five": 103,
+      "total_five": 298,
+      "worst_correct": 324,
+      "eligible": true,
+      "recognition_ok": true
+    }
+  },
+  "primary": "integrated",
+  "recognition": "recognition",
+  "early": "integrated",
+  "low": "swap_self",
+  "models": [
+    {
+      "group": "reconstruct",
+      "scope": "all",
+      "run": "mixed_restore_2611",
+      "parameters": "4e8fb36106143e9d62aed48a9c8bcc8e14da8db078e40371f1bae9e78053e445",
+      "step": 6000,
+      "methods": {
+        "pixel": {
+          "source": "off"
+        }
+      },
+      "extra_fields": []
+    },
+    {
+      "group": "supervise",
+      "scope": "all",
+      "run": "mixed_aux_2611",
+      "parameters": "9b7a39c633f0c112d9e6f54300ed46aac1e5c6ee92c3b2ea252c00b0c360cb8a",
+      "step": 6000,
+      "methods": {
+        "aux": {
+          "source": "off"
+        }
+      },
+      "extra_fields": []
+    },
+    {
+      "group": "feedback",
+      "scope": "all",
+      "run": "mixed_feedback_2611",
+      "parameters": "969de71d12925152edb5268a510f2868806086096edfc55218b06622e0309a6c",
+      "step": 6000,
+      "methods": {
+        "feedback": {
+          "source": "pair"
+        }
+      },
+      "extra_fields": []
+    },
+    {
+      "group": "feature",
+      "scope": "all",
+      "run": "mixed_feature_2611",
+      "parameters": "18156bfcde6bb60647c787084fb71c0398d57827bf4bdb4318c79bbffe174ecf",
+      "step": 6000,
+      "methods": {
+        "feature": {
+          "source": "pair"
+        },
+        "feature_self": {
+          "source": "self"
+        }
+      },
+      "extra_fields": []
+    },
+    {
+      "group": "synthetic",
+      "scope": "all",
+      "run": "color_feature_2611",
+      "parameters": "b193d8a97603e82c56c577c63b2ae7346c39d0078b959e7c54b3d3886bad6ca8",
+      "step": 6000,
+      "methods": {
+        "synthetic": {
+          "source": "pair"
+        }
+      },
+      "extra_fields": []
+    },
+    {
+      "group": "signal_early",
+      "scope": "all",
+      "run": "signal_two_2631_from_2611",
+      "parameters": "2e493467efc69915e683915649e50e876cf68936e86812ba81b3598745dd5ee8",
+      "step": 3000,
+      "methods": {
+        "signal_early": {
+          "source": "pair"
+        }
+      },
+      "extra_fields": []
+    },
+    {
+      "group": "signal_low",
+      "scope": "all",
+      "run": "signal_self_2631_from_2611",
+      "parameters": "e4e6972283cc99fdd59b802579fb6765a3c77fdca3f64084f987d8c7d301a298",
+      "step": 3000,
+      "methods": {
+        "signal_low": {
+          "source": "self"
+        }
+      },
+      "extra_fields": []
+    },
+    {
+      "group": "signal_off",
+      "scope": "all",
+      "run": "signal_off_2631_from_2611",
+      "parameters": "bbdcb3b6a86150b9f15b2ff9ea9b48c8c61b8f690eca725cf6644ab47df0383c",
+      "step": 3000,
+      "methods": {
+        "signal_off": {
+          "source": "off"
+        }
+      },
+      "extra_fields": []
+    },
+    {
+      "group": "selected",
+      "scope": "all",
+      "run": "fidelity_soft_2631_from_2611",
+      "parameters": "1af7265e7e4ceb77b838e8a49936aab19d1accf3079a2aa006b2ab1bf7941d47",
+      "step": 3000,
+      "methods": {
+        "integrated": {
+          "source": "pair"
+        },
+        "swap_self": {
+          "source": "self"
+        },
+        "swap_off": {
+          "source": "off"
+        },
+        "swap_shuffle": {
+          "source": "shuffle"
+        },
+        "swap_single": {
+          "source": "single"
+        },
+        "recognition": {
+          "source": "pair",
+          "adjust": {
+            "gain": 2.0,
+            "detail": 1.5,
+            "protect": 1.0,
+            "size": 5
+          }
+        }
+      },
+      "extra_fields": []
+    },
+    {
+      "group": "retr_path",
+      "scope": "all",
+      "run": "fidelity_path_2631_from_2611",
+      "parameters": "cc3a096b4e19542d1b4da7c3f99478be2757c8bb3ca050baac8d2ecb3e72c765",
+      "step": 3000,
+      "methods": {
+        "trained_path": {
+          "source": "pair"
+        }
+      },
+      "extra_fields": []
+    },
+    {
+      "group": "retr_self",
+      "scope": "all",
+      "run": "fidelity_self_2631_from_2611",
+      "parameters": "48fdcbfd5fcd8781ffddb35cfa1e938a7426b11c2372e034d690601fd9acdb27",
+      "step": 3000,
+      "methods": {
+        "trained_self": {
+          "source": "self"
+        }
+      },
+      "extra_fields": []
+    },
+    {
+      "group": "retr_off",
+      "scope": "all",
+      "run": "fidelity_off_2631_from_2611",
+      "parameters": "54d5adc00e299db633d6d171ec64f95f6832faa56a5e4c309ab8a913d9eaa1f4",
+      "step": 3000,
+      "methods": {
+        "trained_off": {
+          "source": "off"
+        }
+      },
+      "extra_fields": []
+    }
+  ],
+  "groups": [
+    "foundation",
+    "controls",
+    "reconstruct",
+    "supervise",
+    "feedback",
+    "feature",
+    "synthetic",
+    "signal_early",
+    "signal_low",
+    "signal_off",
+    "selected",
+    "retr_path",
+    "retr_self",
+    "retr_off"
+  ],
+  "secondary": [
+    "integrated",
+    "recognition",
+    "pixel",
+    "swap_self"
+  ],
+  "comparisons": [
+    [
+      "pair",
+      "ddim"
+    ],
+    [
+      "pair",
+      "raw"
+    ],
+    [
+      "short",
+      "raw"
+    ],
+    [
+      "short",
+      "short_shuffle"
+    ],
+    [
+      "low_cnn",
+      "input_cnn"
+    ],
+    [
+      "spatial",
+      "low_cnn"
+    ],
+    [
+      "agree",
+      "spatial"
+    ],
+    [
+      "boost",
+      "spatial"
+    ],
+    [
+      "balanced",
+      "agree"
+    ],
+    [
+      "balanced",
+      "boost"
+    ],
+    [
+      "balanced",
+      "gain_only"
+    ],
+    [
+      "balanced",
+      "linear_gain"
+    ],
+    [
+      "balanced",
+      "balanced_shuffle"
+    ],
+    [
+      "balanced",
+      "raw"
+    ],
+    [
+      "agree",
+      "raw"
+    ],
+    [
+      "balanced",
+      "pair"
+    ],
+    [
+      "agree",
+      "pair"
+    ],
+    [
+      "aux",
+      "pixel"
+    ],
+    [
+      "feedback",
+      "aux"
+    ],
+    [
+      "feature",
+      "feedback"
+    ],
+    [
+      "feature",
+      "feature_self"
+    ],
+    [
+      "feature",
+      "synthetic"
+    ],
+    [
+      "integrated",
+      "raw"
+    ],
+    [
+      "integrated",
+      "feature"
+    ],
+    [
+      "signal_early",
+      "signal_low"
+    ],
+    [
+      "signal_early",
+      "signal_off"
+    ],
+    [
+      "signal_low",
+      "signal_off"
+    ],
+    [
+      "integrated",
+      "pixel"
+    ],
+    [
+      "integrated",
+      "pair"
+    ],
+    [
+      "integrated",
+      "balanced"
+    ],
+    [
+      "integrated",
+      "agree"
+    ],
+    [
+      "integrated",
+      "spatial"
+    ],
+    [
+      "trained_path",
+      "trained_self"
+    ],
+    [
+      "trained_self",
+      "trained_off"
+    ],
+    [
+      "trained_path",
+      "trained_off"
+    ],
+    [
+      "integrated",
+      "swap_self"
+    ],
+    [
+      "integrated",
+      "swap_off"
+    ],
+    [
+      "integrated",
+      "swap_shuffle"
+    ],
+    [
+      "integrated",
+      "swap_single"
+    ],
+    [
+      "recognition",
+      "raw"
+    ],
+    [
+      "recognition",
+      "integrated"
+    ],
+    [
+      "recognition",
+      "balanced"
+    ],
+    [
+      "recognition",
+      "pair"
+    ]
+  ],
+  "panel": "3d7b2780c9a69f185fce4d69194cf39d182d7b97b8a25e2d2eef55a8856c5f1a"
+}

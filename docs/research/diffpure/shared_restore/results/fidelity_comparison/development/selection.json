@@ -1,0 +1,34 @@
+{
+  "scores": "c3d90812eb244c41339e2d593a3ea1bb76e2042298e6cae0795f146337141bfc",
+  "selection": "371fda366fbab84258689eb9207bb904685e8b83d1df32b1e66dd21dc79c503a",
+  "primary": {
+    "model": "fidelity_soft_2631_from_2611",
+    "method": "pair",
+    "clean": 411,
+    "clean_rmse": 0.451076,
+    "current_correct": 234,
+    "previous_correct": 250,
+    "current_five": 208,
+    "previous_five": 232,
+    "worst_five": 208,
+    "total_five": 440,
+    "worst_correct": 234,
+    "eligible": true,
+    "recognition_ok": true
+  },
+  "recognition": {
+    "model": "fidelity_soft_2631_from_2611",
+    "method": "pair_medium",
+    "clean": 411,
+    "clean_rmse": 0.643316,
+    "current_correct": 345,
+    "previous_correct": 324,
+    "current_five": 103,
+    "previous_five": 195,
+    "worst_five": 103,
+    "total_five": 298,
+    "worst_correct": 324,
+    "eligible": true,
+    "recognition_ok": true
+  }
+}

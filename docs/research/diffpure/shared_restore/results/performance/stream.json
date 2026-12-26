@@ -1,0 +1,19 @@
+{
+  "n": 413,
+  "scope": "val",
+  "exact": true,
+  "batch": 10,
+  "repeats": 4,
+  "warmup": 1,
+  "reader_count": 5,
+  "hash": "98befee4d9275054a4232e44bb2b74de35ef14f5fc87f95494838a4335fce6ad",
+  "code": {
+    "check_stream": "20bd218f68243304264ee88db9ac1456cbee17f9641f531063d3ff9a105dee14",
+    "stream_score": "d18947850798fec83298bdc6a0ec1867628aaf5fdce8c7ef4b46d9b79d29f0fc",
+    "benchmark": "da8a1e68397ac69f891e408f76d3d65062f107ae2b96296a6fad0dbc5d5481e7",
+    "frozen": "b711fa83282aaec8d36ea8b8dbb073f5af74e7630ecad01f5af1b91f32755490",
+    "representation": "1daed4fd01cb369f814a0091d4b7a3c7d2896289afb890f37d6ae272d641563d",
+    "fast_measure": "8c2d3c5998dd79d68ba8e08f2018f762b1387194080cbc90f8e1e57e95fbfc0b",
+    "replay": "e7f499a0c91ae5255153dd89584e2e15b7f0025de2fece8a91ac8da1fef08aad"
+  }
+}

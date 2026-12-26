@@ -1,0 +1,32 @@
+{
+  "original": "7669db943b7bd4ab5bdeadd78fd20ac6812547bc5084fd2bba5a53a7e821b87e",
+  "method": "pair",
+  "model": {
+    "protocol": "bc086d5d3b9a8db4532635d9aa1f686e9f9c8d11799bad3c3b091f22bfea46e5",
+    "step": 3000,
+    "parameters": "c1b14684f74be991bc2c2b6bce87c63b1b1b377921c5b79fc50cfd6b303266d6",
+    "sha256": "00ee1e60b89b29a02406d1eb37368e3956eb8c13bf5400a72047d5b44059a5a8",
+    "initial": "18156bfcde6bb60647c787084fb71c0398d57827bf4bdb4318c79bbffe174ecf",
+    "count": 24649282
+  },
+  "options": {
+    "pair": {
+      "source": "pair"
+    },
+    "pair_mild": {
+      "source": "pair",
+      "adjust": {
+        "gain": 1.5,
+        "detail": 1.25,
+        "protect": 1.0,
+        "size": 5
+      }
+    }
+  },
+  "code": {
+    "signal_mild": "c08d52e15a198501fefce273defb8d29d12a2cc2e72dd6f893fcbaa01b66ef0a",
+    "assess_fidelity": "5fc48d3b19cabd4d6a16abef14b3bdeddf3751f92955573b62f024b4055c2b91",
+    "generate_joint": "68a194372a388d298782fad4af75b0cb743c1daebc7a3c4256798fcdd557b257",
+    "train_signal": "985af868c3b65ea0b594c06119d7721179b5f9155a3169aae1c0e8c422b863d5"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "plan": "6a52b102779602436dd5ea0928aff185afb38d32a5f77a1aa09ee3e662fd9cc1",
+  "checkpoint": "1af7265e7e4ceb77b838e8a49936aab19d1accf3079a2aa006b2ab1bf7941d47",
+  "run": "fidelity_soft_2631_from_2611",
+  "classifier": "5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3",
+  "dataset": {
+    "train": "584a4ea976314eaea0adefb11cf9da2d8756374cbbf2dd07f5653f828202674b",
+    "val": "53bb031ea49afd03800fd7386f769a3546ff3f3348410067202668ddcfd4390b",
+    "test": "5f6cc6b2ce497599d0902fad1272d00df1d56b0bf805d79b31de0748a4ae8fb7"
+  },
+  "source": "pair",
+  "readout": "02fea6633edd239373d4bc59fc14354eb5e2019a8a998b5b38df0d7a5066ba13",
+  "file": "outputs/diffpure/diagnostics/shared_restore_20261226/standalone/primary/mstar_single.pt",
+  "sha256": "c43235ed5a8c472e5a369d5bb994e2a21dc306c014bf0f4b0ef8a7e07d5c820b",
+  "bytes": 98806286,
+  "total": 24654412,
+  "readout_count": 5130,
+  "image_count": 24649282,
+  "scope": "cpu_export_validation_only",
+  "ids": [
+    "val/2S1/HB19379.png",
+    "val/2S1/HB19383.png"
+  ],
+  "checks": [
+    {
+      "method": "integrated",
+      "source": "pair",
+      "images": 2,
+      "exact": true
+    },
+    {
+      "method": "swap_self",
+      "source": "self",
+      "images": 2,
+      "exact": true
+    },
+    {
+      "method": "swap_single",
+      "source": "single",
+      "images": 2,
+      "exact": true
+    }
+  ],
+  "code": {
+    "export_single": "e1c29fcb2305eda12a35c5be873142e99d52dbe87340bf9f996ea0234e448727",
+    "single": "4c49160924752d8dd683de10191766d55c7af758cbea7d34617a5e3a1b1f3640"
+  }
+}
