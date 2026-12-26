@@ -1,0 +1,25 @@
+{
+  "inputs": "ddcdb03f07caea97f150792fabe9be5ceb696b9bcb450c00da42729b3c890686",
+  "panel": "3d7b2780c9a69f185fce4d69194cf39d182d7b97b8a25e2d2eef55a8856c5f1a",
+  "masks": "e37fb3482c469de109a9fca12b09b756825c43bf140b63f3397931cdbc639197",
+  "gallery": "21024ab1d04f9376fbd0268b7c27e28b2076d319fcf58f5ff388b980b51191e7",
+  "readers": [
+    "res",
+    "mob",
+    "vit",
+    "swin",
+    "vgg"
+  ],
+  "code": {
+    "benchmark": "da8a1e68397ac69f891e408f76d3d65062f107ae2b96296a6fad0dbc5d5481e7",
+    "structure": "87574698a56652ae80ab8e64d0277f263ec4b0eac7318abd674c61b9bc993179",
+    "image_measures": "65751ab50a04412274c7e550018a2c8863f3f15147f97a358b13ae063a88d0b2",
+    "representation": "1daed4fd01cb369f814a0091d4b7a3c7d2896289afb890f37d6ae272d641563d",
+    "replay": "e7f499a0c91ae5255153dd89584e2e15b7f0025de2fece8a91ac8da1fef08aad",
+    "fast_measure": "8c2d3c5998dd79d68ba8e08f2018f762b1387194080cbc90f8e1e57e95fbfc0b"
+  },
+  "metrics": "same-image similarity; within-class rank with ties counted against the query",
+  "stream": "d18947850798fec83298bdc6a0ec1867628aaf5fdce8c7ef4b46d9b79d29f0fc",
+  "archive": "6359a3f062a2aec984dc65b05b6a4be68222829ef8a5979147007c854ff4feae",
+  "batch": 10
+}
