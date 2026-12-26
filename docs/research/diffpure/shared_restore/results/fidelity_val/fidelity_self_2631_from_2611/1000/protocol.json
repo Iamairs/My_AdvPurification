@@ -1,0 +1,28 @@
+{
+  "inputs": "5b2105cbd46885949f9012a96343387dcc5204ddd10fd856b152a619fad45a1a",
+  "model": {
+    "protocol": "7bc50f8395b063ebc02de05f9ab8b276fae536d42da9f740d3b5d47c87a40a0c",
+    "step": 1000,
+    "parameters": "2fa80ac02a7a1e5d5ec30cdb96d875f7479e74c8e35897c000ed0dbc927d884b",
+    "sha256": "ddcc522b20cdad91e2bae590237577f086cbb4ec628da314355b69d0a10d14cd",
+    "initial": "18156bfcde6bb60647c787084fb71c0398d57827bf4bdb4318c79bbffe174ecf",
+    "count": 24649282
+  },
+  "method": "self",
+  "options": {
+    "self": {
+      "source": "self"
+    }
+  },
+  "old": "a5b5254a6e3d6e4f1507b8966e8acc69cf7cfe4ae1bfea024781d3ea8b900009",
+  "permutation": "5f4a6dac6d972b08d721c725a61988a78c0e5885112fbff3d57a53a1cadac2e6",
+  "code": {
+    "assess_fidelity": "5fc48d3b19cabd4d6a16abef14b3bdeddf3751f92955573b62f024b4055c2b91",
+    "generate_joint": "68a194372a388d298782fad4af75b0cb743c1daebc7a3c4256798fcdd557b257",
+    "train_fidelity": "b8de77f58f572954768da9683251ed263c763c99ca848167510e2318e8fd51eb",
+    "diagnostics": "0fbace8c97e906b48783579fab2a01d02bc4dad62721a4b796785134ede0b350",
+    "refinement": "028815302325b597abb6d04da6c8ebd87345ac2394f4702d815537d5e00efc47",
+    "fast_measure": "8c2d3c5998dd79d68ba8e08f2018f762b1387194080cbc90f8e1e57e95fbfc0b",
+    "replay": "e7f499a0c91ae5255153dd89584e2e15b7f0025de2fece8a91ac8da1fef08aad"
+  }
+}
