@@ -4,7 +4,7 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
-from advpur.research.diffpure.shared_restore import translation as tr
+from advpur.research.diffpure.shared_restore import paired_position as pairs, translation as tr
 
 
 class SmallStride(nn.Module):
@@ -65,6 +65,46 @@ class TestTranslation(unittest.TestCase):
         self.assertGreater(float(torch.autograd.grad(full.square().mean(), self.x)[0].norm()), 0.)
         with self.assertRaises(ValueError):
             tr.mean_over_phases(model, single, batch=0)
+
+    def test_pairing_preserves_the_epsilon_batch_and_all_four_sources(self):
+        x = torch.arange(8).view(8, 1)
+        clean = torch.arange(10).view(10, 1)
+        t = torch.tensor([123, 332])
+        eps = torch.randn(2, 1, 8, 8)
+        out = pairs.duplicate((x, clean, x+20, x+100, t, eps))
+        for a, b in zip(out[:4], (x, clean, x+20, x+100)):
+            torch.testing.assert_close(a[:8:2], b[:8:2])
+            torch.testing.assert_close(a[1:8:2], b[:8:2])
+        torch.testing.assert_close(out[1][8:], clean[8:])
+        self.assertIs(out[-1], eps)
+        self.assertIs(out[-2], t)
+        with self.assertRaises(ValueError):
+            pairs.duplicate((x, clean[:8], x, x, t, eps))
+
+    def test_placements_are_matched_between_agreement_controls(self):
+        a, b, c, d = [pairs.shifts(k, 10) for k in pairs.MODES]
+        torch.testing.assert_close(a, c)
+        torch.testing.assert_close(b, d)
+        torch.testing.assert_close(b[:, 1::2], a[:, 1::2])
+        self.assertFalse(b[:, ::2].any())
+        self.assertTrue(a[:, ::2].any())
+        self.assertTrue(((a >= 0) & (a < 128)).all())
+        with self.assertRaises(ValueError):
+            pairs.settings("missing")
+
+    def test_position_loss_has_symmetric_gradients_and_obeys_variance_identity(self):
+        images = torch.randn(8, 1, 16, 16, requires_grad=True)
+        a, b = images[::2], images[1::2]
+        clean = torch.randn_like(a)
+        pair_mse = .5*((a-clean).square()+(b-clean).square()).mean()
+        distance = pairs.mismatch(images, 1.)
+        torch.testing.assert_close(pair_mse, ((a+b)*.5-clean).square().mean()+distance*.25)
+        grad = torch.autograd.grad(distance, images)[0]
+        self.assertGreater(float(grad.norm()), 0)
+        torch.testing.assert_close(grad[::2], -grad[1::2])
+        self.assertEqual(pairs.mismatch(a.repeat_interleave(2, 0), .32).item(), 0.)
+        with self.assertRaises(ValueError):
+            pairs.mismatch(images[:3], 1.)
 
     def test_teacher_coordinates_are_restored(self):
         base = SmallStride()
