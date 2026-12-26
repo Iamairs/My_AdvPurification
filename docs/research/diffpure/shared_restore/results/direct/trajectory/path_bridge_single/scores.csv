@@ -1,0 +1,12 @@
+group,route,source,n,correct,pct,cosine
+path_bridge_single,clean,first,2425,2274,93.773196,0.9531373
+path_bridge_single,res8_pgd,first,2425,2086,86.020619,0.937415
+path_bridge_single,res8_autoattack,first,2425,2057,84.824742,0.9295474
+path_bridge_single,mob8_pgd,first,2425,2146,88.494845,0.941702
+path_bridge_single,mob8_autoattack,first,2425,2160,89.072165,0.942715
+path_bridge_single,vit8_pgd,first,2425,2144,88.412371,0.9386213
+path_bridge_single,vit8_autoattack,first,2425,2147,88.536082,0.9393166
+path_bridge_single,swin8_pgd,first,2425,2087,86.061856,0.9329506
+path_bridge_single,swin8_autoattack,first,2425,2124,87.587629,0.9382808
+path_bridge_single,vgg8_pgd,first,2425,2033,83.835052,0.9306746
+path_bridge_single,vgg8_autoattack,first,2425,2033,83.835052,0.9304365

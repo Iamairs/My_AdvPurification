@@ -1,0 +1,12 @@
+{
+  "images": "f184ca20f8e5a3f7a15cfbcd3329630c305699765dd2135caed49152f6e7aba0",
+  "classifier": "5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3",
+  "plan": "9f330d4e0816db04d064e5afc3a84f19003bf53589b665d7f42fa6cc4bd03d1f",
+  "analysis": {
+    "direct": "f5ee3ac396c56858223e89b775c6bbb296603bbd2266a19efb6caf32b56eedab",
+    "frozen": "b711fa83282aaec8d36ea8b8dbb073f5af74e7630ecad01f5af1b91f32755490",
+    "representation": "1daed4fd01cb369f814a0091d4b7a3c7d2896289afb890f37d6ae272d641563d"
+  },
+  "n": 2425,
+  "device": "cuda:0"
+}

@@ -1,0 +1,65 @@
+{
+  "group": "path_rollout",
+  "model": {
+    "network": {
+      "protocol": "4dd48a62b0284a1c5d38c0699ddcb2afafcc2addba6c7b25b9dd0fc5a6b8e551",
+      "step": 6000,
+      "parameters": "b867c953ad6df70d8f70ce9901074bff0aaeec086115a296ba2d6a91310a4ba6",
+      "sha256": "da787eb4e343c898f117d2a952d9907def02e5fd8293bc27b2f51e3ae2e47116",
+      "initial": "d98fcba95022482609b38f0a0284ad3cc82c4fbef6b75e1281929714284c1907",
+      "count": 24649282,
+      "targets": "0128e0c32ba1c935f0a480d1671ada817eece65fdb816a4da873740f1826e0f6",
+      "trace": "875cac6cfc97f9bd123d0ca33f4c01b3d285a32edbe635b73fc94258dcf0b01b",
+      "control": "dfd86ec7ac87607a74a4501ea1e87d64f22f5f9834c6fb6240afee53e2c662ff"
+    },
+    "entry": {
+      "group": "path_rollout",
+      "scope": "all",
+      "run": "trajectory_rollout_2611",
+      "mode": "rollout",
+      "parameters": "b867c953ad6df70d8f70ce9901074bff0aaeec086115a296ba2d6a91310a4ba6",
+      "step": 6000,
+      "methods": {
+        "path_rollout": {
+          "steps": 2,
+          "single": false,
+          "source": "update",
+          "constant_time": false
+        }
+      }
+    }
+  },
+  "shared": "2f1cbb5236fec96f516c49cff64330f70f41a3c973b920d70a192cf3ae102752",
+  "extended": "520d2a0728be4e0bb22867ac971ebb82640e61badf4352d835bdd20406534fb4",
+  "batch": 10,
+  "n": 2425,
+  "methods": [
+    "path_rollout"
+  ],
+  "routes": [
+    "clean",
+    "res8_pgd",
+    "res8_autoattack",
+    "mob8_pgd",
+    "mob8_autoattack",
+    "vit8_pgd",
+    "vit8_autoattack",
+    "swin8_pgd",
+    "swin8_autoattack",
+    "vgg8_pgd",
+    "vgg8_autoattack"
+  ],
+  "ids": "882c597e13115f4bcbe76b90967cc4a193338b9b9cc57982c9a4f85b8393e43b",
+  "field": "e143153f39befbf33adba71e5e8189d65bce9e4e223daaac507d820d622edb23",
+  "panel": "3d7b2780c9a69f185fce4d69194cf39d182d7b97b8a25e2d2eef55a8856c5f1a",
+  "script": "b711fa83282aaec8d36ea8b8dbb073f5af74e7630ecad01f5af1b91f32755490",
+  "code": {
+    "trajectory_eval": "eb130b79356becafd36d87f797ab211f336548e2a73ff48b816e3866a37891b6",
+    "train_trajectory": "2c7d9efcdcfd065778bdbeb4a1e8dceeb1439c65e79da3f160e6dfb275764453",
+    "trajectory": "fb7b26800b51a06a340d29d002a864ad054b0674c6202b8a043329d771ea20f7",
+    "graph_step": "b640b572dd2eae925d44fc9fe2e3e4e09cdc0d5363c5dfae68a1e3fcfb7cc63f",
+    "replay": "e7f499a0c91ae5255153dd89584e2e15b7f0025de2fece8a91ac8da1fef08aad",
+    "assess_fidelity": "5fc48d3b19cabd4d6a16abef14b3bdeddf3751f92955573b62f024b4055c2b91",
+    "diagnostics": "0fbace8c97e906b48783579fab2a01d02bc4dad62721a4b796785134ede0b350"
+  }
+}
