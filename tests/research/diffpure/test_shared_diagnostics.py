@@ -23,6 +23,7 @@ class TestPairedDiagnostics(unittest.TestCase):
         cls.amplitude_shared = importlib.import_module("amplitude_shared")
         cls.audit = importlib.import_module("audit_results")
         cls.position = importlib.import_module("position_joint")
+        cls.placements = importlib.import_module("paired_position_table")
 
     @classmethod
     def tearDownClass(cls):
@@ -91,6 +92,40 @@ class TestPairedDiagnostics(unittest.TestCase):
         a["worse"][2] = True
         with self.assertRaises(ValueError):
             self.amplitude_shared.compare(a, b)
+
+    def test_paired_placement_gate_requires_both_improvements_and_sufficient_clean(self):
+        table = self.placements
+        run = table.run
+        self.assertEqual(len(run.pairs()), 13)
+        self.assertEqual(len(set(tuple(x) for x in run.pairs())), 13)
+        self.assertTrue({"paired_position_eval", "paired_position", "train_paired_position",
+                         "translation_eval", "benchmark"}.issubset(run.code()))
+        def examples(method, clean, correct, new, old):
+            return [dict(method=method, route="clean", correct=clean),
+                    dict(method=method, route="pgd", correct=correct, all_joint=new),
+                    dict(method=method, route="old", all_joint=old)]
+        r = examples(run.CONTROL, 411, 215, 54, 100)
+        configs = [(408, 224, 55, 120), (411, 215, 58, 112), (411, 216, 75, 54), (409, 216, 55, 61)]
+        for mode, args in zip(run.MODES, configs):
+            r.extend(examples(run.name(mode), *args))
+        self.assertEqual([v["eligible"] for v in table.rule(r)], [False, False, False, True])
+
+    def test_paired_development_uses_all_positions_and_a_single_old_or_current_reader(self):
+        table = self.placements
+        def block(pred, err, delta):
+            v = np.array(err, dtype=float)
+            return dict(rmse=v, ssim=-v, stable_rmse=v, dark_rmse=v, contrast_rmse=v,
+                        res=np.ones(3), other=np.array(pred), semantic=np.zeros(3), rms=np.full(3, delta))
+        raw = block([1, 1, 0], [1]*3, 0)
+        clean = block([1, 0, 0], [0]*3, 0)
+        z = {p: block([0, 0, 0], [0]*3, int(any(p))) for p in table.run.OFFSETS}
+        z[3, -5]["ssim"][1] = -1.
+        old = table.exposure(np.zeros(3), clean, raw, z, "other", "val")
+        cur = table.exposure(np.zeros(3), clean, raw, z, "res", "val")
+        self.assertEqual(old["all_joint"].tolist(), [True, False, False])
+        self.assertEqual(old["all_correct"].sum(), 3)
+        self.assertEqual(cur["all_correct"].sum(), 0)
+        self.assertEqual(old["average_delta"].sum(), 3)
 
     def test_registered_amplitude_controls_and_development_offsets(self):
         study = self.amplitude_table.run
