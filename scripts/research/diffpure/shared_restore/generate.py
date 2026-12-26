@@ -46,30 +46,30 @@ def main(group, device):
         s.paths.write_once(frozen.DEST/group/"permutation.json",
                            dict(sha256=s.json_hash(perm.tolist()), seed=260917, labels_used=False))
     start = time.monotonic()
-    for j in range(0, len(data["ids"]), s.BS):
-        sl = slice(j, j+s.BS)
-        if all(s.valid(*frozen.file(info, rt, j)) for rt in routes):
-            continue
-        row = collect.batch(current, j) if control else extended.all_records(current, other, j)
-        if row["ids"] != data["ids"][sl] or not torch.equal(row["y"], data["y"][sl]):
-            raise ValueError("Wrong pairing")
-        for rt in routes:
-            if s.valid(*frozen.file(info, rt, j)):
+    with frozen.ImageWriter(info) as writer:
+        for j in range(0, len(data["ids"]), s.BS):
+            sl = slice(j, j+s.BS)
+            if all(s.valid(*frozen.file(info, rt, j)) for rt in routes):
                 continue
-            x = data["views"][rt][sl].to(device)
-            saved = row["records"][rt]
-            images = runner(x, saved, mapping[rt][sl].to(device) if control else None)
-            if j == 0:
-                eps = field[sl].to(device)
-                for k, z in images.items():
-                    if (not control and k != "raw") or (control and k in ("short_box", "direct")):
-                        torch.testing.assert_close(z, model.deployed(k)(x, eps), atol=0, rtol=0)
-            for k in ("spatial", "agree", "balanced", "boost", "short_box", "balanced_shuffle"):
-                if k in images and float((images[k]-x).abs().max()) > 8/255+2e-6:
-                    raise ValueError("Bounded estimator exceeded 8/255")
-            frozen.save(info, rt, j, row["ids"], images)
-        if j % 200 == 0 or j+10 >= len(data["ids"]):
-            print(group, j, round(time.monotonic()-start, 1), s.gpu_memory(device), flush=True)
+            row = collect.batch(current, j) if control else extended.all_records(current, other, j)
+            if row["ids"] != data["ids"][sl] or not torch.equal(row["y"], data["y"][sl]):
+                raise ValueError("Wrong pairing")
+            for rt in routes:
+                if s.valid(*frozen.file(info, rt, j)):
+                    continue
+                x = data["views"][rt][sl].to(device)
+                saved = row["records"][rt]
+                images = runner(x, saved, mapping[rt][sl].to(device) if control else None)
+                if j == 0:
+                    eps = field[sl].to(device)
+                    for k, z in images.items():
+                        if (not control and k != "raw") or (control and k in ("short_box", "direct")):
+                            torch.testing.assert_close(z, model.deployed(k)(x, eps), atol=0, rtol=0)
+                bounded = [k for k in ("spatial", "agree", "balanced", "boost", "short_box", "balanced_shuffle")
+                           if k in images]
+                writer.submit(rt, j, row["ids"], images, x, bounded)
+            if j % 200 == 0 or j+10 >= len(data["ids"]):
+                print(group, j, round(time.monotonic()-start, 1), s.gpu_memory(device), flush=True)
     frozen.finish(info, data)
 
 

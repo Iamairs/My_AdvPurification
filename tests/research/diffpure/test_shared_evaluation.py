@@ -237,3 +237,53 @@ class TestSharedEvaluation(unittest.TestCase):
         self.assertEqual(condition["same", "pgd"]["external"], 100.)
         self.assertEqual(condition["own", "pgd"]["external"], 75.)
         self.assertEqual(condition["own", "pgd"]["fresh"], 100.)
+
+    def test_prefetch_and_small_tail_keep_all_method_rows(self):
+        stream = importlib.import_module("stream_score")
+        self.assertEqual(list(stream.prefetch(lambda n: n*3, range(9), depth=2)), list(range(0, 27, 3)))
+        with self.assertRaises(ZeroDivisionError):
+            list(stream.prefetch(lambda n: 1/n, [1, 0, 3]))
+        with self.assertRaises(ValueError):
+            list(stream.prefetch(lambda n: n, [], depth=0))
+        pending, expected, actual = [], [], []
+        names = ["left", "right"]
+        ids = ["id"+str(i) for i in range(13)]
+        y = torch.arange(13) % 10
+        for start in range(0, 13, 10):
+            sl = slice(start, start+10)
+            batch = []
+            for m, method in enumerate(names):
+                stats = dict(res=(y[sl]+m) % 10, value=y[sl].float()*.12345678, rank=y[sl]+11)
+                batch.append(self.fast.pack(stats))
+                expected.extend(self.bench.to_records("pgd", method, ids[sl], y[sl], stats))
+            pending.append((start, stats, torch.stack(batch)))
+        stream.emit(pending, actual, "pgd", names, ids, y)
+        self.assertEqual(pending, [])
+        self.assertEqual(actual, expected)
+        self.assertEqual(len(actual), 26)
+
+    def test_image_writer_preserves_pixels_and_surfaces_failures(self):
+        from unittest.mock import patch
+        import tempfile
+        meta = dict(group="test", routes=["clean"], methods=["raw", "bounded"], batch=10, n=12)
+        stream = importlib.import_module("stream_score")
+        ids = [str(i) for i in range(12)]
+        x = torch.rand(12, 1, 128, 128)*.75
+        with tempfile.TemporaryDirectory() as output, patch.object(self.frozen, "ROOT", Path(output)):
+            with self.frozen.ImageWriter(meta, depth=1) as writer:
+                for j in (0, 10):
+                    u = x[j:j+10]
+                    writer.submit("clean", j, ids[j:j+10], dict(raw=u, bounded=u+.01), u, ["bounded"])
+            for j in (0, 10):
+                key, arr = stream.read_batch(meta, "clean", ids, j)
+                self.assertEqual(j, key)
+                torch.testing.assert_close(arr[1], x[j:j+10]+.01, rtol=0, atol=0)
+            with self.assertRaises(ValueError):
+                stream.read_batch(meta, "clean", ids[::-1], 0)
+            with self.assertRaises(ValueError):
+                with self.frozen.ImageWriter(meta) as writer:
+                    writer.submit("clean", 0, ids[:10], dict(raw=x[:10], bounded=x[:10]+.1), x[:10], ["bounded"])
+            with self.assertRaises(ValueError):
+                with self.frozen.ImageWriter(meta) as writer:
+                    writer.submit("clean", 0, ids[:10], dict(raw=x[:10], bounded=x[:10]*torch.nan),
+                                  x[:10], ["bounded"])

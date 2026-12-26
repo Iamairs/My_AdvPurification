@@ -55,29 +55,28 @@ def main(spec, entry, device):
         s.paths.write_once(frozen.DEST/group/"permutation.json",
                            dict(sha256=s.json_hash(perm.tolist()), seed=260917, labels_used=False))
     started = time.monotonic()
-    for j in range(0, len(field), s.BS):
-        sl = slice(j, j+s.BS)
-        eps = field[sl].to(device)
-        for rt in routes:
-            if s.valid(*frozen.file(info, rt, j)):
-                continue
-            x = data["views"][rt][sl].to(device)
-            alt = (data["views"][rt][perm[sl]].to(device), field[perm[sl]].to(device)) if perm is not None else None
-            images, features = main(x, eps, alt)
-            if j == 0:
-                for name, cfg in methods.items():
-                    if cfg["source"] not in ("shuffle", "mean"):
-                        expected = generate_joint.deployed(model, cfg)(x, eps)
-                        torch.testing.assert_close(images[name], expected, rtol=0, atol=0)
-            for seed, noise in fields.items():
-                other, state = extras(x, noise[sl].to(device))
-                images.update({f"{name}_seed{seed}": v for name, v in other.items()})
-                features["pair_"+str(seed)] = state["pair"]
-            if max(float((z-x).abs().max()) for z in images.values()) > 8/255+2e-6:
-                raise ValueError("Incorrect displacement")
-            frozen.save(info, rt, j, data["ids"][sl], images, extra=features)
-        if j % 400 == 0 or j+s.BS >= len(field):
-            print(group, j, round(time.monotonic()-started, 1), s.gpu_memory(device), flush=True)
+    with frozen.ImageWriter(info) as writer:
+        for j in range(0, len(field), s.BS):
+            sl = slice(j, j+s.BS)
+            eps = field[sl].to(device)
+            for rt in routes:
+                if s.valid(*frozen.file(info, rt, j)):
+                    continue
+                x = data["views"][rt][sl].to(device)
+                alt = (data["views"][rt][perm[sl]].to(device), field[perm[sl]].to(device)) if perm is not None else None
+                images, features = main(x, eps, alt)
+                if j == 0:
+                    for name, cfg in methods.items():
+                        if cfg["source"] not in ("shuffle", "mean"):
+                            expected = generate_joint.deployed(model, cfg)(x, eps)
+                            torch.testing.assert_close(images[name], expected, rtol=0, atol=0)
+                for seed, noise in fields.items():
+                    other, state = extras(x, noise[sl].to(device))
+                    images.update({f"{name}_seed{seed}": v for name, v in other.items()})
+                    features["pair_"+str(seed)] = state["pair"]
+                writer.submit(rt, j, data["ids"][sl], images, x, list(images), extra=features)
+            if j % 400 == 0 or j+s.BS >= len(field):
+                print(group, j, round(time.monotonic()-started, 1), s.gpu_memory(device), flush=True)
     frozen.finish(info, data)
 
 

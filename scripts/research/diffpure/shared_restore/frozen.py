@@ -93,3 +93,42 @@ def metadata(group, check=True):
             or (check and record["files"] != digest(info))):
         raise ValueError("Unexpected generated image group")
     return info
+
+
+class ImageWriter:
+    """Stage one CPU block per route, then check, clone and write it during the next forward pass."""
+
+    def __init__(self, meta, depth=4):
+        from collections import deque
+        from concurrent.futures import ThreadPoolExecutor
+        if depth < 1:
+            raise ValueError("Invalid archive queue depth")
+        self.meta = meta
+        self.depth = depth
+        self.queue = deque()
+        self.pool = ThreadPoolExecutor(max_workers=1)
+
+    def __enter__(self):
+        return self
+
+    def submit(self, rt, j, ids, images, observed, bounded, extra=None):
+        if len(self.queue) >= self.depth:
+            self.queue.popleft().result()
+        if list(images) != self.meta["methods"] or not set(bounded).issubset(images):
+            raise ValueError("Unexpected methods")
+        if any(v.is_cuda for v in (extra or {}).values()):
+            raise ValueError("Semantic readings must already be on the host")
+        # A single synchronized transfer. Only the main thread touches CUDA.
+        block = torch.stack([observed, *images.values()]).detach().cpu()
+        self.queue.append(self.pool.submit(self._write, rt, j, list(ids), block, tuple(bounded), extra))
+
+    def _write(self, rt, j, ids, block, bounded, extra):
+        images = dict(zip(self.meta["methods"], block[1:]))
+        if any(float((images[k]-block[0]).abs().max()) > 8/255+2e-6 for k in bounded):
+            raise ValueError("Displacement outside claim")
+        save(self.meta, rt, j, ids, images, extra=extra)
+
+    def __exit__(self, kind, value, traceback):
+        self.pool.shutdown(wait=True)
+        for job in self.queue:
+            job.result()
