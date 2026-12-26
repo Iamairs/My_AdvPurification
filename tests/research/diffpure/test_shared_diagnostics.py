@@ -25,6 +25,7 @@ class TestPairedDiagnostics(unittest.TestCase):
         cls.audit = importlib.import_module("audit_results")
         cls.position = importlib.import_module("position_joint")
         cls.placements = importlib.import_module("paired_position_table")
+        cls.stability = importlib.import_module("position_stability")
 
     @classmethod
     def tearDownClass(cls):
@@ -143,6 +144,30 @@ class TestPairedDiagnostics(unittest.TestCase):
         z = dict(displacement=np.zeros(3), rmse=raw["rmse"])
         with self.assertRaises(ValueError):
             self.geometry.compare(raw, a, z)
+
+    def test_fixed_wrong_mixed_and_changing_wrong_are_separate_and_midpoint_is_exact(self):
+        origin = np.array([3., 1., -4., 7.])
+        offsets = [origin, -origin, origin/2, 2*origin]
+        outputs = [[0, 1, 0, 1], [0, 1, 1, 2], [0, 1, 0, 3], [0, 1, 1, 2]]
+        views = [dict(res=np.array(pred), rmse=abs(z), rms=abs(z-origin)) for pred, z in zip(outputs, offsets)]
+        y = np.zeros(4)
+        scores = self.stability.characterize(y, views, "res")
+        for idx, key in enumerate(("right", "wrong", "mixed", "none")):
+            np.testing.assert_array_equal(scores[key], np.arange(4) == idx)
+        target = np.mean([((z+origin)/2)**2 for z in offsets[1:]], axis=0)
+        np.testing.assert_allclose(scores["midpoint"], target)
+        np.testing.assert_allclose(scores["pair_mse"], scores["spread"]+scores["midpoint"])
+        views[-1]["rms"][0] = 15
+        with self.assertRaises(ValueError):
+            self.stability.characterize(y, views, "res")
+
+    def test_factorial_contrasts_exclude_shared_extra_training(self):
+        settings = self.stability.factors()
+        uniform = dict(paired_uniform=6, paired_anchor=8, paired_symmetric=5, paired_combined=10)
+        values = {k: sum(w*uniform[x] for x, w in terms.items()) for k, terms in settings.items()}
+        self.assertEqual(values, dict(consistency=.5, retain_origin=3.5, interaction=3.))
+        for terms in settings.values():
+            self.assertEqual(sum(terms.values()), 0)
 
     def test_registered_amplitude_controls_and_development_offsets(self):
         study = self.amplitude_table.run
