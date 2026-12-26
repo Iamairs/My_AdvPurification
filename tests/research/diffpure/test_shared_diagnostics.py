@@ -19,6 +19,7 @@ class TestPairedDiagnostics(unittest.TestCase):
         cls.energy = importlib.import_module("matched_energy")
         cls.periodic = importlib.import_module("periodic_energy")
         cls.cohort = importlib.import_module("cohort_repair")
+        cls.amplitude_table = importlib.import_module("amplitude_table")
 
     @classmethod
     def tearDownClass(cls):
@@ -27,6 +28,35 @@ class TestPairedDiagnostics(unittest.TestCase):
             file = getattr(sys.modules.get(key), "__file__", None)
             if file and "scripts/research/diffpure" in Path(file).as_posix():
                 sys.modules.pop(key, None)
+
+    def test_registered_amplitude_controls_and_development_offsets(self):
+        study = self.amplitude_table.run
+        pairs = study.pairs()
+        names = {study.name(k) for k in study.MODES}
+        self.assertEqual(len(names), 4)
+        self.assertEqual(len({tuple(z) for z in pairs}), 5)
+        self.assertTrue(all(u != v and u in names and v in names for u, v in pairs))
+        self.assertEqual(set(study.ROUTES), {"clean", "pgd", "old", "pgd_half", "old_half"})
+        self.assertEqual(study.OFFSETS, ((0, 0), (3, -5), (16, -16), (-29, 21)))
+        self.assertTrue({"amplitude_eval", "train_amplitude", "amplitude", "translation_eval",
+                         "benchmark", "stream_score", "secondary"}.issubset(study.code()))
+
+    def test_strength_counts_exclude_originally_incorrect_and_unchanged(self):
+        table = self.amplitude_table
+        labels = np.zeros(5)
+        def block(pred, err):
+            v = np.array(err, dtype=float)
+            return dict(rmse=v, ssim=-v, stable_rmse=v, dark_rmse=v, contrast_rmse=v,
+                        res=np.array(pred), res_cos=-v, res_rank=v+1)
+        clean = block([0, 0, 1, 0, 0], [0]*5)
+        raw = block([1]*5, [1, 1, 1, 0, 2])
+        z = block([0, 0, 0, 0, 1], [0, 2, 0, 0, 0])
+        events = table.true_recovery(labels, clean, raw, z, "res")
+        self.assertEqual(events["damaged"].sum(), 3)
+        self.assertEqual(events["repaired"].sum(), 2)
+        self.assertEqual(events["worse"].sum(), 1)
+        self.assertEqual(events["repaired_five_closer"].sum(), 1)
+        self.assertEqual(table.condition(labels, raw, z, "res")["joint"].sum(), 2)
 
     def test_vehicle_cohorts_match_serial_numbers_and_expected_counts(self):
         ids = [("BMP2-9566/1", 1), ("T72-A04/1", 7), ("T72-A04/2", 7)]
