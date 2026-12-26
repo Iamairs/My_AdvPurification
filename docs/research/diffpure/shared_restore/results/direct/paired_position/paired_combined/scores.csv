@@ -1,0 +1,12 @@
+group,route,source,n,correct,pct,cosine
+paired_combined,clean,low,2425,2173,89.608247,0.941498
+paired_combined,res8_pgd,low,2425,1953,80.536082,0.9213314
+paired_combined,res8_autoattack,low,2425,1938,79.917526,0.9170212
+paired_combined,mob8_pgd,low,2425,1905,78.556701,0.9173177
+paired_combined,mob8_autoattack,low,2425,1924,79.340206,0.9196033
+paired_combined,vit8_pgd,low,2425,1967,81.113402,0.9164497
+paired_combined,vit8_autoattack,low,2425,1955,80.618557,0.9165216
+paired_combined,swin8_pgd,low,2425,1891,77.979381,0.9062257
+paired_combined,swin8_autoattack,low,2425,1920,79.175258,0.9114252
+paired_combined,vgg8_pgd,low,2425,1708,70.43299,0.8910233
+paired_combined,vgg8_autoattack,low,2425,1732,71.42268,0.8916767
