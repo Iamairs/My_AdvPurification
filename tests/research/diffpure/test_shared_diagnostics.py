@@ -20,6 +20,7 @@ class TestPairedDiagnostics(unittest.TestCase):
         cls.periodic = importlib.import_module("periodic_energy")
         cls.cohort = importlib.import_module("cohort_repair")
         cls.amplitude_table = importlib.import_module("amplitude_table")
+        cls.audit = importlib.import_module("audit_results")
 
     @classmethod
     def tearDownClass(cls):
@@ -28,6 +29,29 @@ class TestPairedDiagnostics(unittest.TestCase):
             file = getattr(sys.modules.get(key), "__file__", None)
             if file and "scripts/research/diffpure" in Path(file).as_posix():
                 sys.modules.pop(key, None)
+
+    def test_independent_audit_requires_the_same_reader_and_all_five_strict_improvements(self):
+        names = ("mob", "vit", "swin", "vgg")
+        def sample(predictions, cosines, error):
+            result = dict(zip(names, predictions))
+            result.update({k+"_cos": v for k, v in zip(names, cosines)})
+            return dict(**result, ssim=1-error, **{k: error for k in self.audit.ERROR})
+        clean = sample([0, 0, 0, 1], [1]*4, 0)
+        raw = sample([1, 1, 0, 1], [0]*4, 1)
+        z = sample([0, 0, 0, 0], [1, 0, 1, 1], .1)
+        def events():
+            return self.audit.evidence(0, clean, raw, z, names)
+        five, damaged, right, closer = events()
+        self.assertTrue(five)
+        self.assertEqual(len(right & closer), 3)
+        self.assertEqual(damaged, {"mob", "vit"})
+        self.assertEqual(damaged & right & closer, {"mob"})
+        for key in self.audit.METRICS:
+            saved, z[key] = z[key], raw[key]
+            self.assertFalse(events()[0])
+            z[key] = saved
+        raw["rmse"] = 0.
+        self.assertEqual(events()[1], set())
 
     def test_registered_amplitude_controls_and_development_offsets(self):
         study = self.amplitude_table.run

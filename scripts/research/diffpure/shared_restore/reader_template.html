@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>五个模型如何读取同一幅恢复图</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172e43;--body:#425b72;--line:#d5e0e8;--main:#00786f;--alt:#6853be;--muted:#6b8194;--blue:#1469ad;background:#f4f7f9;color:var(--ink);font:16px/1.6 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+body{margin:0}main{max-width:1220px;margin:auto;padding:42px 32px 32px}h1{font-size:clamp(26px,3vw,40px);line-height:1.28;margin:10px 0 12px;letter-spacing:-.6px}
+h2{font-size:21px;margin:0 0 6px}p{margin:0;color:var(--body)}.meta,small{font-size:14px;color:var(--body)}.kicker{color:var(--main);font-size:14px;letter-spacing:1px;font-weight:650}
+.controls{display:grid;grid-template-columns:1fr auto 1fr auto;gap:14px;align-items:end;margin:28px 0 12px}
+select,button{font:inherit;line-height:1.3;color:var(--ink);padding:11px 14px;border:1px solid #bbcfdf;border-radius:8px;background:#fff;cursor:pointer;min-height:46px}
+select{display:block;width:100%;margin-top:5px;text-overflow:ellipsis}button:hover,select:hover{border-color:var(--main)}button:focus-visible,select:focus-visible{outline:3px solid #d79100;outline-offset:3px}
+.a{color:var(--main)}.b{color:var(--alt)}.label{font-weight:650;font-size:15px}.controls label{min-width:0}.switch{display:flex}.switch button{border-radius:8px 0 0 8px}.switch button+button{border-radius:0 8px 8px 0;border-left:0}
+[aria-pressed=true]{color:white;background:#193b56;border-color:#193b56}
+#note{margin:10px 0 18px;font-size:14px;color:var(--body)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+article,section{border:1px solid var(--line);border-radius:14px;background:white;padding:22px 24px}
+article h2{font-size:17px;font-weight:600}.big{font-size:clamp(22px,2.1vw,30px);display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-weight:700;line-height:1.5;margin:6px 0}
+.sep{font-weight:400;color:#93a9b9;font-size:18px}article small{display:block}.tag{display:inline-block;font-size:13px;border-radius:5px;background:#e8f4f3;color:#075b54;padding:2px 8px;margin-top:8px}
+section{margin-top:18px}.scroll{overflow-x:auto;margin-top:14px}table{border-collapse:collapse;width:100%;text-align:right;font-size:15px;white-space:nowrap}th{font-size:14px;color:var(--body);font-weight:600}
+th,td{padding:10px 12px;border-bottom:1px solid #e3ebf0}tbody tr:last-child td{border-bottom:0}th:first-child,td:first-child{text-align:left;padding-left:4px}td:first-child{font-weight:600}
+.paired{display:flex;justify-content:flex-end;gap:10px}.paired b{min-width:49px}.pairChart{display:grid;grid-template-columns:minmax(90px,1fr) 52px;align-items:center;gap:2px 10px;font-size:14px}
+.track{width:100%;background:#eef3f6;border-radius:3px;height:7px}.track span{display:block;height:100%;width:var(--w);border-radius:3px;background:currentColor}
+#readerTable th:nth-child(2),#readerTable th:nth-child(3){width:25%}#readerTable{min-width:720px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:16px}.split section{min-width:0}summary{cursor:pointer;font-weight:650}
+li{margin:8px 0;color:var(--body)}details{margin-top:24px;padding:12px 4px}footer{margin-top:12px;color:var(--body);font-size:14px}
+code{font:14px/1.3 Consolas,monospace;overflow-wrap:anywhere}#notice{color:#8b4b1f}.muted{color:var(--muted)}
+@media(max-width:950px){.controls{grid-template-columns:1fr auto 1fr}.switch{grid-column:1/-1}.split{grid-template-columns:1fr;gap:0}.cards{grid-template-columns:repeat(2,1fr)}article:last-child{grid-column:1/-1}.big{font-size:25px}main{padding:26px 18px}}
+@media(max-width:650px){main{padding:24px 12px}.controls{display:flex;flex-direction:column;align-items:stretch;gap:9px}.switch button{flex:1}.cards{grid-template-columns:1fr;gap:9px}article,section{padding:15px}article h2{font-size:16px}.big{margin:3px 0}article .tag{margin-top:3px}h2{font-size:19px}#readerTable,#readerTable tbody{display:block;min-width:0}#readerTable thead{display:none}#readerTable tr{display:grid;grid-template-columns:1fr 1fr;gap:6px;min-width:0;padding:16px 0;border-top:1px solid var(--line)}#readerTable td{display:block;border:0;padding:0 3px;text-align:left}#readerTable td:first-child{grid-column:1/-1;font-size:16px}#readerTable td:before{display:block;font-size:13px;color:var(--body);margin:3px 0}#readerTable td:nth-child(2):before{content:"同一 R 图 %"}#readerTable td:nth-child(3):before{content:"各自来源 %"}#readerTable td:nth-child(4):before{content:"自身纠正，次"}#readerTable td:nth-child(5):before{content:"干净误改，张"}.pairChart{grid-template-columns:minmax(34px,1fr) 48px;text-align:right}.paired{justify-content:flex-start}.paired b{min-width:38px}.split td,.split th{padding:9px 5px;font-size:14px}#swap{align-self:flex-end;font-size:14px;padding:7px 10px;min-height:34px}}
+@media print{select{border:0}.controls{display:block}button{display:none}.split{display:block}article,section{break-inside:avoid}main{padding:5px}.scroll{overflow:visible}.track{print-color-adjust:exact}body{font-size:13px}}
+</style>
+<main>
+<header><div class="kicker">MSTAR SOC  ·  8/255  ·  五个冻结分类器</div>
+<h1>一幅恢复图，哪些模型能用？</h1>
+<p>选择两种输出，比较同样的 2425 张原片。“同一 R 图”让所有模型看同一份 ResNet 来源图，“各自来源”让每个模型看自己来源的图。</p></header>
+<div class="controls">
+<label class="label a">A　观察方法<select id="selA"></select></label>
+<button id="swap" title="交换对比顺序" aria-label="交换两个方法">⇄ 交换</button>
+<label class="label b">B　对照方法<select id="selB"></select></label>
+<div role="group" aria-label="输入类型" class="switch"><button id="pgd" aria-pressed="true">PGD-20</button><button id="autoattack" aria-pressed="false">AutoAttack</button></div>
+</div>
+<div id="note"></div>
+<div class="cards" id="cards" aria-live="polite"></div>
+<section>
+<h2>每个分类器的实际读图结果</h2>
+<p class="meta">水平条均为正确率，范围 0 至 100%。百分比 A 在上、B 在下，计数 A 在左、B 在右。干净误改统计原片本来正确、处理后出错的张数。</p>
+<div class="scroll"><table id="readerTable"><thead><tr><th>分类器</th><th>同一 R 图 %</th><th>各自来源 %</th><th>自身纠正，次</th><th>干净误改，张</th></tr></thead><tbody id="readers"></tbody></table></div>
+<p class="meta" id="damage"></p>
+</section>
+<div class="split">
+<section><h2>同一 R 图的灰度结构</h2><p class="meta">误差越小越好，SSIM 越大越好。改动 RMS 只衡量幅度。</p>
+<div class="scroll"><table><thead><tr><th>全体 2425 张均值</th><th class="a">A</th><th class="b">B</th><th>输入</th></tr></thead><tbody id="pixels"></tbody></table></div></section>
+<section><h2>正确、特征更近和保真能同时满足吗？</h2><p class="meta">前三行是同一 R 图的张数，后四行是各自来源的判定次数。</p>
+<div class="scroll"><table><thead><tr><th>要求</th><th class="a">A</th><th class="b">B</th><th>分母</th></tr></thead><tbody id="joint"></tbody></table></div></section>
+</div>
+<details open><summary>统计方法与限制</summary><ul>
+<li>R 是 12 月 1 日的 ResNet-18。四外部模型是 MobileNet-v1、ViT-Tiny/16、Swin-T 和 VGG-19。四外部均值不含 R。每次都只给读者交付的灰度图，未把恢复器内部的分类读出混入结果。</li>
+<li>五项保真要求全图 RMSE、强响应区误差、附近弱响应区误差、局部对比误差都降低，同时 SSIM 升高。强区从干净原片互补频带估计，只用于评价。三模型判对且更近的项目也要求五项同时改善，包含本来已判对的情况。</li>
+<li>纠正要求同一分类器在干净原图判对、确实有像素变化的受扰图判错、恢复后判对。严格纠正还需特征比原输入更接近该实例原片，并满足五项保真。各自来源的严格纠正只对各模型自己的输入计数。</li>
+<li>同图两模型严格纠正的分母为至少两名外部模型受损的原片数。各自来源的判对率包括原本就正确的图。未处理图与自身相比没有严格的五项改善。不同来源改动的像素和受损程度可能相差很大。</li>
+<li>仅列出拥有 11 路完整输入的方法。部分方法在恢复时还会调用 R，部分只使用单个扩散网络。交换其他图像的提示与使用类别的置换都只用于诊断。各方法的改动上限不完全相同。</li>
+<li>主方案由开发集选择。其他结果含探索性训练、诊断和复核，不能拿表现最高的选项回填主表。固定输入识别率不能代表针对防御重新优化后的鲁棒率。这里也没有复原 SAR 相位。</li>
+</ul></details>
+<footer id="source"></footer>
+<noscript>在浏览器中允许该离线文件运行内嵌脚本后即可切换模型。</noscript>
+</main>
+<script>
+const report=__REPORT__;
+const q=id=>document.getElementById(id);
+const labels=['ResNet-18','MobileNet-v1','ViT-Tiny/16','Swin-T','VGG-19'];
+const settings=['selA','selB'];
+const N=2425;
+let attack='pgd';
+const pct=v=>(100*v/N).toFixed(2);
+function options(el) {
+  let prev='', group;
+  for (const [k,v] of Object.entries(report)) {
+    if(prev!==v.group){group=document.createElement('optgroup');group.label=prev=v.group;el.appendChild(group)}
+    group.appendChild(new Option(v.title,k));
+  }
+}
+function pair(a,b){
+  return '<div class="paired"><b class="a">'+a+'</b><b class="b">'+b+'</b></div>'
+}
+function chart(a,b){
+  let html='<div class="pairChart">';
+  for (const [k,n] of [['a',a],['b',b]]) {
+    html+='<div class="track"><span class="'+k+'" style="--w:'+pct(n)+'%"></span></div><b class="'+k+'">'+pct(n)+'</b>';
+  }
+  return html+'</div>';
+}
+function tile(title,a,b,unit,txt,diff){
+  return '<article><h2>'+title+'</h2><div class="big"><span class="a">'+a+unit+'</span><span class="sep">/</span><span class="b">'+b+unit+'</span></div><small>'+txt+'</small><div class="tag">A − B　'+diff+'</div></article>'
+}
+const signed=val=>(val>0?'+':'')+val;
+function render(){
+  const [ka,kb]=settings.map(id=>q(id).value);
+  const a=report[ka][attack],b=report[kb][attack],raw=report.raw[attack];
+  const [u,v]=[a.readers,b.readers];
+  const avg=(t,key)=>t.slice(1).reduce((x,r)=>x+r[key],0)/4;
+  const make=(key,title,desc)=>{
+    const x=avg(u,key),y=avg(v,key);
+    return tile(title,pct(x),pct(y),'%',desc,signed(Number((100*(x-y)/N).toFixed(2)))+' 个百分点');
+  }
+  q('cards').innerHTML=make('same','四外部读同一 R 图','四个冻结分类器读取相同的灰度图')+
+    make('own','四外部各读自身来源','四组不同输入，每个模型各读 2425 张')+
+    tile('同图至少两个模型严格纠正',a.joint[1],b.joint[1],' 张','至少两个外部模型受损的 '+a.joint[0]+' 张中',signed(a.joint[1]-b.joint[1])+' 张');
+  q('note').innerHTML='<b class="a">A　'+report[ka].title+'</b>　　<b class="b">B　'+report[kb].title+'</b>'+
+    ([ka,kb].some(k=>report[k].tag==='identity_check')?'　<span id="notice">置换使用测试标签，只能用于事后分析。</span>':'');
+  q('readers').innerHTML=labels.map((label,j)=>{
+    const [x,y]=[u[j],v[j]];
+    return '<tr><td>'+label+'</td><td>'+chart(x.same,y.same)+'</td><td>'+chart(x.own,y.own)+'</td><td>'+pair(x.repaired,y.repaired)+'</td><td>'+pair(x.lost,y.lost)+'</td></tr>';
+  }).join('');
+  q('damage').textContent='各自受损分母按行依次为 '+u.map(x=>x.damaged).join('、')+' 张。';
+  q('pixels').innerHTML=['全图 RMSE','全图 SSIM','强区 RMSE','弱区 RMSE','对比 RMSE','改动 RMS'].map((k,i)=>{
+    const x=t=>t.fidelity[i].toFixed(i===1?4:3);
+    return '<tr><td>'+k+'</td><td class="a">'+x(a)+'</td><td class="b">'+x(b)+'</td><td>'+x(raw)+'</td></tr>';
+  }).join('');
+  const row=(t,x,y,n)=>'<tr><td>'+t+'</td><td class="a">'+x+'</td><td class="b">'+y+'</td><td>'+n+'</td></tr>';
+  q('joint').innerHTML=row('五项同时改善',a.joint[3],b.joint[3],N)+row('三模型判对且更近',a.joint[2],b.joint[2],N)+
+    row('两模型严格纠正',a.joint[1],b.joint[1],a.joint[0])+labels.slice(1).map((label,i)=>row(label+' 严格纠正',u[i+1].strict,v[i+1].strict,u[i+1].damaged)).join('');
+  for(const k of ['pgd','autoattack']) q(k).setAttribute('aria-pressed',String(k===attack));
+  q('source').innerHTML='数据目录 <code>results/cross_reader/</code>　A　<code>'+report[ka].tag+' / '+ka+'</code>　B　<code>'+report[kb].tag+' / '+kb+'</code><br>离线文件已内嵌 '+Object.keys(report).length+' 种输出的统计表，无需联网。';
+}
+for(const id of settings){options(q(id));q(id).addEventListener('change',render)}
+q('selA').value='integrated';q('selB').value='pixel';
+q('swap').onclick=()=>{const t=q('selA').value;q('selA').value=q('selB').value;q('selB').value=t;render()};
+for(const k of ['pgd','autoattack'])q(k).onclick=()=>{attack=k;render()};
+render();
+</script>
+</html>
