@@ -17,6 +17,7 @@ class TestPairedDiagnostics(unittest.TestCase):
         cls.spatial = importlib.import_module("spatial_readout")
         cls.grid = importlib.import_module("spatial_table")
         cls.energy = importlib.import_module("matched_energy")
+        cls.periodic = importlib.import_module("periodic_energy")
 
     @classmethod
     def tearDownClass(cls):
@@ -25,6 +26,36 @@ class TestPairedDiagnostics(unittest.TestCase):
             file = getattr(sys.modules.get(key), "__file__", None)
             if file and "scripts/research/diffpure" in Path(file).as_posix():
                 sys.modules.pop(key, None)
+
+    def test_grid_projection_is_orthogonal_idempotent_and_translation_equivariant(self):
+        p = self.periodic
+        x = p.center(np.random.default_rng(128).normal(size=(3, 64, 32)))
+        q = p.expand(p.project(x, 16), x.shape)
+        np.testing.assert_allclose(q, p.expand(p.project(q, 16), x.shape), atol=1e-14)
+        np.testing.assert_allclose((q*(x-q)).mean((1, 2)), 0., atol=1e-14)
+        np.testing.assert_allclose(p.norm(x), p.norm(x-q)+p.norm(q), atol=1e-14)
+        shifted = np.roll(x, (3, -5), (1, 2))
+        np.testing.assert_allclose(p.expand(p.project(shifted, 16), x.shape),
+                                   np.roll(q, (3, -5), (1, 2)), atol=1e-14)
+        with self.assertRaises(ValueError):
+            p.project(x, 12)
+
+    def test_grid_fraction_discards_dc_and_does_not_double_count_nested_periods(self):
+        p = self.periodic
+        stripe = np.zeros((2, 32, 32), dtype=np.float64)
+        stripe[:, ::16, :] = 1.
+        stripe[:, 8::16, :] = -1.
+        a = p.metrics(stripe+100., stripe*.5-5.)
+        b = p.metrics(stripe, stripe*.5)
+        np.testing.assert_array_equal(a, b)
+        self.assertEqual(p.describe(a, 3)["true_fraction"], 0.)
+        full = p.describe(a, 4)
+        self.assertEqual(full["true_fraction"], 1.)
+        self.assertEqual(full["cosine"], 1.)
+        self.assertEqual(full["relative_reduction"], .75)
+        self.assertEqual(full, p.describe(a, 5))
+        with self.assertRaises(ValueError):
+            p.describe(p.metrics(stripe, stripe*0), 0)
 
     def test_equal_rms_preserves_shorter_direction_and_zero(self):
         import torch

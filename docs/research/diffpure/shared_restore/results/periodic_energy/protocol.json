@@ -1,0 +1,38 @@
+{
+  "panel": "3d7b2780c9a69f185fce4d69194cf39d182d7b97b8a25e2d2eef55a8856c5f1a",
+  "methods": {
+    "selected": "integrated",
+    "iso_low": "iso_low",
+    "iso_plain": "iso_plain"
+  },
+  "n": 2425,
+  "periods": [
+    2,
+    4,
+    8,
+    16,
+    32
+  ],
+  "scope": "posthoc, all clean images and all modified inputs, DC excluded",
+  "archive": {
+    "selected": {
+      "protocol": "8556c25732ce6004679df2af0d7add339a032e0a0758b8206d79441aa07de4a7",
+      "n": 160050,
+      "files": "7ad1580577f55fdffd21683b45c514a6bbf4273545cc71f2f1e38d7b7553d506"
+    },
+    "iso_low": {
+      "protocol": "7e4ab70fb4769fc1d19b8b186dddf34101ccdcb3b75270e701bc2abe5feefe26",
+      "n": 26675,
+      "files": "78ee8ed3c75321615cef25e658b958f68833c3f563e7a9fc8dd846d55f8a0938"
+    },
+    "iso_plain": {
+      "protocol": "a1f75b9eb39967cad628a1d4a62a670a1a6ef4974b47cb7c8429a62c0c7985f6",
+      "n": 26675,
+      "files": "87f3568911a20384b90387275d5012c32689a4cdac07f26156b5f6366857eb7f"
+    }
+  },
+  "code": {
+    "periodic_energy": "91bc249f85034dc1b9924f59f8fc8ad31d58caad8bc18f602c8bc2c417ca900a",
+    "frozen": "b711fa83282aaec8d36ea8b8dbb073f5af74e7630ecad01f5af1b91f32755490"
+  }
+}
