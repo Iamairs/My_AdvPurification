@@ -9,6 +9,7 @@ from torch.nn import functional as F
 
 import study as s
 import local_observations as data
+import graph_step
 from advpur.research.diffpure.shared_restore import joint, local
 
 ROOT = s.ROOT/"joint"
@@ -28,7 +29,7 @@ def name(mode, recipe="mixed", seed=SEED):
 def config(meta, mode, recipe, seed):
     if mode not in RECIPES or meta["split"] != "train":
         raise ValueError("Wrong training scheme")
-    return dict(observations=s.json_hash(meta), parent=meta["control"]["model"]["ema"], seed=seed,
+    result = dict(observations=s.json_hash(meta), parent=meta["control"]["model"]["ema"], seed=seed,
                 train=meta["ids"], steps=STEPS, batch=BATCH, regularize=REGULARIZE,
                 teacher=meta["control"]["model"]["classifier"], condition=mode in ("feedback", "feature"),
                 recipe=recipe, views=list(VIEWS[recipe]), mode=mode, times=[16, 100, 180],
@@ -38,6 +39,19 @@ def config(meta, mode, recipe, seed):
                                perceptual=.15 if mode == "feature" else 0.),
                 code=s.signatures(__file__, joint.__file__, local.__file__, s.diffusion.__file__,
                                   s.diffusion.guided_package()[0].__file__))
+    # One earlier run started before CUDA Graph support. Its complete protocol
+    # hash, parameters and frozen dependencies must all match to use its snapshots.
+    registered = DEST/name(mode, recipe, seed)/"protocol.json"
+    if registered.exists():
+        legacy = s.read(registered)
+        if s.json_hash(legacy) == "6821f13934e6724d41b4348147473f7a7cd18d56b175b04f2a63c082188a77cc":
+            result["code"]["train_joint"] = legacy["code"]["train_joint"]
+            if result != legacy:
+                raise ValueError("Pinned eager dependencies changed")
+            return legacy
+    result["code"]["graph_step"] = s.sha(graph_step.__file__)
+    result["engine"] = "validate_exact_cuda_graph"
+    return result
 
 
 def arrays(spec, meta):
@@ -172,15 +186,37 @@ def train(spec, meta, info, pack, device):
         if not trace or trace[-1]["step"] != begin:
             raise ValueError("Broken restart")
     print(base, "start", begin, "params", sum(v.numel() for v in p), flush=True)
+    model.train()
+    engine = None
+    if info.get("engine") == "validate_exact_cuda_graph" and begin < STEPS:
+        warm = draw(info, rng, 1, values, target, device)
+        check = draw(info, rng, 2, values, target, device)
+        try:
+            engine = graph_step.Gradients(objective, model, mentor, warm, info["objective"], device, check)
+            first = engine.validate(warm)
+            second = engine.validate(check)
+            elapsed = engine.profile(check)
+            print(base, "exact gradients", first, second, "graph ms", elapsed, flush=True)
+            s.capture.atomic_json(dest/f"engine_{begin}.json", dict(graph=True, first=first, second=second,
+                                  milliseconds=elapsed, protocol=s.json_hash(info)))
+        except (RuntimeError, ValueError, AssertionError) as error:
+            engine = None
+            model.zero_grad(set_to_none=True)
+            print(base, "fall back to eager", str(error)[:400], flush=True)
+            s.capture.atomic_json(dest/f"engine_{begin}.json", dict(graph=False, error=str(error)[:500],
+                                  protocol=s.json_hash(info)))
+        torch.cuda.empty_cache()
     started, totals = time.monotonic(), torch.zeros(6, device=device)
     for step in range(begin+1, STEPS+1):
         batch = draw(info, rng, step, values, target, device)
-        model.train()
         phase = min(1., step/200)*(.2+.4*(1+math.cos(math.pi*step/STEPS)))
         opt.param_groups[0]["lr"], opt.param_groups[1]["lr"] = info["lr"]*phase, info["head_lr"]*phase
-        opt.zero_grad(set_to_none=True)
-        loss, stats = objective(model, mentor, batch, info["objective"], amp=True)
-        loss.backward()
+        if engine is None:
+            opt.zero_grad(set_to_none=True)
+            loss, stats = objective(model, mentor, batch, info["objective"], amp=True)
+            loss.backward()
+        else:
+            stats = engine.backward(batch)
         norm = torch.nn.utils.clip_grad_norm_(p, info["grad_norm"])
         opt.step()
         with torch.no_grad():
