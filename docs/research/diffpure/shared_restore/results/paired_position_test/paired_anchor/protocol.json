@@ -1,0 +1,59 @@
+{
+  "kind": "test",
+  "method": "paired_anchor",
+  "weights": {
+    "protocol": "8833804594fd28f227e4695a87453d745f4def028c115006d33979214083ffa2",
+    "step": 3000,
+    "parameters": "a3504952c87703c08c90f49d4800c43be91c546209a9fe986a83f58b0cfc8b0a",
+    "sha256": "13a5035f148ecfd85238044d0ea00dae9b7b8f1375d5d075107fb6e916a41570",
+    "initial": "15170546ade7c01f52168545a66b890de2af9db74226d26a71f4664ae06872f9",
+    "targets": "0128e0c32ba1c935f0a480d1671ada817eece65fdb816a4da873740f1826e0f6",
+    "shifts": "772e915fcf48b9fb2caba47241b1bc450c2474d5ed9f45b00c9d4bf99ae03425",
+    "trace": "7743f57b5b26b69721f7206d291885b0ef1822adec31ef9e9ca08c37a6b55bec",
+    "engine": "5d70c02114ef827bc2d98183aad70a7cf57dbc5c873f7f577b6e4bce53370105"
+  },
+  "source": "e37418b7f83eb1ada088a82733fb7bfa394bbfdf5a9421de008e85f37550cca5",
+  "secondary": "3d7b2780c9a69f185fce4d69194cf39d182d7b97b8a25e2d2eef55a8856c5f1a",
+  "code": {
+    "translation_eval": "341ec825d62cd5dc74394579a2a6fd73fe90a94d34ed5fee5965f3613f6e24ac",
+    "train_translation": "b1248321f09d8a58169895e730d99adc562f0fb39140d31ef637a52fda834e70",
+    "translation": "c181a5f1d5c1258be70b408ea6704200b471ccb5c79abd56d165633471a9f9dc",
+    "graph_step": "b640b572dd2eae925d44fc9fe2e3e4e09cdc0d5363c5dfae68a1e3fcfb7cc63f",
+    "replay": "e7f499a0c91ae5255153dd89584e2e15b7f0025de2fece8a91ac8da1fef08aad",
+    "assess_fidelity": "5fc48d3b19cabd4d6a16abef14b3bdeddf3751f92955573b62f024b4055c2b91",
+    "diagnostics": "0fbace8c97e906b48783579fab2a01d02bc4dad62721a4b796785134ede0b350",
+    "frozen": "b711fa83282aaec8d36ea8b8dbb073f5af74e7630ecad01f5af1b91f32755490",
+    "fast_measure": "8c2d3c5998dd79d68ba8e08f2018f762b1387194080cbc90f8e1e57e95fbfc0b",
+    "paired_position_eval": "755febe824bb82e11da18e84c4ee0f4f5f5188a9a4ce5b2aafd38195a7664598",
+    "train_paired_position": "7e8e4d3022c565fa957568677a4ecc73798d6a51b0fc33ccc973f91705f907ec",
+    "paired_position": "370a7608ee65463e8b789f2e78c203c53bfd7d044b94d9c5dd8b568b2f86bdc4",
+    "benchmark": "da8a1e68397ac69f891e408f76d3d65062f107ae2b96296a6fad0dbc5d5481e7",
+    "structure": "87574698a56652ae80ab8e64d0277f263ec4b0eac7318abd674c61b9bc993179"
+  },
+  "current": "5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3",
+  "offsets": [
+    [
+      0,
+      0
+    ],
+    [
+      3,
+      -5
+    ],
+    [
+      16,
+      -16
+    ],
+    [
+      -29,
+      21
+    ]
+  ],
+  "routes": [
+    "clean",
+    "res8_pgd",
+    "mob8_pgd"
+  ],
+  "plan": "4a78cd5deb0e9268d77734cc3f1e6b547478b8816122ef81a1ecb87bed65cfb1",
+  "n": 2425
+}

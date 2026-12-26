@@ -1,0 +1,41 @@
+{
+  "kind": "test",
+  "analysis": {
+    "paired_position_table": "a7c1810709076dadbb2504e2327c1c424fc04d68c9a3c2f412c7e53d761b474f",
+    "position_joint": "278a61a540e00e71b84adfde68c1177f30efabedbf276b72789614f9a36172a9",
+    "translation_table": "c2955afcd39671370099ac367f6e12fb5cf687da3a58affa1341adfd819389b7",
+    "alignment": "0fe1dcebc942f4b6c5c75da40c1416d5cd2952123ec23230a88e6c51edce5e13"
+  },
+  "code": {
+    "translation_eval": "341ec825d62cd5dc74394579a2a6fd73fe90a94d34ed5fee5965f3613f6e24ac",
+    "train_translation": "b1248321f09d8a58169895e730d99adc562f0fb39140d31ef637a52fda834e70",
+    "translation": "c181a5f1d5c1258be70b408ea6704200b471ccb5c79abd56d165633471a9f9dc",
+    "graph_step": "b640b572dd2eae925d44fc9fe2e3e4e09cdc0d5363c5dfae68a1e3fcfb7cc63f",
+    "replay": "e7f499a0c91ae5255153dd89584e2e15b7f0025de2fece8a91ac8da1fef08aad",
+    "assess_fidelity": "5fc48d3b19cabd4d6a16abef14b3bdeddf3751f92955573b62f024b4055c2b91",
+    "diagnostics": "0fbace8c97e906b48783579fab2a01d02bc4dad62721a4b796785134ede0b350",
+    "frozen": "b711fa83282aaec8d36ea8b8dbb073f5af74e7630ecad01f5af1b91f32755490",
+    "fast_measure": "8c2d3c5998dd79d68ba8e08f2018f762b1387194080cbc90f8e1e57e95fbfc0b",
+    "paired_position_eval": "755febe824bb82e11da18e84c4ee0f4f5f5188a9a4ce5b2aafd38195a7664598",
+    "train_paired_position": "7e8e4d3022c565fa957568677a4ecc73798d6a51b0fc33ccc973f91705f907ec",
+    "paired_position": "370a7608ee65463e8b789f2e78c203c53bfd7d044b94d9c5dd8b568b2f86bdc4",
+    "benchmark": "da8a1e68397ac69f891e408f76d3d65062f107ae2b96296a6fad0dbc5d5481e7",
+    "structure": "87574698a56652ae80ab8e64d0277f263ec4b0eac7318abd674c61b9bc993179"
+  },
+  "registered": "4a78cd5deb0e9268d77734cc3f1e6b547478b8816122ef81a1ecb87bed65cfb1",
+  "outputs": {
+    "iso_low": "891bd55697579f1f1d0e8ca8ed1ced737780a56105c8e1a763639ecd6945003f",
+    "shift_equivariant": "7e7eaad6b11716e01ba6abec9e81137400f988d9dc3290815dc207dbaa29c1ac",
+    "paired_uniform": "c83aa34ae7206ff07899bd9f0737728d16312a71d240b0e28f3d6296c2a29d3a",
+    "paired_anchor": "4b724c2e725a9507198028e9865e1e972c54266f65012b2401c802c4eeb55310",
+    "paired_symmetric": "460f1f47c35a17b56c484f1e5b980b65e88a713c38704c24cf6dac20264a9f94",
+    "paired_combined": "3d3426a408633b0c756677be2ae9802205200eb79e9d4cf4e76b60398deb8d5d"
+  },
+  "tables": {
+    "overview": "f525770fdbdf020f362a00c665cdd3e2fca5000f4fcd9c1512bf1f846ffc0775",
+    "positions": "cab5ec3258f1d9225529f09db67fc46df77046c8b2cb9fa9a0d6fb43985a155d",
+    "paired": "8a1251b8120b4c20983e356fc65110eb1e4aa472e988227a51dfc6403c2ad178"
+  },
+  "n": 2425,
+  "eligible": []
+}
