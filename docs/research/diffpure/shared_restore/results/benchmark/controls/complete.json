@@ -1,0 +1,37 @@
+{
+  "protocol": "4bab1de472737cd436b880d86a9b23c81a2fa1034a1ef5f56908df3568abd994",
+  "replayed": {
+    "clean": 0,
+    "res8_pgd": 0,
+    "res8_autoattack": 0,
+    "mob8_pgd": 0,
+    "mob8_autoattack": 0
+  },
+  "n": 2425,
+  "methods": [
+    "low8",
+    "direct",
+    "short_box",
+    "short_shuffle",
+    "local_shuffle",
+    "low_agree",
+    "balanced_shuffle",
+    "linear_gain",
+    "gain_only",
+    "no_agreement"
+  ],
+  "routes": [
+    "clean",
+    "res8_pgd",
+    "res8_autoattack",
+    "mob8_pgd",
+    "mob8_autoattack"
+  ],
+  "hashes": {
+    "clean": "5bb38cb87a9dd2cd3e821fedc7c2b07bdcecba62c5a7b921999fff1a42eb026f",
+    "res8_pgd": "68dc914fd9f0e54e9c249910e30711005f43e9f84843fb3198197ab60e074e96",
+    "res8_autoattack": "deb1653b3bb9042196e295b5c219b0d0af831d767dda6de1b754618ff69a3ec3",
+    "mob8_pgd": "f155d0a156667714b86f8613c83d3e9c5e34ad9c38650759b909fc867077863e",
+    "mob8_autoattack": "fb6bfbb65da868b127d965abf98524ceeea46d4ec37b2b1c1381c06aef75d1c8"
+  }
+}
