@@ -78,17 +78,26 @@ def scores(model, image, labels, gallery, index, same_class):
     gap = logits.gather(1, labels[:, None])[:, 0]-logits.masked_fill(F.one_hot(labels, 10).bool(), -torch.inf).amax(1)
     similarities = vector @ gallery.T
     paired = similarities.gather(1, index[:, None])
-    if not torch.all(same_class.gather(1, index[:, None])) or not (same_class.sum(1) > 1).all():
-        raise ValueError("Incorrect gallery matches")
     others = same_class.scatter(1, index[:, None], False)
     margin = paired.squeeze(1)-similarities.masked_fill(~others, -torch.inf).amax(1)
     rank = 1+((similarities >= paired) & others).sum(1)
     return dict(pred=logits.argmax(1), gap=gap, cos=paired.squeeze(1), lead=margin, rank=rank)
 
 
-def metrics(nets, banks, img, labels, index):
+def matches(labels, index):
     y = labels[index]
     mask = y[:, None] == labels[None, :]
+    if not torch.all(mask.gather(1, index[:, None])) or not (mask.sum(1) > 1).all():
+        raise ValueError("Incorrect gallery matches")
+    return y, mask
+
+
+def metrics(nets, banks, img, labels, index):
+    y, mask = matches(labels, index)
+    return evaluate(nets, banks, img, y, index, mask)
+
+
+def evaluate(nets, banks, img, y, index, mask):
     columns = {}
     for name, net in nets.items():
         stats = scores(net, img, y, banks[name], index, mask)
