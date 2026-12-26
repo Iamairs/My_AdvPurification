@@ -1,0 +1,24 @@
+{
+  "plan": "71a4430b24e4096eee769a8a7e986b82651f683a7a3cb00446e8443db596cffc",
+  "n": 2425,
+  "images": 586850,
+  "readings": 2934250,
+  "resamples": 5000,
+  "seed": 20261226,
+  "hashes": {
+    "audit": "1c615675d093f6e81993e8b1e8623641e4753a3b047cd9efa5180ae0c8732fac",
+    "fidelity": "da3e9879ee4ff510f3769a0bcc6b131ceedb2216b62e46afbb19cdb21d9c6ca6",
+    "scores": "049cb4490cec2b14aa0263e3490be888e5280f56e7c8d3e5148990463cab90ec",
+    "simultaneous": "a3e698cce8377898f2e0392dbf2feb01dba6b7a8adaa9170e2bd6bb1a12d5460",
+    "alignment": "e735112e3079e5210eb25a55d9d9f2d7fe98023a2624d92588262f558f774391",
+    "by_grid": "52842d2534e20fd50eee80506e99b61abd272e4acd12eb85f5692c7da6548881",
+    "overview": "1222d8cbb518312f3b0f52f71bd4925c7deeb22689fad89f8d985eb6497cbd7c",
+    "paired": "7b9b036fd24802b538809e2dbc9662867f38d1ac128a5f04dae7e98592611ae1",
+    "clean_paired": "b79a4f64ecc1dcaedb2183b79ee10ea4b14e8ea6a5dbf2f4d27b3048db28999d",
+    "input_counts": "5e58dfd11aed7dc737569c2e70b98e530444eeca8cc74bd7be23882503f148df",
+    "same_repair": "ed4c6cf574d71ff4d29716f05f83266ae8ccaeacda058f89433213a78010096b",
+    "own_repair": "58d47c2e115016b26002d825f59beb50e99c37b630eb39377c31fc6f35dc86bc",
+    "own_counts": "382bf7ccb76330d5442981d36d8c1b644329ead9222f11363eb907d184c87f5f",
+    "repair_paired": "94b473e706a560d9580cae768a9664f94a33c328226de1e6dca41d0610b60d0f"
+  }
+}

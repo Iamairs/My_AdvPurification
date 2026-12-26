@@ -1,0 +1,12 @@
+group,route,source,n,correct,pct,cosine
+shift_equivariant,clean,low,2425,2204,90.886598,0.9411634
+shift_equivariant,res8_pgd,low,2425,2027,83.587629,0.9261195
+shift_equivariant,res8_autoattack,low,2425,2012,82.969072,0.9221208
+shift_equivariant,mob8_pgd,low,2425,1978,81.56701,0.9217125
+shift_equivariant,mob8_autoattack,low,2425,2010,82.886598,0.9237804
+shift_equivariant,vit8_pgd,low,2425,2001,82.515464,0.9169732
+shift_equivariant,vit8_autoattack,low,2425,1997,82.350515,0.9170365
+shift_equivariant,swin8_pgd,low,2425,1920,79.175258,0.9076808
+shift_equivariant,swin8_autoattack,low,2425,1978,81.56701,0.9144111
+shift_equivariant,vgg8_pgd,low,2425,1782,73.484536,0.8954127
+shift_equivariant,vgg8_autoattack,low,2425,1808,74.556701,0.8965974
