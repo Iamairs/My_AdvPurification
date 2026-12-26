@@ -424,3 +424,34 @@ class TestSharedEvaluation(unittest.TestCase):
             for branch, order in indices.items():
                 target = edit(x[5:], source[key][order[5:]])
                 torch.testing.assert_close(results[key+"_"+branch], target, atol=0, rtol=0)
+
+    def test_snapshot_retains_old_optimizer_and_ema_after_update(self):
+        import tempfile
+        from types import SimpleNamespace
+        repeat = importlib.import_module("repeat_training")
+        net = nn.Linear(6, 2)
+        opt = torch.optim.AdamW(net.parameters(), lr=1e-3)
+        net(torch.rand(5, 6)).sum().backward()
+        opt.step()
+        data = dict(step=500, opt=opt.state_dict(), model=net.state_dict(), ema=net.state_dict(),
+                    trace=[dict(loss=.25, step=500)])
+        target = repeat.snapshot(data)
+        target_weight = net.weight.detach().clone()
+        with tempfile.TemporaryDirectory() as output:
+            file = Path(output)/"slot_1.pt"
+            host = SimpleNamespace(s=repeat.s, STEPS=1000)
+            key = ["test", "restart", 500]
+            with repeat.buffered(host, "cpu") as writer:
+                host.s.save(file, data, key)
+                opt.step()
+                data["trace"][0]["loss"] = 123.
+            self.assertIs(host.s, repeat.s)
+            loaded = repeat.s.load(file, key)
+            torch.testing.assert_close(target, loaded, rtol=0, atol=0)
+            torch.testing.assert_close(loaded["model"]["weight"], target_weight, rtol=0, atol=0)
+            self.assertEqual(len(writer.rows), 1)
+            self.assertTrue(hasattr(loaded["model"], "_metadata"))
+            with self.assertRaises(RuntimeError):
+                with repeat.buffered(host, "cpu"):
+                    raise RuntimeError("interrupt")
+            self.assertIs(host.s, repeat.s)
