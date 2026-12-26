@@ -1,0 +1,18 @@
+{
+  "inputs": "5b2105cbd46885949f9012a96343387dcc5204ddd10fd856b152a619fad45a1a",
+  "head": {
+    "protocol": "5b6a17372e67c93f41c83dfa2ccb0f87107b91af3f8d8b81bd605fe191682794",
+    "initial": "8f2ce6b84ccc69184e8fcd8b60f357152b5c2eaf860563045ab2e35f8a80cacb",
+    "count": 27817,
+    "weights": "5fb24a3846454c2d1298aeb1cdcaa403eac02ebe63436b7fc0d1d9906fbed686",
+    "parameters": "8dafb337f9aa1e58b485255a76cacebeec2a730394a3eb650bae0d4d554cc0bd"
+  },
+  "old": "a5b5254a6e3d6e4f1507b8966e8acc69cf7cfe4ae1bfea024781d3ea8b900009",
+  "code": {
+    "dev_regional": "8f0a9ab31ff90c3b9add6bd5e79971510c39c38cf27833efe967455638887f20",
+    "diagnostics": "0fbace8c97e906b48783579fab2a01d02bc4dad62721a4b796785134ede0b350",
+    "regional": "e4a84a2ff317e27a33f2c75a13adc380f3a7fb667706c43a47252f6f7c7e7e48",
+    "calibration": "1efe40a288031d5ad81696a8e2cce20deb2179edbd6033ba33af92a3d5bee516",
+    "guided": "bd9aeee92888599e61512ddd9fed9ad1f0ae99a13798acf86841bf192141b838"
+  }
+}
