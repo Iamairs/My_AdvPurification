@@ -1,0 +1,46 @@
+{
+  "protocol": "605dfa410148eec6bbc13197e447d24db424e4a152d3d9814ca07945b8ab276a",
+  "replayed": {
+    "clean": 0,
+    "res8_pgd": 0,
+    "res8_autoattack": 0,
+    "mob8_pgd": 0,
+    "mob8_autoattack": 0,
+    "vit8_pgd": 0,
+    "vit8_autoattack": 0,
+    "swin8_pgd": 0,
+    "swin8_autoattack": 0,
+    "vgg8_pgd": 0,
+    "vgg8_autoattack": 0
+  },
+  "n": 2425,
+  "methods": [
+    "iso_plain"
+  ],
+  "routes": [
+    "clean",
+    "res8_pgd",
+    "res8_autoattack",
+    "mob8_pgd",
+    "mob8_autoattack",
+    "vit8_pgd",
+    "vit8_autoattack",
+    "swin8_pgd",
+    "swin8_autoattack",
+    "vgg8_pgd",
+    "vgg8_autoattack"
+  ],
+  "hashes": {
+    "clean": "dc0bbc083d99a07d160b3671d13cd57a51286fb6c25448ca91f00a31e9cf1b56",
+    "res8_pgd": "59265f1bb6f22f189d5539c8d1e750f8fcbf608a2074c1f46163254255564563",
+    "res8_autoattack": "ac99d5ef3dee2edeebed51f83d751bc61580acafb8a5203910c4cc755a860d93",
+    "mob8_pgd": "539d02bce1d95e67553fef2b3e3a14e6a24c1563aa9faeedbccb815dbd651c5f",
+    "mob8_autoattack": "c4e6e5ba754367eb6258bb6aeb3cfeffa33ea5110fb526769946c759050fa0b1",
+    "vit8_pgd": "d22c2e26e16cc7bc3164a1cc34e0f7c06d6aa54359454aeb4054df5765d411ed",
+    "vit8_autoattack": "b96acad6148fa312c78089d2f543b5d47b381cb11c9fbc662cf33858ea586aa4",
+    "swin8_pgd": "e07b515070e510e25529b4dda05511783033d36e136cccc523de4878728efa55",
+    "swin8_autoattack": "ad3e07455e476bfe28b0bc382795ecd3106a2c88a55f48c662660f29f2eeb4a5",
+    "vgg8_pgd": "a5fe221ea67d76c7bd158b1f2ddfecbb45bef31579a8086b6aa0bd0cde9e090a",
+    "vgg8_autoattack": "3df749e499ce731cc6f6a4c9db9431db9b8d718915bf0ef1ac3589eb32b0a327"
+  }
+}
