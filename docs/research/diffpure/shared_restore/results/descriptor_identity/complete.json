@@ -1,0 +1,15 @@
+{
+  "plan": "6a52b102779602436dd5ea0928aff185afb38d32a5f77a1aa09ee3e662fd9cc1",
+  "archive": "8556c25732ce6004679df2af0d7add339a032e0a0758b8206d79441aa07de4a7",
+  "input": "8556c25732ce6004679df2af0d7add339a032e0a0758b8206d79441aa07de4a7",
+  "references": "21024ab1d04f9376fbd0268b7c27e28b2076d319fcf58f5ff388b980b51191e7",
+  "masks": "fbbf02c6ce97bfe84ab4b32aabcd3834de8af1647a9b42928a6447be08a2847c",
+  "stride": 8,
+  "code": {
+    "descriptor_identity": "04b6279412c3aa8fe54ecbf53c6ffdbe1900a1cecb845c6accbd14fcb1eddc3f",
+    "direct": "f5ee3ac396c56858223e89b775c6bbb296603bbd2266a19efb6caf32b56eedab"
+  },
+  "scope": "class_restricted_offline_diagnostic",
+  "n": 2425,
+  "groups": 34
+}
