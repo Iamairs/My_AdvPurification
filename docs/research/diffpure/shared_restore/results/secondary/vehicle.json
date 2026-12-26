@@ -1,0 +1,24 @@
+{
+  "name": "vehicle",
+  "source": "a35ce8a00cc03b9c05347892664956e170ca888706926796163d9e32a747b550",
+  "ids": "a2a01c2f3fcd0debc2b70af041e84b422bfee2e85258715e13eb227faf78f35e",
+  "labels": "a73772cf72701d20d92f1afeb5e8b6554978abbb48c287402c9d229a5345e118",
+  "n": 3569,
+  "routes": [
+    "clean",
+    "pgd"
+  ],
+  "code": "d63b73a7491fbe657e825369840765157780d24f4c2708f8f1ffb6414685c1fd",
+  "input": {
+    "source": "79ee5cefb6741e9b59b465265a368957b9830f379c97f7358ec8007bfbaf1360",
+    "counts": {
+      "BMP2_9566": 428,
+      "BMP2_c21": 429,
+      "T72_812": 426,
+      "T72_a04": 573,
+      "T72_a05": 573,
+      "T72_a07": 573,
+      "T72_a10": 567
+    }
+  }
+}
