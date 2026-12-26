@@ -1,0 +1,21 @@
+{
+  "analysis": "eac77d7361324638230b489e0240885290171893cafb282c73f34e06040550a6",
+  "inputs": {
+    "half": "81f3467fd1679f128834c8f08a0c0f0db3cd2626c373a7e5e68ada463edb82d7",
+    "vehicle": "ccf89497d57b6de4c37826301691978e54d87e1a88f3a6462f86ba022e81582b"
+  },
+  "references": {
+    "foundation": "48994d935ad2815e4aa97088c917dbf9a2286c6e798430013f341eb60b220758",
+    "reconstruct": "3a0c5a018b95bb6662e5e2b93934c5061f68720ae18b7da9d6a46f2fd82e1dd2",
+    "selected": "0a6d1d278a83b781f95585bbca32b859f29314537015550a1dbc2818da7251be"
+  },
+  "rows": 180,
+  "sha256": "0af0be043320455324b5e7f0a1d9941223c2a151f6a7f8edf89f367c232bfc80",
+  "external": [
+    "mob",
+    "vit",
+    "swin",
+    "vgg"
+  ],
+  "scope": "posthoc, same ResNet input, two or four global criteria only"
+}

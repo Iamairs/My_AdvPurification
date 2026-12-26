@@ -18,6 +18,7 @@ class TestPairedDiagnostics(unittest.TestCase):
         cls.grid = importlib.import_module("spatial_table")
         cls.energy = importlib.import_module("matched_energy")
         cls.periodic = importlib.import_module("periodic_energy")
+        cls.cohort = importlib.import_module("cohort_repair")
 
     @classmethod
     def tearDownClass(cls):
@@ -26,6 +27,36 @@ class TestPairedDiagnostics(unittest.TestCase):
             file = getattr(sys.modules.get(key), "__file__", None)
             if file and "scripts/research/diffpure" in Path(file).as_posix():
                 sys.modules.pop(key, None)
+
+    def test_vehicle_cohorts_match_serial_numbers_and_expected_counts(self):
+        ids = [("BMP2-9566/1", 1), ("T72-A04/1", 7), ("T72-A04/2", 7)]
+        groups = self.cohort.populations(ids, {"BMP2_9566": 1, "T72_a04": 2})
+        self.assertEqual(groups["T72-A04"].tolist(), [False, True, True])
+        self.assertEqual(groups["all"].sum(), 3)
+        with self.assertRaises(ValueError):
+            self.cohort.populations(ids, {"BMP2_9566": 2, "T72_a04": 1})
+
+    def test_secondary_two_conditions_are_not_the_five_main_conditions(self):
+        def sample(pred, rmse):
+            v = np.array(rmse, dtype=float)
+            pack = dict(rmse=v, ssim=-v, bright_iou=-v, edge_cos=-v)
+            for k in ("res", *self.cohort.READERS):
+                pack[k] = np.full(len(v), pred)
+                pack[k+"_cos"] = -v
+            return pack
+        clean = sample(0, [0, 0, 0, 0])
+        raw = sample(1, [1, 1, 1, 0])
+        z = sample(0, [0, 0, 2, 0])
+        z["edge_cos"][1] = -1.
+        events = self.cohort.events(np.zeros(4), clean, raw, z)
+        self.assertEqual(events["r_fixed_worse"].tolist(), [False, False, True, False])
+        self.assertEqual(events["two_damaged"].sum(), 3)
+        self.assertEqual(events["joint_two"].sum(), 2)
+        self.assertEqual(events["joint_four"].sum(), 1)
+        for k in self.cohort.READERS[:3]:
+            clean[k][0] = 2
+        events = self.cohort.events(np.zeros(4), clean, raw, z)
+        self.assertEqual(events["joint_four"].sum(), 0)
 
     def test_grid_projection_is_orthogonal_idempotent_and_translation_equivariant(self):
         p = self.periodic
