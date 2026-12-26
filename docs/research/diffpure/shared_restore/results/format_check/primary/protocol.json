@@ -1,0 +1,45 @@
+{
+  "plan": "6a52b102779602436dd5ea0928aff185afb38d32a5f77a1aa09ee3e662fd9cc1",
+  "methods": {
+    "foundation": [
+      "raw",
+      "pair",
+      "agree",
+      "balanced"
+    ],
+    "reconstruct": [
+      "pixel"
+    ],
+    "selected": [
+      "integrated",
+      "swap_self",
+      "recognition"
+    ]
+  },
+  "inputs": {
+    "foundation": "7404e6dbbf6781f11a10d8cfa30eb79d612fe64bce4ef8ebb79205b7c6a701d8",
+    "reconstruct": "bba3c7d5166aee9542ceec1c8b5ef6aeefae80b1cfde1985f94c6e36b915ca36",
+    "selected": "8556c25732ce6004679df2af0d7add339a032e0a0758b8206d79441aa07de4a7"
+  },
+  "interval": "round(255*image)/255",
+  "n": 2425,
+  "routes": [
+    "clean",
+    "res8_pgd",
+    "res8_autoattack",
+    "mob8_pgd",
+    "mob8_autoattack",
+    "vit8_pgd",
+    "vit8_autoattack",
+    "swin8_pgd",
+    "swin8_autoattack",
+    "vgg8_pgd",
+    "vgg8_autoattack"
+  ],
+  "code": {
+    "format_check": "bd29701554bc5b0ea6f6bcb7f97f0086991f1a2caf4bf6502d6ec69f04872762",
+    "fast_measure": "8c2d3c5998dd79d68ba8e08f2018f762b1387194080cbc90f8e1e57e95fbfc0b",
+    "representation": "1daed4fd01cb369f814a0091d4b7a3c7d2896289afb890f37d6ae272d641563d",
+    "benchmark": "da8a1e68397ac69f891e408f76d3d65062f107ae2b96296a6fad0dbc5d5481e7"
+  }
+}
