@@ -79,6 +79,29 @@ class TestSharedEvaluation(unittest.TestCase):
             torch.testing.assert_close(runner(value)["v"], value+1)
         self.assertEqual(runner.calls, 0)
 
+    def test_internal_prediction_and_multi_reader_repairs_use_identical_instances(self):
+        handoff = importlib.import_module("handoff")
+        labels = np.zeros(5)
+        keys = ("a", "b", "c", "d")
+        clean = {k: labels for k in keys}
+        start = {k: np.ones(5) for k in keys}
+        end = {k: np.zeros(5) for k in keys}
+        start["a"][-1] = 0
+        end["a"][-1] = 1
+        for k in keys:
+            start[k+"_cos"], end[k+"_cos"] = np.zeros(5), np.ones(5)
+            start[k+"_rank"], end[k+"_rank"] = np.full(5, 2), np.ones(5)
+        for k in ("b", "c", "d"):
+            end[k+"_cos"][1] = 0
+        for k in ("rmse", "dark_rmse", "stable_rmse", "contrast_rmse"):
+            start[k], end[k] = np.ones(5), np.zeros(5)
+        end["dark_rmse"][2] = 1
+        start["ssim"], end["ssim"] = np.zeros(5), np.ones(5)
+        flags = handoff.events(labels, clean, start, end, keys, np.array([0, 0, 0, 1, 0]))
+        self.assertEqual(flags["strict_two"].tolist(), [True, False, False, True, True])
+        self.assertEqual(flags["strict_if_direct_wrong"].tolist(), [False, False, False, True, False])
+        self.assertEqual(flags["strict_two_no_loss"].tolist(), [True, False, False, True, False])
+
     def test_rollup_rejects_changed_archive_or_unregistered_predictions(self):
         from unittest.mock import patch
         rollup = importlib.import_module("rollup")
