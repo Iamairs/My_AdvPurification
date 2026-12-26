@@ -18,6 +18,8 @@ class TestSharedEvaluation(unittest.TestCase):
         cls.cross = importlib.import_module("cross_reader")
         cls.frozen = importlib.import_module("frozen")
         cls.rep = importlib.import_module("representation")
+        cls.choose = importlib.import_module("choose")
+        cls.fidelity = importlib.import_module("train_fidelity").fidelity
         cls.fast = importlib.import_module("fast_measure")
         cls.bench = importlib.import_module("benchmark")
         cls.signals = importlib.import_module("train_signal")
@@ -146,6 +148,35 @@ class TestSharedEvaluation(unittest.TestCase):
         for k in ("two", "self", "off"):
             source, current, other = self.signals.RECIPES[k]
             self.assertEqual(current+other, self.signals.RECIPES["strong"][1])
+
+    def test_development_selection_keeps_accuracy_and_joint_success_separate(self):
+        def row(model, counts, five, clean=412, rmse=5.):
+            return [dict(model=model, method="self", route=rt, native="self", n=413,
+                         correct=count, fix_five=num, rmse=rmse, ssim=.97)
+                    for rt, count, num in zip(("clean", "pgd", "old"), (clean, *counts), (0, *five))]
+        records = row("good", (340, 310), (270, 239))+row("more", (355, 375), (50, 120))
+        records += row("loss", (400, 400), (256, 200), rmse=8.)+row("bad", (400, 400), (380, 380), clean=405)
+        raw = {k: dict(rmse=7., ssim=.96) for k in ("pgd", "old")}
+        options = self.choose.candidates(records, raw)
+        winners = self.choose.select(options)
+        self.assertEqual(winners["primary"]["model"], "good")
+        self.assertEqual(winners["recognition"]["model"], "more")
+
+    def test_training_structure_weight_follows_returns_and_is_finite(self):
+        field = torch.full((2, 1, 96, 96), .1)
+        field[0, :, 12:16, 23:27] = 1.
+        field[1] = field[0].flip((-2, -1))
+        weights = self.fidelity.area_weights(field)
+        torch.testing.assert_close(weights[0], weights[1].flip((-2, -1)), rtol=2.e-5, atol=1.e-5)
+        self.assertGreater(float(weights[0, 0, 12, 24]), float(weights[0, 0, 48, 48]))
+        self.assertTrue(torch.isfinite(self.fidelity.area_weights(torch.zeros_like(field))).all())
+        self.assertEqual(float(self.fidelity.region_loss(field, field)), 0.)
+        image = torch.rand_like(field, requires_grad=True)
+        loss = self.fidelity.region_loss(image, field)
+        self.assertTrue(torch.isfinite(torch.autograd.grad(loss, image)[0]).all())
+        scores = torch.randn(4, 10)
+        self.assertEqual(float(self.fidelity.soft_target(scores, scores)), 0.)
+        self.assertGreater(float(self.fidelity.soft_target(scores, scores.flip(1))), 0.)
 
     def test_source_average_preserves_pairing(self):
         y = np.array([0, 1, 2, 3])

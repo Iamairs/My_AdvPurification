@@ -11,6 +11,7 @@ import secondary
 import replay
 import prior_replay
 import generate_joint
+import publish_fidelity
 import foundation
 import representation as rep
 import benchmark
@@ -79,7 +80,7 @@ def config(spec, plan, name, device):
                 methods=groups, base=foundation.metadata(), seed=seed, field=s.ct.fingerprint([field]),
                 readers=s.json_hash(s.read(panels.DEST/"protocol.json")), batch=s.BS,
                 code=s.signatures(__file__, prior_replay.__file__, generate_joint.__file__, rep.__file__,
-                                  benchmark.__file__, replay.__file__, im.__file__, structure.__file__))
+                                  benchmark.__file__, publish_fidelity.__file__, replay.__file__, im.__file__, structure.__file__))
     s.paths.write_once(DEST/info["tag"]/name/"protocol.json", info)
     return data, field, entries, info
 
@@ -90,7 +91,7 @@ def produce(spec, device, data, field, entries, info, group):
         runner = External(spec, device)
     else:
         entry = entries[group]
-        net, _ = generate_joint.load(spec, entry, device)
+        net, _ = publish_fidelity.load(spec, entry, device)
         runner = generate_joint.Generator(net, entry["methods"], device)
     started = time.monotonic()
     for rt, images in data["views"].items():
