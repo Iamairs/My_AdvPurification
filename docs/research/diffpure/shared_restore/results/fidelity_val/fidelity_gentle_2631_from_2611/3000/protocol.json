@@ -1,0 +1,97 @@
+{
+  "inputs": "5b2105cbd46885949f9012a96343387dcc5204ddd10fd856b152a619fad45a1a",
+  "model": {
+    "protocol": "a9ba85d513e92c991d7edee819b3467a56906fbba704807f1641246e09cd1b11",
+    "step": 3000,
+    "parameters": "a4a12eab88df952f67e53e5ec766c45fbfffc0d2a256c0b2f72eae5d0291e610",
+    "sha256": "b6b12db3947307165f85826d536707eb15835fff87b28dcebc1b59cb3b4a2ed8",
+    "initial": "18156bfcde6bb60647c787084fb71c0398d57827bf4bdb4318c79bbffe174ecf",
+    "count": 24649282
+  },
+  "method": "self",
+  "options": {
+    "pair": {
+      "source": "pair"
+    },
+    "single": {
+      "source": "single"
+    },
+    "shuffle": {
+      "source": "shuffle"
+    },
+    "mean": {
+      "source": "mean"
+    },
+    "self": {
+      "source": "self"
+    },
+    "off": {
+      "source": "off"
+    },
+    "pair_mild": {
+      "source": "pair",
+      "adjust": {
+        "gain": 1.5,
+        "detail": 1.25,
+        "protect": 1.0,
+        "size": 5
+      }
+    },
+    "pair_medium": {
+      "source": "pair",
+      "adjust": {
+        "gain": 2.0,
+        "detail": 1.5,
+        "protect": 1.0,
+        "size": 5
+      }
+    },
+    "self_mild": {
+      "source": "self",
+      "adjust": {
+        "gain": 1.5,
+        "detail": 1.25,
+        "protect": 1.0,
+        "size": 5
+      }
+    },
+    "self_medium": {
+      "source": "self",
+      "adjust": {
+        "gain": 2.0,
+        "detail": 1.5,
+        "protect": 1.0,
+        "size": 5
+      }
+    },
+    "off_mild": {
+      "source": "off",
+      "adjust": {
+        "gain": 1.5,
+        "detail": 1.25,
+        "protect": 1.0,
+        "size": 5
+      }
+    },
+    "off_medium": {
+      "source": "off",
+      "adjust": {
+        "gain": 2.0,
+        "detail": 1.5,
+        "protect": 1.0,
+        "size": 5
+      }
+    }
+  },
+  "old": "a5b5254a6e3d6e4f1507b8966e8acc69cf7cfe4ae1bfea024781d3ea8b900009",
+  "permutation": "5f4a6dac6d972b08d721c725a61988a78c0e5885112fbff3d57a53a1cadac2e6",
+  "code": {
+    "assess_fidelity": "5fc48d3b19cabd4d6a16abef14b3bdeddf3751f92955573b62f024b4055c2b91",
+    "generate_joint": "68a194372a388d298782fad4af75b0cb743c1daebc7a3c4256798fcdd557b257",
+    "train_fidelity": "b8de77f58f572954768da9683251ed263c763c99ca848167510e2318e8fd51eb",
+    "diagnostics": "0fbace8c97e906b48783579fab2a01d02bc4dad62721a4b796785134ede0b350",
+    "refinement": "028815302325b597abb6d04da6c8ebd87345ac2394f4702d815537d5e00efc47",
+    "fast_measure": "8c2d3c5998dd79d68ba8e08f2018f762b1387194080cbc90f8e1e57e95fbfc0b",
+    "replay": "e7f499a0c91ae5255153dd89584e2e15b7f0025de2fece8a91ac8da1fef08aad"
+  }
+}
