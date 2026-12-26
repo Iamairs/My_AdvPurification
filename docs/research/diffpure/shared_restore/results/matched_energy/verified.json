@@ -1,0 +1,11 @@
+{
+  "archive": "09320cb85bed879e0306a69cdc4f01657d6931529ecbceee97620cdea241625d",
+  "verified": 121250,
+  "analysis": "32124566890b7bf046f968461debfa6ba701e8bef4903d359dde39db8520d883",
+  "n": 2425,
+  "hashes": {
+    "overview": "263d42557d6150a44432a6afd77c54e9bd7671e34621b923fbf02759bffbaeec",
+    "fractions": "70eae92852fefb60a7c197ef6804a24eb4a35c3eb886d1ee85293d0eec44495d",
+    "paired": "ca85a9299630a59c8921b1bd6dd9c501d91ecf1c4889d3ecd365bb3df00f5068"
+  }
+}

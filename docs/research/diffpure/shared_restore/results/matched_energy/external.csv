@@ -1,0 +1,13 @@
+attack,comparison,method,baseline,scale,n,decisions,damaged,correct_a,correct_b,repaired_a,repaired_b,delta,lo,hi
+pgd,steps,path_bridge_one,path_bridge,full,2425,9700,9087,1180,80,1175,76,11.3402062,10.8141753,11.8762887
+pgd,steps,path_bridge_one,path_bridge,matched,2425,9700,9087,45,80,41,76,-0.3608247,-0.4845361,-0.2474227
+pgd,prior,iso_low,iso_scratch,full,2425,9700,9087,925,97,921,93,8.5360825,8.0412371,9.0412371
+pgd,prior,iso_low,iso_scratch,matched,2425,9700,9087,176,92,172,88,0.8659794,0.6804124,1.0515464
+pgd,plain,iso_low,iso_plain,full,2425,9700,9087,925,129,921,125,8.2061856,7.7010309,8.7113402
+pgd,plain,iso_low,iso_plain,matched,2425,9700,9087,248,113,244,109,1.3917526,1.1752577,1.6185567
+autoattack,steps,path_bridge_one,path_bridge,full,2425,9700,9088,1599,213,1539,127,14.2886598,13.6804124,14.8969072
+autoattack,steps,path_bridge_one,path_bridge,matched,2425,9700,9088,143,212,87,126,-0.7113402,-0.8969072,-0.5360825
+autoattack,prior,iso_low,iso_scratch,full,2425,9700,9088,1466,159,1394,143,13.4742268,12.8554124,14.1030928
+autoattack,prior,iso_low,iso_scratch,matched,2425,9700,9088,292,152,260,136,1.443299,1.1958763,1.7113402
+autoattack,plain,iso_low,iso_plain,full,2425,9700,9088,1466,199,1394,177,13.0618557,12.432732,13.6907216
+autoattack,plain,iso_low,iso_plain,matched,2425,9700,9088,375,180,336,160,2.0103093,1.7319588,2.3092784

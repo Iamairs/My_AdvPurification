@@ -1,0 +1,47 @@
+{
+  "n": 2425,
+  "groups": {
+    "path_bridge": "4f14e309bf6f6ff29fd2810bd83be9f7d1bbd3ac65079a0a3c3bd07276bffc8b",
+    "iso_low": "7e4ab70fb4769fc1d19b8b186dddf34101ccdcb3b75270e701bc2abe5feefe26",
+    "iso_scratch": "1d3ff80ec66e8ab36fb54b7790af45036270f1c65ea02903900c001eded2783c",
+    "iso_plain": "a1f75b9eb39967cad628a1d4a62a670a1a6ef4974b47cb7c8429a62c0c7985f6"
+  },
+  "pairs": [
+    [
+      "steps",
+      "path_bridge_one",
+      "path_bridge"
+    ],
+    [
+      "prior",
+      "iso_low",
+      "iso_scratch"
+    ],
+    [
+      "plain",
+      "iso_low",
+      "iso_plain"
+    ]
+  ],
+  "panel": "3d7b2780c9a69f185fce4d69194cf39d182d7b97b8a25e2d2eef55a8856c5f1a",
+  "rates": [
+    0.0,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    1.0
+  ],
+  "code": {
+    "matched_energy": "c7c11d489bdfe7a84653f7587a32635f75b7925aa32461cc97e3c69042b77b50",
+    "frozen": "b711fa83282aaec8d36ea8b8dbb073f5af74e7630ecad01f5af1b91f32755490",
+    "replay": "e7f499a0c91ae5255153dd89584e2e15b7f0025de2fece8a91ac8da1fef08aad"
+  },
+  "diagnostic": "posthoc, reads clean for scoring and truth interpolation only",
+  "batch": 10
+}
