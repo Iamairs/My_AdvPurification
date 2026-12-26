@@ -1,0 +1,47 @@
+{
+  "observations": "ba95d8173a3fb50b6365892d033ba573166a0b9ec3f5d222f941f9903f28fe76",
+  "parent": "af60783283894b52b03546aea653051e2037c02d972fd65bca13ec640fe456bb",
+  "seed": 2611,
+  "train": "25f6131e5cc7dbf32ad05478438435e771bb29214cbe5f15737fe9fbb74d3776",
+  "steps": 6000,
+  "batch": 8,
+  "regularize": 2,
+  "teacher": "5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3",
+  "condition": false,
+  "recipe": "mixed",
+  "views": [
+    "clean",
+    "pgd",
+    "old",
+    "color0"
+  ],
+  "mode": "restore",
+  "times": [
+    16,
+    100,
+    180
+  ],
+  "lr": 3e-05,
+  "head_lr": 0.0003,
+  "weight_decay": 0.0001,
+  "grad_norm": 1.0,
+  "ema": 0.997,
+  "amp": "bf16",
+  "optimizer": "AdamW_fused",
+  "supervised_classes": false,
+  "objective": {
+    "pixel": 1.0,
+    "epsilon": 0.5,
+    "vector": 0.0,
+    "perceptual": 0.0
+  },
+  "code": {
+    "train_joint": "2d5097691eab20fba75031b7ed299634290c153c071b72317e4c9bcbcdabf220",
+    "joint": "a0db74875a1d07677a043f5e32c96b2b78dab940000b7940f2af38dbc28ad19c",
+    "local": "d1321b154f924d82e861e9ff910696c1ead262b70955851b745c1dba350be876",
+    "diffusion": "61f61817f60e15a932a7e4d18663ab23f85ec92c8fa6be653bba70c9039c90e2",
+    "unet": "a70068e4d5ecf6f50372c19d66bb3441823b19ce6e02ff9b289a86a1a0d20217",
+    "graph_step": "b640b572dd2eae925d44fc9fe2e3e4e09cdc0d5363c5dfae68a1e3fcfb7cc63f"
+  },
+  "engine": "validate_exact_cuda_graph"
+}

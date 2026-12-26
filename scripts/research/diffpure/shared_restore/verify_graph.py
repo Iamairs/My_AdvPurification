@@ -59,6 +59,8 @@ def run(spec, info, data, device, use_graph, steps):
 
 def audit(device, modes, steps):
     spec = s.setup(device)
+    # The independent audit holds CPU fingerprints and an extra teacher in the feature arm.
+    torch.cuda.set_per_process_memory_fraction(.32, device)
     meta = train.data.metadata("train")
     data = train.arrays(spec, meta)
     result = {}

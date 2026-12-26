@@ -1,0 +1,21 @@
+{
+  "inputs": "3639d767816f5afcb81771d7b5adfc83f8e2f39c82d3d310dc4025f59cbe01aa",
+  "parent": {
+    "mode": "varied",
+    "seed": "42026",
+    "step": "25000",
+    "initial": "18e1867f8ae88b71edbca1ca661b52d00f6b9b8ab6d4200b952b49d4f70444b9",
+    "order": "f375a6b8abf926bcee53cbddc5fc2d7a66444962ea0f5c638f350e7498c459ef",
+    "first_noise": "54129e9a2ec972f5ea86fdaefff504b7f44ff82eb089fb681ed4e5f9bb16e379",
+    "final_noise_state": "848d86359028fc786b2f3b8835f8d800665a237c0295017edd389aefc32cd797",
+    "ema": "af60783283894b52b03546aea653051e2037c02d972fd65bca13ec640fe456bb",
+    "sha256": "6fd83708668e4673e06a6e5b0da1e92862c5f344e84d9ff47fa6694a514dfefb",
+    "reserved": "4328.0"
+  },
+  "time": "0f1bb233cfdc274f362250e90934de44dee2f7160b42ad2c6f1ec01e1f6b1181",
+  "batch": 10,
+  "code": {
+    "noise_check": "391eb036497128538c919ffdf33eb752fddd9ca106be14d9833db1477ab9b88e",
+    "assess_joint": "600649733a1464452a40c2d8b3b2fb8f790000ad1a0be5c9c0ca2a57e73611ee"
+  }
+}

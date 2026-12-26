@@ -1,4 +1,5 @@
 """Accelerate frozen benchmark inputs. Each graph must reproduce the standard eager path exactly."""
+from contextlib import contextmanager
 from types import SimpleNamespace
 import torch
 
@@ -40,11 +41,32 @@ class Prior:
         return z
 
 
+@contextmanager
+def cached_masks(device):
+    """Keep constant channel selectors alive across graph replays."""
+    original = cues.masked
+    selectors = {m: torch.tensor([i in use for i in range(len(cues.FIELDS))], device=device,
+                                  dtype=torch.float32)[None, :, None, None] for m, use in cues.MODES.items()}
+
+    def apply(fields, mode):
+        if fields.dtype != torch.float32:
+            raise ValueError("Unexpected readout dtype")
+        if len(cues.MODES[mode]) == len(cues.FIELDS):
+            return fields
+        return fields*selectors[mode]
+
+    try:
+        cues.masked = apply
+        yield selectors
+    finally:
+        cues.masked = original
+
+
 class Generation:
     def __init__(self, paths, control, device):
         self.paths, self.control = paths, control
         self.prior = Prior(paths.model, device)
-        self.generate = replay.ExactReplay(self.run, s.BS)
+        self.generate = replay.ExactReplay(self.run, s.BS, lambda: cached_masks(device))
         self.verified = set()
 
     def run(self, x, low, a, b, plus, minus, vplus, vminus, first, second, other):
