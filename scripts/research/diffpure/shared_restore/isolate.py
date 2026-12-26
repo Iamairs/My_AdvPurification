@@ -1,5 +1,6 @@
 """One-stage comparisons from the original noise model or matched random initialization."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import copy
 import gc
 import math
@@ -75,6 +76,20 @@ def load_net(spec, run, device):
     return net.requires_grad_(False).eval(), record
 
 
+def batches(cfg, images, targets, device, steps=STEPS):
+    """Reuse the original CPU generator and draw order, overlap data generation with the previous step."""
+    rng = torch.Generator(device="cpu")
+    def host(step):
+        return tuple(v.pin_memory() for v in first.draw(cfg, rng, step, images, targets, "cpu"))
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        future = pool.submit(host, 1)
+        for step in range(1, steps+1):
+            data = future.result()
+            if step < steps:
+                future = pool.submit(host, step+1)
+            yield tuple(v.to(device, non_blocking=True) for v in data)
+
+
 def train(spec, cfg, inputs, device):
     run = name(cfg["mode"])
     dest = DEST/run
@@ -110,10 +125,12 @@ def train(spec, cfg, inputs, device):
     s.capture.atomic_json(dest/"engine.json", dict(protocol=s.json_hash(cfg), checks=checks, milliseconds=speed))
     totals = torch.zeros(7, device=device)
     rows, start = [], time.monotonic()
-    for step in range(1, STEPS+1):
+    for step, batch in enumerate(batches(cfg, images, targets, device), 1):
+        if step in (1, 2):
+            torch.testing.assert_close(batch, (a, b)[step-1], atol=0, rtol=0)
         phase = min(1., step/200)*(.2+.4*(1+math.cos(math.pi*step/STEPS)))
         optimizer.param_groups[0]["lr"], optimizer.param_groups[1]["lr"] = cfg["lr"]*phase, cfg["head_lr"]*phase
-        stats = engine.backward(draw(step))
+        stats = engine.backward(batch)
         norm = torch.nn.utils.clip_grad_norm_(params, cfg["grad_norm"])
         optimizer.step()
         with torch.no_grad():

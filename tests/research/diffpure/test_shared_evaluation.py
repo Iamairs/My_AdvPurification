@@ -350,3 +350,40 @@ class TestSharedEvaluation(unittest.TestCase):
             summary.read_rows(rows[::-1], ids, "clean", ["low"], [(0, 0)])
         with self.assertRaises(ValueError):
             summary.read_rows(rows, ids, "clean", ["low"], [(0, 0), (3, -5)])
+
+    def test_external_repair_requires_the_same_reader_and_initially_correct_image(self):
+        evidence = importlib.import_module("joint_evidence")
+        readers = self.cross.OTHERS
+        y = np.zeros(3)
+        def block(loss):
+            return dict(rmse=np.full(3, loss), ssim=np.full(3, 1-loss/10),
+                        stable_rmse=np.full(3, loss), dark_rmse=np.full(3, loss), contrast_rmse=np.full(3, loss),
+                        **{k: np.zeros(3) for k in readers}, **{k+"_cos": np.ones(3)-loss/10 for k in readers},
+                        **{k+"_rank": np.ones(3) for k in readers})
+        clean, raw, restored = block(0), block(7), block(5)
+        for k in readers[:2]:
+            raw[k][:] = 1
+        clean[readers[0]][1] = 1
+        restored[readers[0]+"_cos"][2] = .2
+        restored[readers[1]+"_cos"][2] = .2
+        ev = evidence.events(y, clean, raw, restored, readers)
+        np.testing.assert_array_equal(ev["two_damage"], [True, False, True])
+        np.testing.assert_array_equal(ev["repaired_once"], [True, True, False])
+        np.testing.assert_array_equal(ev["repaired_twice"], [True, False, False])
+        ev = evidence.own_events(y, clean, raw, restored, readers[0])
+        np.testing.assert_array_equal(ev["repaired_five_closer"], [True, False, False])
+
+    def test_prefetched_draws_match_the_original_training_sequence(self):
+        from unittest.mock import patch
+        isolation = importlib.import_module("isolate")
+        images = torch.randn(6, 32, 1, 16, 16)
+        targets = torch.randn(32, 1024)
+        for recipe in ("mixed", "color"):
+            cfg = dict(seed=2611, views=isolation.first.VIEWS[recipe])
+            rng = torch.Generator(device="cpu")
+            with patch.object(torch.Tensor, "pin_memory", lambda tensor: tensor):
+                batches = list(isolation.batches(cfg, images, targets, "cpu", 20))
+            self.assertEqual(len(batches), 20)
+            for i, batch in enumerate(batches, 1):
+                expected = isolation.first.draw(cfg, rng, i, images, targets, "cpu")
+                torch.testing.assert_close(batch, expected, rtol=0, atol=0)

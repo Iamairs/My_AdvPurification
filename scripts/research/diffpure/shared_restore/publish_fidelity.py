@@ -1,5 +1,6 @@
 """Export one-backbone variants, including replay with additional prespecified random fields."""
 import argparse
+import gc
 import time
 
 import torch
@@ -100,3 +101,6 @@ if __name__ == "__main__":
     for item in entries:
         if item["group"] in selected:
             main(settings, item, args.device)
+            # Graphs contain bound methods. Release cycles before constructing the next model.
+            gc.collect()
+            torch.cuda.empty_cache()
