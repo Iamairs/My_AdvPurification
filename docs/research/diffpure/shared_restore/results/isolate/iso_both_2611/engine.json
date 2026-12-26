@@ -1,0 +1,14 @@
+{
+  "protocol": "44087c5b4edc8f823990fc6fa99e1640266960753824296de21af881ab4ac22f",
+  "checks": [
+    {
+      "tensors": 416,
+      "max_abs": 0.0
+    },
+    {
+      "tensors": 416,
+      "max_abs": 0.0
+    }
+  ],
+  "milliseconds": 57.25
+}

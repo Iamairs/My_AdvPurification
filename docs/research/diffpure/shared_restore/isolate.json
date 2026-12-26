@@ -1,0 +1,227 @@
+{
+  "tag": "isolate",
+  "panel": "3d7b2780c9a69f185fce4d69194cf39d182d7b97b8a25e2d2eef55a8856c5f1a",
+  "plan": "6a52b102779602436dd5ea0928aff185afb38d32a5f77a1aa09ee3e662fd9cc1",
+  "models": [
+    {
+      "group": "iso_image",
+      "scope": "all",
+      "run": "iso_image_2611",
+      "parameters": "ed93f686d54ace48a8cb311d15e8023a1fa7761a48bc097ce5fc1a740a60d058",
+      "step": 6000,
+      "methods": {
+        "iso_image": {
+          "source": "off"
+        }
+      },
+      "extra_fields": []
+    },
+    {
+      "group": "iso_read",
+      "scope": "all",
+      "run": "iso_read_2611",
+      "parameters": "d7bd51291aa1e8bc9470d7373cd9bfbc252a89f3e8278909916c5839ee6f6692",
+      "step": 6000,
+      "methods": {
+        "iso_read": {
+          "source": "off"
+        }
+      },
+      "extra_fields": []
+    },
+    {
+      "group": "iso_low",
+      "scope": "all",
+      "run": "iso_low_2611",
+      "parameters": "b8a71a93ef0d8cdfabba5305f32d5dd2efbe6e04f06ff0fd83dc69b5945c6329",
+      "step": 6000,
+      "methods": {
+        "iso_low": {
+          "source": "self"
+        }
+      },
+      "extra_fields": []
+    },
+    {
+      "group": "iso_both",
+      "scope": "all",
+      "run": "iso_both_2611",
+      "parameters": "f9427bda660532bf749cc271f6f8ea05bcd68052ba764f153231b327658f222e",
+      "step": 6000,
+      "methods": {
+        "iso_both": {
+          "source": "self"
+        }
+      },
+      "extra_fields": []
+    },
+    {
+      "group": "iso_early",
+      "scope": "all",
+      "run": "iso_early_2611",
+      "parameters": "d5fd76a4755c090d09d401d454c0bf18fac4fb5cdf23f33c8cdb4ad0c78b4d66",
+      "step": 6000,
+      "methods": {
+        "iso_early": {
+          "source": "pair"
+        }
+      },
+      "extra_fields": []
+    },
+    {
+      "group": "iso_scratch",
+      "scope": "all",
+      "run": "iso_scratch_2611",
+      "parameters": "0555dbcf3a53aa9566e783eba6d3ebc8867092f773c53fb63b458ef13a611d80",
+      "step": 6000,
+      "methods": {
+        "iso_scratch": {
+          "source": "self"
+        }
+      },
+      "extra_fields": []
+    },
+    {
+      "group": "iso_plain",
+      "scope": "all",
+      "run": "iso_plain_2611",
+      "parameters": "4edf6d609ff8da5ac8a7394985ffe96916b3e36bf80985285e4fbb74b9abc7b8",
+      "step": 6000,
+      "methods": {
+        "iso_plain": {
+          "source": "self"
+        }
+      },
+      "extra_fields": []
+    },
+    {
+      "group": "iso_noscore",
+      "scope": "all",
+      "run": "iso_noscore_2611",
+      "parameters": "760b82665c30b4ee9b5ea800b23b7e4f8097d23e5f916b481dc5e99004ca2c8b",
+      "step": 6000,
+      "methods": {
+        "iso_noscore": {
+          "source": "self"
+        }
+      },
+      "extra_fields": []
+    },
+    {
+      "group": "iso_color",
+      "scope": "all",
+      "run": "iso_color_2611",
+      "parameters": "eae4e87207e85bf9ddf229fafd4278898796e327e3cec908942dbd28b10fce01",
+      "step": 6000,
+      "methods": {
+        "iso_color": {
+          "source": "self"
+        }
+      },
+      "extra_fields": []
+    }
+  ],
+  "groups": [
+    "foundation",
+    "selected",
+    "iso_image",
+    "iso_read",
+    "iso_low",
+    "iso_both",
+    "iso_early",
+    "iso_scratch",
+    "iso_plain",
+    "iso_noscore",
+    "iso_color"
+  ],
+  "comparisons": [
+    [
+      "iso_read",
+      "iso_image"
+    ],
+    [
+      "iso_low",
+      "iso_read"
+    ],
+    [
+      "iso_low",
+      "iso_image"
+    ],
+    [
+      "iso_both",
+      "iso_low"
+    ],
+    [
+      "iso_early",
+      "iso_both"
+    ],
+    [
+      "iso_early",
+      "iso_low"
+    ],
+    [
+      "iso_low",
+      "iso_scratch"
+    ],
+    [
+      "iso_noscore",
+      "iso_plain"
+    ],
+    [
+      "iso_low",
+      "iso_noscore"
+    ],
+    [
+      "iso_scratch",
+      "iso_plain"
+    ],
+    [
+      "iso_low",
+      "iso_plain"
+    ],
+    [
+      "iso_low",
+      "iso_color"
+    ],
+    [
+      "iso_image",
+      "raw"
+    ],
+    [
+      "iso_read",
+      "raw"
+    ],
+    [
+      "iso_low",
+      "raw"
+    ],
+    [
+      "iso_both",
+      "raw"
+    ],
+    [
+      "iso_early",
+      "raw"
+    ],
+    [
+      "iso_scratch",
+      "raw"
+    ],
+    [
+      "iso_plain",
+      "raw"
+    ],
+    [
+      "iso_noscore",
+      "raw"
+    ],
+    [
+      "iso_color",
+      "raw"
+    ],
+    [
+      "integrated",
+      "iso_low"
+    ]
+  ]
+}
