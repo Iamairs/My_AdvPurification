@@ -1,0 +1,20 @@
+{
+  "split": "test",
+  "data": "5f6cc6b2ce497599d0902fad1272d00df1d56b0bf805d79b31de0748a4ae8fb7",
+  "manifest": "3c1dd57b0a8c029194dbfc7e1ec01007ec9450b0ba0b1986a81ede8d7c0eeb5c",
+  "code": {
+    "reference_masks": "b1a012fa07ec8d763f273b527bdd96b046b5df155d10ddcbf1b780d6d52dcc7a",
+    "catalog": "e522a03bd10f51eeaf0f005a694f5b7033ffd6c80ee1312530b1271597fc9f87",
+    "structure": "87574698a56652ae80ab8e64d0277f263ec4b0eac7318abd674c61b9bc993179"
+  },
+  "plane": "big-endian float32",
+  "fraction": 0.02,
+  "grid": 128,
+  "n": 2425,
+  "ids": "c30ee20a4ffcbe7ec00b0ed61a555df18dd2248dffa2430e59a553cd665f2ddb",
+  "metrics": {
+    "central_mass": 0.8416243,
+    "phase_shuffled_mass": 0.247379,
+    "shuffled_iou": 0.8965426
+  }
+}

@@ -1,4 +1,5 @@
 import unittest
+import numpy as np
 
 import torch
 from torch import nn
@@ -6,6 +7,7 @@ from torch import nn
 from advpur.common.models.diffusion import DiffusionPurifier
 from advpur.research.diffpure.reference_mechanism.fixed_correction import correct_image
 from advpur.research.diffpure.shared_restore.shared import SharedRestore
+from advpur.research.diffpure.shared_restore import structure, fusion
 from .test_trajectory_reference import Process
 from .test_trajectory_schedule import Tiny
 
@@ -60,3 +62,41 @@ class TestSharedRestore(unittest.TestCase):
         torch.testing.assert_close(self.model.reference(self.x, self.field), ref)
         with self.assertRaises(ValueError):
             self.model(self.x, self.field[:, :1])
+
+    def test_only_the_shared_model_supplies_late_guidance(self):
+        x, noise = self.x, self.field
+        ref = (self.model.reference(x, noise)+self.model.reference(x, -noise))*.5
+        late = fusion.late(self.model, x, noise, ref)
+        self.assertTrue(torch.isfinite(torch.autograd.grad(late.sum(), x)[0]).all())
+        self.assertEqual(len(self.noise.calls), 22)
+        self.assertEqual(fusion.certainty(torch.zeros(1, 10)).item(), 0)
+        logits = torch.tensor([[2., 1., 0.]], dtype=torch.double, requires_grad=True)
+        self.assertTrue(torch.autograd.gradcheck(lambda z: fusion.shrink(x, x+.1, z), (logits,)))
+
+    def test_complementary_band_support_is_phase_origin_and_sign_invariant(self):
+        rng = np.random.default_rng(116)
+        for h, w in ((18, 19), (17, 16)):
+            mag, phase = rng.random((h, w)), rng.random((h, w))*2*np.pi
+            actual, mass = structure.subband_strength(mag, phase)
+            for shift in (-phase, phase+.853):
+                other, fraction = structure.subband_strength(mag, shift % (2*np.pi))
+                np.testing.assert_allclose(actual, other, atol=1e-10)
+                self.assertAlmostEqual(mass, fraction, places=11)
+            with self.assertRaises(ValueError):
+                structure.subband_strength(mag, 2*np.pi+phase)
+
+    def test_regions_only_affect_their_own_error(self):
+        clean = torch.rand(3, 1, 32, 32)
+        support = torch.zeros_like(clean, dtype=torch.bool)
+        support[:, :, 8:12, 4:8] = True
+        low = structure.masks(clean, support)
+        self.assertFalse((support & low).any())
+        out = structure.evaluate(clean, clean, clean, support, low)
+        for k in ("stable_rmse", "dark_rmse", "contrast_rmse", "detail_rmse", "displacement"):
+            torch.testing.assert_close(out[k], torch.zeros(3))
+        modified = torch.where(support, clean*.5, clean)
+        report = structure.evaluate(modified, clean, clean, support, low)
+        self.assertTrue((report["stable_rmse"] > 0).all())
+        torch.testing.assert_close(report["dark_rmse"], torch.zeros(3))
+        torch.testing.assert_close(structure.mean_map(clean, 5), fusion.local_mean(clean, 5))
+        torch.testing.assert_close(fusion.partial_detail(clean, clean, .5), clean)
