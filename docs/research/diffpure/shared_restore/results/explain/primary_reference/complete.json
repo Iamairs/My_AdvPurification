@@ -1,0 +1,15 @@
+{
+  "protocol": "4b24c69233ac929af03cf6f75026b04077c1ed4ae17af6a7e0a43498351009f7",
+  "hashes": {
+    "res8_pgd": "f75f30d0d7f1b53ff6cefe207c08cde44a0dfdca4ff9d0994606dca24a53f495",
+    "res8_autoattack": "d38431d300a88cbdf421afbd7b6831226531b845b371d91125c0e80e7cba5ad1",
+    "mob8_pgd": "e882571ad86910f0becc9477a82d2a35ffb3ed627bbd0c8949559e42e0719b80",
+    "mob8_autoattack": "ba866a554b7efbaf23d27f9b44432f1cd3a60a507e5b25a0a9f6df87e75b786e",
+    "vit8_pgd": "2fd898dd5da237b2268514b68b5e2ad69d0fcb0f75c38602255f809af04ef768",
+    "vit8_autoattack": "574f3d1352de30d7d43a48aa6b15aedef07371a3e3e5fdc0669b00403dd87fbf",
+    "swin8_pgd": "581d72d0bdf3705b49158042636cf6948971bd4bbd77fbaf289ec1da3056aa87",
+    "swin8_autoattack": "4d968539f27dfd8083a8d8d1209e2f3e62b01bcb07019eed37faa6d86857e206",
+    "vgg8_pgd": "647d056165dcabd5b607f385275ed466c6f9f022ca2260f40c9002b72017fafb",
+    "vgg8_autoattack": "7ed421a27000ee2eb79b6f1da8662ccb37429e91b9ac1a33e870369ad219afde"
+  }
+}

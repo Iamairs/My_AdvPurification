@@ -1,0 +1,29 @@
+{
+  "input": "8556c25732ce6004679df2af0d7add339a032e0a0758b8206d79441aa07de4a7",
+  "group": "selected",
+  "methods": [
+    "integrated"
+  ],
+  "routes": [
+    "res8_pgd",
+    "res8_autoattack",
+    "mob8_pgd",
+    "mob8_autoattack",
+    "vit8_pgd",
+    "vit8_autoattack",
+    "swin8_pgd",
+    "swin8_autoattack",
+    "vgg8_pgd",
+    "vgg8_autoattack"
+  ],
+  "code": {
+    "explain": "e3fc7c28a282c6e61438cd55abe36e61e15983f2ea9da24ad1e301988760c238",
+    "interventions": "e033fe5fe21bc69ff78504aeb18537940b75c6d392bb4787c91729f41a5e5a77",
+    "representation": "1daed4fd01cb369f814a0091d4b7a3c7d2896289afb890f37d6ae272d641563d",
+    "reference_masks": "b1a012fa07ec8d763f273b527bdd96b046b5df155d10ddcbf1b780d6d52dcc7a",
+    "replay": "e7f499a0c91ae5255153dd89584e2e15b7f0025de2fece8a91ac8da1fef08aad",
+    "fast_measure": "8c2d3c5998dd79d68ba8e08f2018f762b1387194080cbc90f8e1e57e95fbfc0b"
+  },
+  "status": "clean-counterfactuals-only",
+  "panel": "3d7b2780c9a69f185fce4d69194cf39d182d7b97b8a25e2d2eef55a8856c5f1a"
+}
