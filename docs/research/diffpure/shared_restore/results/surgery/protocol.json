@@ -1,0 +1,20 @@
+{
+  "inputs": "5b2105cbd46885949f9012a96343387dcc5204ddd10fd856b152a619fad45a1a",
+  "head": {
+    "protocol": "5b6a17372e67c93f41c83dfa2ccb0f87107b91af3f8d8b81bd605fe191682794",
+    "initial": "8f2ce6b84ccc69184e8fcd8b60f357152b5c2eaf860563045ab2e35f8a80cacb",
+    "count": 27817,
+    "weights": "5fb24a3846454c2d1298aeb1cdcaa403eac02ebe63436b7fc0d1d9906fbed686",
+    "parameters": "8dafb337f9aa1e58b485255a76cacebeec2a730394a3eb650bae0d4d554cc0bd"
+  },
+  "old": "a5b5254a6e3d6e4f1507b8966e8acc69cf7cfe4ae1bfea024781d3ea8b900009",
+  "permutation": "5f4a6dac6d972b08d721c725a61988a78c0e5885112fbff3d57a53a1cadac2e6",
+  "diagnostic_only": true,
+  "code": {
+    "surgery": "1c77e01bd2fadc5a5722b80e9bd55da8cedb500fe70458faa84d7d6a1045d3d9",
+    "diagnostics": "0fbace8c97e906b48783579fab2a01d02bc4dad62721a4b796785134ede0b350",
+    "interventions": "e033fe5fe21bc69ff78504aeb18537940b75c6d392bb4787c91729f41a5e5a77",
+    "calibration": "1efe40a288031d5ad81696a8e2cce20deb2179edbd6033ba33af92a3d5bee516",
+    "guided": "bd9aeee92888599e61512ddd9fed9ad1f0ae99a13798acf86841bf192141b838"
+  }
+}
