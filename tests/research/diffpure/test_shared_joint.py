@@ -92,3 +92,52 @@ class TestJointRestore(unittest.TestCase):
             m(x, self.noise, source="future")
         with self.assertRaises(ValueError):
             m.observe(x, self.noise[:1])
+
+    def test_single_bundle_uses_one_pass_and_keeps_linear_readout_separate(self):
+        from advpur.research.diffpure.shared_restore.single import SingleRestore
+        m = self.model.requires_grad_(False)
+        labels = ["a", "b", "c"]
+        head = torch.nn.Linear(8, 3)
+        deploy = SingleRestore(m, head, labels).requires_grad_(False)
+        x = self.x.clone().requires_grad_()
+        for source, count in (("self", 1), ("single", 2), ("pair", 3)):
+            hits, seen = [], []
+            h = m.backbone.input_blocks[0].register_forward_hook(lambda *_: hits.append(1))
+            callback = head.register_forward_hook(lambda *_: seen.append(1))
+            try:
+                result = deploy.predict(x, self.noise, source=source)
+                self.assertEqual(len(hits), count)
+                self.assertEqual(len(seen), 1)
+                self.assertEqual(result.logits.shape, (2, 3))
+                self.assertEqual(result.descriptor.shape, (2, 8))
+                torch.testing.assert_close(result.image, deploy(x, self.noise, source=source), rtol=0, atol=0)
+                self.assertEqual(len(seen), 1)
+            finally:
+                h.remove()
+                callback.remove()
+            ref = IntegratedRestore(m, source="self" if source == "self" else "early", paired=source != "single")
+            torch.testing.assert_close(ref(x, self.noise), result.image, rtol=0, atol=0)
+            for value in (result.image, result.logits):
+                grad = torch.autograd.grad(value.square().mean(), x, retain_graph=True)[0]
+                self.assertTrue(torch.isfinite(grad).all() and grad.abs().sum() > 0)
+        base = deploy.predict(x)
+        with torch.no_grad():
+            head.weight.zero_()
+            head.bias.fill_(1)
+        changed = deploy.predict(x)
+        torch.testing.assert_close(base.image, changed.image, atol=0, rtol=0)
+        self.assertFalse(torch.equal(base.logits, changed.logits))
+        with self.assertRaises(ValueError):
+            deploy(x.double())
+        with self.assertRaises(ValueError):
+            deploy(x, source="none")
+        with self.assertRaises(ValueError):
+            deploy(x, self.noise[:1], source="pair")
+        with self.assertRaises(ValueError):
+            SingleRestore(m, head, ["a", "a", "c"])
+        with self.assertRaises(ValueError):
+            SingleRestore(m, head, labels, source="off")
+        high = SingleRestore(m, head, labels, source="pair")
+        torch.testing.assert_close(high(x, self.noise), deploy(x, self.noise, source="pair"), rtol=0, atol=0)
+        torch.testing.assert_close(high.predict(x, self.noise).descriptor,
+                                   deploy.predict(x, self.noise, source="pair").descriptor, rtol=0, atol=0)
