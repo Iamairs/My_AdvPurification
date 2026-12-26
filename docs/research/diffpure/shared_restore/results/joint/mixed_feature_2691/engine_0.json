@@ -1,0 +1,13 @@
+{
+  "graph": true,
+  "first": {
+    "tensors": 416,
+    "max_abs": 0.0
+  },
+  "second": {
+    "tensors": 416,
+    "max_abs": 0.0
+  },
+  "milliseconds": 53.4167,
+  "protocol": "4e3b0b10b38c7df54e51040e7ce2010ce8686a384b9450dee9cf00c49c07fddc"
+}

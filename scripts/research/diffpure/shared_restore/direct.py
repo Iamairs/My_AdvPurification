@@ -14,25 +14,32 @@ import representation
 DEST = s.DOC/"direct"
 
 
-def observations(meta, group, route, start, ids):
-    if group == "foundation":
-        row = extended.all_records(meta[0], meta[1], start)
-        d = row["records"][route]
-        vectors = dict(single=d["vplus"], pair=.5*(d["vplus"]+d["vminus"]))
-    else:
-        row = frozen.batch(meta, route, start)
-        vectors = row["extra"]
-    if row["ids"] != ids:
-        raise ValueError("Unmatched semantic observations")
-    return vectors
+def collect(meta, group, ids, routes):
+    """Keep only the small descriptor tensors. Read each multi-route file once."""
+    outputs = {key: {} for key in routes}
+    for j in range(0, len(ids), s.BS):
+        merged = extended.all_records(*meta, j) if group == "foundation" else None
+        for route in routes:
+            row = merged if merged is not None else frozen.batch(meta, route, j)
+            if row["ids"] != ids[j:j+s.BS]:
+                raise ValueError("Unmatched semantic observations")
+            if merged is not None:
+                d = row["records"][route]
+                vectors = dict(single=d["vplus"], pair=.5*(d["vplus"]+d["vminus"]))
+            else:
+                vectors = row["extra"]
+            if j and list(vectors) != list(outputs[route]):
+                raise ValueError("Changed descriptor order")
+            for name, vec in vectors.items():
+                outputs[route].setdefault(name, []).append(vec)
+    return outputs
 
 
 @torch.no_grad()
-def main(spec, plan, group, device):
+def main(spec, plan, group, device, data):
     start = time.monotonic()
     gallery = representation.gallery(device)["res"]
     head = s.paths.classifier(spec, device).backbone.fc
-    data = panels.pack()
     ids, y = data["ids"], data["y"]
     output = frozen.metadata(group)
     if output["ids"] != s.json_hash(ids) or group not in plan["groups"]:
@@ -48,12 +55,7 @@ def main(spec, plan, group, device):
     s.paths.write_once(dest/"protocol.json", info)
     targets = y.to(device)
     summary = []
-    for rt in output["routes"]:
-        vectors = {}
-        for j in range(0, len(y), s.BS):
-            readings = observations(meta, group, rt, j, ids[j:j+s.BS])
-            for name, vec in readings.items():
-                vectors.setdefault(name, []).append(vec)
+    for rt, vectors in collect(meta, group, ids, output["routes"]).items():
         rows = []
         for name, parts in vectors.items():
             features = torch.cat(parts).to(device)
@@ -88,5 +90,6 @@ if __name__ == "__main__":
     args = p.parse_args()
     settings = s.setup(args.device)
     record = s.read(s.paths.ROOT/args.plan)
+    panel = panels.pack()
     for group in args.groups:
-        main(settings, record, group, args.device)
+        main(settings, record, group, args.device, panel)
