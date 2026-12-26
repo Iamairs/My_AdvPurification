@@ -1,0 +1,13 @@
+{
+  "data": {
+    "train": "584a4ea976314eaea0adefb11cf9da2d8756374cbbf2dd07f5653f828202674b",
+    "val": "53bb031ea49afd03800fd7386f769a3546ff3f3348410067202668ddcfd4390b",
+    "test": "5f6cc6b2ce497599d0902fad1272d00df1d56b0bf805d79b31de0748a4ae8fb7"
+  },
+  "records": "70dfabf13aabcc2e84a79a3857a40b4bb73391a5015d733289a60010fd5d1baa",
+  "grouping": "original raw grid, diagnostic only",
+  "code": {
+    "resampling": "62c5cc54cf96f90aab2ef96fe510f420aaf831ad8af8a7185ad28946238038cc",
+    "catalog": "e522a03bd10f51eeaf0f005a694f5b7033ffd6c80ee1312530b1271597fc9f87"
+  }
+}

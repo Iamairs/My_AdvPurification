@@ -8,7 +8,7 @@ from advpur.common.models.diffusion import DiffusionPurifier
 from advpur.research.diffpure.reference_mechanism.fixed_correction import correct_image
 from advpur.research.diffpure.shared_restore.shared import SharedRestore
 from advpur.research.diffpure.shared_restore import structure, fusion, cues, local, guided
-from advpur.research.diffpure.shared_restore import calibration as ca, regional
+from advpur.research.diffpure.shared_restore import calibration as ca, regional, interventions
 from .test_trajectory_reference import Process
 from .test_trajectory_schedule import Tiny
 
@@ -206,3 +206,18 @@ class TestSharedRestore(unittest.TestCase):
             u, v = cues.early(self.model, x, field)
             torch.testing.assert_close(ca.iterate(net, x, x, v, rule="constant", bound=False),
                                        guided.corrected(net, x, x, v, steps=6))
+
+    def test_pixel_interventions_separate_over_and_undershoot(self):
+        x = torch.tensor([.25, .6, .3, .7, .4]).view(1, 1, 1, 5)
+        z = torch.tensor([.3, .1, .2, .8, .7]).view_as(x)
+        clean = torch.tensor([.4, .4, .4, .6, .4]).view_as(x)
+        good, rest = interventions.split(x, z, clean)
+        torch.testing.assert_close(good.flatten(), torch.tensor([.05, -.2, 0., 0., 0.]))
+        torch.testing.assert_close(x+good+rest, z)
+        self.assertTrue(((x+good-clean).abs() <= (x-clean).abs()).all())
+        outputs, info = interventions.diagnostics(x, z, clean, torch.ones_like(x).bool())
+        torch.testing.assert_close(outputs["inside"], z)
+        torch.testing.assert_close(outputs["outside"], x)
+        torch.testing.assert_close(info["overshot_fraction"], torch.tensor([.2]))
+        with self.assertRaises(ValueError):
+            interventions.diagnostics(x, z, x, torch.ones_like(x).bool())
