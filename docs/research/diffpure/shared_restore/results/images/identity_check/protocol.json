@@ -1,0 +1,68 @@
+{
+  "group": "identity_check",
+  "model": {
+    "network": {
+      "protocol": "ea03a005feef602b10580406fed4491f44f675083e7d5a69ff4863dd9c67fa7c",
+      "step": 3000,
+      "parameters": "1af7265e7e4ceb77b838e8a49936aab19d1accf3079a2aa006b2ab1bf7941d47",
+      "sha256": "5cd3fc91779111d7ecd5487b3b9afe1550f68624ccf8397b9d2588d0a9afea4f",
+      "initial": "18156bfcde6bb60647c787084fb71c0398d57827bf4bdb4318c79bbffe174ecf",
+      "count": 24649282
+    },
+    "plan": "6a52b102779602436dd5ea0928aff185afb38d32a5f77a1aa09ee3e662fd9cc1",
+    "source": "8556c25732ce6004679df2af0d7add339a032e0a0758b8206d79441aa07de4a7",
+    "options": {
+      "pair": {
+        "source": "pair"
+      },
+      "low": {
+        "source": "self"
+      }
+    },
+    "switches": {
+      "within": "b71eab06f38da15b15fb6417cbdb7937ac2a4f14c4fc23cf2b5aff85bcdb6aec",
+      "between": "7c6ad440f13232e7a072c19f31627a286428ce4b4f4fb1a1e82465e6864dd997"
+    },
+    "scope": "label_based_mechanism_diagnostic_only",
+    "tests": [
+      "within",
+      "between"
+    ],
+    "seed": 260917
+  },
+  "shared": "2f1cbb5236fec96f516c49cff64330f70f41a3c973b920d70a192cf3ae102752",
+  "extended": "520d2a0728be4e0bb22867ac971ebb82640e61badf4352d835bdd20406534fb4",
+  "batch": 10,
+  "n": 2425,
+  "methods": [
+    "pair_within",
+    "pair_between",
+    "low_within",
+    "low_between"
+  ],
+  "routes": [
+    "clean",
+    "res8_pgd",
+    "res8_autoattack",
+    "mob8_pgd",
+    "mob8_autoattack",
+    "vit8_pgd",
+    "vit8_autoattack",
+    "swin8_pgd",
+    "swin8_autoattack",
+    "vgg8_pgd",
+    "vgg8_autoattack"
+  ],
+  "ids": "882c597e13115f4bcbe76b90967cc4a193338b9b9cc57982c9a4f85b8393e43b",
+  "field": "e143153f39befbf33adba71e5e8189d65bce9e4e223daaac507d820d622edb23",
+  "panel": "3d7b2780c9a69f185fce4d69194cf39d182d7b97b8a25e2d2eef55a8856c5f1a",
+  "script": "b711fa83282aaec8d36ea8b8dbb073f5af74e7630ecad01f5af1b91f32755490",
+  "code": {
+    "swap_instance": "8209edd821bfc7b18595c200d0e6bc39d4eab1c628acf1a3c2c26f722e3081d1",
+    "publish_fidelity": "0d554fe62b36bc5f6cda94ca8d30b039479c0015dc67a25099f11a7a4d0b868d",
+    "generate_joint": "68a194372a388d298782fad4af75b0cb743c1daebc7a3c4256798fcdd557b257",
+    "replacement": "177d75ff7b815a0211ade2c5366de2fab6c4d508560641c99044fb837d28fe4d",
+    "refinement": "028815302325b597abb6d04da6c8ebd87345ac2394f4702d815537d5e00efc47",
+    "replay": "e7f499a0c91ae5255153dd89584e2e15b7f0025de2fece8a91ac8da1fef08aad"
+  }
+}

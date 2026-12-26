@@ -1,0 +1,45 @@
+{
+  "tag": "identity_check",
+  "primary": "6a52b102779602436dd5ea0928aff185afb38d32a5f77a1aa09ee3e662fd9cc1",
+  "panel": "3d7b2780c9a69f185fce4d69194cf39d182d7b97b8a25e2d2eef55a8856c5f1a",
+  "groups": [
+    "foundation",
+    "selected",
+    "identity_check"
+  ],
+  "comparisons": [
+    [
+      "integrated",
+      "pair_within"
+    ],
+    [
+      "integrated",
+      "pair_between"
+    ],
+    [
+      "swap_self",
+      "low_within"
+    ],
+    [
+      "swap_self",
+      "low_between"
+    ],
+    [
+      "pair_within",
+      "pair_between"
+    ],
+    [
+      "low_within",
+      "low_between"
+    ]
+  ],
+  "scope": "label_based_mechanism_diagnostic_only",
+  "methods": {
+    "pair": "integrated",
+    "low": "swap_self"
+  },
+  "matches": {
+    "within": "b71eab06f38da15b15fb6417cbdb7937ac2a4f14c4fc23cf2b5aff85bcdb6aec",
+    "between": "7c6ad440f13232e7a072c19f31627a286428ce4b4f4fb1a1e82465e6864dd997"
+  }
+}
