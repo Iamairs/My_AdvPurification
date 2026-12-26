@@ -1,0 +1,15 @@
+{
+  "split": "test",
+  "n": 2425,
+  "conditions": 24,
+  "paired": 240,
+  "analysis": "c2955afcd39671370099ac367f6e12fb5cf687da3a58affa1341adfd819389b7",
+  "models": {
+    "iso_low": "891bd55697579f1f1d0e8ca8ed1ced737780a56105c8e1a763639ecd6945003f",
+    "shift_equivariant": "7e7eaad6b11716e01ba6abec9e81137400f988d9dc3290815dc207dbaa29c1ac"
+  },
+  "records": {
+    "scores": "ccd26fd03f551cfab1fb386c18d59b21e7eb64904e6dad3078010a055979c8e7",
+    "paired": "b27e844faeea1fe8be87a81473b9a2cebb4a31f3f9ad473badffed33b9659dda"
+  }
+}

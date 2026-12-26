@@ -1,0 +1,55 @@
+{
+  "kind": "test",
+  "method": "iso_low",
+  "model": {
+    "protocol": "dfd86ec7ac87607a74a4501ea1e87d64f22f5f9834c6fb6240afee53e2c662ff",
+    "step": 6000,
+    "parameters": "b8a71a93ef0d8cdfabba5305f32d5dd2efbe6e04f06ff0fd83dc69b5945c6329",
+    "sha256": "f5192a54f9d6be769a75463a1bbe1ad53b59f6eb599d70a04040c19332964ae1",
+    "initial": "d98fcba95022482609b38f0a0284ad3cc82c4fbef6b75e1281929714284c1907",
+    "count": 24649282,
+    "targets": "0128e0c32ba1c935f0a480d1671ada817eece65fdb816a4da873740f1826e0f6",
+    "trace": "9037216a930aa88b014da1acd404539d45af96a60f40973716fb96e2bf06e59f",
+    "initial_heads": "22de65ed6733746699ee2cf0950438fd76601ee8f1719ea0df2443e57d738a87"
+  },
+  "source": "7e4ab70fb4769fc1d19b8b186dddf34101ccdcb3b75270e701bc2abe5feefe26",
+  "secondary": "3d7b2780c9a69f185fce4d69194cf39d182d7b97b8a25e2d2eef55a8856c5f1a",
+  "code": {
+    "translation_eval": "341ec825d62cd5dc74394579a2a6fd73fe90a94d34ed5fee5965f3613f6e24ac",
+    "train_translation": "b1248321f09d8a58169895e730d99adc562f0fb39140d31ef637a52fda834e70",
+    "translation": "c181a5f1d5c1258be70b408ea6704200b471ccb5c79abd56d165633471a9f9dc",
+    "graph_step": "b640b572dd2eae925d44fc9fe2e3e4e09cdc0d5363c5dfae68a1e3fcfb7cc63f",
+    "replay": "e7f499a0c91ae5255153dd89584e2e15b7f0025de2fece8a91ac8da1fef08aad",
+    "assess_fidelity": "5fc48d3b19cabd4d6a16abef14b3bdeddf3751f92955573b62f024b4055c2b91",
+    "diagnostics": "0fbace8c97e906b48783579fab2a01d02bc4dad62721a4b796785134ede0b350",
+    "frozen": "b711fa83282aaec8d36ea8b8dbb073f5af74e7630ecad01f5af1b91f32755490",
+    "fast_measure": "8c2d3c5998dd79d68ba8e08f2018f762b1387194080cbc90f8e1e57e95fbfc0b"
+  },
+  "current": "5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3",
+  "shifts": [
+    [
+      0,
+      0
+    ],
+    [
+      3,
+      -5
+    ],
+    [
+      16,
+      -16
+    ],
+    [
+      -29,
+      21
+    ]
+  ],
+  "plan": "83c59f54522f4be814f54f87200859979ac3d42795c539e40298fe971d30098d",
+  "routes": [
+    "clean",
+    "res8_pgd",
+    "mob8_pgd"
+  ],
+  "n": 2425,
+  "phase": false
+}
