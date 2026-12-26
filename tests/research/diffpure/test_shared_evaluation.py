@@ -54,6 +54,22 @@ class TestSharedEvaluation(unittest.TestCase):
         self.assertEqual(score["res_rank"].tolist(), [1, 2, 3])
         self.assertEqual(len(net[1]._forward_pre_hooks), 0)
 
+    def test_frozen_prior_includes_unit_gain_floating_point_operations(self):
+        from unittest.mock import patch
+        generation = importlib.import_module("generate")
+        model = generation.ExportPaths.__new__(generation.ExportPaths)
+        a = torch.tensor([.02], dtype=torch.float32)
+        b = torch.tensor([.003], dtype=torch.float32)
+        c = a + (b-a)
+        self.assertFalse(torch.equal(b, c))
+        with patch.object(generation.base.Paths, "primary", return_value={"boost": a, "balanced": b}):
+            output = model.primary(a, {}, estimates=(b, a, b))
+            torch.testing.assert_close(output["balanced"], c, rtol=0, atol=0)
+        with patch.object(generation.base.Paths, "controls", return_value={"low8": c}) as call:
+            output = model.controls(a, {}, b, estimates=(b, a, b))
+            torch.testing.assert_close(call.call_args.kwargs["estimates"][0], c, rtol=0, atol=0)
+            torch.testing.assert_close(output["low8"], b, rtol=0, atol=0)
+
     def test_replay_does_not_replace_the_differentiable_path(self):
         runner = self.replay.ExactReplay(lambda x: dict(v=x+1))
         value = torch.rand(3, 5)

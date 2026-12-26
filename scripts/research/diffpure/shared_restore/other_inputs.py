@@ -36,15 +36,16 @@ class External:
         z = self.paths.heads["all"](x, f)
         start = bias.expand(x, z, **foundation.GUARD)
         return dict(raw=x, spatial=z, agree=calibration.iterate(self.net, x, z, v),
-                    balanced=calibration.iterate(self.net, x, start, v),
-                    short=guided.corrected(self.net, x, low, v))
+                    balanced=bias.resolve(self.net, x, start, v, strength=1.5, steps=6),
+                    short=guided.corrected(self.net, x, guided.low_start(x, low, 1.), v))
 
     def __call__(self, x, eps):
         u, v = cues.early(self.paths.model, x, eps)
         images = self.low(x, u, v, *(self.prior.low(x, k) for k in (8, 16, 48)))
         if len(x) not in self.verified:
-            standard = self.paths.abbreviated(x, eps)[0]
-            torch.testing.assert_close({k: images[k] for k in standard}, standard, rtol=0, atol=0)
+            for k in BASE:
+                target = x if k == "raw" else self.paths.deployed(k)(x, eps)
+                torch.testing.assert_close(images[k], target, rtol=0, atol=0)
             self.verified.add(len(x))
         return images, {}
 

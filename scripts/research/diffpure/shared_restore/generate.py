@@ -13,6 +13,30 @@ import prior_replay
 from advpur.research.diffpure.shared_restore import replacement
 
 
+class ExportPaths(base.Paths):
+    """Include the arithmetic of the public methods even when a gain is exactly one."""
+
+    def levels(self, x, estimates):
+        if estimates is None:
+            estimates = [base.cues.neutral(self.model, x, k) for k in (8, 16, 48)]
+        low, *rest = estimates
+        return low, (base.guided.low_start(x, low, 1.), *rest)
+
+    def primary(self, x, record, *, estimates=None):
+        _, levels = self.levels(x, estimates)
+        out = super().primary(x, record, estimates=levels)
+        # bias.resolve computes start + (result - start) * fraction at fraction=1.
+        start = out["boost"]
+        out["balanced"] = start + (out["balanced"] - start)
+        return out
+
+    def controls(self, x, record, other, *, estimates=None):
+        low, levels = self.levels(x, estimates)
+        out = super().controls(x, record, other, estimates=levels)
+        out["low8"] = low
+        return out
+
+
 def shuffled(current, meta, ids):
     # This manipulation uses a fixed random derangement, independent of labels.
     permutation = replacement.permutation(torch.zeros(len(ids), dtype=torch.long), "random")
@@ -30,7 +54,7 @@ def shuffled(current, meta, ids):
 @torch.no_grad()
 def main(group, device):
     spec = s.setup(device)
-    model = base.Paths(spec, device)
+    model = ExportPaths(spec, device)
     current = collect.metadata("test")
     other = extended.config(current)
     control = group == "controls"
@@ -64,7 +88,8 @@ def main(group, device):
                     eps = field[sl].to(device)
                     for k, z in images.items():
                         if (not control and k != "raw") or (control and k in ("short_box", "direct")):
-                            torch.testing.assert_close(z, model.deployed(k)(x, eps), atol=0, rtol=0)
+                            torch.testing.assert_close(z, model.deployed(k)(x, eps), atol=0, rtol=0,
+                                                       msg=lambda err: f"{rt} {k}: {err}")
                 bounded = [k for k in ("spatial", "agree", "balanced", "boost", "short_box", "balanced_shuffle")
                            if k in images]
                 writer.submit(rt, j, row["ids"], images, x, bounded)
