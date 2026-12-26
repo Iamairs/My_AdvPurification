@@ -93,6 +93,28 @@ class TestJointRestore(unittest.TestCase):
         with self.assertRaises(ValueError):
             m.observe(x, self.noise[:1])
 
+    def test_periodic_bundle_restores_non_parameter_state_and_rejects_high_observation(self):
+        from advpur.research.diffpure.shared_restore.periodic_single import PeriodicRestore
+        m = self.model.requires_grad_(False)
+        state = {k: v.clone() for k, v in m.state_dict().items()}
+        x = self.x.clone().requires_grad_()
+        labels = ["a", "b", "c"]
+        net = PeriodicRestore(m, torch.nn.Linear(8, 3), labels).eval().requires_grad_(False)
+        self.assertIn("semantic.stem.2", net.periodic_layers)
+        self.assertTrue(all(m.get_submodule(k).padding_mode == "circular" for k in net.periodic_layers))
+        torch.testing.assert_close(m.state_dict(), state, rtol=0, atol=0)
+        out = net.predict(x)
+        torch.testing.assert_close(net(x, self.noise), out.image, rtol=0, atol=0)
+        shifted = net.predict(x.roll((2, -4), (-2, -1)))
+        torch.testing.assert_close(out.image, shifted.image.roll((-2, 4), (-2, -1)), rtol=0, atol=1e-5)
+        torch.testing.assert_close(out.logits, shifted.logits, rtol=0, atol=1e-5)
+        for v in (out.image, out.logits):
+            grad = torch.autograd.grad(v.square().mean(), x, retain_graph=True)[0]
+            self.assertTrue(torch.isfinite(grad).all() and grad.abs().sum() > 0)
+        for source in ("single", "pair", "none"):
+            with self.assertRaises(ValueError):
+                net(x, self.noise, source=source)
+
     def test_single_bundle_uses_one_pass_and_keeps_linear_readout_separate(self):
         from advpur.research.diffpure.shared_restore.single import SingleRestore
         m = self.model.requires_grad_(False)

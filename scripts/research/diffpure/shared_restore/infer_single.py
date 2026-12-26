@@ -12,6 +12,7 @@ import torch
 sys.path.insert(0, str(Path(__file__).resolve().parents[4]/"src"))
 from advpur.common.config import resolve_path
 from advpur.research.diffpure.shared_restore.single import restore_model
+from advpur.research.diffpure.shared_restore.periodic_single import FORMAT, restore_periodic
 from advpur.research.diffpure.shared_restore.gray_export import bounded_uint8
 
 
@@ -39,10 +40,11 @@ def run(args):
     if args.device != "cpu" and torch.cuda.device_count() != 1:
         raise ValueError("Expose only one physical GPU")
     record = json.loads(resolve_path(args.record).read_text(encoding="utf-8-sig"))
-    net, primary = restore_model(record["file"], sha256=record["sha256"], device=args.device)
+    loader = restore_periodic if record.get("format") == FORMAT else restore_model
+    net, primary = loader(record["file"], sha256=record["sha256"], device=args.device)
     source = primary if args.source == "primary" else args.source
     x = read_image(resolve_path(args.image)).to(args.device)
-    field = torch.randn(x.shape, generator=torch.Generator().manual_seed(args.seed)).to(x.device)
+    field = None if source == "self" else torch.randn(x.shape, generator=torch.Generator().manual_seed(args.seed)).to(x.device)
     output = net.predict(x, field, source=source)
     prediction = int(output.logits.argmax(1).item())
     path = resolve_path(args.out)

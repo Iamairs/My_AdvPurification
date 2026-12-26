@@ -1,0 +1,176 @@
+{
+  "plan": "71a4430b24e4096eee769a8a7e986b82651f683a7a3cb00446e8443db596cffc",
+  "checkpoint": "15170546ade7c01f52168545a66b890de2af9db74226d26a71f4664ae06872f9",
+  "run": "shift_equivariant_2611",
+  "classifier": "5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3",
+  "dataset": {
+    "train": "584a4ea976314eaea0adefb11cf9da2d8756374cbbf2dd07f5653f828202674b",
+    "val": "53bb031ea49afd03800fd7386f769a3546ff3f3348410067202668ddcfd4390b",
+    "test": "5f6cc6b2ce497599d0902fad1272d00df1d56b0bf805d79b31de0748a4ae8fb7"
+  },
+  "readout": "02fea6633edd239373d4bc59fc14354eb5e2019a8a998b5b38df0d7a5066ba13",
+  "file": "outputs/diffpure/diagnostics/shared_restore_20261226/standalone/shift_equivariant/mstar_single.pt",
+  "sha256": "b0637aaa4abc80bd657421cd5f2cd1493db58ebf02aa7170df69ddcff80a433b",
+  "format": "mstar_single_periodic_v1",
+  "source": "self",
+  "layers": 66,
+  "bytes": 98807650,
+  "total": 24654412,
+  "readout_count": 5130,
+  "image_count": 24649282,
+  "scope": "cpu_export_validation_only",
+  "gradients": "image and semantics finite and nonzero",
+  "checks": [
+    {
+      "route": "clean",
+      "shift": [
+        0,
+        0
+      ],
+      "exact": true,
+      "ids": [
+        "val/2S1/HB19379.png",
+        "val/2S1/HB19383.png"
+      ]
+    },
+    {
+      "route": "clean",
+      "shift": [
+        3,
+        -5
+      ],
+      "exact": true,
+      "ids": [
+        "val/2S1/HB19379.png",
+        "val/2S1/HB19383.png"
+      ]
+    },
+    {
+      "route": "clean",
+      "shift": [
+        16,
+        -16
+      ],
+      "exact": true,
+      "ids": [
+        "val/2S1/HB19379.png",
+        "val/2S1/HB19383.png"
+      ]
+    },
+    {
+      "route": "clean",
+      "shift": [
+        -29,
+        21
+      ],
+      "exact": true,
+      "ids": [
+        "val/2S1/HB19379.png",
+        "val/2S1/HB19383.png"
+      ]
+    },
+    {
+      "route": "pgd",
+      "shift": [
+        0,
+        0
+      ],
+      "exact": true,
+      "ids": [
+        "val/2S1/HB19379.png",
+        "val/2S1/HB19383.png"
+      ]
+    },
+    {
+      "route": "pgd",
+      "shift": [
+        3,
+        -5
+      ],
+      "exact": true,
+      "ids": [
+        "val/2S1/HB19379.png",
+        "val/2S1/HB19383.png"
+      ]
+    },
+    {
+      "route": "pgd",
+      "shift": [
+        16,
+        -16
+      ],
+      "exact": true,
+      "ids": [
+        "val/2S1/HB19379.png",
+        "val/2S1/HB19383.png"
+      ]
+    },
+    {
+      "route": "pgd",
+      "shift": [
+        -29,
+        21
+      ],
+      "exact": true,
+      "ids": [
+        "val/2S1/HB19379.png",
+        "val/2S1/HB19383.png"
+      ]
+    },
+    {
+      "route": "old",
+      "shift": [
+        0,
+        0
+      ],
+      "exact": true,
+      "ids": [
+        "val/2S1/HB19379.png",
+        "val/2S1/HB19383.png"
+      ]
+    },
+    {
+      "route": "old",
+      "shift": [
+        3,
+        -5
+      ],
+      "exact": true,
+      "ids": [
+        "val/2S1/HB19379.png",
+        "val/2S1/HB19383.png"
+      ]
+    },
+    {
+      "route": "old",
+      "shift": [
+        16,
+        -16
+      ],
+      "exact": true,
+      "ids": [
+        "val/2S1/HB19379.png",
+        "val/2S1/HB19383.png"
+      ]
+    },
+    {
+      "route": "old",
+      "shift": [
+        -29,
+        21
+      ],
+      "exact": true,
+      "ids": [
+        "val/2S1/HB19379.png",
+        "val/2S1/HB19383.png"
+      ]
+    }
+  ],
+  "code": {
+    "export_periodic": "d8e7b9aa9655672aeb6890efd3fd44a51647dc4848c9f5e1a370f3a1d3cbc93b",
+    "periodic_single": "905bdb925b023c6fb1d8906f67d816ad0b4100dd925c7487c455367f14173cab",
+    "single": "4c49160924752d8dd683de10191766d55c7af758cbea7d34617a5e3a1b1f3640",
+    "translation": "c181a5f1d5c1258be70b408ea6704200b471ccb5c79abd56d165633471a9f9dc",
+    "translation_eval": "341ec825d62cd5dc74394579a2a6fd73fe90a94d34ed5fee5965f3613f6e24ac"
+  }
+}
