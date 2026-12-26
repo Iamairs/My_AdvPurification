@@ -1,0 +1,10 @@
+route,source,n,correct
+clean,single,413,389
+clean,pair,413,388
+clean,low,413,390
+pgd,single,413,383
+pgd,pair,413,382
+pgd,low,413,384
+old,single,413,380
+old,pair,413,384
+old,low,413,385

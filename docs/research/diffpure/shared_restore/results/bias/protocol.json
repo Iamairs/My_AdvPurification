@@ -1,0 +1,351 @@
+{
+  "inputs": "5b2105cbd46885949f9012a96343387dcc5204ddd10fd856b152a619fad45a1a",
+  "head": {
+    "protocol": "5b6a17372e67c93f41c83dfa2ccb0f87107b91af3f8d8b81bd605fe191682794",
+    "initial": "8f2ce6b84ccc69184e8fcd8b60f357152b5c2eaf860563045ab2e35f8a80cacb",
+    "count": 27817,
+    "weights": "5fb24a3846454c2d1298aeb1cdcaa403eac02ebe63436b7fc0d1d9906fbed686",
+    "parameters": "8dafb337f9aa1e58b485255a76cacebeec2a730394a3eb650bae0d4d554cc0bd"
+  },
+  "old": "a5b5254a6e3d6e4f1507b8966e8acc69cf7cfe4ae1bfea024781d3ea8b900009",
+  "grid": {
+    "base": {
+      "gain": 1.0
+    },
+    "slow3_x2": {
+      "size": 3,
+      "gain": 2.0,
+      "dc": 2.0
+    },
+    "slow3_x3": {
+      "size": 3,
+      "gain": 3.0,
+      "dc": 3.0
+    },
+    "slow3_x4": {
+      "size": 3,
+      "gain": 4.0,
+      "dc": 4.0
+    },
+    "slow5_x2": {
+      "size": 5,
+      "gain": 2.0,
+      "dc": 2.0
+    },
+    "slow5_x3": {
+      "size": 5,
+      "gain": 3.0,
+      "dc": 3.0
+    },
+    "slow5_x4": {
+      "size": 5,
+      "gain": 4.0,
+      "dc": 4.0
+    },
+    "slow9_x2": {
+      "size": 9,
+      "gain": 2.0,
+      "dc": 2.0
+    },
+    "slow9_x3": {
+      "size": 9,
+      "gain": 3.0,
+      "dc": 3.0
+    },
+    "slow9_x4": {
+      "size": 9,
+      "gain": 4.0,
+      "dc": 4.0
+    },
+    "slow17_x2": {
+      "size": 17,
+      "gain": 2.0,
+      "dc": 2.0
+    },
+    "slow17_x3": {
+      "size": 17,
+      "gain": 3.0,
+      "dc": 3.0
+    },
+    "slow17_x4": {
+      "size": 17,
+      "gain": 4.0,
+      "dc": 4.0
+    },
+    "slow33_x2": {
+      "size": 33,
+      "gain": 2.0,
+      "dc": 2.0
+    },
+    "slow33_x3": {
+      "size": 33,
+      "gain": 3.0,
+      "dc": 3.0
+    },
+    "slow33_x4": {
+      "size": 33,
+      "gain": 4.0,
+      "dc": 4.0
+    },
+    "dc_2": {
+      "size": 0,
+      "gain": 1.0,
+      "dc": 2.0
+    },
+    "dc_3": {
+      "size": 0,
+      "gain": 1.0,
+      "dc": 3.0
+    },
+    "dc_4": {
+      "size": 0,
+      "gain": 1.0,
+      "dc": 4.0
+    },
+    "dc_5": {
+      "size": 0,
+      "gain": 1.0,
+      "dc": 5.0
+    },
+    "guard5_dc1_hi1": {
+      "size": 5,
+      "gain": 3.0,
+      "dc": 1.0,
+      "detail": 1.0,
+      "protect": 1.0
+    },
+    "guard5_dc1_hi1.5": {
+      "size": 5,
+      "gain": 3.0,
+      "dc": 1.0,
+      "detail": 1.5,
+      "protect": 1.0
+    },
+    "guard5_dc1_hi2": {
+      "size": 5,
+      "gain": 3.0,
+      "dc": 1.0,
+      "detail": 2.0,
+      "protect": 1.0
+    },
+    "guard5_dc3_hi1": {
+      "size": 5,
+      "gain": 3.0,
+      "dc": 3.0,
+      "detail": 1.0,
+      "protect": 1.0
+    },
+    "guard5_dc3_hi1.5": {
+      "size": 5,
+      "gain": 3.0,
+      "dc": 3.0,
+      "detail": 1.5,
+      "protect": 1.0
+    },
+    "guard5_dc3_hi2": {
+      "size": 5,
+      "gain": 3.0,
+      "dc": 3.0,
+      "detail": 2.0,
+      "protect": 1.0
+    },
+    "guard9_dc1_hi1": {
+      "size": 9,
+      "gain": 3.0,
+      "dc": 1.0,
+      "detail": 1.0,
+      "protect": 1.0
+    },
+    "guard9_dc1_hi1.5": {
+      "size": 9,
+      "gain": 3.0,
+      "dc": 1.0,
+      "detail": 1.5,
+      "protect": 1.0
+    },
+    "guard9_dc1_hi2": {
+      "size": 9,
+      "gain": 3.0,
+      "dc": 1.0,
+      "detail": 2.0,
+      "protect": 1.0
+    },
+    "guard9_dc3_hi1": {
+      "size": 9,
+      "gain": 3.0,
+      "dc": 3.0,
+      "detail": 1.0,
+      "protect": 1.0
+    },
+    "guard9_dc3_hi1.5": {
+      "size": 9,
+      "gain": 3.0,
+      "dc": 3.0,
+      "detail": 1.5,
+      "protect": 1.0
+    },
+    "guard9_dc3_hi2": {
+      "size": 9,
+      "gain": 3.0,
+      "dc": 3.0,
+      "detail": 2.0,
+      "protect": 1.0
+    },
+    "guard17_dc1_hi1": {
+      "size": 17,
+      "gain": 3.0,
+      "dc": 1.0,
+      "detail": 1.0,
+      "protect": 1.0
+    },
+    "guard17_dc1_hi1.5": {
+      "size": 17,
+      "gain": 3.0,
+      "dc": 1.0,
+      "detail": 1.5,
+      "protect": 1.0
+    },
+    "guard17_dc1_hi2": {
+      "size": 17,
+      "gain": 3.0,
+      "dc": 1.0,
+      "detail": 2.0,
+      "protect": 1.0
+    },
+    "guard17_dc3_hi1": {
+      "size": 17,
+      "gain": 3.0,
+      "dc": 3.0,
+      "detail": 1.0,
+      "protect": 1.0
+    },
+    "guard17_dc3_hi1.5": {
+      "size": 17,
+      "gain": 3.0,
+      "dc": 3.0,
+      "detail": 1.5,
+      "protect": 1.0
+    },
+    "guard17_dc3_hi2": {
+      "size": 17,
+      "gain": 3.0,
+      "dc": 3.0,
+      "detail": 2.0,
+      "protect": 1.0
+    },
+    "sharp5_hi2_lo1": {
+      "size": 5,
+      "gain": 1.0,
+      "detail": 2.0,
+      "dc": 1.0,
+      "mode": "temperature"
+    },
+    "sharp5_hi2_lo2": {
+      "size": 5,
+      "gain": 2.0,
+      "detail": 2.0,
+      "dc": 2.0,
+      "mode": "temperature"
+    },
+    "sharp5_hi2_lo3": {
+      "size": 5,
+      "gain": 3.0,
+      "detail": 2.0,
+      "dc": 3.0,
+      "mode": "temperature"
+    },
+    "sharp5_hi3_lo1": {
+      "size": 5,
+      "gain": 1.0,
+      "detail": 3.0,
+      "dc": 1.0,
+      "mode": "temperature"
+    },
+    "sharp5_hi3_lo2": {
+      "size": 5,
+      "gain": 2.0,
+      "detail": 3.0,
+      "dc": 2.0,
+      "mode": "temperature"
+    },
+    "sharp5_hi3_lo3": {
+      "size": 5,
+      "gain": 3.0,
+      "detail": 3.0,
+      "dc": 3.0,
+      "mode": "temperature"
+    },
+    "sharp9_hi2_lo1": {
+      "size": 9,
+      "gain": 1.0,
+      "detail": 2.0,
+      "dc": 1.0,
+      "mode": "temperature"
+    },
+    "sharp9_hi2_lo2": {
+      "size": 9,
+      "gain": 2.0,
+      "detail": 2.0,
+      "dc": 2.0,
+      "mode": "temperature"
+    },
+    "sharp9_hi2_lo3": {
+      "size": 9,
+      "gain": 3.0,
+      "detail": 2.0,
+      "dc": 3.0,
+      "mode": "temperature"
+    },
+    "sharp9_hi3_lo1": {
+      "size": 9,
+      "gain": 1.0,
+      "detail": 3.0,
+      "dc": 1.0,
+      "mode": "temperature"
+    },
+    "sharp9_hi3_lo2": {
+      "size": 9,
+      "gain": 2.0,
+      "detail": 3.0,
+      "dc": 2.0,
+      "mode": "temperature"
+    },
+    "sharp9_hi3_lo3": {
+      "size": 9,
+      "gain": 3.0,
+      "detail": 3.0,
+      "dc": 3.0,
+      "mode": "temperature"
+    },
+    "linear_1.5": {
+      "gain": 1.5,
+      "detail": 1.5,
+      "dc": 1.5
+    },
+    "linear_2": {
+      "gain": 2.0,
+      "detail": 2.0,
+      "dc": 2.0
+    },
+    "linear_2.5": {
+      "gain": 2.5,
+      "detail": 2.5,
+      "dc": 2.5
+    },
+    "highonly": {
+      "gain": 1.0,
+      "dc": 1.0,
+      "detail": 3.0,
+      "size": 17,
+      "mode": "temperature"
+    }
+  },
+  "device": "cpu",
+  "sample": "d482bd01a79c37c10e1bf5d3f8aae9a85d34b0d51896919a0a0b1a2ad596b4d7",
+  "code": {
+    "screen_bias": "cd1cf5d83af23e822f7cdb18c9cda0ea8396e2d558786ccfc0225d43f0532169",
+    "diagnostics": "0fbace8c97e906b48783579fab2a01d02bc4dad62721a4b796785134ede0b350",
+    "bias": "1cbaa039e1c5e9b8a439d22cf73426de5851cbdc55e8ac4c05a20966d44135da",
+    "structure": "87574698a56652ae80ab8e64d0277f263ec4b0eac7318abd674c61b9bc993179"
+  }
+}
