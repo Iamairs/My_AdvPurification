@@ -1,0 +1,6 @@
+route,criterion,count,sample
+res8_pgd,fix,706,test/T72/HB05034.png
+res8_autoattack,cross,1137,test/ZIL131/HB15197.png
+mob8_pgd,fidelity,320,test/ZIL131/HB15161.png
+res8_pgd,recognition,230,test/ZIL131/HB15150.png
+clean,clean_loss,13,test/2S1/HB14971.png

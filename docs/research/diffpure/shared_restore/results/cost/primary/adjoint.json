@@ -1,0 +1,18 @@
+{
+  "plan": "6a52b102779602436dd5ea0928aff185afb38d32a5f77a1aa09ee3e662fd9cc1",
+  "file": "c43235ed5a8c472e5a369d5bb994e2a21dc306c014bf0f4b0ef8a7e07d5c820b",
+  "torch": "2.10.0+cu128",
+  "device": "cpu",
+  "seed": 26885,
+  "ids": [
+    "val/2S1/HB19379.png",
+    "val/2S1/HB19383.png",
+    "val/2S1/HB19394.png"
+  ],
+  "code": {
+    "check_derivative": "edbc76fffd27ebe14176c589a4cb01d51bdf58c6025357c41c5e5ca994ae0573",
+    "single": "4c49160924752d8dd683de10191766d55c7af758cbea7d34617a5e3a1b1f3640"
+  },
+  "atol": 0.0001,
+  "rtol": 0.0005
+}

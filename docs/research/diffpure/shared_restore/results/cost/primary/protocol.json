@@ -1,0 +1,30 @@
+{
+  "plan": "6a52b102779602436dd5ea0928aff185afb38d32a5f77a1aa09ee3e662fd9cc1",
+  "observed": "d482bd01a79c37c10e1bf5d3f8aae9a85d34b0d51896919a0a0b1a2ad596b4d7",
+  "query_ids": [
+    "val/2S1/HB19379.png",
+    "val/2S1/HB19383.png",
+    "val/2S1/HB19394.png",
+    "val/2S1/HB19406.png",
+    "val/2S1/HB19414.png",
+    "val/2S1/HB19434.png",
+    "val/2S1/HB19440.png",
+    "val/2S1/HB19442.png",
+    "val/2S1/HB19450.png",
+    "val/2S1/HB19456.png"
+  ],
+  "generator": "validation",
+  "samples_per_repeat": [
+    1,
+    10
+  ],
+  "n_repeats": 12,
+  "gpu": "NVIDIA GeForce RTX 4090",
+  "pytorch": "2.10.0+cu128",
+  "code": {
+    "cost": "e117ca757368b1304f297389285fa9bce969d1ea228014e33e430409b45a616e",
+    "publish_fidelity": "0d554fe62b36bc5f6cda94ca8d30b039479c0015dc67a25099f11a7a4d0b868d",
+    "generate_joint": "68a194372a388d298782fad4af75b0cb743c1daebc7a3c4256798fcdd557b257",
+    "foundation": "11b7962311b6e2eb64c32100bc26dc6d2cba501c6ddb30a7a89e9284e5af2500"
+  }
+}
