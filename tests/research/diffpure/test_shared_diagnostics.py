@@ -21,6 +21,7 @@ class TestPairedDiagnostics(unittest.TestCase):
         cls.cohort = importlib.import_module("cohort_repair")
         cls.amplitude_table = importlib.import_module("amplitude_table")
         cls.audit = importlib.import_module("audit_results")
+        cls.position = importlib.import_module("position_joint")
 
     @classmethod
     def tearDownClass(cls):
@@ -52,6 +53,28 @@ class TestPairedDiagnostics(unittest.TestCase):
             z[key] = saved
         raw["rmse"] = 0.
         self.assertEqual(events()[1], set())
+
+    def test_shift_joint_is_an_intersection_over_the_same_examples(self):
+        def view(preds, changes, errors):
+            d = np.asarray(errors, dtype=float)
+            return dict(mob=np.array(preds), other=np.array(preds), semantic=np.zeros(4), ssim=1-d,
+                        rms=np.array(changes), displacement=np.ones(4),
+                        **{k: d for k in self.audit.ERROR})
+        origin = view([0, 0, 0, 0], [0]*4, [0]*4)
+        second = view([1, 0, 0, 0], [1]*4, [0, 0, 1, 0])
+        last = view([0, 1, 0, 0], [1]*4, [0]*4)
+        raw = view([1]*4, [0]*4, [1]*4)
+        outputs = {(0, 0): origin, (1, 2): second, (-1, 1): last}
+        def compute():
+            return self.position.events(np.zeros(4), "mob", origin, raw, outputs, list(outputs))
+        v = compute()
+        self.assertEqual(v["all_correct"].tolist(), [False, False, True, True])
+        self.assertEqual(v["all_joint"].tolist(), [False, False, False, True])
+        self.assertEqual(v["all_semantic"].sum(), 4)
+        np.testing.assert_array_equal(v["relative_change"], .5)
+        last["rms"][0] = 3
+        with self.assertRaises(ValueError):
+            compute()
 
     def test_registered_amplitude_controls_and_development_offsets(self):
         study = self.amplitude_table.run
