@@ -1,0 +1,47 @@
+{
+  "scope": "validation_smoke",
+  "protocol": "5b2105cbd46885949f9012a96343387dcc5204ddd10fd856b152a619fad45a1a",
+  "stats": {
+    "integrated_high": {
+      "checks": 2,
+      "calls": 4
+    },
+    "integrated_low": {
+      "checks": 2,
+      "calls": 6
+    },
+    "integrated_off": {
+      "checks": 2,
+      "calls": 2
+    },
+    "integrated_current": {
+      "checks": 2,
+      "calls": 2
+    },
+    "foundation": {
+      "checks": 2,
+      "calls": 2
+    },
+    "controls": {
+      "checks": 2,
+      "calls": 2
+    },
+    "score": {
+      "checks": 2,
+      "calls": 3
+    },
+    "intervene": {
+      "checks": 2,
+      "calls": 3
+    }
+  },
+  "code": {
+    "verify_replay": "4b6c126f676fd1ab25015db0d252276698d95b50bab003d950fb657644ecdd37",
+    "prior_replay": "eaf61b33a9d85dff5d7ba761fb169c34bda866d595c197cb0a1817d31674f5b2",
+    "generate_joint": "68a194372a388d298782fad4af75b0cb743c1daebc7a3c4256798fcdd557b257",
+    "replay": "e7f499a0c91ae5255153dd89584e2e15b7f0025de2fece8a91ac8da1fef08aad",
+    "representation": "1daed4fd01cb369f814a0091d4b7a3c7d2896289afb890f37d6ae272d641563d",
+    "explain": "1592f4d503b6408f6c2ed2e42139338bc6328f4559b0a0ac23975dd3c7ccbcc5",
+    "foundation": "11b7962311b6e2eb64c32100bc26dc6d2cba501c6ddb30a7a89e9284e5af2500"
+  }
+}

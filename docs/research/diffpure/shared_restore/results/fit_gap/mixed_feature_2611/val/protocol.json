@@ -1,0 +1,21 @@
+{
+  "parent": {
+    "protocol": "6821f13934e6724d41b4348147473f7a7cd18d56b175b04f2a63c082188a77cc",
+    "step": 6000,
+    "parameters": "18156bfcde6bb60647c787084fb71c0398d57827bf4bdb4318c79bbffe174ecf",
+    "sha256": "8ed164342495fc08981faee5417c4cacf562054bc6409e706e1ea1fea08b50cb",
+    "initial": "d98fcba95022482609b38f0a0284ad3cc82c4fbef6b75e1281929714284c1907",
+    "count": 24649282
+  },
+  "old": "a5b5254a6e3d6e4f1507b8966e8acc69cf7cfe4ae1bfea024781d3ea8b900009",
+  "source": "d482bd01a79c37c10e1bf5d3f8aae9a85d34b0d51896919a0a0b1a2ad596b4d7",
+  "n": 413,
+  "split": "val",
+  "ids": "303201eec1224c2efb2a8c4bda8610d707ef21bc2118afec77716c5a2be9b8bd",
+  "field": "63925e3a40b03e2ea033f73cb76da86ba639915ab4a63ef9485625e2d635f2bb",
+  "code": {
+    "fit_gap": "16074333a7d29c8f2e10aca2391d1538dfdce4afc016fbe66ee15f788dcc562d",
+    "generate_joint": "68a194372a388d298782fad4af75b0cb743c1daebc7a3c4256798fcdd557b257",
+    "diagnostics": "0fbace8c97e906b48783579fab2a01d02bc4dad62721a4b796785134ede0b350"
+  }
+}

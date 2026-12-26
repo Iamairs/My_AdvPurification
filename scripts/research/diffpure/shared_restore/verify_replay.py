@@ -80,7 +80,7 @@ def check(device):
         func()
     code = s.signatures(__file__, prior_replay.__file__, generate_joint.__file__, replay.__file__,
                         rep.__file__, explain.__file__, foundation.__file__)
-    s.paths.write_once(s.DOC/"performance/replay.json",
+    s.paths.write_once(s.DOC/"performance/replay_extended.json",
                        dict(scope="validation_smoke", protocol=s.json_hash(meta), stats=stats, code=code))
 
 

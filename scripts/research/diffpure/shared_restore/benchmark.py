@@ -9,6 +9,7 @@ import panels
 import reference_masks
 import representation as rep
 import replay
+import fast_measure
 from advpur.research.diffpure.shared_restore import structure
 
 ROOT = s.ROOT/"benchmark"
@@ -19,7 +20,7 @@ def config(spec, images):
     return dict(inputs=s.json_hash(images), panel=s.json_hash(s.read(panels.DEST/"protocol.json")),
                 masks=s.json_hash(reference_masks.tag(spec, "test")),
                 gallery=s.json_hash(s.read(rep.DEST/"complete.json")), readers=list(rep.NAMES),
-                code=s.signatures(__file__, structure.__file__, structure.im.__file__, rep.__file__, replay.__file__),
+                code=s.signatures(__file__, structure.__file__, structure.im.__file__, rep.__file__, replay.__file__, fast_measure.__file__),
                 metrics="same-image similarity; within-class rank with ties counted against the query")
 
 
@@ -33,21 +34,23 @@ def measure(nets, banks, img, labels, index, clean, x, masks, *, evaluate=None, 
     return dict(**fidelity, linf=(img-x).abs().flatten(1).amax(1)*255, **scores)
 
 
-def to_records(route, method, ids, y, metrics):
-    if not torch.isfinite(torch.stack(list(metrics.values()))).all():
-        raise ValueError("Nonfinite score")
-    vals = {k: ([round(v, 7) for v in column.tolist()] if column.is_floating_point() else column.tolist())
-            for k, column in metrics.items()}
+def to_records(route, method, ids, y, metrics, packed=None):
+    vals = fast_measure.columns(metrics, fast_measure.pack(metrics).cpu() if packed is None else packed)
     return [dict(sample=sid, label=int(y[i]), route=route, method=method, **{k: row[i] for k, row in vals.items()})
             for i, sid in enumerate(ids)]
 
 
-def validate_replay(data, rows):
+def original_predictions():
     reference = {}
     check = {"raw": "raw", "ddim": "shared_ddim", "pair": "shared_pair"}
     for r in s.read_csv(s.DOC/"baseline/items.csv"):
         if r["method"] in check.values():
             reference[r["route"], r["sample"], r["method"]] = int(r["res"]), int(r["mob"])
+    return check, reference
+
+
+def validate_replay(data, rows, archive):
+    check, reference = archive
     counts = 0
     for r in rows:
         key = check.get(r["method"])
@@ -82,7 +85,9 @@ def main(group, device):
     evaluate = replay.ExactReplay(lambda *args: rep.evaluate(nets, banks, *args), s.BS)
     support = reference_masks.get(spec, "test", ids)
     labels = data["y"].to(device)
-    start, replay = time.monotonic(), {}
+    start, replays = time.monotonic(), {}
+    fidelity = fast_measure.FixedMeasures(device)
+    reference = original_predictions()
     for route in meta["routes"]:
         output = []
         for j in range(0, len(ids), s.BS):
@@ -97,20 +102,26 @@ def main(group, device):
                 masks = area, structure.masks(clean, area)
                 index = torch.arange(j, j+len(observed), device=device)
                 matched = rep.matches(labels, index)
-                partial = []
-                for method, img in images["pixels"].items():
-                    stats = measure(nets, banks, img.to(device), labels, index, clean, observed, masks,
-                                    evaluate=evaluate, matched=matched)
-                    partial.extend(to_records(route, method, ids[sl], data["y"][sl], stats))
+                partial, parts = [], {}
+                cpu = torch.stack(list(images["pixels"].values()))
+                if not torch.isfinite(cpu).all() or cpu.min() < 0 or cpu.max() > 1:
+                    raise ValueError("Changed image range")
+                for method, z in zip(images["pixels"], cpu.to(device)):
+                    measures = fidelity(z, clean, observed, *masks)
+                    scores = evaluate(z, matched[0], index, matched[1])
+                    parts[method] = dict(**measures, linf=(z-observed).abs().flatten(1).amax(1)*255, **scores)
+                packed = torch.stack([fast_measure.pack(stats) for stats in parts.values()]).cpu()
+                for (method, stats), values in zip(parts.items(), packed):
+                    partial.extend(to_records(route, method, ids[sl], data["y"][sl], stats, values))
                 s.save(path, partial, key)
             output.extend(s.load(path, key))
         if len(output) != len(ids)*len(meta["methods"]):
             raise ValueError("Mismatched row count")
-        replay[route] = validate_replay(data, output)
+        replays[route] = validate_replay(data, output, reference)
         s.write_rows(dest/(route+".csv"), output)
-        print(group, route, len(output), replay[route], round(time.monotonic()-start, 1),
+        print(group, route, len(output), replays[route], round(time.monotonic()-start, 1),
               s.gpu_memory(device), flush=True)
-    s.paths.write_once(dest/"complete.json", dict(protocol=s.json_hash(protocol), replayed=replay,
+    s.paths.write_once(dest/"complete.json", dict(protocol=s.json_hash(protocol), replayed=replays,
                         n=len(ids), methods=meta["methods"], routes=meta["routes"],
                         hashes={rt: s.sha(dest/(rt+".csv")) for rt in meta["routes"]}))
 

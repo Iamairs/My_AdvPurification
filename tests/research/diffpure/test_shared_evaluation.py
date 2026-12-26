@@ -18,6 +18,9 @@ class TestSharedEvaluation(unittest.TestCase):
         cls.cross = importlib.import_module("cross_reader")
         cls.frozen = importlib.import_module("frozen")
         cls.rep = importlib.import_module("representation")
+        cls.fast = importlib.import_module("fast_measure")
+        cls.bench = importlib.import_module("benchmark")
+        cls.signals = importlib.import_module("train_signal")
         cls.replay = importlib.import_module("replay")
         cls.generation = importlib.import_module("generate_joint")
         cls.explain = importlib.import_module("explain")
@@ -91,6 +94,45 @@ class TestSharedEvaluation(unittest.TestCase):
         _, cos, ok = self.cross.alignment.geometry(raw, out)
         self.assertTrue(ok.all())
         np.testing.assert_allclose(cos, 1.)
+
+    def test_packed_rows_are_exact_and_preserve_integer_rank(self):
+        x = torch.rand(3, 1, 32, 32)
+        z = (x*.8+.1).clamp(0, 1)
+        support = torch.zeros_like(x, dtype=torch.bool)
+        support[:, :, 12:16, 5:9] = True
+        dark = self.fast.structure.masks(x, support)
+        with torch.no_grad():
+            measures = self.fast.FixedMeasures("cpu")(z, x, x, support, dark)
+            torch.testing.assert_close(measures, self.fast.structure.evaluate(z, x, x, support, dark), rtol=0, atol=0)
+        measures.update(reader_rank=torch.tensor([1, 2, 2425]), reader=torch.tensor([2, 4, 7]))
+        rows = self.bench.to_records("pgd", "output", ["a", "b", "c"], torch.tensor([2, 8, 1]), measures)
+        self.assertIsInstance(rows[2]["reader_rank"], int)
+        self.assertEqual(rows[2]["reader_rank"], 2425)
+        self.assertAlmostEqual(rows[2]["rmse"], float(measures["rmse"][2]), places=6)
+        with self.assertRaises(ValueError):
+            self.fast.columns(measures, torch.full((len(measures), 3), torch.nan))
+
+    def test_signal_losses_use_only_active_teachers(self):
+        class Reader(nn.Module):
+            def __init__(self):
+                super().__init__()
+                self.normalize = nn.Identity()
+                self.backbone = nn.Module()
+                for key in ("conv1", "bn1", "relu", "maxpool", "layer1", "layer2", "layer3", "layer4"):
+                    setattr(self.backbone, key, nn.Identity())
+                self.backbone.avgpool = nn.AdaptiveAvgPool2d((2, 2))
+
+        data = torch.rand(3, 1, 8, 8, requires_grad=True)
+        target = torch.rand(3, 4)
+        weight = dict(current=1.5, other=0.)
+        module = self.signals.signal
+        score = module.paired_response({"current": Reader()}, data, {"current": target}, weight)
+        compare = module.joint.angular_error(torch.nn.functional.avg_pool2d(data, 4).flatten(1), target)
+        torch.testing.assert_close(score, 1.5*compare)
+        self.assertGreater(torch.autograd.grad(score, data)[0].abs().sum(), 0)
+        for k in ("two", "self", "off"):
+            source, current, other = self.signals.RECIPES[k]
+            self.assertEqual(current+other, self.signals.RECIPES["strong"][1])
 
     def test_source_average_preserves_pairing(self):
         y = np.array([0, 1, 2, 3])

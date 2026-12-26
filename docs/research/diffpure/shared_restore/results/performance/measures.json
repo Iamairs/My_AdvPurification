@@ -1,0 +1,13 @@
+{
+  "rows": 69,
+  "entries": 2484,
+  "exact": true,
+  "split": "val",
+  "code": {
+    "verify_measure": "a8153f1168d4091cd06c859fa09d9d7ddd0ad7719afcc834114caddb1b60033c",
+    "fast_measure": "8c2d3c5998dd79d68ba8e08f2018f762b1387194080cbc90f8e1e57e95fbfc0b",
+    "benchmark": "da8a1e68397ac69f891e408f76d3d65062f107ae2b96296a6fad0dbc5d5481e7",
+    "representation": "1daed4fd01cb369f814a0091d4b7a3c7d2896289afb890f37d6ae272d641563d",
+    "structure": "87574698a56652ae80ab8e64d0277f263ec4b0eac7318abd674c61b9bc993179"
+  }
+}

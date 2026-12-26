@@ -14,7 +14,11 @@ from advpur.research.diffpure.shared_restore import bias, joint, refinement, rep
 
 
 def load(spec, entry, device):
-    network, weights = train.load_net(spec, entry["run"], device, entry.get("step", train.STEPS))
+    if entry["run"].startswith("signal_"):
+        import train_signal as recipe
+    else:
+        recipe = train
+    network, weights = recipe.load_net(spec, entry["run"], device, entry.get("step", recipe.STEPS))
     if weights["parameters"] != entry["parameters"]:
         raise ValueError("Unexpected integrated weights")
     return network, weights
