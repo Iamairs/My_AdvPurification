@@ -9,6 +9,7 @@ from advpur.research.diffpure.reference_mechanism.fixed_correction import correc
 from advpur.research.diffpure.shared_restore.shared import SharedRestore
 from advpur.research.diffpure.shared_restore import structure, fusion, cues, local, guided
 from advpur.research.diffpure.shared_restore import calibration as ca, regional, interventions
+from advpur.research.diffpure.shared_restore import bias, replacement
 from .test_trajectory_reference import Process
 from .test_trajectory_schedule import Tiny
 
@@ -221,3 +222,32 @@ class TestSharedRestore(unittest.TestCase):
         torch.testing.assert_close(info["overshot_fraction"], torch.tensor([.2]))
         with self.assertRaises(ValueError):
             interventions.diagnostics(x, z, x, torch.ones_like(x).bool())
+
+    def test_bounded_bias_frequency_gain(self):
+        torch.manual_seed(2601)
+        x = (.2+.6*torch.rand(2, 1, 21, 21, dtype=torch.double)).requires_grad_()
+        z = x+.007*torch.sin(x*5)
+        torch.testing.assert_close(bias.expand(x, z, gain=1), z)
+        torch.testing.assert_close(bias.expand(x, z, gain=2, dc=2, detail=2), 2*z-x)
+        for mode in ("linear", "temperature"):
+            def f(a):
+                return bias.expand(a, z.detach(), size=5, gain=3., dc=3., detail=2., protect=1., mode=mode)
+            self.assertTrue(torch.autograd.gradcheck(f, (x,), fast_mode=True))
+            self.assertLess(float((f(x)-x).detach().abs().max()), 8/255+1e-8)
+        with self.assertRaises(ValueError):
+            bias.expand(x, z, size=6)
+
+    def test_diagnostic_permutations_keep_population_and_exclude_self(self):
+        y = torch.tensor([1, 1, 0, 0, 2, 1, 2, 0, 2, 2])
+        for mode in ("within", "between", "random"):
+            ix = replacement.permutation(y, mode)
+            self.assertEqual(len(ix.unique()), len(y))
+            self.assertFalse((ix == torch.arange(len(y))).any())
+            if mode != "random":
+                self.assertTrue(torch.all((y == y[ix]) == (mode == "within")))
+        v = torch.arange(20).reshape(10, 2).double()
+        mean = replacement.matched_class_mean(v, y)
+        for j in range(len(y)):
+            torch.testing.assert_close(mean[j], v[(y == y[j]) & (torch.arange(len(y)) != j)].mean(0))
+        with self.assertRaises(ValueError):
+            replacement.permutation(torch.tensor([0, 0, 1]), "between")
