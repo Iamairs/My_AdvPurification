@@ -21,6 +21,7 @@ class TestPairedDiagnostics(unittest.TestCase):
         cls.cohort = importlib.import_module("cohort_repair")
         cls.amplitude_table = importlib.import_module("amplitude_table")
         cls.amplitude_shared = importlib.import_module("amplitude_shared")
+        cls.geometry = importlib.import_module("edit_geometry")
         cls.audit = importlib.import_module("audit_results")
         cls.position = importlib.import_module("position_joint")
         cls.placements = importlib.import_module("paired_position_table")
@@ -126,6 +127,22 @@ class TestPairedDiagnostics(unittest.TestCase):
         self.assertEqual(old["all_correct"].sum(), 3)
         self.assertEqual(cur["all_correct"].sum(), 0)
         self.assertEqual(old["average_delta"].sum(), 3)
+
+    def test_error_decomposition_is_symmetric_and_equal_length_is_along_original_segments(self):
+        raw = dict(rmse=np.array([5., 5., 5.]))
+        # Target [3,4]. A edits horizontally by 2, B by 1 horizontally or 2 vertically.
+        a = dict(displacement=np.array([2., 2., 2.]), rmse=np.sqrt([17., 17., 17.]))
+        b = dict(displacement=np.array([1., 2., 1.]), rmse=np.sqrt([20., 13., 18.]))
+        diff = self.geometry.compare(raw, a, b)
+        reverse = self.geometry.compare(raw, b, a)
+        for k in ("net", "direction", "length_effect", "shorter_gain"):
+            np.testing.assert_allclose(diff[k], -reverse[k], atol=1e-12)
+        np.testing.assert_allclose(diff["direction"], [0., -4., -3.], atol=1e-12)
+        np.testing.assert_allclose(diff["length_effect"], [3., 0., 4.], atol=1e-12)
+        np.testing.assert_allclose(diff["shorter_gain"], [0., -4., -2.], atol=1e-12)
+        z = dict(displacement=np.zeros(3), rmse=raw["rmse"])
+        with self.assertRaises(ValueError):
+            self.geometry.compare(raw, a, z)
 
     def test_registered_amplitude_controls_and_development_offsets(self):
         study = self.amplitude_table.run
