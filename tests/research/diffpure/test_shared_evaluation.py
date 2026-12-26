@@ -79,6 +79,23 @@ class TestSharedEvaluation(unittest.TestCase):
             torch.testing.assert_close(runner(value)["v"], value+1)
         self.assertEqual(runner.calls, 0)
 
+    def test_dct_restoration_projection_and_no_edit_baseline(self):
+        bands = importlib.import_module("band_transfer")
+        selectors = np.stack([m.numpy() for m in bands.bands.bands("cpu")]).astype(np.float64)
+        rng = np.random.default_rng(77)
+        target = rng.standard_normal((3, 128, 128))
+        gains = np.array([1., -1., 0., .3])
+        edits = target[None]*gains[:, None, None, None]
+        stats = bands.products(target, edits, selectors)
+        for gain, row in zip(gains, stats):
+            reported = bands.rows("test", "check", row, 3, 3)[-1]
+            self.assertAlmostEqual(reported["removed"], gain, places=10)
+            self.assertAlmostEqual(reported["output_mse"], (gain-1.)**2*reported["input_mse"], places=8)
+        unchanged = bands.products(np.zeros_like(target), edits, selectors)
+        self.assertEqual(bands.rows("clean", "check", unchanged[0], 3, 0)[-1]["removed"], "")
+        with self.assertRaises(ValueError):
+            bands.products(target, edits, selectors[:-1])
+
     def test_internal_prediction_and_multi_reader_repairs_use_identical_instances(self):
         handoff = importlib.import_module("handoff")
         labels = np.zeros(5)

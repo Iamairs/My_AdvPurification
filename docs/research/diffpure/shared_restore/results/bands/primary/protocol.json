@@ -1,0 +1,40 @@
+{
+  "panel": "3d7b2780c9a69f185fce4d69194cf39d182d7b97b8a25e2d2eef55a8856c5f1a",
+  "plan": "6a52b102779602436dd5ea0928aff185afb38d32a5f77a1aa09ee3e662fd9cc1",
+  "methods": {
+    "foundation": [
+      "pair",
+      "spatial",
+      "agree",
+      "balanced"
+    ],
+    "selected": [
+      "integrated",
+      "swap_self",
+      "swap_off",
+      "swap_shuffle",
+      "recognition"
+    ]
+  },
+  "frequencies": [
+    0,
+    1,
+    8,
+    16,
+    32,
+    64,
+    128,
+    200
+  ],
+  "sources": {
+    "foundation": "7404e6dbbf6781f11a10d8cfa30eb79d612fe64bce4ef8ebb79205b7c6a701d8",
+    "selected": "8556c25732ce6004679df2af0d7add339a032e0a0758b8206d79441aa07de4a7"
+  },
+  "code": {
+    "band_transfer": "b121c4812af1a04912b689b2b655be9bf74ce57b4a381d59e4c22b6ce5c6b603",
+    "bands": "3489df4576f6b7f2dd60420e54c9e685e4b9721a52a040c3f696c3480efe3676",
+    "frozen": "b711fa83282aaec8d36ea8b8dbb073f5af74e7630ecad01f5af1b91f32755490"
+  },
+  "n": 2425,
+  "scope": "posthoc"
+}
