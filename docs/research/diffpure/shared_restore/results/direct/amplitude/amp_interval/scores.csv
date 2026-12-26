@@ -1,0 +1,12 @@
+group,route,source,n,correct,pct,cosine
+amp_interval,clean,low,2425,2189,90.268041,0.938414
+amp_interval,res8_pgd,low,2425,1968,81.154639,0.9168133
+amp_interval,res8_autoattack,low,2425,1957,80.701031,0.9137827
+amp_interval,mob8_pgd,low,2425,1954,80.57732,0.9162532
+amp_interval,mob8_autoattack,low,2425,1984,81.814433,0.9187951
+amp_interval,vit8_pgd,low,2425,1944,80.164948,0.9080322
+amp_interval,vit8_autoattack,low,2425,1943,80.123711,0.9073998
+amp_interval,swin8_pgd,low,2425,1847,76.164948,0.8935511
+amp_interval,swin8_autoattack,low,2425,1914,78.927835,0.9034286
+amp_interval,vgg8_pgd,low,2425,1795,74.020619,0.8901343
+amp_interval,vgg8_autoattack,low,2425,1821,75.092784,0.8923409
