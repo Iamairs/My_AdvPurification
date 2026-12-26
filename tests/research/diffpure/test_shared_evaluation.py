@@ -287,3 +287,66 @@ class TestSharedEvaluation(unittest.TestCase):
                 with self.frozen.ImageWriter(meta) as writer:
                     writer.submit("clean", 0, ids[:10], dict(raw=x[:10], bounded=x[:10]*torch.nan),
                                   x[:10], ["bounded"])
+
+    def test_isolation_design_and_inactive_gradient_paths(self):
+        module = importlib.import_module("isolate").attribution
+        class Net(nn.Module):
+            def __init__(self):
+                super().__init__()
+                self.semantic = nn.Linear(1, 512)
+                self.condition = nn.Linear(512, 1)
+                self.weight = nn.Parameter(torch.tensor(.1))
+                self.scale, self.alpha = torch.tensor(.7), torch.ones(3)*.95
+                self.count = 0
+
+            def observe(self, x, field):
+                self.count += 1
+                return self.semantic((x+field).mean((2, 3)))
+
+            def estimate(self, x, high, source):
+                v = self.semantic(x.mean((2, 3)))
+                z = x*self.weight
+                if source != "none":
+                    z = z+self.condition(v if source == "self" else high)[:, :, None, None]
+                return z, v
+
+            def backbone(self, x, t):
+                return x*self.weight
+
+        from unittest.mock import patch
+        a = torch.rand(3, 1, 24, 24)
+        batch = a[:2], a, torch.rand(2, 1024), torch.randn_like(a[:2]), torch.tensor([2]), torch.randn_like(a[2:])
+        with patch.object(module.fidelity, "compare", side_effect=lambda r, z, t, **kwargs: z.square().mean()):
+            for mode in importlib.import_module("isolate").MODES:
+                config = module.settings(mode)
+                net = Net()
+                loss, stats = module.objective(net, {}, batch, config, amp=False)
+                loss.backward()
+                self.assertEqual(net.count, int(mode in ("early", "both")))
+                self.assertEqual(net.semantic.weight.grad is None, mode == "image")
+                self.assertEqual(net.condition.weight.grad is None, mode in ("read", "image"))
+                self.assertEqual(float(stats[2]) == 0., mode in ("plain", "noscore"))
+                if mode in ("early", "both"):
+                    reference = module.fidelity.objective(net, {}, batch, config, amp=False)
+                    torch.testing.assert_close(stats, reference[1], rtol=0, atol=0)
+        with self.assertRaises(ValueError):
+            module.settings("unknown")
+
+    def test_translation_keeps_target_order_and_field_differences_separate(self):
+        position = importlib.import_module("shift_restore")
+        summary = importlib.import_module("position_table")
+        x = torch.rand(3, 1, 32, 32)
+        z = x*.99
+        for dy, dx in position.OFFSETS:
+            shifted = z.roll((dy, dx), (-2, -1)).roll((-dy, -dx), (-2, -1))
+            self.assertTrue(torch.equal(shifted, z))
+            self.assertFalse(position.different(shifted, z, x, x)["change_rms"].any())
+        ids = [("a", 0), ("b", 1)]
+        values = {k: 0. for k in (*self.cross.tables.METRICS, *self.cross.NAMES, "field_rms",
+                                  "relative_shift", "change_rms", "raw_error")}
+        rows = [dict(route="clean", sample=s, label=y, method="low", dy=0, dx=0, **values) for s, y in ids]
+        self.assertIn(("low", 0, 0), summary.read_rows(rows, ids, "clean", ["low"], [(0, 0)]))
+        with self.assertRaises(ValueError):
+            summary.read_rows(rows[::-1], ids, "clean", ["low"], [(0, 0)])
+        with self.assertRaises(ValueError):
+            summary.read_rows(rows, ids, "clean", ["low"], [(0, 0), (3, -5)])

@@ -13,6 +13,12 @@ from advpur.research.diffpure.shared_restore import replacement
 
 
 def load(spec, entry, device):
+    if entry["run"].startswith("iso_"):
+        import isolate
+        net, weights = isolate.load_net(spec, entry["run"], device)
+        if entry["parameters"] != weights["parameters"] or entry["step"] != weights["step"]:
+            raise ValueError("Unexpected one-stage weights")
+        return net, weights
     if not entry["run"].startswith("fidelity_"):
         return generate_joint.load(spec, entry, device)
     step = entry.get("step", train_fidelity.STEPS)
