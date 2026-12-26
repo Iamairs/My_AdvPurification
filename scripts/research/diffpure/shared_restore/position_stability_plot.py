@@ -58,5 +58,109 @@ def figure():
     save(c, "position_stability")
 
 
+def quality_figure():
+    name = "paired_anchor"
+    join = {r["route"]: r for r in read("paired_position_test/handoff") if r["method"] == name}
+    check = {(r["route"], r["metric"]): r for r in read("paired_position_test/conditional_quality")
+             if r["method"] == name and r["group"] == "right"}
+    metrics = (("rmse", "全图 RMSE"), ("ssim", "SSIM"), ("stable_rmse", "强区误差"),
+               ("dark_rmse", "弱区误差"), ("contrast_rmse", "局部对比"))
+    c = Canvas("MSTAR SOC     /     保留一次原位训练     ·     PGD-20     ·     8/255     ·     各自来源",
+               "四处语义都对、读图也都判回，像素恢复得怎样？", (1840, 1100))
+    c.text((46, 171), "先限定原片正确、受扰后错误，再要求内部语义和来源分类器在四个位置都判对。下方按各自入选的原片数计算。", 23, SUB)
+    for i, (color, label) in enumerate(((TEAL, "四处均改善"), ("#c5d3e2", "其余情况"), (AMBER, "四处均恶化"))):
+        x = 48+260*i
+        c.d.rounded_rectangle((x, 212, x+34, 229), 3, fill=color)
+        c.text((x+44, 219), label, 22, SUB)
+    for i, (rt, title) in enumerate((("res8_pgd", "ResNet-18"), ("mob8_pgd", "MobileNet-v1"))):
+        v = join[rt]
+        n, joint = int(v["right"]), int(v["joint"])
+        x = 36+892*i
+        c.d.rounded_rectangle((x, 270, x+874, 941), 16, fill="white", outline=GRID, width=2)
+        c.text((x+32, 323), title, 30, INK, bold=True)
+        c.text((x+835, 323), f"入选  {n}  张", 27, BLUE, "rm", True)
+        c.text((x+32, 387), f'原本受损  {v["eligible"]}   →   四处语义全对  {v["common"]}   →   读图也全对  {n}', 22, SUB)
+        c.d.line((x+26, 428, x+848, 428), fill=GRID, width=2)
+        for cx, label, color in ((679, "改善数", TEAL), (792, "恶化数", AMBER)):
+            c.text((x+cx, 474), label, 21, color, "mm", True)
+        for j, (metric, label) in enumerate(metrics):
+            y = 532+65*j
+            z = check[rt, metric]
+            a, b = int(z["four"]), int(z["four_worse"])
+            if int(z["support"]) != n or not (0 <= joint <= a <= n-b <= n):
+                raise ValueError("Invalid quality breakdown")
+            c.text((x+32, y), label, 23, INK)
+            cursor = x+183
+            for count, color in ((a, TEAL), (n-a-b, "#c5d3e2"), (b, AMBER)):
+                end = cursor+412*count/n
+                if count:
+                    c.d.rectangle((cursor, y-11, end, y+11), fill=color)
+                cursor = end
+            c.text((x+679, y), a, 25, TEAL, "mm", True)
+            c.text((x+792, y), b, 25, AMBER, "mm", True)
+        c.d.line((x+26, 841, x+848, 841), fill=GRID, width=2)
+        c.text((x+32, 889), "五项在四处同时改善", 24, INK, bold=True)
+        c.text((x+835, 889), f"{joint} / {n}      {100*joint/n:.2f}%", 28, TEAL, "rm", True)
+    c.text((46, 986), "相对各自受扰输入比较。SSIM 越高越好，其余四项均为相对干净原片的误差，越低越好。每条完整长度代表该列入选原片。", 22, SUB)
+    c.text((46, 1038), "两列使用不同的受扰版本，筛选后的原片集合也不同。此图用于定位联合指标损失，不能据此比较分类器本身的强弱。", 22, SUB)
+    save(c, "position_handoff")
+
+
+def cross_figure():
+    def selected(name):
+        return [r for r in read("paired_position_test/matched_"+name) if r["method"] == "paired_anchor"
+                and r["cohort"] == "damaged_semantic"]
+    sources = selected("inputs")
+    gaps = {(r["route"], r["reader"]): r for r in selected("margins")}
+    if len(sources) != 2 or len(gaps) != 4 or len({r["n"] for r in [*sources, *gaps.values()]}) != 1:
+        raise ValueError("Check matched cohort")
+    n = int(sources[0]["n"])
+    diff = next(r for r in selected("changes") if r["metric"] == "both")
+    c = Canvas(f"MSTAR SOC     /     保留一次原位训练     ·     PGD-20     ·     8/255     ·     同一批 {n} 张",
+               "固定原片和两个读图模型，只换受扰图的来源", (1840, 1150))
+    c.text((46, 169), "两模型在原片都判对，在两种受扰版本上都判错。恢复模型对两版本、四个位置的内部语义始终判对。", 23, SUB)
+    for i, (color, label) in enumerate(((TEAL, "四次都判回的比例"), (AMBER, "原位判回所需分数比例"), (BLUE, "原位实际恢复的分数比例"))):
+        x = 48+410*i
+        c.d.rounded_rectangle((x, 212, x+34, 229), 3, fill=color)
+        c.text((x+44, 219), label, 22, SUB)
+    for i, row in enumerate(sources):
+        x = 36+i*892
+        rt = row["route"]
+        c.d.rounded_rectangle((x, 270, x+874, 964), 16, fill="white", outline=GRID, width=2)
+        c.text((x+32, 323), {"res8_pgd": "R 来源的输入", "mob8_pgd": "M 来源的输入"}[rt], 30, INK, bold=True)
+        c.text((x+840, 322), f'输入 RMSE  {float(row["rmse"]):.2f}', 22, SUB, "rm")
+        for j, (reader, title) in enumerate((("res", "R 读图"), ("mob", "M 读图"))):
+            y = 411+216*j
+            z = gaps[rt, reader]
+            c.text((x+32, y), title, 26, INK, bold=True)
+            count = int(row[reader])
+            if count > int(z["positive"]) or count > n:
+                raise ValueError("Four-position intersection exceeds the origin")
+            c.d.rounded_rectangle((x+205, y-10, x+636, y+10), 4, fill="#ecf1f5")
+            c.d.rectangle((x+205, y-10, x+205+431*count/n, y+10), fill=TEAL)
+            c.text((x+840, y), f"{count} / {n}", 28, TEAL, "rm", True)
+            for k, (metric, label, color) in enumerate((("needed", "过线需恢复", AMBER), ("restored", "实际恢复", BLUE))):
+                p = float(z[metric])
+                if not 0 <= p <= 1.5:
+                    raise ValueError("Check fraction axis")
+                cy = y+57+46*k
+                c.text((x+32, cy), label, 22, SUB)
+                c.d.rectangle((x+205, cy-7, x+636, cy+7), fill="#ecf1f5")
+                c.d.rectangle((x+205, cy-7, x+205+431*p/1.5, cy+7), fill=color)
+                c.d.line((x+492, cy-12, x+492, cy+12), fill=INK, width=2)
+                c.text((x+836, cy), f"{p*100:.1f}%", 25, color, "rm", True)
+            c.d.line((x+28, y+161, x+844, y+161), fill=GRID, width=2)
+        c.text((x+32, 856), "两个模型四次均判回", 24, INK)
+        c.text((x+836, 856), row["both"]+" 张", 27, TEAL, "rm", True)
+        c.text((x+32, 916), "再要求每次五项保真都改善", 24, INK)
+        c.text((x+836, 916), row["both_five"]+" 张", 27, TEAL, "rm", True)
+    c.text((46, 1016), f'R 为 ResNet-18，M 为 MobileNet-v1。两种来源下同时满足两个模型四处都判回的原片共 {diff["common"]} 张。', 22, SUB)
+    c.text((46, 1062), "橙色与蓝色取逐图比例的中位数，满条为 150%，竖线标出干净原片的 100%。分数是正确类相对最高错误类的差值。", 22, SUB)
+    c.text((46, 1105), "绿色满条表示全部入选原片。各模型的分类分数刻度不同，原位的分数变化和四处判回的张数分别统计。", 22, SUB)
+    save(c, "position_sources")
+
+
 if __name__ == "__main__":
     figure()
+    quality_figure()
+    cross_figure()

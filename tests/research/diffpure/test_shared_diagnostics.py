@@ -184,6 +184,68 @@ class TestPairedDiagnostics(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.stability.characterize(y, views, "res")
 
+    def test_all_semantic_and_four_correct_must_coincide_on_damaged_inputs(self):
+        def mask(*indexes):
+            return np.isin(np.arange(6), indexes)
+        states = dict(right=mask(0, 1, 2), wrong=mask(3), mixed=mask(4), none=mask(5))
+        events = dict(all_semantic=mask(0, 1, 3, 4, 5), damaged=mask(0, 2, 3, 4, 5),
+                      all_five=mask(0, 1, 2, 3), all_joint=mask(0, 2))
+        h = self.stability.handoff(events, states, "test")
+        self.assertEqual((h["semantic"], h["eligible"], h["common"]), (5, 5, 4))
+        self.assertEqual((h["right"], h["wrong"], h["mixed"], h["none"]), (1, 1, 1, 1))
+        self.assertEqual((h["all_five"], h["joint"], h["joint_without_all_semantic"]), (2, 1, 1))
+        events["all_joint"] = mask(0, 1, 2)
+        with self.assertRaises(ValueError):
+            self.stability.handoff(events, states, "test")
+
+    def test_single_metric_blocker_is_not_equivalent_to_any_failure_and_zero_is_not_better(self):
+        raw = {k: np.ones(3) for k in self.audit.METRICS}
+        corrected = {k: np.zeros(3) for k in raw}
+        corrected["ssim"][:] = 2.
+        last = {k: v.copy() for k, v in corrected.items()}
+        last["ssim"][1:] = 1.
+        last["rmse"][2] = 2.
+        mask = np.ones(3, dtype=bool)
+        events = dict(all_semantic=mask, damaged=mask, all_five=np.array([True, False, False]))
+        rows = self.stability.conditional_quality(raw, [corrected]*3+[last], events,
+                                                   dict(right=mask, wrong=~mask), "test")
+        ssim = next(r for r in rows if r["metric"] == "ssim" and r["group"] == "right")
+        self.assertEqual((ssim["four"], ssim["only_missing"], ssim["four_worse"]), (1, 1, 0))
+        self.assertTrue(all(r["mean_gain"] == "" for r in rows if r["group"] == "wrong"))
+
+    def test_matched_input_cross_requires_both_readers_to_be_wrong_on_both_sources(self):
+        def sample(a, b, d):
+            return dict(res=np.array(a), mob=np.array(b), other=np.array(b), rms=np.zeros(4),
+                        semantic=np.zeros(4), displacement=np.ones(4),
+                        ssim=np.full(4, 1.-d), **{k: np.full(4, d) for k in self.audit.ERROR})
+        yes, no = [0]*4, [1]*4
+        orig = {("clean", "raw"): sample(yes, yes, 0), ("res8_pgd", "raw"): sample(no, no, 1),
+                ("mob8_pgd", "raw"): sample([1, 1, 1, 0], no, 1)}
+        views = {}
+        for dy, dx in self.placements.run.OFFSETS:
+            views["res8_pgd", dy, dx] = sample(yes, yes, 0)
+            views["mob8_pgd", dy, dx] = sample(yes, [0, 1, 1, 0], 0)
+        views["mob8_pgd", 3, -5]["semantic"][2] = 1.
+        for block in orig.values():
+            for reader in ("mob", "res"):
+                block[reader+"_gap"] = np.where(block[reader] == 0, 3., -2.)
+                block[reader+"_cos"] = np.zeros(4)
+        scores = {}
+        for rt in ("res8_pgd", "mob8_pgd"):
+            z = views[rt, 0, 0].copy()
+            for reader in ("res", "mob"):
+                z[reader+"_gap"] = np.where(z[reader] == 0, 2., -1.)
+                z[reader+"_cos"] = np.ones(4)
+            scores[rt, "demo"] = z
+        records, deltas, margins = self.stability.cross_sources(np.zeros(4), orig, views, "demo", scores)
+        self.assertEqual(len(margins), 8)
+        self.assertEqual([m["positive"] for m in margins], [3, 3, 3, 1, 2, 2, 2, 1])
+        self.assertEqual(margins[-1]["needed"], .4)
+        self.assertEqual([r["n"] for r in records], [3, 3, 2, 2])
+        self.assertEqual([r["both_five"] for r in records], [3, 1, 2, 1])
+        d = next(r for r in deltas if r["cohort"] == "damaged_semantic" and r["metric"] == "both")
+        self.assertEqual((d["res_only"], d["mob_only"], d["common"], d["delta"]), (1, 0, 1, 50.))
+
     def test_factorial_contrasts_exclude_shared_extra_training(self):
         settings = self.stability.factors()
         uniform = dict(paired_uniform=6, paired_anchor=8, paired_symmetric=5, paired_combined=10)
