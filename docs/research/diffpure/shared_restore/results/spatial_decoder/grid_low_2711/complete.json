@@ -1,0 +1,13 @@
+{
+  "protocol": "2628286061ada69dd3894c877fa913ab5eaf9ab98fce1ec92b55479e396d73b6",
+  "step": 3000,
+  "parameters": "6842bbcd8a89c20f36a50b163e13b986cd507174fb3b67281fef808a9f9aa9ac",
+  "sha256": "739ccccbb21aa08c33fc6d596ae6dbbd29655eb7db60405b3e49fdec0cc9c5d0",
+  "initial": "885b8fb34cc5522be63ddf531c5decf4c9cb49dfedc7d62b5a293a613fc5f5fd",
+  "frozen": "c4ceccf8ecdd32485a27ebd99f6ff8a41d9ae7c269f723e8f488a56529988959",
+  "targets": "0128e0c32ba1c935f0a480d1671ada817eece65fdb816a4da873740f1826e0f6",
+  "trained": 14464002,
+  "added": 90688,
+  "engine": "41776657a8d3b2efbbc3b662e580742f751c0c89143aac4a22e4e735fb2b28b7",
+  "trace": "e17c59d51ab2eff1bd6b8bad2e93f88f972b14d9c651028409eaea1f958fc421"
+}

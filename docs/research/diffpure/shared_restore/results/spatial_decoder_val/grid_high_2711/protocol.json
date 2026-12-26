@@ -1,0 +1,35 @@
+{
+  "model": {
+    "protocol": "159a31fe9c8311654bfcc6668e64d9fce0ff785f8dfb8508135bbfd56fb66e9a",
+    "step": 3000,
+    "parameters": "c1c58e65781d602e09ce87bac3d98f0cd7214298b1a70f5f5644b792e9aca5fc",
+    "sha256": "7117ff1e0fd4568cb899aa59d87a5a02b17a9e1978881f024ac97a2f1185c62c",
+    "initial": "885b8fb34cc5522be63ddf531c5decf4c9cb49dfedc7d62b5a293a613fc5f5fd",
+    "frozen": "c4ceccf8ecdd32485a27ebd99f6ff8a41d9ae7c269f723e8f488a56529988959",
+    "targets": "0128e0c32ba1c935f0a480d1671ada817eece65fdb816a4da873740f1826e0f6",
+    "trained": 14464002,
+    "added": 90688,
+    "engine": "f783880184048fd016dd6abc61577a76928a91c06d1674eba053c3a3dbcc287b",
+    "trace": "51cc98f8da1b66659d9036502f8b8b53b30eba573c3d2b61a32ca6590547314f"
+  },
+  "old": "a5b5254a6e3d6e4f1507b8966e8acc69cf7cfe4ae1bfea024781d3ea8b900009",
+  "current": "5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3",
+  "plan": "4eef3b22ded3aad3d463b2c66aa6a3c65a0601a3cd89a57885f60cf15471e3c2",
+  "data": "5b2105cbd46885949f9012a96343387dcc5204ddd10fd856b152a619fad45a1a",
+  "options": {
+    "grid_high": "aligned",
+    "grid_high_off": "off",
+    "grid_high_mean": "mean",
+    "grid_high_roll": "roll"
+  },
+  "code": {
+    "spatial_eval": "5ebaec380daf6037e0293461e9c19612e1af7e70fc4d719a3ae6f59a4c9ca3d6",
+    "train_spatial": "670ebda7fdf7d4c248b8cae88afc182bbcfc66a672385efe0308e3416e9aefe8",
+    "spatial": "04ae353ad0b868d419e144e0d6fc6b59d166457037d4429c64a0af5269fb9c54",
+    "graph_step": "b640b572dd2eae925d44fc9fe2e3e4e09cdc0d5363c5dfae68a1e3fcfb7cc63f",
+    "replay": "e7f499a0c91ae5255153dd89584e2e15b7f0025de2fece8a91ac8da1fef08aad",
+    "assess_fidelity": "5fc48d3b19cabd4d6a16abef14b3bdeddf3751f92955573b62f024b4055c2b91",
+    "diagnostics": "0fbace8c97e906b48783579fab2a01d02bc4dad62721a4b796785134ede0b350",
+    "frozen": "b711fa83282aaec8d36ea8b8dbb073f5af74e7630ecad01f5af1b91f32755490"
+  }
+}

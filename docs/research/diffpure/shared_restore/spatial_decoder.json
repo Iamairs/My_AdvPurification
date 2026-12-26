@@ -1,0 +1,152 @@
+{
+  "tag": "spatial_decoder",
+  "panel": "3d7b2780c9a69f185fce4d69194cf39d182d7b97b8a25e2d2eef55a8856c5f1a",
+  "plan": "6a52b102779602436dd5ea0928aff185afb38d32a5f77a1aa09ee3e662fd9cc1",
+  "registered": "4eef3b22ded3aad3d463b2c66aa6a3c65a0601a3cd89a57885f60cf15471e3c2",
+  "groups": [
+    "foundation",
+    "selected",
+    "grid_continue",
+    "grid_supervise",
+    "grid_low",
+    "grid_high",
+    "grid_mean",
+    "grid_delta"
+  ],
+  "models": [
+    {
+      "group": "grid_continue",
+      "scope": "all",
+      "run": "grid_continue_2711",
+      "mode": "continue",
+      "parameters": "6d71f968cebb982e57df57fd88d7a9c8645a22b6a48631a272963b4e1cb915bd",
+      "step": 3000,
+      "methods": {
+        "grid_continue": "aligned"
+      }
+    },
+    {
+      "group": "grid_supervise",
+      "scope": "all",
+      "run": "grid_supervise_2711",
+      "mode": "supervise",
+      "parameters": "c3e4e50f6d72b2e6b4852ec225008ecfb7feef38d72da403b1bbc0bbb11d8be7",
+      "step": 3000,
+      "methods": {
+        "grid_supervise": "aligned"
+      }
+    },
+    {
+      "group": "grid_low",
+      "scope": "all",
+      "run": "grid_low_2711",
+      "mode": "low",
+      "parameters": "6842bbcd8a89c20f36a50b163e13b986cd507174fb3b67281fef808a9f9aa9ac",
+      "step": 3000,
+      "methods": {
+        "grid_low": "aligned"
+      }
+    },
+    {
+      "group": "grid_high",
+      "scope": "all",
+      "run": "grid_high_2711",
+      "mode": "high",
+      "parameters": "c1c58e65781d602e09ce87bac3d98f0cd7214298b1a70f5f5644b792e9aca5fc",
+      "step": 3000,
+      "methods": {
+        "grid_high": "aligned"
+      }
+    },
+    {
+      "group": "grid_mean",
+      "scope": "all",
+      "run": "grid_mean_2711",
+      "mode": "mean",
+      "parameters": "db1f2cb7a0103bf7e2b0189bc5372d527c690a56e3265f7d76343e62ea056d75",
+      "step": 3000,
+      "methods": {
+        "grid_mean": "aligned"
+      }
+    },
+    {
+      "group": "grid_delta",
+      "scope": "all",
+      "run": "grid_delta_2711",
+      "mode": "delta",
+      "parameters": "bd7be1c76f70ba18e2d296e86bd0e1759841387921dd1a170a482940174bafdc",
+      "step": 3000,
+      "methods": {
+        "grid_delta": "aligned",
+        "grid_delta_off": "off",
+        "grid_delta_roll": "roll"
+      }
+    }
+  ],
+  "comparisons": [
+    [
+      "grid_supervise",
+      "grid_continue"
+    ],
+    [
+      "grid_low",
+      "grid_supervise"
+    ],
+    [
+      "grid_high",
+      "grid_supervise"
+    ],
+    [
+      "grid_high",
+      "grid_low"
+    ],
+    [
+      "grid_delta",
+      "grid_supervise"
+    ],
+    [
+      "grid_delta",
+      "grid_low"
+    ],
+    [
+      "grid_delta",
+      "grid_high"
+    ],
+    [
+      "grid_delta",
+      "grid_mean"
+    ],
+    [
+      "grid_continue",
+      "integrated"
+    ],
+    [
+      "grid_supervise",
+      "integrated"
+    ],
+    [
+      "grid_low",
+      "integrated"
+    ],
+    [
+      "grid_high",
+      "integrated"
+    ],
+    [
+      "grid_mean",
+      "integrated"
+    ],
+    [
+      "grid_delta",
+      "integrated"
+    ],
+    [
+      "grid_delta",
+      "grid_delta_off"
+    ],
+    [
+      "grid_delta",
+      "grid_delta_roll"
+    ]
+  ]
+}
