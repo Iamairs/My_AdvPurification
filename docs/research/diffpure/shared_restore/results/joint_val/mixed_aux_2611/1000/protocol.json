@@ -1,0 +1,21 @@
+{
+  "inputs": "5b2105cbd46885949f9012a96343387dcc5204ddd10fd856b152a619fad45a1a",
+  "step": 1000,
+  "checkpoint": {
+    "protocol": "b6030e0d71a4659f3a949930d161ddd21e0b79e3a12062cf5c06a0dbd9f5953a",
+    "step": 1000,
+    "parameters": "d5a4c5c13375114e9ce3b0d55c786b800f9341babb9dd64886f77486b58aa47a",
+    "sha256": "504da145c035c8cda1eef915b5b68c29ebacf4276e277f0aea76ef973ade4ae7",
+    "initial": "d98fcba95022482609b38f0a0284ad3cc82c4fbef6b75e1281929714284c1907",
+    "count": 24649282
+  },
+  "old": "a5b5254a6e3d6e4f1507b8966e8acc69cf7cfe4ae1bfea024781d3ea8b900009",
+  "controls": false,
+  "permutation": "5f4a6dac6d972b08d721c725a61988a78c0e5885112fbff3d57a53a1cadac2e6",
+  "code": {
+    "assess_joint": "600649733a1464452a40c2d8b3b2fb8f790000ad1a0be5c9c0ca2a57e73611ee",
+    "dev_variants": "e1f29e04e7614e7551863e2995977b8d353b4ced2dc40d6a5385317e5c331c50",
+    "diagnostics": "0fbace8c97e906b48783579fab2a01d02bc4dad62721a4b796785134ede0b350",
+    "joint": "a0db74875a1d07677a043f5e32c96b2b78dab940000b7940f2af38dbc28ad19c"
+  }
+}

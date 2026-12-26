@@ -4,6 +4,7 @@ import torch
 
 from advpur.common.models.diffusion import build_diffusion
 from advpur.research.diffpure.shared_restore.joint import JointDenoiser, angular_error
+from advpur.research.diffpure.shared_restore.refinement import IntegratedRestore
 
 
 class TestJointRestore(unittest.TestCase):
@@ -55,6 +56,24 @@ class TestJointRestore(unittest.TestCase):
         visual, upstream = torch.autograd.grad(image.square().sum(), (first, hint))
         for grad in (semantic, visual, upstream):
             self.assertTrue(torch.isfinite(grad).all() and grad.abs().sum() > 0)
+
+    def test_bounded_adjustment_and_fixed_or_updated_reference(self):
+        x = self.x.clone().requires_grad_()
+        m = self.model.eval().requires_grad_(False)
+        default = IntegratedRestore(m)
+        torch.testing.assert_close(default(x, self.noise), m(x, self.noise), rtol=0, atol=0)
+        for refresh, calls in ((False, 5), (True, 9)):
+            restore = IntegratedRestore(m, gain=3., detail=2., protect=1., steps=3, refresh=refresh)
+            seen = []
+            hook = m.backbone.input_blocks[0].register_forward_hook(lambda *_: seen.append(1))
+            try:
+                z = restore(x, self.noise)
+                self.assertEqual(len(seen), calls)
+                self.assertLess(float((z-x).abs().max().detach()), 8/255+2e-6)
+                grad = torch.autograd.grad(z.square().sum(), x)[0]
+                self.assertTrue(torch.isfinite(grad).all() and grad.abs().sum() > 0)
+            finally:
+                hook.remove()
 
     def test_differentiable_input_and_no_hint_leak_when_disabled(self):
         m = self.model.requires_grad_(False)
