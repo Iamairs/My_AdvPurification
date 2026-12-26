@@ -79,6 +79,35 @@ class TestSharedEvaluation(unittest.TestCase):
             torch.testing.assert_close(runner(value)["v"], value+1)
         self.assertEqual(runner.calls, 0)
 
+    def test_rollup_rejects_changed_archive_or_unregistered_predictions(self):
+        from unittest.mock import patch
+        rollup = importlib.import_module("rollup")
+        entry = dict(group="a", parameters="weights", methods={"method": {}})
+        expected = dict(ids="ids", models={"a": entry})
+        routes, n = list(self.cross.ROUTES), 2425
+        image = dict(group="a", routes=routes, batch=10, methods=["method"], n=n, panel="panel", ids="ids",
+                     model=dict(entry=entry, network=dict(parameters="weights")))
+        stored = dict(protocol=rollup.digest(image), files="image files", n=n*len(routes))
+        score = dict(panel="panel", batch=10, inputs=rollup.digest(image), archive=stored["files"],
+                     readers=list(self.cross.NAMES))
+        measured = dict(protocol=rollup.digest(score), methods=image["methods"], n=n, routes=routes,
+                        hashes={r: r for r in routes})
+        def verify():
+            with patch.object(rollup.freeze, "read", side_effect=[image, stored, score, measured]):
+                return rollup.validate_group(dict(panel="panel"), "a", expected)
+        self.assertEqual(verify()["outputs"], n*len(routes))
+        expected["models"]["a"] = dict(entry, parameters="unregistered")
+        with self.assertRaisesRegex(ValueError, "deployed model"):
+            verify()
+        expected["models"]["a"] = entry
+        stored["files"] = "different contents"
+        with self.assertRaisesRegex(ValueError, "Unpaired"):
+            verify()
+        stored["files"] = score["archive"]
+        measured["routes"] = routes[:-1]
+        with self.assertRaisesRegex(ValueError, "Unpaired"):
+            verify()
+
     def test_archive_series_reuses_read_only_panel_and_checks_final_error(self):
         from unittest.mock import patch
         f = self.frozen
