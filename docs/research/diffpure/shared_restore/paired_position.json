@@ -1,0 +1,157 @@
+{
+  "tag": "paired_position",
+  "plan": "6a52b102779602436dd5ea0928aff185afb38d32a5f77a1aa09ee3e662fd9cc1",
+  "panel": "3d7b2780c9a69f185fce4d69194cf39d182d7b97b8a25e2d2eef55a8856c5f1a",
+  "translation": "71a4430b24e4096eee769a8a7e986b82651f683a7a3cb00446e8443db596cffc",
+  "registered": "4a78cd5deb0e9268d77734cc3f1e6b547478b8816122ef81a1ecb87bed65cfb1",
+  "development": "774aaa83b8817668138a25eb2aa1e43ded77fac704c3fd91be50951657722e3c",
+  "groups": [
+    "foundation",
+    "selected",
+    "iso_low",
+    "shift_equivariant",
+    "paired_uniform",
+    "paired_anchor",
+    "paired_symmetric",
+    "paired_combined"
+  ],
+  "models": [
+    {
+      "group": "iso_low",
+      "scope": "all",
+      "run": "iso_low_2611",
+      "parameters": "b8a71a93ef0d8cdfabba5305f32d5dd2efbe6e04f06ff0fd83dc69b5945c6329",
+      "step": 6000,
+      "methods": {
+        "iso_low": {
+          "source": "self"
+        }
+      },
+      "extra_fields": []
+    },
+    {
+      "group": "shift_equivariant",
+      "scope": "all",
+      "run": "shift_equivariant_2611",
+      "mode": "equivariant",
+      "parameters": "15170546ade7c01f52168545a66b890de2af9db74226d26a71f4664ae06872f9",
+      "step": 6000,
+      "methods": {
+        "shift_equivariant": {
+          "source": "self",
+          "periodic": true
+        }
+      }
+    },
+    {
+      "group": "paired_uniform",
+      "run": "paired_uniform_2631",
+      "mode": "uniform",
+      "scope": "all",
+      "step": 3000,
+      "parameters": "1c09fb567f0cd27f4f74dbfd0226819924f3b734047670230b04d19e471b803a",
+      "methods": {
+        "paired_uniform": {
+          "source": "self",
+          "periodic": true
+        }
+      }
+    },
+    {
+      "group": "paired_anchor",
+      "run": "paired_anchor_2631",
+      "mode": "anchor",
+      "scope": "all",
+      "step": 3000,
+      "parameters": "a3504952c87703c08c90f49d4800c43be91c546209a9fe986a83f58b0cfc8b0a",
+      "methods": {
+        "paired_anchor": {
+          "source": "self",
+          "periodic": true
+        }
+      }
+    },
+    {
+      "group": "paired_symmetric",
+      "run": "paired_symmetric_2631",
+      "mode": "symmetric",
+      "scope": "all",
+      "step": 3000,
+      "parameters": "60c02894323451448d9fc06ff95337b779a850942b5c3b1e989478eaa661774f",
+      "methods": {
+        "paired_symmetric": {
+          "source": "self",
+          "periodic": true
+        }
+      }
+    },
+    {
+      "group": "paired_combined",
+      "run": "paired_combined_2631",
+      "mode": "combined",
+      "scope": "all",
+      "step": 3000,
+      "parameters": "125291d073ed92c9ef4464c2ae6132d74c520c0c963da5e8268db6da99a7e42c",
+      "methods": {
+        "paired_combined": {
+          "source": "self",
+          "periodic": true
+        }
+      }
+    }
+  ],
+  "comparisons": [
+    [
+      "paired_uniform",
+      "shift_equivariant"
+    ],
+    [
+      "paired_uniform",
+      "iso_low"
+    ],
+    [
+      "paired_anchor",
+      "shift_equivariant"
+    ],
+    [
+      "paired_anchor",
+      "iso_low"
+    ],
+    [
+      "paired_symmetric",
+      "shift_equivariant"
+    ],
+    [
+      "paired_symmetric",
+      "iso_low"
+    ],
+    [
+      "paired_combined",
+      "shift_equivariant"
+    ],
+    [
+      "paired_combined",
+      "iso_low"
+    ],
+    [
+      "paired_anchor",
+      "paired_uniform"
+    ],
+    [
+      "paired_symmetric",
+      "paired_uniform"
+    ],
+    [
+      "paired_combined",
+      "paired_symmetric"
+    ],
+    [
+      "paired_combined",
+      "paired_anchor"
+    ],
+    [
+      "paired_combined",
+      "paired_uniform"
+    ]
+  ]
+}

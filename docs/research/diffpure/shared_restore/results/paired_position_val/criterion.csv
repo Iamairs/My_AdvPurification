@@ -1,0 +1,5 @@
+method,clean,correct,joint,control_correct,control_joint,eligible
+paired_uniform,411,247,79,215,58,True
+paired_anchor,411,257,80,215,58,True
+paired_symmetric,411,243,83,215,58,True
+paired_combined,411,244,84,215,58,True

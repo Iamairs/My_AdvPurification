@@ -1,0 +1,15 @@
+{
+  "protocol": "7cccd8bc1bf5fe9ed6fb1d988f760ecdb1897dfa01160a3b7f4927d532dc6e7e",
+  "checks": [
+    {
+      "tensors": 416,
+      "max_abs": 0.0
+    },
+    {
+      "tensors": 416,
+      "max_abs": 0.0
+    }
+  ],
+  "milliseconds": 69.0,
+  "draws": "06daf74510621712876dc063d6eed4437045808bd8d62e695ec2a4ae11dd0e09"
+}
