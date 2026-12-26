@@ -1,0 +1,26 @@
+{
+  "inputs": "5b2105cbd46885949f9012a96343387dcc5204ddd10fd856b152a619fad45a1a",
+  "model": {
+    "protocol": "82a5a8af911e396666f0c7433e18f484693925077e16358156a45155d2722aff",
+    "step": 1000,
+    "parameters": "2bae55260fe86af25f9ccfd0c71114114c1c713c45b7bff665d9ab7fa39d85a1",
+    "sha256": "5f2dd00d9c97d90c6fbc3264058eb7f0c4c35cc758b0209b09b4b12b88c94c64",
+    "initial": "18156bfcde6bb60647c787084fb71c0398d57827bf4bdb4318c79bbffe174ecf",
+    "count": 24649282
+  },
+  "method": "off",
+  "options": {
+    "off": {
+      "source": "off"
+    }
+  },
+  "old": "a5b5254a6e3d6e4f1507b8966e8acc69cf7cfe4ae1bfea024781d3ea8b900009",
+  "permutation": "5f4a6dac6d972b08d721c725a61988a78c0e5885112fbff3d57a53a1cadac2e6",
+  "code": {
+    "assess_signal": "f9d02fd0a1fe4ff8c717781927d86614484304179fe2878bf7b94360554b19fa",
+    "generate_joint": "68a194372a388d298782fad4af75b0cb743c1daebc7a3c4256798fcdd557b257",
+    "train_signal": "985af868c3b65ea0b594c06119d7721179b5f9155a3169aae1c0e8c422b863d5",
+    "diagnostics": "0fbace8c97e906b48783579fab2a01d02bc4dad62721a4b796785134ede0b350",
+    "refinement": "028815302325b597abb6d04da6c8ebd87345ac2394f4702d815537d5e00efc47"
+  }
+}

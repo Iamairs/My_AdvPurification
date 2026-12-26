@@ -19,6 +19,10 @@ class TestSharedEvaluation(unittest.TestCase):
         cls.frozen = importlib.import_module("frozen")
         cls.rep = importlib.import_module("representation")
         cls.choose = importlib.import_module("choose")
+        cls.plan = importlib.import_module("freeze")
+        cls.fmt = importlib.import_module("format_check")
+        cls.fd = importlib.import_module("assess_fidelity")
+        cls.denom = importlib.import_module("denominators")
         cls.fidelity = importlib.import_module("train_fidelity").fidelity
         cls.fast = importlib.import_module("fast_measure")
         cls.bench = importlib.import_module("benchmark")
@@ -177,6 +181,50 @@ class TestSharedEvaluation(unittest.TestCase):
         scores = torch.randn(4, 10)
         self.assertEqual(float(self.fidelity.soft_target(scores, scores)), 0.)
         self.assertGreater(float(self.fidelity.soft_target(scores, scores.flip(1))), 0.)
+
+    def test_plans_include_both_noise_sources_and_no_duplicate_endpoint(self):
+        from unittest.mock import patch
+        a, b = [dict(model=k, method=opt) for k, opt in (("signal_two", "pair"), ("fidelity_self", "self_medium"))]
+        for x, y in ((a, b), (a, a), (b, a), (b, b), (dict(model="fidelity_off", method="off_mild"), a)):
+            with patch.object(self.plan, "selected", return_value={"primary": x, "recognition": y}), \
+                    patch.object(self.plan, "identity", return_value=(3000, "fake")):
+                options = self.plan.primary("development")
+                keys = [name for group in options["models"] for name in group["methods"]]
+                self.assertEqual(len(keys), len(set(keys)))
+                for name in ("early", "primary", "low", "recognition"):
+                    self.assertIn(options[name], keys)
+                self.assertEqual(options["recognition"] == "integrated", x == y)
+                self.assertIn("swap_single", keys)
+                self.assertIn("trained_off", keys)
+        with self.assertRaises(ValueError):
+            self.plan.option("oracle")
+
+    def test_truth_checked_rows_keep_unchanged_aa_and_count_losses(self):
+        import tempfile
+        identities = [("a", 0), ("b", 1), ("c", 2)]
+        def block(pred, mse):
+            return dict(rmse=np.array(mse), ssim=np.ones(3), displacement=np.ones(3),
+                        **{k: np.array(pred) for k in self.cross.NAMES})
+        case = "res8_autoattack"
+        values = {("clean", "raw"): block([0, 0, 2], [0, 0, 0]),
+                  (case, "raw"): block([1, 0, 1], [1, 0, 1]),
+                  (case, "out"): block([0, 1, 1], [1, 1, 1])}
+        with tempfile.TemporaryDirectory() as output:
+            self.denom.summarize(identities, values, Path(output))
+            rows = self.cross.tables.read_rows(Path(output)/"clean_paired.csv")
+            row = next(r for r in rows if r["method"] == "out" and r["reader"] == "res")
+            self.assertEqual((row["n"], row["actual_edit"], row["repaired_actual"]), ("3", "2", "1"))
+            self.assertEqual(row["unchanged_input_gain"], "1")
+
+    def test_eight_bit_rerender_preserves_shape_and_has_half_unit_bound(self):
+        image = torch.rand(3, 1, 128, 128)
+        z = self.fmt.export(image)
+        self.assertEqual(z.shape, image.shape)
+        torch.testing.assert_close(self.fmt.export(z), z, rtol=0, atol=0)
+        self.assertLess(float((z-image).abs().amax()), .5001/255)
+        torch.testing.assert_close(z*255, (z*255).round(), rtol=0, atol=0)
+        with self.assertRaises(TypeError):
+            self.fmt.export(image.byte())
 
     def test_source_average_preserves_pairing(self):
         y = np.array([0, 1, 2, 3])

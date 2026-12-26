@@ -1,0 +1,95 @@
+{
+  "inputs": "5b2105cbd46885949f9012a96343387dcc5204ddd10fd856b152a619fad45a1a",
+  "model": {
+    "protocol": "82a5a8af911e396666f0c7433e18f484693925077e16358156a45155d2722aff",
+    "step": 3000,
+    "parameters": "bbdcb3b6a86150b9f15b2ff9ea9b48c8c61b8f690eca725cf6644ab47df0383c",
+    "sha256": "6e738521e94c97c30334f23e6d09e2ddf9921b0211ebafbfd4a5bff22ce735bf",
+    "initial": "18156bfcde6bb60647c787084fb71c0398d57827bf4bdb4318c79bbffe174ecf",
+    "count": 24649282
+  },
+  "method": "off",
+  "options": {
+    "pair": {
+      "source": "pair"
+    },
+    "single": {
+      "source": "single"
+    },
+    "shuffle": {
+      "source": "shuffle"
+    },
+    "mean": {
+      "source": "mean"
+    },
+    "self": {
+      "source": "self"
+    },
+    "off": {
+      "source": "off"
+    },
+    "pair_guard": {
+      "source": "pair",
+      "adjust": {
+        "size": 5,
+        "gain": 3.0,
+        "detail": 2.0,
+        "protect": 1.0
+      }
+    },
+    "pair_medium": {
+      "source": "pair",
+      "adjust": {
+        "gain": 2.0,
+        "detail": 1.5,
+        "protect": 1.0,
+        "size": 5
+      }
+    },
+    "self_guard": {
+      "source": "self",
+      "adjust": {
+        "size": 5,
+        "gain": 3.0,
+        "detail": 2.0,
+        "protect": 1.0
+      }
+    },
+    "self_medium": {
+      "source": "self",
+      "adjust": {
+        "gain": 2.0,
+        "detail": 1.5,
+        "protect": 1.0,
+        "size": 5
+      }
+    },
+    "off_guard": {
+      "source": "off",
+      "adjust": {
+        "size": 5,
+        "gain": 3.0,
+        "detail": 2.0,
+        "protect": 1.0
+      }
+    },
+    "off_medium": {
+      "source": "off",
+      "adjust": {
+        "gain": 2.0,
+        "detail": 1.5,
+        "protect": 1.0,
+        "size": 5
+      }
+    }
+  },
+  "old": "a5b5254a6e3d6e4f1507b8966e8acc69cf7cfe4ae1bfea024781d3ea8b900009",
+  "permutation": "5f4a6dac6d972b08d721c725a61988a78c0e5885112fbff3d57a53a1cadac2e6",
+  "code": {
+    "assess_signal": "f9d02fd0a1fe4ff8c717781927d86614484304179fe2878bf7b94360554b19fa",
+    "generate_joint": "68a194372a388d298782fad4af75b0cb743c1daebc7a3c4256798fcdd557b257",
+    "train_signal": "985af868c3b65ea0b594c06119d7721179b5f9155a3169aae1c0e8c422b863d5",
+    "diagnostics": "0fbace8c97e906b48783579fab2a01d02bc4dad62721a4b796785134ede0b350",
+    "refinement": "028815302325b597abb6d04da6c8ebd87345ac2394f4702d815537d5e00efc47"
+  }
+}
