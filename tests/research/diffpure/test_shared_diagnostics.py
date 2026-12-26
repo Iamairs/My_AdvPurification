@@ -15,6 +15,7 @@ class TestPairedDiagnostics(unittest.TestCase):
         cls.transfer = importlib.import_module("diagnose_transfer")
         cls.identity = importlib.import_module("descriptor_identity")
         cls.spatial = importlib.import_module("spatial_readout")
+        cls.grid = importlib.import_module("spatial_table")
 
     @classmethod
     def tearDownClass(cls):
@@ -23,6 +24,32 @@ class TestPairedDiagnostics(unittest.TestCase):
             file = getattr(sys.modules.get(key), "__file__", None)
             if file and "scripts/research/diffpure" in Path(file).as_posix():
                 sys.modules.pop(key, None)
+
+    def test_fixed_development_and_test_decoder_panels(self):
+        run = self.grid.run
+        for dev, count in ((True, 15), (False, 8)):
+            panels = [run.methods(mode, dev) for mode in run.spatial.MODES]
+            keys = [k for entry in panels for k in entry]
+            self.assertEqual(len(keys), count)
+            self.assertEqual(len(keys), len(set(keys)))
+            available = set(keys) | {"integrated"}
+            pairs = run.compare(dev=dev)
+            self.assertTrue(all(k != r and k in available and r in available for k, r in pairs))
+            self.assertEqual(len(pairs), len(set(tuple(p) for p in pairs)))
+        self.assertNotIn("grid_delta_mean", run.methods("delta"))
+        self.assertIn("grid_delta_roll", run.methods("delta"))
+
+    def test_development_joint_requires_wrong_input_and_all_five(self):
+        labels = np.zeros(3)
+        base = dict(res=np.array([0, 2, 1]), rmse=np.ones(3), ssim=np.zeros(3),
+                    dark_rmse=np.ones(3), stable_rmse=np.ones(3), contrast_rmse=np.ones(3))
+        restored = dict(res=np.zeros(3), rmse=np.zeros(3), ssim=np.ones(3), dark_rmse=np.zeros(3),
+                        stable_rmse=np.zeros(3), contrast_rmse=np.array([0., 0., 1.]))
+        out = self.grid.measure(labels, base, restored, "res")
+        self.assertEqual(out["correct"].tolist(), [True, True, True])
+        self.assertEqual(out["gained"].tolist(), [False, True, True])
+        self.assertEqual(out["five"].tolist(), [True, True, False])
+        self.assertEqual(out["joint"].tolist(), [False, True, False])
 
     def test_exact_self_match_versus_other_neighbors_and_chance(self):
         y = np.array([0, 0, 1, 1, 1])
