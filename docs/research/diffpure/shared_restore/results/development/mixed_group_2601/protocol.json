@@ -1,0 +1,52 @@
+{
+  "inputs": "3639d767816f5afcb81771d7b5adfc83f8e2f39c82d3d310dc4025f59cbe01aa",
+  "readers": {
+    "mixed_input_2601": {
+      "protocol": "753e4015affbac9c2db3e1974ac3eb65c2630e0f9b86ef0045f65efe47366592",
+      "initial": "8f2ce6b84ccc69184e8fcd8b60f357152b5c2eaf860563045ab2e35f8a80cacb",
+      "count": 27817,
+      "weights": "b0879fd1f92886b916096d4b789d15f4c16194da21fff54f8978e43500e5144a",
+      "parameters": "fa45374d4fef5ddd01f0423d751bd50bcce8f35f83e811e9d7ed2d3a4163d30e"
+    },
+    "mixed_low_2601": {
+      "protocol": "2efa1873ee1131182ff5803fb56b3c392d0748c5c32f287bd6ed71a8813219a6",
+      "initial": "8f2ce6b84ccc69184e8fcd8b60f357152b5c2eaf860563045ab2e35f8a80cacb",
+      "count": 27817,
+      "weights": "c47b2547c0661ddd25dfb2d801e41cb83a9a11e0c74ba41ead72764e731beff7",
+      "parameters": "01b79af7da96d062535a205825b89ac3bd509ff32295fac4395bdd60eeb4c6af"
+    },
+    "mixed_maps_2601": {
+      "protocol": "17a31f8e925aafa3b8a4a1fad9f45a3e4608bbb044f005accaf68d1661568be4",
+      "initial": "8f2ce6b84ccc69184e8fcd8b60f357152b5c2eaf860563045ab2e35f8a80cacb",
+      "count": 27817,
+      "weights": "62d1ffc2b78f890cf7d3e41563cbbeb3bf83668cc5d120fcd2ec10f524c6e197",
+      "parameters": "bcd58f7076949ace17eaf4f81f7cf2b4d71578f4d0a166327a905c57c266a5db"
+    },
+    "mixed_semantic_2601": {
+      "protocol": "8f1bca5763ecccdb7ba0a1d17505ba49bcb68951afb0f553d552fb3e061357bb",
+      "initial": "8f2ce6b84ccc69184e8fcd8b60f357152b5c2eaf860563045ab2e35f8a80cacb",
+      "count": 27817,
+      "weights": "5d99c62311b482d27e876175e16aa7918cdcfc13b4fff678cb61240ae660e8f2",
+      "parameters": "a4148187d4292d09239afffb9ab237f141075d79567fc7c1780d688acdf2c575"
+    },
+    "mixed_all_2601": {
+      "protocol": "5b6a17372e67c93f41c83dfa2ccb0f87107b91af3f8d8b81bd605fe191682794",
+      "initial": "8f2ce6b84ccc69184e8fcd8b60f357152b5c2eaf860563045ab2e35f8a80cacb",
+      "count": 27817,
+      "weights": "5fb24a3846454c2d1298aeb1cdcaa403eac02ebe63436b7fc0d1d9906fbed686",
+      "parameters": "8dafb337f9aa1e58b485255a76cacebeec2a730394a3eb650bae0d4d554cc0bd"
+    },
+    "mixed_early_2601": {
+      "protocol": "26ba235e2f250583657420bfedc89c5a0c666692d6266461a60674d697f44e99",
+      "initial": "8f2ce6b84ccc69184e8fcd8b60f357152b5c2eaf860563045ab2e35f8a80cacb",
+      "count": 27817,
+      "weights": "b4ba1cf42615c21c117873a2bcd0a47506cd444a61de75e59149cadf5e7cd63f",
+      "parameters": "a8c23a073a154b7ca652eb3ce4c8efc9b82efa61eef8b35d5839b22450c67833"
+    }
+  },
+  "source": "43a376c62d79b1a05b7c10fc67b5ab42d334fa75d3e6f45e351beed982a7f766",
+  "metrics": {
+    "baseline": "dde5cd45d142d7910459f31fc02a1a9de2495249dd0a9c2b4a8b642255afb3b9",
+    "structure": "87574698a56652ae80ab8e64d0277f263ec4b0eac7318abd674c61b9bc993179"
+  }
+}

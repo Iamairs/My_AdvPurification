@@ -1,0 +1,33 @@
+{
+  "observations": "ba95d8173a3fb50b6365892d033ba573166a0b9ec3f5d222f941f9903f28fe76",
+  "mode": "low",
+  "seed": 2601,
+  "multiscale": false,
+  "fields": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "recipe": "mixed",
+  "views": [
+    "clean",
+    "pgd",
+    "old",
+    "color0"
+  ],
+  "width": 24,
+  "radius": 8,
+  "steps": 2400,
+  "batch": 16,
+  "lr": 0.002,
+  "opt": "AdamW",
+  "decay": 0.0001,
+  "horizontal_vertical_flip": true,
+  "code": {
+    "fit_local": "9cda010ae8be82a53c8e20d706f87b3fc85d70724009a4f45b6aba4fc28d2523",
+    "local": "d1321b154f924d82e861e9ff910696c1ead262b70955851b745c1dba350be876",
+    "cues": "02290002d1b9594a49adb070b8c2caee8cb40c2fe1d3f2ec6af134f9c24dcefe"
+  }
+}

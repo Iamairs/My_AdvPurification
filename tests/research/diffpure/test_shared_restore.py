@@ -7,7 +7,7 @@ from torch import nn
 from advpur.common.models.diffusion import DiffusionPurifier
 from advpur.research.diffpure.reference_mechanism.fixed_correction import correct_image
 from advpur.research.diffpure.shared_restore.shared import SharedRestore
-from advpur.research.diffpure.shared_restore import structure, fusion, cues, local
+from advpur.research.diffpure.shared_restore import structure, fusion, cues, local, guided
 from .test_trajectory_reference import Process
 from .test_trajectory_schedule import Tiny
 
@@ -143,3 +143,26 @@ class TestSharedRestore(unittest.TestCase):
         self.assertTrue(grad_u.abs().sum() > 0 and grad_v.abs().sum() > 0)
         self.assertEqual(local.paired_error(out, out).item(), 0)
         self.assertGreater(local.paired_error(out, x).item(), 0)
+
+    def test_short_restoration_is_single_prior_and_differentiable(self):
+        torch.manual_seed(261)
+        net = self.model.classifier
+        net.backbone.conv1 = nn.Conv2d(1, 2, 1).double()
+        def forward(z):
+            return net.backbone.fc(net.backbone.avgpool(net.backbone.conv1(z)).flatten(1))
+        net.forward = forward
+        x = (.2+.6*torch.rand(1, 1, 19, 19, dtype=torch.double)).requires_grad_()
+        eps = .1*torch.randn_like(x)
+        model = guided.ShortRestore(self.model, protect=.75, bounded=True)
+        z = model(x, eps)
+        self.assertEqual(self.noise.calls, [179, 179, 7])
+        self.assertTrue((z-x).abs().max() <= 8/255+1e-10)
+        self.assertTrue(torch.autograd.gradcheck(lambda v: model(v, eps), (x,), fast_mode=True))
+        model = guided.ShortRestore(self.model, level=0)
+        self.noise.calls.clear()
+        out = model(x, eps)
+        self.assertEqual(self.noise.calls, [179, 179])
+        torch.testing.assert_close(out, model(x, -eps))
+        torch.testing.assert_close(guided.match_size(x, x+.04, x+.02), x+.02)
+        with self.assertRaises(ValueError):
+            guided.box(x, z, radius=-1)
