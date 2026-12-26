@@ -1,0 +1,35 @@
+{
+  "inputs": "5b2105cbd46885949f9012a96343387dcc5204ddd10fd856b152a619fad45a1a",
+  "mode": "external",
+  "parameters": {
+    "protocol": "5b6a17372e67c93f41c83dfa2ccb0f87107b91af3f8d8b81bd605fe191682794",
+    "initial": "8f2ce6b84ccc69184e8fcd8b60f357152b5c2eaf860563045ab2e35f8a80cacb",
+    "count": 27817,
+    "weights": "5fb24a3846454c2d1298aeb1cdcaa403eac02ebe63436b7fc0d1d9906fbed686",
+    "parameters": "8dafb337f9aa1e58b485255a76cacebeec2a730394a3eb650bae0d4d554cc0bd"
+  },
+  "old": "a5b5254a6e3d6e4f1507b8966e8acc69cf7cfe4ae1bfea024781d3ea8b900009",
+  "reference": {
+    "clean": "3f3d6e522807c690f4929a04691eadd213f6da84ed75490265e76dfe17068d72",
+    "pgd": "d1db0fd4ba4b0b35780fef19907dcf405d9e7c193776b450b5c744bb8baf4b88",
+    "old": "265949df44477c73b22e1d5dfd016c7e24983e16496f4b5057f9bb0a45b2d399"
+  },
+  "truth": "9f815e29747507360f2e0ea593fc8559280a84d57befccf49e82fdcc886a3360",
+  "replacements": [
+    "own",
+    "within",
+    "between",
+    "class_mean",
+    "center",
+    "oracle"
+  ],
+  "scope": "validation_diagnostic_only",
+  "code": {
+    "dev_reference": "08f4db2ae498f6569be4e0a00b9dfe986ebb03816c2dc47cc2ed67de33b2ec9d",
+    "diagnostics": "0fbace8c97e906b48783579fab2a01d02bc4dad62721a4b796785134ede0b350",
+    "replacement": "177d75ff7b815a0211ade2c5366de2fab6c4d508560641c99044fb837d28fe4d",
+    "guided": "bd9aeee92888599e61512ddd9fed9ad1f0ae99a13798acf86841bf192141b838",
+    "calibration": "1efe40a288031d5ad81696a8e2cce20deb2179edbd6033ba33af92a3d5bee516",
+    "cues": "02290002d1b9594a49adb070b8c2caee8cb40c2fe1d3f2ec6af134f9c24dcefe"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "panel": "3d7b2780c9a69f185fce4d69194cf39d182d7b97b8a25e2d2eef55a8856c5f1a",
+  "code": {
+    "representation": "1daed4fd01cb369f814a0091d4b7a3c7d2896289afb890f37d6ae272d641563d",
+    "readers": "db1e19339df4e874a4a9e9a510f37ee7897b01f25a4f850481aa87e582891f45"
+  },
+  "batch": 10,
+  "names": [
+    "res",
+    "mob",
+    "vit",
+    "swin",
+    "vgg"
+  ],
+  "normalization": "l2",
+  "label_source": "clean_test_metrics_only"
+}
