@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<title>从语义预测到 SAR 灰度图恢复 · MSTAR SOC</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#15304a;background:#f4f7f9;font:15px/1.6 "Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}main{max-width:1310px;margin:auto;padding:30px 32px 38px}h1{font-size:clamp(23px,3vw,34px);line-height:1.35;margin:5px 0 16px;letter-spacing:.02em}h2{font-size:19px;margin:0 0 10px}p{margin:0}header,.row,.summary{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.kicker{color:#007268;font-weight:700;letter-spacing:1.8px;font-size:13px}.note,footer{font-size:13px;color:#516b81}header .note{text-align:right}.bar{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}button,select{color:inherit;border:1px solid #c8d8e1;background:white;border-radius:7px;font:inherit;padding:7px 13px;cursor:pointer}select{font-weight:bold;font-size:16px;max-width:100%}button[aria-pressed=true]{color:white;background:#096f67;border-color:#096f67}button:hover,select:hover{border-color:#008377}button:focus-visible,select:focus-visible{outline:3px solid #d48e3f;outline-offset:2px}.method{background:white;border:1px solid #d7e4ea;border-radius:12px;padding:13px 18px;margin:14px 0}.explain{margin:7px 0 0;color:#405b72;font-size:14px}.layout{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:15px}figure{margin:0;min-width:0}img{background:#dce5eb;width:100%;image-rendering:pixelated;display:block;border-radius:5px;aspect-ratio:1/1}figcaption{text-align:center;font-size:16px;font-weight:bold;margin:0 0 6px}.caption{font-size:13px;text-align:center;margin:6px 0 0;color:#46627a}.legend{margin-top:8px}.panels{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0 12px}.card{background:white;border:1px solid #d7e4ea;border-radius:12px;padding:14px 18px;overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{text-align:right;padding:5px 6px;font-size:14px}th{color:#587186;font-weight:400;border-bottom:1px solid #d7e4ea}td:first-child,th:first-child{text-align:left}td{border-top:1px solid #e8eef1}.primary{background:#edf5fa;font-weight:bold}.good{color:#007667;font-weight:700}.bad{color:#ac431c;font-weight:600}.path{color:#6041a3;font-weight:700}.summary{gap:6px}.metric{font-size:14px}.line{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.unit{font-size:14px;color:#47637a}footer{margin-top:10px}strong{font-weight:700}#rawinfo{color:#365774;font-size:14px}.legend .bad{color:#bc4819}.blue{color:#236aa6;font-weight:bold}@media(max-width:850px){main{padding:18px 14px}.panels{grid-template-columns:1fr}.layout{grid-template-columns:repeat(6,1fr);gap:10px}figure{grid-column:span 2}figure:nth-child(n+4){grid-column:span 3}figcaption{font-size:14px}.note{font-size:12px}.method{padding:11px 12px}button{padding:6px 10px;font-size:14px}.caption{font-size:12px}}@media(max-width:490px){.card{padding:12px 9px}td,th{font-size:12px;padding:5px 3px}.layout{gap:6px}.caption{font-size:11px}}@media print{body{background:white}main{padding:0}button[aria-pressed=false]{display:none}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="kicker">MSTAR SOC &nbsp; / &nbsp; 单通道 SAR &nbsp; · &nbsp; 128 × 128</div><div class="note">固定测试图 &nbsp; / &nbsp; 每路 2,425 张 &nbsp; / &nbsp; 单张实例展示</div></header>
+<h1>语义判对以后，恢复图也能被认出来吗？</h1>
+<div class="row"><label>选择实例　<select id="choose"></select></label><div id="rawinfo"></div></div>
+<section class="method">
+<div class="row"><strong>比较恢复方式</strong><span id="internal" class="path"></span></div>
+<div class="bar" id="methods"></div><p class="explain" id="description"></p>
+</section>
+<section class="layout" aria-live="polite">
+<figure><figcaption>干净原片</figcaption><img id="clean" alt="配对的干净原片"><div class="caption" id="truth"></div></figure>
+<figure><figcaption>输入图</figcaption><img id="raw" alt="受扰或未改的输入"><div class="caption" id="before"></div></figure>
+<figure><figcaption id="outputName">恢复图</figcaption><img id="output" alt="所选方法的输出灰度图"><div class="caption" id="after"></div></figure>
+<figure><figcaption>理想改动</figcaption><img id="ideal" alt="干净原片减去输入"><div class="caption" id="desired"></div></figure>
+<figure><figcaption>实际改动</figcaption><img id="edit" alt="输出减去输入"><div class="caption" id="actual"></div></figure>
+</section>
+<p class="legend note"><span class="bad">橙色变亮</span>，<span class="blue">蓝色变暗</span>，白色不变。两张差值图统一在 ±8 灰度级饱和。DDIM 改动可超过色标上限。灰度图仅作显示，所有指标使用原始浮点输出。</p>
+<div class="panels">
+<section class="card"><div class="summary"><h2>谁能认出这张图</h2><span class="metric" id="hits"></span></div>
+<table><thead><tr><th>分类器</th><th>原片</th><th>输入</th><th>恢复后</th></tr></thead><tbody id="readers"></tbody></table>
+<p class="note">高亮行为示例的来源分类器，干净图一行选 ResNet。四个外部模型只读灰度图。</p></section>
+<section class="card"><div class="summary"><h2>离原片近了多少</h2><span class="metric" id="improved"></span></div>
+<table><thead><tr><th>保真指标</th><th>输入</th><th>恢复后</th><th>变化</th></tr></thead><tbody id="metrics"></tbody></table>
+<p class="note">误差单位为 0 至 255 灰度级。强区和附近弱区由干净原片事后标定，推理时不可见。</p></section>
+</div>
+<footer>每个条件取主方案输出全图 RMSE 最接近该组中位数的一张，切换方法时保留同一实例。第六项限于 ViT 来源 PGD、原片正确、输入与恢复后仍错、内部判对。案例用于解释差异，群体统计见配套实验记录。页面离线读取封存结果，未运行新的模型推理。</footer>
+</main>
+<script>
+const methods=__METHODS__
+const cases=__CASES__
+const $=id=>document.getElementById(id)
+const text=(id,value)=>{$(id).textContent=value}
+const readers=['ResNet-18','MobileNet-v1','ViT-Tiny/16','Swin-T','VGG-19']
+const metrics=['全图 RMSE ↓','SSIM ↑','强区 RMSE ↓','邻近弱区 RMSE ↓','局部对比 RMSE ↓']
+const row=(el,arr,style='')=>{
+ const r=$(el).insertRow()
+ r.className=style
+ arr.forEach(([val,c])=>{const cell=r.insertCell();cell.textContent=val;cell.className=c||''})
+}
+let method='integrated'
+function update(){
+ const s=cases[Number($('choose').value)], src=s.records, orig=src.clean, raw=src.raw, z=src[method]
+ const badge=name=>[name,name===s.truth?'good':'bad']
+ const hits=v=>v.label.slice(1).filter(x=>x===s.truth).length
+ const model=[orig,raw,z]
+ text('rawinfo',s.sample+'  ·  '+s.route+'  ·  原分组共 '+s.n+' 张')
+ text('description',methods[method][2])
+ text('internal',z.decision?'内部线性读出　'+z.decision:'此对照不展示内部判别')
+ text('outputName',methods[method][0])
+ text('truth','真实类别　'+s.truth)
+ text('before','来源判定　'+raw.label[s.target])
+ text('after','来源判定　'+z.label[s.target])
+ text('desired','改动 RMS　'+raw.metrics[0].toFixed(2))
+ text('actual','改动 RMS　'+z.rms.toFixed(2))
+ text('hits','外部判对　'+hits(raw)+'/4 → '+hits(z)+'/4')
+ for(const [key,value] of Object.entries({clean:orig.gray,raw:raw.gray,output:z.gray,ideal:s.desired,edit:z.change})) $(key).src=value
+ for(const b of $('methods').children)b.setAttribute('aria-pressed',String(method===b.dataset.method))
+ $('readers').replaceChildren()
+ readers.forEach((v,i)=>row('readers',[[v],...model.map(item=>badge(item.label[i]))],i===s.target?'primary':''))
+ let num=0
+ $('metrics').replaceChildren()
+ metrics.forEach((v,i)=>{
+   const a=raw.metrics[i],b=z.metrics[i],diff=b-a,ok=i===1?diff>0:diff<0,n=i===1?5:3
+   if(ok)num++
+   const val=diff!==0&&Math.abs(diff)<.5*10**(-n)?diff.toExponential(2):diff.toFixed(n)
+   row('metrics',[[v],[a.toFixed(n)],[b.toFixed(n)],[(diff>0?'+':'')+val,ok?'good':diff===0?'':'bad']])
+ })
+ text('improved',num+' / 5 项改善')
+}
+cases.forEach((s,i)=>$('choose').add(new Option((i+1)+'　'+s.title,i)))
+$('choose').addEventListener('change',update)
+for(const [id,v] of Object.entries(methods)){
+ const b=document.createElement('button')
+ b.textContent=v[0]
+ b.dataset.method=id
+ b.addEventListener('click',()=>{method=id;update()})
+ $('methods').appendChild(b)
+}
+update()
+</script>
+</body>
+</html>
