@@ -1,0 +1,60 @@
+{
+  "methods": [
+    "raw",
+    "shift_equivariant",
+    "amp_mixed",
+    "amp_interval",
+    "amp_both"
+  ],
+  "archive": [
+    "8e33ce814712bfde6267ccc819ba6661c729a13979a93872cdb3a5711dc6a0b0",
+    "f27b7fd5403b01d7d04594d9f91d15cce2259a0cd8eb7d998dad9a5503f98dd8",
+    "89cc801fc06b310cff051c5e25f25b0815f4047d278ee899f90e86ce96b68299",
+    "0ef765c2feca0116df4e0cfc777c9a8646cfa2abe8e78b622f65913c1dd9a4cd"
+  ],
+  "experiment": "cf8f3c51a6385e0b8649d6b63e5d8ef0bdd3cd00f2d67024a0d60e9090f78ea0",
+  "code": {
+    "amplitude_eval": "74842b58bfea8d247ddc7912b63a970eeb4435434c49e7765a513f7c45d7e3a4",
+    "train_amplitude": "c4643019242ec3eeda6253070fae01ab16a51697ea9e0ab1d32c2360105d9cf1",
+    "amplitude": "b823832e810059cc317ec11e7af322091a1b40761312f99960612a83758cf2aa",
+    "translation_eval": "341ec825d62cd5dc74394579a2a6fd73fe90a94d34ed5fee5965f3613f6e24ac",
+    "replay": "e7f499a0c91ae5255153dd89584e2e15b7f0025de2fece8a91ac8da1fef08aad",
+    "frozen": "b711fa83282aaec8d36ea8b8dbb073f5af74e7630ecad01f5af1b91f32755490",
+    "fast_measure": "8c2d3c5998dd79d68ba8e08f2018f762b1387194080cbc90f8e1e57e95fbfc0b",
+    "benchmark": "da8a1e68397ac69f891e408f76d3d65062f107ae2b96296a6fad0dbc5d5481e7",
+    "diagnostics": "0fbace8c97e906b48783579fab2a01d02bc4dad62721a4b796785134ede0b350",
+    "stream_score": "d18947850798fec83298bdc6a0ec1867628aaf5fdce8c7ef4b46d9b79d29f0fc",
+    "secondary": "d63b73a7491fbe657e825369840765157780d24f4c2708f8f1ffb6414685c1fd",
+    "structure": "87574698a56652ae80ab8e64d0277f263ec4b0eac7318abd674c61b9bc993179"
+  },
+  "generation": "frozen",
+  "readers": [
+    "res",
+    "mob",
+    "vit",
+    "swin",
+    "vgg"
+  ],
+  "protocol": {
+    "inputs": "c7be8aa2ad9f7eb3571f8c545aaef106c466bf66febafcaa614d46303270cd8c",
+    "panel": "3d7b2780c9a69f185fce4d69194cf39d182d7b97b8a25e2d2eef55a8856c5f1a",
+    "masks": "e37fb3482c469de109a9fca12b09b756825c43bf140b63f3397931cdbc639197",
+    "gallery": "21024ab1d04f9376fbd0268b7c27e28b2076d319fcf58f5ff388b980b51191e7",
+    "readers": [
+      "res",
+      "mob",
+      "vit",
+      "swin",
+      "vgg"
+    ],
+    "code": {
+      "benchmark": "da8a1e68397ac69f891e408f76d3d65062f107ae2b96296a6fad0dbc5d5481e7",
+      "structure": "87574698a56652ae80ab8e64d0277f263ec4b0eac7318abd674c61b9bc993179",
+      "image_measures": "65751ab50a04412274c7e550018a2c8863f3f15147f97a358b13ae063a88d0b2",
+      "representation": "1daed4fd01cb369f814a0091d4b7a3c7d2896289afb890f37d6ae272d641563d",
+      "replay": "e7f499a0c91ae5255153dd89584e2e15b7f0025de2fece8a91ac8da1fef08aad",
+      "fast_measure": "8c2d3c5998dd79d68ba8e08f2018f762b1387194080cbc90f8e1e57e95fbfc0b"
+    },
+    "metrics": "same-image similarity; within-class rank with ties counted against the query"
+  }
+}

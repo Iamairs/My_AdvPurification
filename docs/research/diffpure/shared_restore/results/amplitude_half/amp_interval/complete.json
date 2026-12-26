@@ -1,0 +1,16 @@
+{
+  "protocol": "c20919c7b25edfdbad299765daa804ecdcf2fe658a18684babfe92839e71930f",
+  "hashes": {
+    "res4_pgd": "ee6870dfefc740a29ed282e9701497f8cf3d8c7614d13e557dbcff62b0a7c78e",
+    "res4_autoattack": "68b90731d595bf363ee976c0b43ac2873ce177feae881c6af0998a967107eabc",
+    "mob4_pgd": "2cdd97a4bc4870533f16fc247eae67ce531786ef9c51c44319ffce44d415ed13",
+    "mob4_autoattack": "cd027017214d2082a85bcd83d3e0ae0e4cb956377e22355c6f46eb83f57a01b2",
+    "vit4_pgd": "fe1f7bf17e1d07f090f3c53c339411e31e4ddb88ffadeb38fb25b9cc242f24a4",
+    "vit4_autoattack": "b21394dc16ff88a39354b5f5e93bdb33c6370cca9ac1eebe8dbad419e8cd3d63",
+    "swin4_pgd": "7ee4a22d90f5ff9b0f3e3d5f0535625df660224c328d0a6bdf263affb0cf6be0",
+    "swin4_autoattack": "2a1118df8b50fff69fc71142c668f3b54f77a28c8e0a010c2f8f4f22c84af3b1",
+    "vgg4_pgd": "14b614fdaba24af8f1ac6af81fa488e2718421d41d1a26fd54d7c0fd0dffb1db",
+    "vgg4_autoattack": "090994f576e9ef47a6fa8c1f0a31d348c8961567446d286d9f26365834d6d2c2"
+  },
+  "count": 24250
+}

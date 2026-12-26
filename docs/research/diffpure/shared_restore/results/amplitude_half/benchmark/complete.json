@@ -1,0 +1,45 @@
+{
+  "protocol": "1264667ce6e690c7cf69ccfab8f1bd2da04a92dd2cb9c55ea5dc752096fe505d",
+  "hashes": {
+    "res4_pgd": "684d625d200fb3c7f63cae0ca349339a36ebe14e106be4ab483f577f40164cba",
+    "res4_pgd_semantic": "677e7b0c07dd95bb98a40e13b1f3b675ea776e531a9bfa9bdd96bbeae05ad164",
+    "res4_autoattack": "c30725cab98f7fd577d5211df2ac390667e764ea8659547f404db5c46a34d497",
+    "res4_autoattack_semantic": "c8ad5dfaf783b7bfe53d984e111bcc98c86fa76e9741a77485c7fd27a05c7868",
+    "mob4_pgd": "e02d9df24f418bd81262d39f2aa943b744604b92b9546a46db51b0925af6afb5",
+    "mob4_pgd_semantic": "01405d84dd33a3715ef7454bcce88abcb63add867ccc8ddbbf93d4a59a39da21",
+    "mob4_autoattack": "108129acbac89d084a75f801a901ef98e770628af94c74071a49228a50e85063",
+    "mob4_autoattack_semantic": "6bc60963b11db98e88d32eb696d4ef85b149b4acc1d7904673a2658fd3b276a9",
+    "vit4_pgd": "9e83a48f764bc743341974a87c094b83db393c20201462e743c533af69adf756",
+    "vit4_pgd_semantic": "6b7fa8a5d149d840dc59b5551dc5a7a6d923aae18e053ed2914833e8b8808c5e",
+    "vit4_autoattack": "2a06beee128abccbed6bebcf0d03755405004c76153c35371c860e90fc144cc4",
+    "vit4_autoattack_semantic": "c0e243095676319cd97345dfe8acc37fabedeb0eb13e70bbba4b0163c771230e",
+    "swin4_pgd": "edc93133866dd160716e1be939b3a60f0fa1a7bd7597d7ece628607519848845",
+    "swin4_pgd_semantic": "329da8779f97e4b7014f283877e88f6eeead23c6bc4ea9a8af92ad48f780ae2b",
+    "swin4_autoattack": "57e975d0f9a3fb098296f2913db413cf6dd4b3601101156cb1d091c97c8f3911",
+    "swin4_autoattack_semantic": "7b1fb62f21120a6097c1ac82d86c96c4874f6e56b64778282f0f1ba768204524",
+    "vgg4_pgd": "c024295b5662e975c892ebe87396d0eaec8c996b6a2049ad27fd52d495fae69f",
+    "vgg4_pgd_semantic": "8706886e5b257c1c426aa35e1e877a72b92b60b4f05940b74c7af2827328914f",
+    "vgg4_autoattack": "e25ecebfed1322e885836ebc54cd99d4c5719565ab7ba176a6f279fe3a9ba717",
+    "vgg4_autoattack_semantic": "c2bfe3ab13121e15173cd6eb1b8aa77c8aa939fc465c85d9c71ca0bbb755db19"
+  },
+  "n": 2425,
+  "methods": [
+    "raw",
+    "shift_equivariant",
+    "amp_mixed",
+    "amp_interval",
+    "amp_both"
+  ],
+  "routes": [
+    "res4_pgd",
+    "res4_autoattack",
+    "mob4_pgd",
+    "mob4_autoattack",
+    "vit4_pgd",
+    "vit4_autoattack",
+    "swin4_pgd",
+    "swin4_autoattack",
+    "vgg4_pgd",
+    "vgg4_autoattack"
+  ]
+}

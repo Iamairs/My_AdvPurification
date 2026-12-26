@@ -1,0 +1,615 @@
+{
+  "n": 2425,
+  "readers": [
+    "res",
+    "mob",
+    "vit",
+    "swin",
+    "vgg"
+  ],
+  "analysis": "e142dc4f032e24831844afd0b02080a82c3f031c80452f8886e1738f1b928a92",
+  "panels": [
+    {
+      "tag": "primary",
+      "groups": 14,
+      "outputs": 868150,
+      "tables": 14,
+      "verified": "a1989c41d02eba7c2b3531ba660b7baf48bf134ad3fa85b1b3bad66b1f1418bb",
+      "recomputed": {
+        "classification": 1790,
+        "same": 608,
+        "own": 1220
+      }
+    },
+    {
+      "tag": "repeat",
+      "groups": 4,
+      "outputs": 480150,
+      "tables": 14,
+      "verified": "bf63cb977177f09a785afa65885d5abe0ece2c78bb33f824c47885e23190fd61",
+      "recomputed": {
+        "classification": 990,
+        "same": 288,
+        "own": 720
+      }
+    },
+    {
+      "tag": "isolate",
+      "groups": 11,
+      "outputs": 666875,
+      "tables": 14,
+      "verified": "ba2334a0f74ea591ae528b5ab598fbc34098a66c9d0863f020287f1814db6df7",
+      "recomputed": {
+        "classification": 1375,
+        "same": 400,
+        "own": 1000
+      }
+    },
+    {
+      "tag": "trajectory",
+      "groups": 7,
+      "outputs": 613525,
+      "tables": 14,
+      "verified": "b7ff48d0792ae5b2630a95b1c9d88a314c0079088804680335e0e512f800d834",
+      "recomputed": {
+        "classification": 1265,
+        "same": 368,
+        "own": 920
+      }
+    },
+    {
+      "tag": "spatial_decoder",
+      "groups": 8,
+      "outputs": 640200,
+      "tables": 14,
+      "verified": "a546ab4f4fd2d1c0d8eb9557201f0eb742bbe97aafa131162135dabae2afc9e6",
+      "recomputed": {
+        "classification": 1320,
+        "same": 384,
+        "own": 960
+      }
+    },
+    {
+      "tag": "identity_check",
+      "groups": 3,
+      "outputs": 533500,
+      "tables": 14,
+      "verified": "c9ac419dda6e5c5437dede0a3dc48fcb965058127917b11b4a376c94207ba70f",
+      "recomputed": {
+        "classification": 1100,
+        "same": 320,
+        "own": 800
+      }
+    },
+    {
+      "tag": "bounded_png",
+      "groups": 3,
+      "outputs": 480150,
+      "tables": 14,
+      "verified": "00df4bcc95eba63abf7294f445334c7990ccc5f6609810db4a9293448650b94f",
+      "recomputed": {
+        "classification": 990,
+        "same": 288,
+        "own": 720
+      }
+    },
+    {
+      "tag": "translation",
+      "groups": 8,
+      "outputs": 586850,
+      "tables": 14,
+      "verified": "3282795f3abb47334976bd38b1b24708305322b975611532dbe48291b721e2b1",
+      "recomputed": {
+        "classification": 1210,
+        "same": 352,
+        "own": 880
+      }
+    },
+    {
+      "tag": "amplitude",
+      "groups": 6,
+      "outputs": 533500,
+      "tables": 14,
+      "verified": "f524dffc6b28749b86d3264b81b4bc6a7f5d154ac873d0761daea6a6dfccbbeb",
+      "recomputed": {
+        "classification": 1100,
+        "same": 320,
+        "own": 800
+      }
+    }
+  ],
+  "groups": [
+    {
+      "group": "foundation",
+      "routes": 11,
+      "methods": 10,
+      "outputs": 266750,
+      "decisions": 1333750,
+      "cache_blocks": 2673,
+      "cache_bytes": 17493501157,
+      "images": "5b59a54273dbc7a9f38d952632bb5203530298cdb4ae430a3ac4a8010e3225f3",
+      "scores": "48994d935ad2815e4aa97088c917dbf9a2286c6e798430013f341eb60b220758"
+    },
+    {
+      "group": "amp_both",
+      "routes": 11,
+      "methods": 1,
+      "outputs": 26675,
+      "decisions": 133375,
+      "cache_blocks": 2673,
+      "cache_bytes": 1808764397,
+      "images": "c12bee4dab642893250996f6420024db8fa445c536a4f4f1c34524fc6de47179",
+      "scores": "adf1eefb640a922df946bdd4d13a80976c97d30d888d9481a8a2aea09c42cf87"
+    },
+    {
+      "group": "amp_interval",
+      "routes": 11,
+      "methods": 1,
+      "outputs": 26675,
+      "decisions": 133375,
+      "cache_blocks": 2673,
+      "cache_bytes": 1808781293,
+      "images": "9fa44c3ee040f70d093f25e053c65b3a0e78bd0e9e1794165d2941fccc4d8adc",
+      "scores": "93c359db55d2a7cbaeb6e7604fd3dfe5b7f6c3c4c9e2ab24d6cffec61cb4ca7b"
+    },
+    {
+      "group": "amp_mixed",
+      "routes": 11,
+      "methods": 1,
+      "outputs": 26675,
+      "decisions": 133375,
+      "cache_blocks": 2673,
+      "cache_bytes": 1808764397,
+      "images": "0d0707d66ad0acc0e1451917c049feeec9d9d4d9be57b48b117f5d1d9fbfabdc",
+      "scores": "b31da8a437cbb7418185ba0c10d169d6e6dc1583489e843024f1526f8c0642f5"
+    },
+    {
+      "group": "bounded_png",
+      "routes": 11,
+      "methods": 2,
+      "outputs": 53350,
+      "decisions": 266750,
+      "cache_blocks": 2673,
+      "cache_bytes": 3502358893,
+      "images": "9b4e4447e092903aee376194073238210262b902b30f84ff920717c3ad80860f",
+      "scores": "e7a560238dda06a44b9519853b15d8612d9ba3e5ec6fd3eb90e2f6ef99f231f7"
+    },
+    {
+      "group": "controls",
+      "routes": 5,
+      "methods": 10,
+      "outputs": 121250,
+      "decisions": 606250,
+      "cache_blocks": 1215,
+      "cache_bytes": 7951661195,
+      "images": "249bf9f370dcd53aebea5bdb3bdab7801ebf727f3283b7e099213729e5ddabb1",
+      "scores": "777b23a38bea4c8e34eaf33e6b9ce4a9ea37847af3e751870217ff232a358874"
+    },
+    {
+      "group": "feature",
+      "routes": 11,
+      "methods": 2,
+      "outputs": 53350,
+      "decisions": 266750,
+      "cache_blocks": 2673,
+      "cache_bytes": 3668294938,
+      "images": "4af1228e0160b14f93e3fda11ed8dc551954c99a15286b0f77c8c3340008eb0d",
+      "scores": "d4143137593273f6f879c584ff117c805ae76ab76986a285715bf46c3b68baab"
+    },
+    {
+      "group": "feedback",
+      "routes": 11,
+      "methods": 1,
+      "outputs": 26675,
+      "decisions": 133375,
+      "cache_blocks": 2673,
+      "cache_bytes": 1919405323,
+      "images": "24dac22bc0fdc43567ed590ebdb049704a6332dc3709fca991c17b76e06a2bc3",
+      "scores": "f77c002b268f44865afdd24660ec15ceb165429811d8c86660ede233d5e10592"
+    },
+    {
+      "group": "grid_continue",
+      "routes": 11,
+      "methods": 1,
+      "outputs": 26675,
+      "decisions": 133375,
+      "cache_blocks": 2673,
+      "cache_bytes": 1753469278,
+      "images": "569836d6d98b4d7558eb9ca08fb9c786b9d3d72c56df0211ef8d878cd89cb213",
+      "scores": "bf00124f599bb7b033a1c07a5b80c60e16dd1ac4aa820354aab6fdb72ce57460"
+    },
+    {
+      "group": "grid_delta",
+      "routes": 11,
+      "methods": 3,
+      "outputs": 80025,
+      "decisions": 400125,
+      "cache_blocks": 2673,
+      "cache_bytes": 5251283708,
+      "images": "050885d86729ac6294bde6ce106480559719601b9ca5c628947dac35be5893f5",
+      "scores": "8e2aeea056a350095ef173d2481432505205728c8bbccb4786b4fb2e3de7f8c7"
+    },
+    {
+      "group": "grid_high",
+      "routes": 11,
+      "methods": 1,
+      "outputs": 26675,
+      "decisions": 133375,
+      "cache_blocks": 2673,
+      "cache_bytes": 1753451678,
+      "images": "be4f5cc5f319173837237331d9b925003cbfd918582989427ab84526783d25ee",
+      "scores": "529a67f60b54054c36567cc4e2f0f674a08c4002456e8566c1051e45e4622ce5"
+    },
+    {
+      "group": "grid_low",
+      "routes": 11,
+      "methods": 1,
+      "outputs": 26675,
+      "decisions": 133375,
+      "cache_blocks": 2673,
+      "cache_bytes": 1753451678,
+      "images": "a51ae038603bdcc7527da7495403cf3904963d4ff7ffe0f6381ecfb478feeb05",
+      "scores": "0c429fe7cbac4a701c25e08f71a253224cff68586e8ca675a5f425404b9c7b95"
+    },
+    {
+      "group": "grid_mean",
+      "routes": 11,
+      "methods": 1,
+      "outputs": 26675,
+      "decisions": 133375,
+      "cache_blocks": 2673,
+      "cache_bytes": 1753451678,
+      "images": "d42f7dc3d715538a40b9ef1a7b59ba83ded8a594762bba0c5e3d991a094b3f94",
+      "scores": "ab671f094992a0ff6b3c01703484fea3d98db461b6a70ee7c6e1d96d7885e030"
+    },
+    {
+      "group": "grid_supervise",
+      "routes": 11,
+      "methods": 1,
+      "outputs": 26675,
+      "decisions": 133375,
+      "cache_blocks": 2673,
+      "cache_bytes": 1753469278,
+      "images": "e3b55250909cbae656fe88f99a03a6749f953e69cdb2851c24605cfc8e3ebc5e",
+      "scores": "c2594d693572d3dd3f6d2d4d77eecb023b3ed0bbd26fc5bd2e93a3a1f8cba9cf"
+    },
+    {
+      "group": "identity_check",
+      "routes": 11,
+      "methods": 4,
+      "outputs": 106700,
+      "decisions": 533500,
+      "cache_blocks": 2673,
+      "cache_bytes": 7000203595,
+      "images": "c6524f10d4754b898efe04cc77f8556079a47c56d3205dba00c164c35cc85100",
+      "scores": "df568cc994d4529a8f54d7c67d51b33d492cd1124a39f12e8b21910e1a454f8a"
+    },
+    {
+      "group": "iso_both",
+      "routes": 11,
+      "methods": 1,
+      "outputs": 26675,
+      "decisions": 133375,
+      "cache_blocks": 2673,
+      "cache_bytes": 1808742309,
+      "images": "e27b97a7579dc8c92bcd05dd29d3b03d1d1bc7ce7107055c8456e5e0e5600eab",
+      "scores": "27ea162fd3c1622679d7d561bf3085ddb02ef29d7471ad351a97134daf3aadef"
+    },
+    {
+      "group": "iso_color",
+      "routes": 11,
+      "methods": 1,
+      "outputs": 26675,
+      "decisions": 133375,
+      "cache_blocks": 2673,
+      "cache_bytes": 1808743013,
+      "images": "9cf9a6d766283f329206e9378a6c5cfa729cf04428f49e88ca1d97d5911cf101",
+      "scores": "3bd4d3765270a8bab7bea0e32939c4ee6f158c787ada5b6fb42b922bc3f11d6c"
+    },
+    {
+      "group": "iso_early",
+      "routes": 11,
+      "methods": 1,
+      "outputs": 26675,
+      "decisions": 133375,
+      "cache_blocks": 2673,
+      "cache_bytes": 1919378593,
+      "images": "a3b1a6ed93ad07d22592a0623e01d03d9092f93ee9cfdbf8dbfbbb28a1ae82bc",
+      "scores": "eb3c7075e776a1562ce7e03b7bdbefe970e403d9b3af473f7240cc5bb301daa6"
+    },
+    {
+      "group": "iso_image",
+      "routes": 11,
+      "methods": 1,
+      "outputs": 26675,
+      "decisions": 133375,
+      "cache_blocks": 2673,
+      "cache_bytes": 1753432967,
+      "images": "bc948385259eb7a24a2c5769fd245641763e3cf5053d93a1034367e51d35134e",
+      "scores": "9aa792e1f6c2d4109e224349f541940dd06f3409af92b88f6b99ddd7053cc6d4"
+    },
+    {
+      "group": "iso_low",
+      "routes": 11,
+      "methods": 1,
+      "outputs": 26675,
+      "decisions": 133375,
+      "cache_blocks": 2673,
+      "cache_bytes": 1808742309,
+      "images": "fac86911b63003263e7edd5d414d00803f5aa7955df43715b002a19d8e7bf4d2",
+      "scores": "870faf055ec7320e4b6f97d45c764714b5109640c05309c02512fa24cc369234"
+    },
+    {
+      "group": "iso_noscore",
+      "routes": 11,
+      "methods": 1,
+      "outputs": 26675,
+      "decisions": 133375,
+      "cache_blocks": 2673,
+      "cache_bytes": 1808759909,
+      "images": "cc24af02c4e5af441b1304cebc4ddfcce7f5fd9785a52fedabb1f134ec3aff43",
+      "scores": "418e46419bf7fdec91531ac7ee44fc6031e3370dc2a53c8afd183985a195eff6"
+    },
+    {
+      "group": "iso_plain",
+      "routes": 11,
+      "methods": 1,
+      "outputs": 26675,
+      "decisions": 133375,
+      "cache_blocks": 2673,
+      "cache_bytes": 1808743013,
+      "images": "ca5e72476fe0a24d71c0294eba0d6dfef9f9d5ec09b565dd5ebfc023322c3281",
+      "scores": "5f0b4e2fdf6bf4f016ada49f3e14e5b91c3da57a126b3b4b899408d366efe48a"
+    },
+    {
+      "group": "iso_read",
+      "routes": 11,
+      "methods": 1,
+      "outputs": 26675,
+      "decisions": 133375,
+      "cache_blocks": 2673,
+      "cache_bytes": 1753432967,
+      "images": "b662bc19d3db61a24d1704d5dc5ad716aaca08595141f808ef7fd4ede8cc6624",
+      "scores": "c3b15beb57f4cf7802b072fcdfb5168317ac50a2b1cafe6933d93c59bed51012"
+    },
+    {
+      "group": "iso_scratch",
+      "routes": 11,
+      "methods": 1,
+      "outputs": 26675,
+      "decisions": 133375,
+      "cache_blocks": 2673,
+      "cache_bytes": 1808759909,
+      "images": "52cbd9dbefcbdfa1dbee0c89980bc2be38a5b2820fa0217a1ba1a492423abe80",
+      "scores": "4125aba575de3b8a0ec2d476dab803aad9759330d4dad74683dd308ea58e1be9"
+    },
+    {
+      "group": "path_bridge",
+      "routes": 11,
+      "methods": 3,
+      "outputs": 80025,
+      "decisions": 400125,
+      "cache_blocks": 2673,
+      "cache_bytes": 5306643595,
+      "images": "272d43d67350c4c1deeb10c561ad8545dfe9471a5c11d62ac3f7f251a24bfca7",
+      "scores": "e16798c789e991e267e5d3ed77c77becb2e1d42f8232bf9e2e4d37c41d79c7c7"
+    },
+    {
+      "group": "path_bridge_single",
+      "routes": 11,
+      "methods": 1,
+      "outputs": 26675,
+      "decisions": 133375,
+      "cache_blocks": 2673,
+      "cache_bytes": 1808781293,
+      "images": "a1080a85bf7bbb1256d87bf4d792c74641b29eb561905d678c84f8d8f9f27a4e",
+      "scores": "7d382776756b0d17da4ff316002bba20b336e0490448e598032bd516eaa6c174"
+    },
+    {
+      "group": "path_rollout",
+      "routes": 11,
+      "methods": 1,
+      "outputs": 26675,
+      "decisions": 133375,
+      "cache_blocks": 2673,
+      "cache_bytes": 1808781293,
+      "images": "8a2dee8187bf00ed7fb587eeb32fb7bf70068f2b374eb9577415e21a56b84ba7",
+      "scores": "6667ee5169d5071d775db18a4305d9cfe0218b9ef25bc9f27deb6b02d8b5b6d0"
+    },
+    {
+      "group": "path_single",
+      "routes": 11,
+      "methods": 1,
+      "outputs": 26675,
+      "decisions": 133375,
+      "cache_blocks": 2673,
+      "cache_bytes": 1808781293,
+      "images": "97116be21341d4b744381d85647bf9f2f7832fd6de5816c36a6f482ea3e1d519",
+      "scores": "b42590d76ed11a1561a15a2d5b013ee3fe9225103779eaefa2c4bdd45138e8af"
+    },
+    {
+      "group": "reconstruct",
+      "routes": 11,
+      "methods": 1,
+      "outputs": 26675,
+      "decisions": 133375,
+      "cache_blocks": 2673,
+      "cache_bytes": 1753451678,
+      "images": "e1742630b4f02024023e8839e4a79b103fad28865c64c0162b5e6a54f6797f5d",
+      "scores": "3a0c5a018b95bb6662e5e2b93934c5061f68720ae18b7da9d6a46f2fd82e1dd2"
+    },
+    {
+      "group": "repeat_2691",
+      "routes": 11,
+      "methods": 1,
+      "outputs": 26675,
+      "decisions": 133375,
+      "cache_blocks": 2673,
+      "cache_bytes": 1919405323,
+      "images": "bd67dc272f73b9ab1460764d1343c699f09362ea538acc31967c7e6aec0dad54",
+      "scores": "01d18ffe6ad0088284783150ea96849cce8e3b96891f1966cc72ecc99ca7e5bd"
+    },
+    {
+      "group": "repeat_2751",
+      "routes": 11,
+      "methods": 1,
+      "outputs": 26675,
+      "decisions": 133375,
+      "cache_blocks": 2673,
+      "cache_bytes": 1919405323,
+      "images": "ef06b1be8f6addd6683c66e3b8fb3f1de5e173a475cf933ca85818f6c834c7e0",
+      "scores": "f69d1f5fadafcd4f94ee149e2e8d070ea65a2c168c390bfe16ff3f794c53aed9"
+    },
+    {
+      "group": "retr_off",
+      "routes": 11,
+      "methods": 1,
+      "outputs": 26675,
+      "decisions": 133375,
+      "cache_blocks": 2673,
+      "cache_bytes": 1808781293,
+      "images": "c3e15b19917e6ca1778e4d414c9cb85b3f64839d3d6ca25dbd6c01e974b70fc5",
+      "scores": "6ea8144bf08b160cc95930107a500ae24209731d23753dd7157a3b09cf38c7fe"
+    },
+    {
+      "group": "retr_path",
+      "routes": 11,
+      "methods": 1,
+      "outputs": 26675,
+      "decisions": 133375,
+      "cache_blocks": 2673,
+      "cache_bytes": 1919405323,
+      "images": "9ea71433b7f24eeb2e42c3bdf2fa9a45cbb3cfdbe6bfaaa4c1884a7067fada07",
+      "scores": "fad8c2981af4f9bdcc798eb1f3e440c3f65b2300749e97dddbbcdd0766ee681e"
+    },
+    {
+      "group": "retr_self",
+      "routes": 11,
+      "methods": 1,
+      "outputs": 26675,
+      "decisions": 133375,
+      "cache_blocks": 2673,
+      "cache_bytes": 1808781293,
+      "images": "1840e59b4433aeb3484cadd684c6d60efce97bccc61508611e0bf68acd3df17a",
+      "scores": "01ecb521066f5ba41af789bcc99f48b33a9c241b1764a2e4f0103cb9c108d7de"
+    },
+    {
+      "group": "selected",
+      "routes": 11,
+      "methods": 6,
+      "outputs": 160050,
+      "decisions": 800250,
+      "cache_blocks": 2673,
+      "cache_bytes": 10663954774,
+      "images": "4a763aaef929d262191c2f88f20d3dffb8f0a6d2db1ab67d57c07b8b470b0698",
+      "scores": "0a6d1d278a83b781f95585bbca32b859f29314537015550a1dbc2818da7251be"
+    },
+    {
+      "group": "shift_circular",
+      "routes": 11,
+      "methods": 1,
+      "outputs": 26675,
+      "decisions": 133375,
+      "cache_blocks": 2673,
+      "cache_bytes": 1808781293,
+      "images": "9724db2a66677e2c90165d0d0d8fc6085063997e9c71447a5393cef71029f142",
+      "scores": "6ccc2c6ed93ffc6fdd8a93530c8bd54d27a65a61da04e721969e39155391789c"
+    },
+    {
+      "group": "shift_equivariant",
+      "routes": 11,
+      "methods": 1,
+      "outputs": 26675,
+      "decisions": 133375,
+      "cache_blocks": 2673,
+      "cache_bytes": 1808781293,
+      "images": "213920a61080f010835edce63470d311b997333a20958d9334fe805f1e5e87fc",
+      "scores": "25d88ac8dbdfd1fd312b201282e35d9e948afa63c1d31638528b303088db21f3"
+    },
+    {
+      "group": "shift_predict",
+      "routes": 11,
+      "methods": 1,
+      "outputs": 26675,
+      "decisions": 133375,
+      "cache_blocks": 2673,
+      "cache_bytes": 1808781293,
+      "images": "a004256194e9297693d0fe7cbad815da101bec78ac99ea1b1f3ae22cf7b044c7",
+      "scores": "32cbd728fbd9406660a8758be307bb75bd9b0a2ce7a61d9367d7d373f7c6163b"
+    },
+    {
+      "group": "shift_shifted",
+      "routes": 11,
+      "methods": 1,
+      "outputs": 26675,
+      "decisions": 133375,
+      "cache_blocks": 2673,
+      "cache_bytes": 1808781293,
+      "images": "ff7c145b352a4f545c0d8003a3bbf500eef60d5a99ab7104b95e02864bcb14ae",
+      "scores": "58c5a03be0f92a266f29325990c6627fa67bf6d6438b382910d3fefa9117327d"
+    },
+    {
+      "group": "signal_early",
+      "routes": 11,
+      "methods": 1,
+      "outputs": 26675,
+      "decisions": 133375,
+      "cache_blocks": 2673,
+      "cache_bytes": 1919405323,
+      "images": "5a013aff845c2a9f12fe1e4637264f6626edad888cc6fcce9c3c32ccf564a3bb",
+      "scores": "49ff7020c5b9a086537d5ce2da88eaf154264a1985c9fa4698321e0c8316c4c0"
+    },
+    {
+      "group": "signal_low",
+      "routes": 11,
+      "methods": 1,
+      "outputs": 26675,
+      "decisions": 133375,
+      "cache_blocks": 2673,
+      "cache_bytes": 1808781293,
+      "images": "13bf35f628c0ee534640a4819f656b3f42caf4145769abca20a7c90898f52bab",
+      "scores": "ca77ae8cf79933f0b6ee50b119deb68bcc85ba6d730be073be7332bf794e78c1"
+    },
+    {
+      "group": "signal_off",
+      "routes": 11,
+      "methods": 1,
+      "outputs": 26675,
+      "decisions": 133375,
+      "cache_blocks": 2673,
+      "cache_bytes": 1808781293,
+      "images": "0b84280ddd0fe2b3689c54010d75e2d843b3655f82a3413370e81b45692f0c13",
+      "scores": "9fcc618b0d3c3bc0e8af144b6bef5426fe30492b67ea5e2fb4e6073fc99282bf"
+    },
+    {
+      "group": "supervise",
+      "routes": 11,
+      "methods": 1,
+      "outputs": 26675,
+      "decisions": 133375,
+      "cache_blocks": 2673,
+      "cache_bytes": 1753451678,
+      "images": "a12f4d8316c7e7d3f0a2d861475515108c753894107b9f6ee43d73857c1ceaf1",
+      "scores": "11a8bd529a2e89a7485c3c30bf82b50f0215ee10d782cd46f17d618bbb385522"
+    },
+    {
+      "group": "synthetic",
+      "routes": 11,
+      "methods": 1,
+      "outputs": 26675,
+      "decisions": 133375,
+      "cache_blocks": 2673,
+      "cache_bytes": 1919405323,
+      "images": "9d17b15d36203fba96a2eba9bb859de8db11315c01ab0fff099a02dc832b8316",
+      "scores": "ff1d1e51021bfd9128be5845c620a6e8d5e936ee49df087a332fc9858d48b45f"
+    }
+  ],
+  "totals": {
+    "outputs": 1881800,
+    "decisions": 9409000,
+    "routes": 478,
+    "methods": 76,
+    "cache_blocks": 116154,
+    "cache_bytes": 126230170038
+  }
+}

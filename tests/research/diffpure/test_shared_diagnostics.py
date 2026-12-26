@@ -20,6 +20,7 @@ class TestPairedDiagnostics(unittest.TestCase):
         cls.periodic = importlib.import_module("periodic_energy")
         cls.cohort = importlib.import_module("cohort_repair")
         cls.amplitude_table = importlib.import_module("amplitude_table")
+        cls.amplitude_shared = importlib.import_module("amplitude_shared")
         cls.audit = importlib.import_module("audit_results")
         cls.position = importlib.import_module("position_joint")
 
@@ -75,6 +76,21 @@ class TestPairedDiagnostics(unittest.TestCase):
         last["rms"][0] = 3
         with self.assertRaises(ValueError):
             compute()
+
+    def test_amplitude_repair_cohort_and_shared_changes_add_up(self):
+        def sample(repaired, worse, five):
+            return dict(repaired=np.array(repaired, dtype=bool), worse=np.array(worse, dtype=bool),
+                        repaired_five=np.array(five, dtype=bool), damaged=np.ones(5, dtype=bool))
+        a = sample([1, 1, 1, 0, 0], [1, 0, 0, 0, 0], [0, 1, 1, 0, 0])
+        b = sample([1, 1, 0, 1, 1], [1, 1, 0, 1, 0], [0]*5)
+        result = self.amplitude_shared.compare(a, b)
+        self.assertEqual((result["common"], result["new"], result["lost"]), (2, 1, 2))
+        self.assertEqual(result["worse_net"], -2)
+        self.assertEqual(result["worse_b_lost"], 1)
+        self.assertEqual(result["repaired_five_a_common"], 1)
+        a["worse"][2] = True
+        with self.assertRaises(ValueError):
+            self.amplitude_shared.compare(a, b)
 
     def test_registered_amplitude_controls_and_development_offsets(self):
         study = self.amplitude_table.run

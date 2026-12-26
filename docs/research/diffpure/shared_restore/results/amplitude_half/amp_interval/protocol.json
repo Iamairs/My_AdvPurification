@@ -1,0 +1,46 @@
+{
+  "method": "amp_interval",
+  "network": {
+    "protocol": "38508b3a149ab14ac0aa727f2c2e6e60f371fda1eab9cb0dcc28cf0c8c666ad8",
+    "step": 6000,
+    "parameters": "353bf38c981d5a6b08754f3844463588da7b5f54762817240a44b7fab1fb81fe",
+    "sha256": "eddc79bd85cda06755346a740e8bd950bfc8023f53995c0aa463c471b442494a",
+    "initial": "d98fcba95022482609b38f0a0284ad3cc82c4fbef6b75e1281929714284c1907",
+    "count": 24649282,
+    "targets": "0128e0c32ba1c935f0a480d1671ada817eece65fdb816a4da873740f1826e0f6",
+    "trace": "83e94ee5ef494f93dd525133f781c3bae2f6d81ca2f608ca2c339fc1c160d32d",
+    "engine": "e75913b712286fd20c08ab85e44856e26f7bc0fd315625f958df97d6b66bd9aa",
+    "base_shift": "81fdc801d54292e5dd2e5088e3dbf4159e9ea87f2042ca60273951c011a32fe4",
+    "shifts": "4e75079f1e5f882c9dc094b18eda925cbd5260c932346b9bcd23d3913de7745c",
+    "scales": "c406cfb0db9850c7d09ce01cb226445fe75e8c02ee71962f316805446bb01114",
+    "layers": "520a95f0378618e4bf9dbec3a12f6c9c0c335630cfef8a1346d742040479c1ac"
+  },
+  "experiment": "cf8f3c51a6385e0b8649d6b63e5d8ef0bdd3cd00f2d67024a0d60e9090f78ea0",
+  "ids": "882c597e13115f4bcbe76b90967cc4a193338b9b9cc57982c9a4f85b8393e43b",
+  "routes": [
+    "res4_pgd",
+    "res4_autoattack",
+    "mob4_pgd",
+    "mob4_autoattack",
+    "vit4_pgd",
+    "vit4_autoattack",
+    "swin4_pgd",
+    "swin4_autoattack",
+    "vgg4_pgd",
+    "vgg4_autoattack"
+  ],
+  "code": {
+    "amplitude_eval": "74842b58bfea8d247ddc7912b63a970eeb4435434c49e7765a513f7c45d7e3a4",
+    "train_amplitude": "c4643019242ec3eeda6253070fae01ab16a51697ea9e0ab1d32c2360105d9cf1",
+    "amplitude": "b823832e810059cc317ec11e7af322091a1b40761312f99960612a83758cf2aa",
+    "translation_eval": "341ec825d62cd5dc74394579a2a6fd73fe90a94d34ed5fee5965f3613f6e24ac",
+    "replay": "e7f499a0c91ae5255153dd89584e2e15b7f0025de2fece8a91ac8da1fef08aad",
+    "frozen": "b711fa83282aaec8d36ea8b8dbb073f5af74e7630ecad01f5af1b91f32755490",
+    "fast_measure": "8c2d3c5998dd79d68ba8e08f2018f762b1387194080cbc90f8e1e57e95fbfc0b",
+    "benchmark": "da8a1e68397ac69f891e408f76d3d65062f107ae2b96296a6fad0dbc5d5481e7",
+    "diagnostics": "0fbace8c97e906b48783579fab2a01d02bc4dad62721a4b796785134ede0b350",
+    "stream_score": "d18947850798fec83298bdc6a0ec1867628aaf5fdce8c7ef4b46d9b79d29f0fc",
+    "secondary": "d63b73a7491fbe657e825369840765157780d24f4c2708f8f1ffb6414685c1fd",
+    "structure": "87574698a56652ae80ab8e64d0277f263ec4b0eac7318abd674c61b9bc993179"
+  }
+}
