@@ -1,0 +1,25 @@
+{
+  "tag": "bounded_png",
+  "primary": "6a52b102779602436dd5ea0928aff185afb38d32a5f77a1aa09ee3e662fd9cc1",
+  "panel": "3d7b2780c9a69f185fce4d69194cf39d182d7b97b8a25e2d2eef55a8856c5f1a",
+  "groups": [
+    "foundation",
+    "selected",
+    "bounded_png"
+  ],
+  "comparisons": [
+    [
+      "png_integrated",
+      "integrated"
+    ],
+    [
+      "png_recognition",
+      "recognition"
+    ]
+  ],
+  "scope": "posthoc_export_only",
+  "methods": {
+    "png_integrated": "integrated",
+    "png_recognition": "recognition"
+  }
+}
