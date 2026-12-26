@@ -387,3 +387,18 @@ class TestSharedEvaluation(unittest.TestCase):
             for i, batch in enumerate(batches, 1):
                 expected = isolation.first.draw(cfg, rng, i, images, targets, "cpu")
                 torch.testing.assert_close(batch, expected, rtol=0, atol=0)
+
+    def test_registered_grid_has_three_options_per_model(self):
+        from unittest.mock import patch
+        rows = []
+        for m in self.plan.expected_runs():
+            for opt in ("self", "self_mild", "self_medium"):
+                for rt in ("pgd", "old", "clean"):
+                    rows.append(dict(model=m, route=rt, native="self", method=opt, n=413,
+                                     correct=410, fix_five=200, rmse=4., ssim=.98))
+        raw = [dict(route=rt, method="raw", rmse=7., ssim=.96) for rt in ("pgd", "old")]
+        entries = self.choose.candidates(rows, {r["route"]: r for r in raw})
+        self.assertEqual(len(entries), 42)
+        with patch.object(self.plan.tables, "read_rows", side_effect=[raw, rows[3:]]):
+            with self.assertRaisesRegex(ValueError, "fourteen"):
+                self.plan.selected("unregistered")

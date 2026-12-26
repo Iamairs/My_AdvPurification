@@ -1,5 +1,6 @@
 """Report tradeoffs in the development split without loading any test predictions."""
 import argparse
+import hashlib
 import json
 
 import numpy as np
@@ -19,7 +20,24 @@ def get(folder, ids, network):
     return cfg["method"], arrays, direct, final["mse"]
 
 
-def all_models(models, base):
+def include_mild(folder, own, ids, values):
+    archive = tables.DOC/"signal_mild"/folder.parent.name
+    cfg = json.loads((archive/"protocol.json").read_text(encoding="utf-8-sig"))
+    info = json.loads((archive/"complete.json").read_text(encoding="utf-8-sig"))
+    original = json.loads((folder/"protocol.json").read_text(encoding="utf-8-sig"))
+    if (cfg["method"] != own or cfg["model"] != original["model"] or info["replayed"] != 3*len(ids)
+            or info["items"] != hashlib.sha256((archive/"items.csv").read_bytes()).hexdigest()
+            or info["original"] != hashlib.sha256((folder/"items.csv").read_bytes()).hexdigest()):
+        raise ValueError("Earlier development panel differs")
+    extra_ids, mild = tables.collect(archive/"items.csv", ("res", "other"), n=len(ids),
+        metrics=(*tables.METRICS, "linf", "res_gap", "other_gap"))
+    expected = {(rt, own+"_mild") for rt in ("clean", "pgd", "old")}
+    if extra_ids != ids or set(mild) != expected or set(values) & expected:
+        raise ValueError("Unpaired mild adjustment")
+    values.update(mild)
+
+
+def all_models(models, base, complete_grid=False):
     origin = tables.DOC/"joint"/base/"ema_6000.json"
     initial = json.loads(origin.read_text(encoding="utf-8-sig"))["parameters"]
     ids, foundation = tables.collect(tables.DOC/"foundation/items.csv", ("res", "other"), n=413,
@@ -31,6 +49,8 @@ def all_models(models, base):
         directory = "fidelity_val" if model.startswith("fidelity_") else "signal_val"
         folder = tables.DOC/directory/model/"3000"
         own, values, direct, epsilon = get(folder, ids, initial)
+        if complete_grid and directory == "signal_val":
+            include_mild(folder, own, ids, values)
         for (rt, method), output in values.items():
             raw = foundation[rt, "raw"]
             full, near = alignment.improved(raw, output)
@@ -99,7 +119,7 @@ if __name__ == "__main__":
     p.add_argument("base")
     p.add_argument("models", nargs="+")
     args = p.parse_args()
-    y, scores, data, foundation = all_models(args.models, args.base)
+    y, scores, data, foundation = all_models(args.models, args.base, complete_grid=args.tag == "development")
     dest = tables.DOC/"fidelity_comparison"/args.tag
     tables.write(dest/"scores.csv", scores)
     tables.write(dest/"paired.csv", compare(args.models, data, foundation, y))

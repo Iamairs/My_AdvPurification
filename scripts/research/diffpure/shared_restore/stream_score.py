@@ -148,7 +148,7 @@ def main(args):
     groups = args.groups or plan["groups"]
     if not set(groups).issubset(plan["groups"]) or len(set(groups)) != len(groups):
         raise ValueError("Use only distinct preregistered groups")
-    if plan["panel"] != s.sha(panels.DEST/"protocol.json"):
+    if plan["panel"] != s.json_hash(s.read(panels.DEST/"protocol.json")):
         raise ValueError("Different input archives")
     scorer = Readers(spec, args.device)
     for group in groups:

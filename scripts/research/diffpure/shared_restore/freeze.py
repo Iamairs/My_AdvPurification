@@ -47,13 +47,21 @@ def exact(path, info):
     path.write_text(json.dumps(info, ensure_ascii=False, indent=2)+"\n", encoding="utf-8", newline="\n")
 
 
+def canonical_panel():
+    data = read(tables.DOC/"panel/protocol.json")
+    return hashlib.sha256(json.dumps(data, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
+
+
 def selected(tag):
     root = tables.DOC/"fidelity_comparison"/tag
     raw = {r["route"]: r for r in tables.read_rows(tables.DOC/"foundation/scores.csv") if r["method"] == "raw"}
     scores = tables.read_rows(root/"scores.csv")
     if {r["model"] for r in scores} != set(expected_runs()):
         raise ValueError("Missing or unexpected continuation")
-    result = choose.select(choose.candidates(scores, raw))
+    candidates = choose.candidates(scores, raw)
+    if len(candidates) != 3*len(expected_runs()):
+        raise ValueError("Expect native, mild and medium for all fourteen models")
+    result = choose.select(candidates)
     record = read(root/"selection.json")
     if (record["selection"] != hashlib.sha256((ROOT/"验证约定.md").read_bytes()).hexdigest()
             or record["scores"] != hashlib.sha256((root/"scores.csv").read_bytes()).hexdigest()
@@ -150,7 +158,7 @@ def primary(tag):
                 early=semantic, low=reduced, models=panels,
                 groups=["foundation", "controls"]+[p["group"] for p in panels],
                 secondary=list(dict.fromkeys(["integrated", recognition, "pixel", semantic, reduced])),
-                comparisons=pairs, panel=hashlib.sha256((tables.DOC/"panel/protocol.json").read_bytes()).hexdigest())
+                comparisons=pairs, panel=canonical_panel())
     return unique(plan)
 
 
