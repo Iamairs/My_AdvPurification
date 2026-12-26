@@ -12,6 +12,7 @@ import torch
 sys.path.insert(0, str(Path(__file__).resolve().parents[4]/"src"))
 from advpur.common.config import resolve_path
 from advpur.research.diffpure.shared_restore.single import restore_model
+from advpur.research.diffpure.shared_restore.gray_export import bounded_uint8
 
 
 def read_image(path):
@@ -53,13 +54,19 @@ def run(args):
     change = 255*(output.image-x)
     if change.abs().max().item() > 8.001 or not torch.isfinite(output.image).all():
         raise ValueError("Invalid image estimate")
+    observed = x[0, 0].cpu()
+    png = bounded_uint8(observed, z)
+    png_change = (png.double()-255*observed.double()).abs()
+    if float(png_change.max()) > 8.0001:
+        raise ValueError("Eight-bit export exceeds displacement bound")
     summary = dict(source=source, descriptor_class=net.classes[prediction],
                    class_names=net.classes, descriptor_logits=output.logits[0].tolist(),
                    field_seed=args.seed if source != "self" else None, device=args.device,
                    sha256=record["sha256"], edit_rms=float(change.square().mean().sqrt()),
-                   max_gray_change=float(change.abs().max()))
+                   max_gray_change=float(change.abs().max()), png_max_gray_change=float(png_change.max()),
+                   png_projection_count=int((png != (z*255).round().byte()).sum()))
     np.save(paths[0], z.numpy(), allow_pickle=False)
-    Image.fromarray((z*255).round().byte().numpy()).save(paths[1])
+    Image.fromarray(png.numpy()).save(paths[1])
     np.save(paths[2], output.descriptor[0].cpu().numpy(), allow_pickle=False)
     text = json.dumps(summary, ensure_ascii=False, indent=2, allow_nan=False)
     paths[3].write_text(text+"\n", encoding="utf-8", newline="\n")

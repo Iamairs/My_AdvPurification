@@ -16,6 +16,7 @@ class TestPairedDiagnostics(unittest.TestCase):
         cls.identity = importlib.import_module("descriptor_identity")
         cls.spatial = importlib.import_module("spatial_readout")
         cls.grid = importlib.import_module("spatial_table")
+        cls.energy = importlib.import_module("matched_energy")
 
     @classmethod
     def tearDownClass(cls):
@@ -24,6 +25,48 @@ class TestPairedDiagnostics(unittest.TestCase):
             file = getattr(sys.modules.get(key), "__file__", None)
             if file and "scripts/research/diffpure" in Path(file).as_posix():
                 sys.modules.pop(key, None)
+
+    def test_equal_rms_preserves_shorter_direction_and_zero(self):
+        import torch
+        x = torch.full((4, 1, 4, 4), .5)
+        step = torch.tensor([.01, .02, 0., 0.])[:, None, None, None]
+        move = torch.tensor([.025, .02, .005, 0.])[:, None, None, None]
+        a, b = self.energy.equal(x, x+step, x-move)
+        torch.testing.assert_close(a, x+step)
+        torch.testing.assert_close(b, x-step)
+        torch.testing.assert_close(self.energy.rms(a-x), self.energy.rms(b-x))
+        torch.testing.assert_close(b[2:], x[2:], atol=0, rtol=0)
+        with self.assertRaises(ValueError):
+            self.energy.equal(x, x[:2], x)
+
+    def test_truth_endpoints_and_paired_variants(self):
+        import torch
+        x = torch.rand(3, 1, 8, 8)
+        c = torch.rand_like(x)
+        images = self.energy.images(x, c, {k: torch.rand_like(x) for k in self.energy.inputs()})
+        self.assertEqual(len(images), 17)
+        torch.testing.assert_close(images["truth_0"], x, atol=0, rtol=0)
+        torch.testing.assert_close(images["truth_10"], c, atol=0, rtol=0)
+        torch.testing.assert_close(images["truth_5"], (x+c)*.5)
+        for tag, a, b in self.energy.PAIRS:
+            torch.testing.assert_close(self.energy.rms(images[tag+"_left"]-x),
+                                       self.energy.rms(images[tag+"_right"]-x))
+
+    def test_bounded_png_uses_nearest_admissible_grid_value(self):
+        import torch
+        from advpur.research.diffpure.shared_restore.gray_export import bounded_uint8
+        x = torch.tensor([17.6, 20.25, 0., 255., 17., 247.])/255
+        z = (x+torch.tensor([8., -8., -2., 2., -8., 8.])/255).clamp(0, 1)
+        out = bounded_uint8(x, z)
+        self.assertEqual(out.tolist(), [25, 13, 0, 255, 9, 255])
+        levels = torch.arange(256).float()/255
+        for sign in (-1, 1):
+            z = (levels+sign*8/255).clamp(0, 1)
+            torch.testing.assert_close(bounded_uint8(levels, z), (z*255).round().byte())
+        with self.assertRaises(ValueError):
+            bounded_uint8(levels, x)
+        with self.assertRaises(ValueError):
+            bounded_uint8(levels, levels*torch.nan)
 
     def test_fixed_development_and_test_decoder_panels(self):
         run = self.grid.run
