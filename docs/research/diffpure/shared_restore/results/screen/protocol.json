@@ -1,0 +1,22 @@
+{
+  "input": "2f5ce4a954418384fe67cae8dcb85b286be8d15531ed1610a97e2f6517d62bbb",
+  "levels": [
+    8,
+    16,
+    24,
+    32,
+    48,
+    64,
+    96,
+    128,
+    180
+  ],
+  "verification": "development-only",
+  "code": {
+    "screen": "f46074ba8ba6a3fa02b0c050d86715be5fb21e49fdecc1b7a086d61f128f7339",
+    "baseline": "dde5cd45d142d7910459f31fc02a1a9de2495249dd0a9c2b4a8b642255afb3b9",
+    "structure": "87574698a56652ae80ab8e64d0277f263ec4b0eac7318abd674c61b9bc993179",
+    "fusion": "c0b235bec7e0a68a8774e35d7cee0be4fe905dfd8d2d99320f9c45cdd5434971"
+  },
+  "support": "bcf3478f7e0b144c909de76a00bd29d0d49207609d5c0c6339ce86655def18ed"
+}

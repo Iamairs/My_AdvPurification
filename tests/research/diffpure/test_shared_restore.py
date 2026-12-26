@@ -7,7 +7,7 @@ from torch import nn
 from advpur.common.models.diffusion import DiffusionPurifier
 from advpur.research.diffpure.reference_mechanism.fixed_correction import correct_image
 from advpur.research.diffpure.shared_restore.shared import SharedRestore
-from advpur.research.diffpure.shared_restore import structure, fusion
+from advpur.research.diffpure.shared_restore import structure, fusion, cues, local
 from .test_trajectory_reference import Process
 from .test_trajectory_schedule import Tiny
 
@@ -24,6 +24,11 @@ class Noise(nn.Module):
 
 
 class CountingProcess(Process):
+    def q_sample(self, x, t, noise):
+        if (t < 0).any() or (t >= self.num_timesteps).any():
+            raise ValueError("Invalid mock time")
+        return x*.7 + noise*.2
+
     def p_mean_variance(self, model, state, t, clip_denoised, denoised_fn=None):
         value = .97*state+.03*model(state, t)
         if denoised_fn is not None:
@@ -100,3 +105,41 @@ class TestSharedRestore(unittest.TestCase):
         torch.testing.assert_close(report["dark_rmse"], torch.zeros(3))
         torch.testing.assert_close(structure.mean_map(clean, 5), fusion.local_mean(clean, 5))
         torch.testing.assert_close(fusion.partial_detail(clean, clean, .5), clean)
+
+    def test_bounded_modes_match_their_cached_inputs_and_skip_unused_calls(self):
+        torch.manual_seed(432)
+        net = self.model.classifier
+        net.backbone.conv1 = nn.Conv2d(1, 2, 1).double()
+        x = torch.rand(3, 1, 19, 20, dtype=torch.double)
+        eps = torch.randn_like(x)*.1
+        with torch.no_grad():
+            saved = cues.fields(self.model, x, eps)
+            for name, calls in (("input", 0), ("low", 2), ("early", 2), ("maps", 4), ("all", 4), ("semantic", 4)):
+                self.noise.calls.clear()
+                head = local.SpatialReadout(name, width=4).double()
+                output = local.LocalRestore(self.model, head)(x, eps)
+                self.assertEqual(len(self.noise.calls), calls)
+                torch.testing.assert_close(output, head(x, saved), rtol=0, atol=0)
+                self.assertTrue(output.min() >= 0 and output.max() <= 1)
+                self.assertLessEqual(float((output-x).abs().max()), 8/255+1e-10)
+            torch.testing.assert_close(saved, cues.fields(self.model, x, -eps))
+        with self.assertRaises(ValueError):
+            local.SpatialReadout("unknown")
+
+    def test_local_readout_keeps_input_and_reference_derivatives(self):
+        torch.manual_seed(918)
+        self.model.classifier.backbone.conv1 = nn.Conv2d(1, 2, 1).double()
+        x = (.2+.6*torch.rand(1, 1, 19, 19, dtype=torch.double)).requires_grad_()
+        eps = torch.randn_like(x)*.1
+        head = local.SpatialReadout("all", width=4).double()
+        model = local.LocalRestore(self.model, head).requires_grad_(False)
+        self.assertTrue(torch.autograd.gradcheck(lambda z: model(z, eps), (x,), fast_mode=True))
+        out = model(x, eps)
+        with torch.no_grad():
+            torch.testing.assert_close(out, model(x, eps))
+        u, v = cues.early(self.model, x, eps)
+        d = head(x, cues.fields(self.model, x, observed=(u, v)))
+        grad_u, grad_v = torch.autograd.grad(d.sum(), (u, v))
+        self.assertTrue(grad_u.abs().sum() > 0 and grad_v.abs().sum() > 0)
+        self.assertEqual(local.paired_error(out, out).item(), 0)
+        self.assertGreater(local.paired_error(out, x).item(), 0)

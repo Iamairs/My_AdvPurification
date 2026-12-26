@@ -1,0 +1,173 @@
+{
+  "control": {
+    "parent": "a35ce8a00cc03b9c05347892664956e170ca888706926796163d9e32a747b550",
+    "splits": {
+      "train": "584a4ea976314eaea0adefb11cf9da2d8756374cbbf2dd07f5653f828202674b",
+      "val": "53bb031ea49afd03800fd7386f769a3546ff3f3348410067202668ddcfd4390b",
+      "test": "5f6cc6b2ce497599d0902fad1272d00df1d56b0bf805d79b31de0748a4ae8fb7"
+    },
+    "classes": [
+      "2S1",
+      "BMP2",
+      "BRDM2",
+      "BTR60",
+      "BTR70",
+      "D7",
+      "T62",
+      "T72",
+      "ZIL131",
+      "ZSU234"
+    ],
+    "noise_training": {
+      "train": "584a4ea976314eaea0adefb11cf9da2d8756374cbbf2dd07f5653f828202674b",
+      "n": 2334,
+      "model": {
+        "image_size": 128,
+        "in_channels": 1,
+        "model_channels": 64,
+        "num_res_blocks": 2,
+        "channel_mult": [
+          1,
+          1,
+          2,
+          3,
+          4
+        ],
+        "attention_resolutions": [
+          16,
+          8
+        ],
+        "num_heads": 1,
+        "num_head_channels": -1,
+        "dropout": 0.0,
+        "learn_sigma": true,
+        "diffusion_steps": 1000,
+        "noise_schedule": "linear",
+        "rescale_timesteps": false,
+        "rescale_learned_sigmas": false,
+        "use_scale_shift_norm": true,
+        "resblock_updown": false,
+        "use_new_attention_order": false
+      },
+      "params": 23777218,
+      "modes": [
+        "fixed",
+        "varied"
+      ],
+      "seeds": [
+        42025,
+        42026,
+        42027
+      ],
+      "steps": 25000,
+      "batch": 16,
+      "observations": 400000,
+      "ema": 0.9992002799440071,
+      "objective": "epsilon_only",
+      "fixed": 180,
+      "random_range": [
+        1,
+        1000
+      ],
+      "grad_norm": 1.0,
+      "lr": 0.0001,
+      "weight_decay": 0.0,
+      "amp": "bf16",
+      "optimizer": "AdamW_fused",
+      "deterministic": true,
+      "checkpoint": 2500,
+      "device": "cuda:0",
+      "torch": "2.10.0+cu128",
+      "script": "13e3e4a22609ee2e847fd42df5cf3f50622790974923e5972bf41be2b6206112",
+      "code": "61f61817f60e15a932a7e4d18663ab23f85ec92c8fa6be653bba70c9039c90e2"
+    },
+    "model": {
+      "mlp": "5f83eb2b6625d3afa2eb725618c1ff45a369612e3d548984216afde958a8981a",
+      "fit": "0b27f1ae34030c0fb42e1ca7813a6b2475df01e5889f74b26eb5ba6dc886522a",
+      "model": 42026,
+      "reader": 2501,
+      "name": "large_varied_100_180",
+      "ema": "af60783283894b52b03546aea653051e2037c02d972fd65bca13ec640fe456bb",
+      "checkpoint": "6fd83708668e4673e06a6e5b0da1e92862c5f344e84d9ff47fa6694a514dfefb",
+      "classifier": "5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3",
+      "parameters": 23777218,
+      "reader_parameters": 789248
+    },
+    "process": {
+      "noise_steps": 180,
+      "sampler": "ddim",
+      "sampling_steps": 20,
+      "rounds": 1,
+      "gradient_checkpointing": true,
+      "gray_output": "first",
+      "resize_to_model": false,
+      "clip_sde_output": false,
+      "sde": {
+        "N": 1000,
+        "beta_min": 0.1,
+        "beta_max": 20.0,
+        "dt": 0.001,
+        "epsilon": 1e-05,
+        "gradient": "adjoint",
+        "score_type": "guided_diffusion",
+        "rand_t": false
+      },
+      "ddim_eta": 0.0
+    },
+    "device": "cuda:0",
+    "torch": "2.10.0+cu128",
+    "reference": [
+      100,
+      180
+    ],
+    "reader_seed": 2501,
+    "batch": 10,
+    "steps": 10,
+    "strength": 0.6,
+    "training_labels": false,
+    "prior_dual": "7e838f2f71c8deab3d6d84a760cd172d4d074e642667f6df39537d4284cd14fa",
+    "code": {
+      "study": "65675745e396c03a4ef1c7a96d242422353b2df9f0a7973d1639ccf10e3093e3",
+      "shared": "500eb7ef1f5228e0a7c410dd6be9aa14ab0e07b50264c97e2acd60899b13e2e6",
+      "diffusion": "61f61817f60e15a932a7e4d18663ab23f85ec92c8fa6be653bba70c9039c90e2",
+      "layer_guidance": "5b7bcce5621fdd2eee633e2557763b650d3a7ca9261c09129e7993454038dbb5",
+      "ablation": "9fc86df3d9b72b8935eb2853f144fa104aa7e3f23e13f1b8888c3d8b09e2824c",
+      "conditioned": "b95306fe865225c887011940d04e8bd941337c88cc3f1b7362c0b30bc1f8a210",
+      "feedback": "1e3345f8f4fe8e8b27a21b2a05ec194147e27893afc6537c1e0a7461f1861437",
+      "trajectory_reference": "2205f22042abe80da3dcb5f9f3c3210ae6cf9adfad6e5928353ebe28894cb887",
+      "capacity_endpoint": "694c2b36de0aceb6b5b66c146685ed5299f753e5bc6976654a2badd68d6d47eb",
+      "sweep": "f0406a85f8a6725a8576be701a9b0111eb33eeea3482d647354d40cc38d9ec96",
+      "classifier_swap": "708e3aee736ec9c6f19e51164d2bd672e1ba49ed609ac4b8a790ffbbdba8d3a0"
+    }
+  },
+  "split": "train",
+  "ids": "25f6131e5cc7dbf32ad05478438435e771bb29214cbe5f15737fe9fbb74d3776",
+  "pairs": "b7100a3936e06c0617c94d450856eb72d44b96831346dca6307f15547f9e4790",
+  "routes": [
+    "clean",
+    "pgd",
+    "old",
+    "color0",
+    "color1",
+    "color2"
+  ],
+  "channels": [
+    "input",
+    "fine",
+    "contrast",
+    "low16",
+    "low48",
+    "early",
+    "guide",
+    "guide16"
+  ],
+  "batch": 10,
+  "color_seed": 17315,
+  "field": "364c3af44107c04298a9233ab9b8566290d0305ef786f37a7eef8db9cf4ca357",
+  "source": "a65568ec2cc39b74f7b2ac9185cd5590c534d5e24c702f5fe8e1b62f25ed150e",
+  "code": {
+    "local_observations": "a6af152028ea78435f76200e6e2a6b0d0323d9faaec6a4215a7f7cb12e579716",
+    "cues": "02290002d1b9594a49adb070b8c2caee8cb40c2fe1d3f2ec6af134f9c24dcefe",
+    "fusion": "c0b235bec7e0a68a8774e35d7cee0be4fe905dfd8d2d99320f9c45cdd5434971"
+  }
+}
