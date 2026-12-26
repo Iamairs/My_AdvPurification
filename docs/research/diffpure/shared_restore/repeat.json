@@ -1,0 +1,57 @@
+{
+  "tag": "repeat",
+  "panel": "3d7b2780c9a69f185fce4d69194cf39d182d7b97b8a25e2d2eef55a8856c5f1a",
+  "plan": "6a52b102779602436dd5ea0928aff185afb38d32a5f77a1aa09ee3e662fd9cc1",
+  "models": [
+    {
+      "group": "repeat_2691",
+      "scope": "all",
+      "run": "fidelity_soft_2711_from_2691",
+      "parameters": "b1f3d3bc723759f735cf2ade2730e4c7bb0ebdde6538635a7b36c5a0afd28224",
+      "step": 3000,
+      "methods": {
+        "repeat_2691": {
+          "source": "pair"
+        }
+      },
+      "extra_fields": []
+    },
+    {
+      "group": "repeat_2751",
+      "scope": "all",
+      "run": "fidelity_soft_2771_from_2751",
+      "parameters": "cdcc991868fed1bf831ce0a0f37109eabe704c2b2ffda48ac1718f66703c7ddd",
+      "step": 3000,
+      "methods": {
+        "repeat_2751": {
+          "source": "pair"
+        }
+      },
+      "extra_fields": []
+    }
+  ],
+  "groups": [
+    "foundation",
+    "selected",
+    "repeat_2691",
+    "repeat_2751"
+  ],
+  "comparisons": [
+    [
+      "repeat_2691",
+      "integrated"
+    ],
+    [
+      "repeat_2691",
+      "raw"
+    ],
+    [
+      "repeat_2751",
+      "integrated"
+    ],
+    [
+      "repeat_2751",
+      "raw"
+    ]
+  ]
+}

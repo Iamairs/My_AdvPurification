@@ -1,0 +1,62 @@
+{
+  "group": "repeat_2751",
+  "model": {
+    "network": {
+      "protocol": "59e47dcb66cfbebaded99b79b9f0ad451a2b1ad6b0068d6e6f6530116ad10d86",
+      "step": 3000,
+      "parameters": "cdcc991868fed1bf831ce0a0f37109eabe704c2b2ffda48ac1718f66703c7ddd",
+      "sha256": "ba3d99ba2a9b8e71de3369a52737edae83386f38b818e369194deb0df176d33a",
+      "initial": "9d5a7c0139909a707510a114e5b25435249f3dd661da42e55de2cef91da8efff",
+      "count": 24649282
+    },
+    "entry": {
+      "group": "repeat_2751",
+      "scope": "all",
+      "run": "fidelity_soft_2771_from_2751",
+      "parameters": "cdcc991868fed1bf831ce0a0f37109eabe704c2b2ffda48ac1718f66703c7ddd",
+      "step": 3000,
+      "methods": {
+        "repeat_2751": {
+          "source": "pair"
+        }
+      },
+      "extra_fields": []
+    },
+    "additional": {}
+  },
+  "shared": "2f1cbb5236fec96f516c49cff64330f70f41a3c973b920d70a192cf3ae102752",
+  "extended": "520d2a0728be4e0bb22867ac971ebb82640e61badf4352d835bdd20406534fb4",
+  "batch": 10,
+  "n": 2425,
+  "methods": [
+    "repeat_2751"
+  ],
+  "routes": [
+    "clean",
+    "res8_pgd",
+    "res8_autoattack",
+    "mob8_pgd",
+    "mob8_autoattack",
+    "vit8_pgd",
+    "vit8_autoattack",
+    "swin8_pgd",
+    "swin8_autoattack",
+    "vgg8_pgd",
+    "vgg8_autoattack"
+  ],
+  "ids": "882c597e13115f4bcbe76b90967cc4a193338b9b9cc57982c9a4f85b8393e43b",
+  "field": "e143153f39befbf33adba71e5e8189d65bce9e4e223daaac507d820d622edb23",
+  "panel": "3d7b2780c9a69f185fce4d69194cf39d182d7b97b8a25e2d2eef55a8856c5f1a",
+  "script": "b711fa83282aaec8d36ea8b8dbb073f5af74e7630ecad01f5af1b91f32755490",
+  "code": {
+    "publish_fidelity": "0d554fe62b36bc5f6cda94ca8d30b039479c0015dc67a25099f11a7a4d0b868d",
+    "train_fidelity": "b8de77f58f572954768da9683251ed263c763c99ca848167510e2318e8fd51eb",
+    "generate_joint": "68a194372a388d298782fad4af75b0cb743c1daebc7a3c4256798fcdd557b257",
+    "replay": "e7f499a0c91ae5255153dd89584e2e15b7f0025de2fece8a91ac8da1fef08aad",
+    "refinement": "028815302325b597abb6d04da6c8ebd87345ac2394f4702d815537d5e00efc47",
+    "bias": "1cbaa039e1c5e9b8a439d22cf73426de5851cbdc55e8ac4c05a20966d44135da",
+    "replacement": "177d75ff7b815a0211ade2c5366de2fab6c4d508560641c99044fb837d28fe4d",
+    "graph_step": "b640b572dd2eae925d44fc9fe2e3e4e09cdc0d5363c5dfae68a1e3fcfb7cc63f",
+    "joint": "a0db74875a1d07677a043f5e32c96b2b78dab940000b7940f2af38dbc28ad19c"
+  }
+}

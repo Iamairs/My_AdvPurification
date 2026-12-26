@@ -1,0 +1,15 @@
+{
+  "graph": true,
+  "checks": [
+    {
+      "tensors": 416,
+      "max_abs": 0.0
+    },
+    {
+      "tensors": 416,
+      "max_abs": 0.0
+    }
+  ],
+  "milliseconds": 53.4167,
+  "protocol": "900b109820dd25e4464ff6e6a906680fd5306c4cedfb8ce6dc27135e6b7558c6"
+}

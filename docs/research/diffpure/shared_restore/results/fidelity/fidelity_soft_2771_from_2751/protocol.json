@@ -1,0 +1,53 @@
+{
+  "base": "mixed_feature_2751",
+  "mode": "soft",
+  "seed": 2771,
+  "initial": 2751,
+  "steps": 3000,
+  "batch": 8,
+  "standard": 2,
+  "views": [
+    "clean",
+    "pgd",
+    "old",
+    "color0"
+  ],
+  "train": "25f6131e5cc7dbf32ad05478438435e771bb29214cbe5f15737fe9fbb74d3776",
+  "data": "ba95d8173a3fb50b6365892d033ba573166a0b9ec3f5d222f941f9903f28fe76",
+  "start": {
+    "protocol": "868da17d25425508166bd24310cfeb5ba9f15891a58b08fc6d1ae47f3ab7a724",
+    "step": 6000,
+    "parameters": "9d5a7c0139909a707510a114e5b25435249f3dd661da42e55de2cef91da8efff",
+    "sha256": "6cf2e5801309ec06ddc21de582305fb9652edb752ab38c7a63a0f710208c4de4",
+    "initial": "3c7d4b7a45209591f7b54f48ab9feae4a81c961f303acf507d1d0ed2a10d04d6",
+    "count": 24649282
+  },
+  "old": "a5b5254a6e3d6e4f1507b8966e8acc69cf7cfe4ae1bfea024781d3ea8b900009",
+  "teacher": "5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3",
+  "lr": 1.2e-05,
+  "head_lr": 4e-05,
+  "ema": 0.995,
+  "decay": 0.0001,
+  "clip": 1.0,
+  "objective": {
+    "source": "early",
+    "vector": 0.25,
+    "epsilon": 0.5,
+    "angle": 0.4,
+    "region": 0.5,
+    "distribution": 0.25,
+    "attenuated": 0.0,
+    "fraction": 0.8,
+    "temperature": 2.0
+  },
+  "code": {
+    "train_signal": "985af868c3b65ea0b594c06119d7721179b5f9155a3169aae1c0e8c422b863d5",
+    "train_joint": "2d5097691eab20fba75031b7ed299634290c153c071b72317e4c9bcbcdabf220",
+    "signal": "d743b3a2758b450d395ddb0e852ad35830b0beee1a33967b3bfe8ee83843e054",
+    "graph_step": "b640b572dd2eae925d44fc9fe2e3e4e09cdc0d5363c5dfae68a1e3fcfb7cc63f",
+    "joint": "a0db74875a1d07677a043f5e32c96b2b78dab940000b7940f2af38dbc28ad19c",
+    "local": "d1321b154f924d82e861e9ff910696c1ead262b70955851b745c1dba350be876",
+    "train_fidelity": "b8de77f58f572954768da9683251ed263c763c99ca848167510e2318e8fd51eb",
+    "fidelity": "9b212587f54b28b44c9e91f0fcd18a39f7866a7bbdac57470d4abba46eba95a7"
+  }
+}
