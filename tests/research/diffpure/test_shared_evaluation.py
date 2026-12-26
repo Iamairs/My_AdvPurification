@@ -63,6 +63,28 @@ class TestSharedEvaluation(unittest.TestCase):
             torch.testing.assert_close(runner(value)["v"], value+1)
         self.assertEqual(runner.calls, 0)
 
+    def test_archive_series_reuses_read_only_panel_and_checks_final_error(self):
+        from unittest.mock import patch
+        f = self.frozen
+        panel = dict(ids=["A"], y=torch.zeros(1, dtype=torch.long), views=dict(clean=torch.ones(1)))
+        with patch.object(f.panels, "pack", return_value=panel) as load:
+            with patch.object(f, "finish") as check:
+                with f.ArchiveSeries() as queue:
+                    self.assertIs(queue.inputs(), panel)
+                    for group in ("first", "second"):
+                        queue.submit(dict(group=group))
+                    with self.assertRaises(ValueError):
+                        queue.submit(dict(group="first"))
+            self.assertEqual(load.call_count, 1)
+            self.assertEqual([x.args[0]["group"] for x in check.call_args_list], ["first", "second"])
+            with patch.object(f, "finish", side_effect=ValueError("Invalid group")):
+                with self.assertRaisesRegex(ValueError, "Invalid group"):
+                    with f.ArchiveSeries() as queue:
+                        queue.submit(dict(group="bad"))
+            with self.assertRaisesRegex(ValueError, "Panel changed"):
+                with f.ArchiveSeries() as queue:
+                    queue.inputs()["views"]["clean"].add_(1)
+
     def test_no_forward_condition_without_trained_feedback(self):
         from types import SimpleNamespace
         model = SimpleNamespace(feedback=False)

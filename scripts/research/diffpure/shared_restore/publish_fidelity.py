@@ -41,7 +41,7 @@ def noise_fields(n, extra, device):
 
 
 @torch.no_grad()
-def main(spec, entry, device):
+def main(spec, entry, device, *, series=None):
     group = entry["group"]
     methods = entry["methods"]
     model, identity = load(spec, entry, device)
@@ -55,7 +55,7 @@ def main(spec, entry, device):
                         generate_joint.refinement.__file__, generate_joint.bias.__file__, replacement.__file__,
                         generate_joint.graph_step.__file__, generate_joint.joint.__file__)
     meta = dict(network=identity, entry=entry, additional={str(k): s.ct.fingerprint([v]) for k, v in fields.items()})
-    info, data, field = frozen.initialize(group, spec, cols, routes, meta, code, device)
+    info, data, field = frozen.initialize(group, spec, cols, routes, meta, code, device, series=series)
     perm = None
     if "shuffle" in main.names:
         perm = replacement.permutation(torch.zeros(len(field), dtype=torch.long), "random")
@@ -84,7 +84,10 @@ def main(spec, entry, device):
                 writer.submit(rt, j, data["ids"][sl], images, x, list(images), extra=features)
             if j % 400 == 0 or j+s.BS >= len(field):
                 print(group, j, round(time.monotonic()-started, 1), s.gpu_memory(device), flush=True)
-    frozen.finish(info, data)
+    if series is None:
+        frozen.finish(info, data)
+    else:
+        series.submit(info)
 
 
 if __name__ == "__main__":
@@ -98,9 +101,10 @@ if __name__ == "__main__":
     selected = args.groups or [e["group"] for e in entries]
     if set(selected)-{e["group"] for e in entries}:
         p.error("Unregistered group")
-    for item in entries:
-        if item["group"] in selected:
-            main(settings, item, args.device)
-            # Graphs contain bound methods. Release cycles before constructing the next model.
-            gc.collect()
-            torch.cuda.empty_cache()
+    with frozen.ArchiveSeries() as series:
+        for item in entries:
+            if item["group"] in selected:
+                main(settings, item, args.device, series=series)
+                # Graphs contain bound methods. Release cycles before constructing the next model.
+                gc.collect()
+                torch.cuda.empty_cache()

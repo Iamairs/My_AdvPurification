@@ -12,11 +12,11 @@ ROOT = s.ROOT/"images"
 DEST = s.DOC/"images"
 
 
-def initialize(group, spec, methods, routes, model, code, device):
+def initialize(group, spec, methods, routes, model, code, device, *, series=None):
     if (not set(routes).issubset(panels.VIEWS) or len(set(routes)) != len(routes) or not methods
             or len(set(methods)) != len(methods) or Path(group).name != group or group.startswith(".")):
         raise ValueError("Invalid group of paired outputs")
-    data = panels.pack()
+    data = panels.pack() if series is None else series.inputs()
     current = collect.metadata("test")
     extra = extended.config(current)
     if (s.read(extended.DEST/"complete.json")["protocol"] != s.json_hash(extra)
@@ -93,6 +93,45 @@ def metadata(group, check=True):
             or (check and record["files"] != digest(info))):
         raise ValueError("Unexpected generated image group")
     return info
+
+
+class ArchiveSeries:
+    """Keep the original CPU panel resident and verify one previous group while inferring the next."""
+
+    def __init__(self):
+        from concurrent.futures import ThreadPoolExecutor
+        self.data = panels.pack()
+        self.versions = self._versions()
+        self.pool = ThreadPoolExecutor(max_workers=1)
+        self.pending = None
+        self.groups = set()
+
+    def _versions(self):
+        data = self.data
+        tensors = [data["y"], *data["views"].values()]
+        return (tuple(data["ids"]), tuple(data["views"]), tuple((id(t), t._version) for t in tensors))
+
+    def inputs(self):
+        if self._versions() != self.versions:
+            raise ValueError("Panel changed during inference")
+        return self.data
+
+    def __enter__(self):
+        return self
+
+    def submit(self, meta):
+        if meta["group"] in self.groups:
+            raise ValueError("Repeated archive")
+        if self.pending is not None:
+            self.pending.result()
+        self.groups.add(meta["group"])
+        self.pending = self.pool.submit(finish, meta, self.inputs())
+
+    def __exit__(self, kind, value, traceback):
+        self.pool.shutdown(wait=True)
+        if self.pending is not None:
+            self.pending.result()
+        self.inputs()
 
 
 class ImageWriter:
