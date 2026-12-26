@@ -1,0 +1,134 @@
+{
+  "tag": "translation",
+  "panel": "3d7b2780c9a69f185fce4d69194cf39d182d7b97b8a25e2d2eef55a8856c5f1a",
+  "plan": "6a52b102779602436dd5ea0928aff185afb38d32a5f77a1aa09ee3e662fd9cc1",
+  "registered": "83c59f54522f4be814f54f87200859979ac3d42795c539e40298fe971d30098d",
+  "groups": [
+    "foundation",
+    "selected",
+    "iso_read",
+    "iso_low",
+    "shift_circular",
+    "shift_shifted",
+    "shift_equivariant",
+    "shift_predict"
+  ],
+  "models": [
+    {
+      "group": "iso_read",
+      "scope": "all",
+      "run": "iso_read_2611",
+      "parameters": "d7bd51291aa1e8bc9470d7373cd9bfbc252a89f3e8278909916c5839ee6f6692",
+      "step": 6000,
+      "methods": {
+        "iso_read": {
+          "source": "off"
+        }
+      },
+      "extra_fields": []
+    },
+    {
+      "group": "iso_low",
+      "scope": "all",
+      "run": "iso_low_2611",
+      "parameters": "b8a71a93ef0d8cdfabba5305f32d5dd2efbe6e04f06ff0fd83dc69b5945c6329",
+      "step": 6000,
+      "methods": {
+        "iso_low": {
+          "source": "self"
+        }
+      },
+      "extra_fields": []
+    },
+    {
+      "group": "shift_circular",
+      "scope": "all",
+      "run": "shift_circular_2611",
+      "mode": "circular",
+      "parameters": "f8aedb383598b776efc0050eecccf9380333f588acf283ebd4de8940fde2454d",
+      "step": 6000,
+      "methods": {
+        "shift_circular": {
+          "source": "self",
+          "periodic": true
+        }
+      }
+    },
+    {
+      "group": "shift_shifted",
+      "scope": "all",
+      "run": "shift_shifted_2611",
+      "mode": "shifted",
+      "parameters": "08ba5587db5d4a12bb905069d739a9b3e609bc423971ce08a8e9d20213c98213",
+      "step": 6000,
+      "methods": {
+        "shift_shifted": {
+          "source": "self",
+          "periodic": false
+        }
+      }
+    },
+    {
+      "group": "shift_equivariant",
+      "scope": "all",
+      "run": "shift_equivariant_2611",
+      "mode": "equivariant",
+      "parameters": "15170546ade7c01f52168545a66b890de2af9db74226d26a71f4664ae06872f9",
+      "step": 6000,
+      "methods": {
+        "shift_equivariant": {
+          "source": "self",
+          "periodic": true
+        }
+      }
+    },
+    {
+      "group": "shift_predict",
+      "scope": "all",
+      "run": "shift_predict_2611",
+      "mode": "predict",
+      "parameters": "33a2ec6be4a6379355b091bd4740c99ac801e84aed09569666f790d35a15eed0",
+      "step": 6000,
+      "methods": {
+        "shift_predict": {
+          "source": "none",
+          "periodic": true
+        }
+      }
+    }
+  ],
+  "comparisons": [
+    [
+      "shift_circular",
+      "iso_low"
+    ],
+    [
+      "shift_shifted",
+      "iso_low"
+    ],
+    [
+      "shift_equivariant",
+      "iso_low"
+    ],
+    [
+      "shift_predict",
+      "iso_low"
+    ],
+    [
+      "shift_equivariant",
+      "shift_circular"
+    ],
+    [
+      "shift_equivariant",
+      "shift_shifted"
+    ],
+    [
+      "shift_predict",
+      "shift_equivariant"
+    ],
+    [
+      "shift_predict",
+      "iso_read"
+    ]
+  ]
+}

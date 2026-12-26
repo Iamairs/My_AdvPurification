@@ -1,0 +1,96 @@
+{
+  "tag": "amplitude",
+  "plan": "6a52b102779602436dd5ea0928aff185afb38d32a5f77a1aa09ee3e662fd9cc1",
+  "panel": "3d7b2780c9a69f185fce4d69194cf39d182d7b97b8a25e2d2eef55a8856c5f1a",
+  "half": "e79ec5d62406eb81221d2b8ee342e48c1e53166e4d0de9cb22f4b86f95eebf9b",
+  "translation": "71a4430b24e4096eee769a8a7e986b82651f683a7a3cb00446e8443db596cffc",
+  "groups": [
+    "foundation",
+    "selected",
+    "shift_equivariant",
+    "amp_mixed",
+    "amp_interval",
+    "amp_both"
+  ],
+  "registered": "3c919f54a03fde4bff28dd43a05f279ab02b7b8fb7fc19eb2852b4a57d6b2ef2",
+  "models": [
+    {
+      "group": "shift_equivariant",
+      "scope": "all",
+      "run": "shift_equivariant_2611",
+      "mode": "equivariant",
+      "parameters": "15170546ade7c01f52168545a66b890de2af9db74226d26a71f4664ae06872f9",
+      "step": 6000,
+      "methods": {
+        "shift_equivariant": {
+          "source": "self",
+          "periodic": true
+        }
+      }
+    },
+    {
+      "group": "amp_mixed",
+      "scope": "all",
+      "run": "amp_mixed_2611",
+      "mode": "mixed",
+      "parameters": "9472f4ee1ad9f4ed06b53a2b61c91c5ccba6b2bbe34a647b51d5dee97ea8814d",
+      "step": 6000,
+      "methods": {
+        "amp_mixed": {
+          "source": "self",
+          "periodic": true
+        }
+      }
+    },
+    {
+      "group": "amp_interval",
+      "scope": "all",
+      "run": "amp_interval_2611",
+      "mode": "interval",
+      "parameters": "353bf38c981d5a6b08754f3844463588da7b5f54762817240a44b7fab1fb81fe",
+      "step": 6000,
+      "methods": {
+        "amp_interval": {
+          "source": "self",
+          "periodic": true
+        }
+      }
+    },
+    {
+      "group": "amp_both",
+      "scope": "all",
+      "run": "amp_both_2611",
+      "mode": "both",
+      "parameters": "0f984286bd75f098e732b52ab877dc6059446336254bf438906dc41f47138e9d",
+      "step": 6000,
+      "methods": {
+        "amp_both": {
+          "source": "self",
+          "periodic": true
+        }
+      }
+    }
+  ],
+  "comparisons": [
+    [
+      "amp_mixed",
+      "shift_equivariant"
+    ],
+    [
+      "amp_interval",
+      "shift_equivariant"
+    ],
+    [
+      "amp_both",
+      "shift_equivariant"
+    ],
+    [
+      "amp_both",
+      "amp_mixed"
+    ],
+    [
+      "amp_both",
+      "amp_interval"
+    ]
+  ]
+}
