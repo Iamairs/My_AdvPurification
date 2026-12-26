@@ -1,0 +1,58 @@
+{
+  "plan": "6a52b102779602436dd5ea0928aff185afb38d32a5f77a1aa09ee3e662fd9cc1",
+  "checkpoint": {
+    "protocol": "ea03a005feef602b10580406fed4491f44f675083e7d5a69ff4863dd9c67fa7c",
+    "step": 3000,
+    "parameters": "1af7265e7e4ceb77b838e8a49936aab19d1accf3079a2aa006b2ab1bf7941d47",
+    "sha256": "5cd3fc91779111d7ecd5487b3b9afe1550f68624ccf8397b9d2588d0a9afea4f",
+    "initial": "18156bfcde6bb60647c787084fb71c0398d57827bf4bdb4318c79bbffe174ecf",
+    "count": 24649282
+  },
+  "input": "8556c25732ce6004679df2af0d7add339a032e0a0758b8206d79441aa07de4a7",
+  "methods": [
+    "integrated",
+    "swap_self"
+  ],
+  "offsets": [
+    [
+      0,
+      0
+    ],
+    [
+      3,
+      -5
+    ],
+    [
+      16,
+      -16
+    ],
+    [
+      -16,
+      16
+    ],
+    [
+      -29,
+      21
+    ]
+  ],
+  "n": 2425,
+  "routes": [
+    "clean",
+    "res8_pgd",
+    "res8_autoattack",
+    "mob8_pgd",
+    "mob8_autoattack"
+  ],
+  "seed": 771,
+  "field": "29f7ec375e4bcd469cc3d02e66281a06ac7057d5e87f3085cbe7171e1f3af743",
+  "steps": "roll input and noise, restore, undo roll",
+  "code": {
+    "shift_restore": "e5f2a697c5c33405f063206b678e3c330c2ab12f4a34e32000b7a8121d668b91",
+    "publish_fidelity": "0d554fe62b36bc5f6cda94ca8d30b039479c0015dc67a25099f11a7a4d0b868d",
+    "generate_joint": "68a194372a388d298782fad4af75b0cb743c1daebc7a3c4256798fcdd557b257",
+    "replay": "e7f499a0c91ae5255153dd89584e2e15b7f0025de2fece8a91ac8da1fef08aad",
+    "benchmark": "da8a1e68397ac69f891e408f76d3d65062f107ae2b96296a6fad0dbc5d5481e7",
+    "representation": "1daed4fd01cb369f814a0091d4b7a3c7d2896289afb890f37d6ae272d641563d",
+    "fast_measure": "8c2d3c5998dd79d68ba8e08f2018f762b1387194080cbc90f8e1e57e95fbfc0b"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "protocol": "a24caea642216af0591ece867444b9aaa439dde3b466ddd814e3add4a4153db0",
+  "hashes": {
+    "clean": "d08b2cb68173325a1c59e804e337326bd0b23100b897beddd45e4a1fb26bda89",
+    "res8_pgd": "621ae850e8286b6765616860532bc8d6ddf6794b42a8dd617ac0b7c80d34da4e",
+    "res8_autoattack": "a8651a47dc01e7a82fcb7da180ce1729e7b66cc1f3bd13b18b55addfb22103f7",
+    "mob8_pgd": "837bebc184198df09c4d2dd23a433284be4011b90b5660ec451a1aa554d8c46f",
+    "mob8_autoattack": "5374b076e2517d8902674d40a34e93397b2ba0f9b090d6b2967ae8f0270cdabd"
+  }
+}
