@@ -137,6 +137,14 @@ def development(spec, mode, device):
     protocol = dict(model=identity, old=sha, current=spec["classifier"]["sha256"], plan=s.sha(train.PLAN),
                     data=s.json_hash(meta), options=settings, code=code())
     s.paths.write_once(folder/"protocol.json", protocol)
+    if (folder/"complete.json").exists():
+        done = s.read(folder/"complete.json")
+        if (done["protocol"] != s.json_hash(protocol) or done["n"] != 413*3*len(settings)
+                or set(done["hashes"]) != {"scores", "items", "estimates", "latency"}
+                or any(s.sha(folder/(k+".csv")) != digest for k, digest in done["hashes"].items())):
+            raise ValueError("Development archive differs from the original run")
+        print("verified saved development panel", mode, flush=True)
+        return
     generator = Predictor(model, settings, device)
     read = assess.Scorer(dict(res=res, other=old), device)
     rows, vectors, start = [], [], time.monotonic()
@@ -189,6 +197,13 @@ def generate(spec, entry, device, series):
     model, identity = network(spec, entry["mode"], device)
     if entry["parameters"] != identity["parameters"] or entry["step"] != identity["step"]:
         raise ValueError("Unexpected trained weights")
+    if (frozen.DEST/group/"complete.json").exists():
+        existing = frozen.metadata(group)
+        if (existing["model"] != dict(network=identity, entry=entry) or existing["code"] != code()
+                or existing["routes"] != list(panels.VIEWS) or existing["methods"] != list(entry["methods"])):
+            raise ValueError("Different image archive")
+        print("verified saved images", group, flush=True)
+        return
     generator = Predictor(model, entry["methods"], device)
     meta = dict(network=identity, entry=entry)
     info, data, _ = frozen.initialize(group, spec, entry["methods"], panels.VIEWS, meta, code(), device, series=series)
