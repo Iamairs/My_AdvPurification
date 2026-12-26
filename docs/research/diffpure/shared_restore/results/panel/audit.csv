@@ -1,0 +1,16 @@
+reader,route,n,correct,recorded,differences
+res,clean,2425,2389,2390,1
+res,res8_pgd,2425,0,0,0
+res,res8_autoattack,2425,0,0,0
+mob,clean,2425,2382,2382,0
+mob,mob8_pgd,2425,0,0,0
+mob,mob8_autoattack,2425,0,0,0
+vit,clean,2425,2194,2194,0
+vit,vit8_pgd,2425,2,2,0
+vit,vit8_autoattack,2425,2,2,0
+swin,clean,2425,2174,2174,0
+swin,swin8_pgd,2425,2,2,0
+swin,swin8_autoattack,2425,1,1,0
+vgg,clean,2425,2341,2341,0
+vgg,vgg8_pgd,2425,0,0,0
+vgg,vgg8_autoattack,2425,0,0,0

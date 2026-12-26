@@ -1,0 +1,27 @@
+{
+  "protocol": "2f1cbb5236fec96f516c49cff64330f70f41a3c973b920d70a192cf3ae102752",
+  "n": 2425,
+  "hits": {
+    "clean": {
+      "single": 2351,
+      "pair2": 2364
+    },
+    "res8_pgd": {
+      "single": 2260,
+      "pair2": 2298
+    },
+    "res8_autoattack": {
+      "single": 2273,
+      "pair2": 2300
+    },
+    "mob8_pgd": {
+      "single": 2305,
+      "pair2": 2331
+    },
+    "mob8_autoattack": {
+      "single": 2305,
+      "pair2": 2334
+    }
+  },
+  "reference_differences": 0
+}

@@ -1,0 +1,29 @@
+{
+  "input": "2f1cbb5236fec96f516c49cff64330f70f41a3c973b920d70a192cf3ae102752",
+  "methods": [
+    "raw",
+    "native_ddim",
+    "native_pair",
+    "dual_single",
+    "dual_pair",
+    "shared_ddim",
+    "shared_single",
+    "shared_pair",
+    "shrunk"
+  ],
+  "readers": [
+    "res",
+    "mob"
+  ],
+  "n": 2425,
+  "batch": 10,
+  "panel": "3d7b2780c9a69f185fce4d69194cf39d182d7b97b8a25e2d2eef55a8856c5f1a",
+  "temperature": 1.0,
+  "code": {
+    "baseline": "dde5cd45d142d7910459f31fc02a1a9de2495249dd0a9c2b4a8b642255afb3b9",
+    "structure": "87574698a56652ae80ab8e64d0277f263ec4b0eac7318abd674c61b9bc993179",
+    "reference_masks": "b1a012fa07ec8d763f273b527bdd96b046b5df155d10ddcbf1b780d6d52dcc7a",
+    "fusion": "c0b235bec7e0a68a8774e35d7cee0be4fe905dfd8d2d99320f9c45cdd5434971"
+  },
+  "support": "e37fb3482c469de109a9fca12b09b756825c43bf140b63f3397931cdbc639197"
+}
