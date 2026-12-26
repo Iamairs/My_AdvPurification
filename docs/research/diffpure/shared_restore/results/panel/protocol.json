@@ -1,0 +1,255 @@
+{
+  "data": "a35ce8a00cc03b9c05347892664956e170ca888706926796163d9e32a747b550",
+  "ids": "882c597e13115f4bcbe76b90967cc4a193338b9b9cc57982c9a4f85b8393e43b",
+  "labels": "5f0a2b822ff9dab439c2ca7e8b0235eebd9d1a1cf553bd46bfa22d31eb5b9684",
+  "groups": {
+    "res": {
+      "format": "my_advdetect_mstar_standard_attacks",
+      "path": "outputs/mstar_standard_attacks/20261201_213617_mstar-standard-attacks_560392",
+      "run_id": "20261201_213617_mstar-standard-attacks_560392",
+      "split": "test",
+      "count": 2425,
+      "metadata_sha256": "cb8603bddbe962abbb541902b8c723221b863025cf5c96b0c018eb7f64198a68",
+      "inputs_sha256": "3d9befd02252efeaade1df2b75194b7d7b6ba6f529d9e689ed1f05e624eec344",
+      "classifier_sha256": "5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3",
+      "cases": {
+        "res8_pgd": {
+          "group": "resnet18/pgd_8_255",
+          "attack": {
+            "name": "pgd",
+            "norm": "Linf",
+            "epsilon": 0.03137254901960784,
+            "step_size": 0.00784313725490196,
+            "steps": 20,
+            "random_start": true
+          },
+          "adv_sha256": "7c7bc8e2fdd5221c9fccc52fe3050d2d9c48e03dc7eccc6b98e012a1968bba4d",
+          "manifest_sha256": "8442c02557c0ecd492b2566d35b6c8204148df5d668a80702acef4302eba33b5"
+        },
+        "res8_autoattack": {
+          "group": "resnet18/autoattack_8_255",
+          "attack": {
+            "name": "autoattack",
+            "norm": "Linf",
+            "epsilon": 0.03137254901960784,
+            "version": "standard",
+            "n_classes": 10,
+            "seed": 42,
+            "verbose": false
+          },
+          "adv_sha256": "a436c927547546044547463e87ac26c402f33bb6f7337fcf19fd7b88dbff7ffa",
+          "manifest_sha256": "a4ccf85b9aeb9e89d95bbe4490a787d62fee6bb385cfcfff326a2d3e5e5da593"
+        }
+      },
+      "scope": "Fixed classifier transfer inputs",
+      "architecture": "torchvision_resnet18_gray_mstar",
+      "scores": {
+        "res8_pgd": "eb7626e4d2799d777afb8d6532ce279eceb2dadc67fa2244fc71862e0aefe115",
+        "res8_autoattack": "a11a104286a6bfdec27fe4b130befd3c546b5a758d2a8f1a8405deb4798fe5d5"
+      },
+      "filename": "mstar_resnet18_20261201_173015_best.pt"
+    },
+    "mob": {
+      "format": "my_advdetect_mstar_standard_attacks",
+      "path": "outputs/mstar_standard_attacks/20261201_213617_mstar-standard-attacks_560392",
+      "run_id": "20261201_213617_mstar-standard-attacks_560392",
+      "split": "test",
+      "count": 2425,
+      "metadata_sha256": "cb8603bddbe962abbb541902b8c723221b863025cf5c96b0c018eb7f64198a68",
+      "inputs_sha256": "3d9befd02252efeaade1df2b75194b7d7b6ba6f529d9e689ed1f05e624eec344",
+      "classifier_sha256": "a3bce4f514a6645fe4ec948440c3061eace08fc5e50c464feca5b0815a5ef46f",
+      "cases": {
+        "mob8_pgd": {
+          "group": "mobilenet_v1/pgd_8_255",
+          "attack": {
+            "name": "pgd",
+            "norm": "Linf",
+            "epsilon": 0.03137254901960784,
+            "step_size": 0.00784313725490196,
+            "steps": 20,
+            "random_start": true
+          },
+          "adv_sha256": "8045fa8955f78fa006be899e6aedee48c9de9cfc270f74a3f0ab058e5a298ebc",
+          "manifest_sha256": "164ccd9cdb5c916e08d4380593d1d2a6cfe2eb397e7b4d5fae8aa316c6e3e67b"
+        },
+        "mob8_autoattack": {
+          "group": "mobilenet_v1/autoattack_8_255",
+          "attack": {
+            "name": "autoattack",
+            "norm": "Linf",
+            "epsilon": 0.03137254901960784,
+            "version": "standard",
+            "n_classes": 10,
+            "seed": 42,
+            "verbose": false
+          },
+          "adv_sha256": "c32c9da9a957cb67e49132f80efe328056014e8857afe012e0b4381541e5eb5c",
+          "manifest_sha256": "ebe2f6c87b98847cec1cd17ddebb7a7522e090737a3793cf0b3ffe87d15c385e"
+        }
+      },
+      "scope": "Fixed classifier transfer inputs",
+      "architecture": "mobilenet_v1_gray_mstar",
+      "scores": {
+        "mob8_pgd": "7f19d99c151e30ead2eb2a228ffa3c5fe4adac9d1e46cc2f4e9c626da97ab3e8",
+        "mob8_autoattack": "2d24a8ba851f417203e7ed5eead5f7e56921ede853344efa0bca522ec63a4e4e"
+      },
+      "filename": "mstar_mobilenet_v1_20261201_195113_best.pt"
+    },
+    "vit": {
+      "format": "my_advdetect_mstar_standard_attacks",
+      "path": "outputs/mstar_standard_attacks/20261201_213617_mstar-standard-attacks_560392",
+      "run_id": "20261201_213617_mstar-standard-attacks_560392",
+      "split": "test",
+      "count": 2425,
+      "metadata_sha256": "cb8603bddbe962abbb541902b8c723221b863025cf5c96b0c018eb7f64198a68",
+      "inputs_sha256": "3d9befd02252efeaade1df2b75194b7d7b6ba6f529d9e689ed1f05e624eec344",
+      "classifier_sha256": "21a99920a1060f12e699214028fc1598ce10ced9db58dcbc57682aeddf92614e",
+      "cases": {
+        "vit8_pgd": {
+          "group": "vit_tiny_patch16/pgd_8_255",
+          "attack": {
+            "name": "pgd",
+            "norm": "Linf",
+            "epsilon": 0.03137254901960784,
+            "step_size": 0.00784313725490196,
+            "steps": 20,
+            "random_start": true
+          },
+          "adv_sha256": "a10cc37875ac70701451b628b66bab4bf7b8ac367e1dd1d60b6c3cfb98fa1027",
+          "manifest_sha256": "5d9a13468c26de3529f56169ae34476157eed211027dc5c89305634129e65045"
+        },
+        "vit8_autoattack": {
+          "group": "vit_tiny_patch16/autoattack_8_255",
+          "attack": {
+            "name": "autoattack",
+            "norm": "Linf",
+            "epsilon": 0.03137254901960784,
+            "version": "standard",
+            "n_classes": 10,
+            "seed": 42,
+            "verbose": false
+          },
+          "adv_sha256": "5c82cb88d487ddb5a0a75a97a237ead35005f1ef9aad12c8b59b4642091ff192",
+          "manifest_sha256": "edd5f108abfb5c58370065d1d389523d44bb90ef780ceac67ec3937a665ddf28"
+        }
+      },
+      "scope": "Fixed classifier transfer inputs",
+      "architecture": "vit_tiny_patch16_gray_mstar",
+      "scores": {
+        "vit8_pgd": "8be63443a998ca9a0a97e2eb51c3042170149af500d917ce857f296a9a54775d",
+        "vit8_autoattack": "d375ea5f8dd466a00f013690c1cba68ad279e582a7a9e4a81aaed6445f3531d2"
+      },
+      "filename": "mstar_vit_tiny_patch16_20261201_203107_best.pt"
+    },
+    "swin": {
+      "format": "my_advdetect_mstar_standard_attacks",
+      "path": "outputs/mstar_standard_attacks/20261204_214837_mstar-standard-attacks_4565e5",
+      "run_id": "20261204_214837_mstar-standard-attacks_4565e5",
+      "split": "test",
+      "count": 2425,
+      "metadata_sha256": "05ebc40c0a8e192d75fcc61a2a0deab16a36177e79fbd5821e4732589a50dd04",
+      "inputs_sha256": "d786992770289951211cebf31a55cc3657b350500ef9f22f5e52f6bb307fb962",
+      "classifier_sha256": "3b4e7b4972df2b5232a64b8f85654ccc722010595fc3e13015ac3aa803273e6b",
+      "cases": {
+        "swin8_pgd": {
+          "group": "swin_t/pgd_8_255",
+          "attack": {
+            "name": "pgd",
+            "norm": "Linf",
+            "epsilon": 0.03137254901960784,
+            "step_size": 0.00784313725490196,
+            "steps": 20,
+            "random_start": true
+          },
+          "adv_sha256": "f90e9af074fa72b76b2d205d779075c0fda17ff30ae6944a35fecd4850b919bf",
+          "manifest_sha256": "6211a5ca27c59c39dbcfbfe3d3c10ba49be3bdace9bcdf064ac2fce1503593e5"
+        },
+        "swin8_autoattack": {
+          "group": "swin_t/autoattack_8_255",
+          "attack": {
+            "name": "autoattack",
+            "norm": "Linf",
+            "epsilon": 0.03137254901960784,
+            "version": "standard",
+            "n_classes": 10,
+            "seed": 42,
+            "verbose": false
+          },
+          "adv_sha256": "da43acfb8236a609634866a5ba57899b7dd549a9514ebb8394cafaa5315ebb1b",
+          "manifest_sha256": "f739d76c6371c6c29eb10756223aefadb23b012b605a1237000ba5ed09109d65"
+        }
+      },
+      "scope": "Fixed classifier transfer inputs",
+      "architecture": "torchvision_swin_t_gray_mstar",
+      "scores": {
+        "swin8_pgd": "395b628976b56eb90dfe3ab54214262ed1e79a224260b21a359a9f66943138e2",
+        "swin8_autoattack": "48b2ef911e9bf8301aab14f73f2f397bb4216cbb0c1d344f5b0f1fb26504c7cd"
+      },
+      "filename": "mstar_swin_t_20261204_211318_best.pt"
+    },
+    "vgg": {
+      "format": "my_advdetect_mstar_standard_attacks",
+      "path": "outputs/mstar_standard_attacks/20261204_224330_mstar-standard-attacks_2d2619",
+      "run_id": "20261204_224330_mstar-standard-attacks_2d2619",
+      "split": "test",
+      "count": 2425,
+      "metadata_sha256": "5b44ac8ab51dfaab500267b12de3974449e026a8b3d843d544f3936b448b2f55",
+      "inputs_sha256": "3bef5eaa8ecc04b0748589dda8b38c1f5015f78f753a08ae29d09aa6235cc379",
+      "classifier_sha256": "8cceb1e0b670cd080f4cb2777cfe03c6a73801e2d128c395bd7a6ee52034b8d9",
+      "cases": {
+        "vgg8_pgd": {
+          "group": "vgg19/pgd_8_255",
+          "attack": {
+            "name": "pgd",
+            "norm": "Linf",
+            "epsilon": 0.03137254901960784,
+            "step_size": 0.00784313725490196,
+            "steps": 20,
+            "random_start": true
+          },
+          "adv_sha256": "b7a3ff40737f875eba54cf41292527fc720154fc3e90908dee5b631948d164e6",
+          "manifest_sha256": "e275ea74db28165781ecf5b02acf616fee0a49f60403f3d7a20f26e00b72d5e8"
+        },
+        "vgg8_autoattack": {
+          "group": "vgg19/autoattack_8_255",
+          "attack": {
+            "name": "autoattack",
+            "norm": "Linf",
+            "epsilon": 0.03137254901960784,
+            "version": "standard",
+            "n_classes": 10,
+            "seed": 42,
+            "verbose": false
+          },
+          "adv_sha256": "710e3cd6adf91d5be41dad2ccfbe5efdf41263535bd7c30cbcdcad3b20ad79a8",
+          "manifest_sha256": "1adabaffcf2e73840aada1c0f8b3e173473118837e57456084996799754fe48f"
+        }
+      },
+      "scope": "Fixed classifier transfer inputs",
+      "architecture": "torchvision_vgg19_gray_mstar",
+      "scores": {
+        "vgg8_pgd": "a1c5f8757383a28850d2bcb25194d45f3ae116bb38564b8b93bff5bdcce25fe4",
+        "vgg8_autoattack": "ae3822ce2ad82b5b5a924ec7766347632759145e465d70cbc4868236c9fceffb"
+      },
+      "filename": "mstar_vgg19_20261204_213144_best.pt"
+    }
+  },
+  "code": {
+    "panels": "6983767e25b080a3505dfd1a387fc3994db3818c9feca165c7e9e473f3cc7732",
+    "readers": "db1e19339df4e874a4a9e9a510f37ee7897b01f25a4f850481aa87e582891f45"
+  },
+  "n": 2425,
+  "routes": [
+    "clean",
+    "res8_pgd",
+    "res8_autoattack",
+    "mob8_pgd",
+    "mob8_autoattack",
+    "vit8_pgd",
+    "vit8_autoattack",
+    "swin8_pgd",
+    "swin8_autoattack",
+    "vgg8_pgd",
+    "vgg8_autoattack"
+  ]
+}

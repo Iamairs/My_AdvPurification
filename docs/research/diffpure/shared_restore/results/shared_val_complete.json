@@ -1,0 +1,15 @@
+{
+  "protocol": "2f5ce4a954418384fe67cae8dcb85b286be8d15531ed1610a97e2f6517d62bbb",
+  "n": 413,
+  "hits": {
+    "clean": {
+      "single": 410,
+      "pair2": 411
+    },
+    "pgd": {
+      "single": 394,
+      "pair2": 401
+    }
+  },
+  "reference_differences": null
+}
