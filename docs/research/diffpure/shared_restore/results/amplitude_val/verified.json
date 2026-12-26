@@ -1,0 +1,16 @@
+{
+  "analysis": "d44298a8cbb2616946c48b6439c42cd72eae5b66f477d9377935a1f5d9a7e694",
+  "n": 413,
+  "conditions": 80,
+  "models": {
+    "shift_equivariant": "5e8436dd842cc9efe976598573d77a1e02234814def1d5d509478b051827bb78",
+    "amp_mixed": "2390b08bd32d475e8dbb15fa1ad70ef0988d703b6e8239f0c9e7db797b460767",
+    "amp_interval": "08a1f2513ff8fb13a9de68b2f897f677762559b5af569ed1f9138a04016a3b2f",
+    "amp_both": "b149c27553e5f1b429b9729d82dcf909361dea633ee1fa9a3bec265468fd8081"
+  },
+  "pairs": 600,
+  "records": {
+    "scores": "fce8c0507f834aa045983e5c5b9d9f5d540660ac59338c5a975d735d9dd861c0",
+    "paired": "36b68dc0577de254f7129a6e884f3190f93ce55388d80d15e5195f0071fb4eaf"
+  }
+}

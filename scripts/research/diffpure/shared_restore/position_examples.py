@@ -4,8 +4,8 @@ from pathlib import Path
 from PIL import Image
 import torch
 
+import image_examples as examples  # Resolve the shared_restore renderer before study extends sys.path.
 import amplitude_eval as amp
-import image_examples as examples
 from plots import Canvas, INK, TEAL, SUB, GRID, BLUE, AMBER, PURPLE, save
 import study as s
 import tables

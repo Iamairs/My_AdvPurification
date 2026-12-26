@@ -1,0 +1,19 @@
+{
+  "split": "val",
+  "n": 413,
+  "conditions": 90,
+  "paired": 1416,
+  "analysis": "c2955afcd39671370099ac367f6e12fb5cf687da3a58affa1341adfd819389b7",
+  "models": {
+    "iso_low": "3da52034cc4056b4f93d0437d04333dc6ed9bab7823949ef5b7bb18fb266a739",
+    "shift_swap_boundary": "ce0cbe925561f347419980815a1c8e5daac4bcafe23915fba707b8c7e57a8cc2",
+    "shift_circular": "961f9f3c7a6e05c9610b5acdc484652625be6c9adb881bc2b6c55ad51e077486",
+    "shift_shifted": "82ca789af703648f9ceb1ecc6698b77a6a7a294be93a691236d533bc8695707c",
+    "shift_equivariant": "3ded43db15bec9b3dc4066e902cc4ff97800e979dfa4141ca0d2af12721a584f",
+    "shift_predict": "4da1b6adca82bdfd4ffd95da16d88a4dfd614dcfbae34eac156b7bf3c4d0e729"
+  },
+  "records": {
+    "scores": "febf05bc61b392ceedfc458d4d2135b13ceac7c1af4e5e9c351cde1c9d450b66",
+    "paired": "834000647c40ea4e052c9ca15e2564bfe86a2e6dfe40d7d40f7bf5ab3aaaf187"
+  }
+}
