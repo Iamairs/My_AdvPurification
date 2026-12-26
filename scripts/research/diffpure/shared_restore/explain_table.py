@@ -41,7 +41,7 @@ def main(name):
             raise ValueError("Invalid archive")
         readers = cross.NAMES if route.startswith("res8_") else ("res", route.split("8_")[0])
         predicted = [a+"_"+b for a in readers for b in PARTS]
-        extra = ["area", "shifted", "aligned", "residual", "near", "matched", "shift"]
+        extra = ["unchanged", "area", "shifted", "aligned", "residual", "near", "matched", "shift"]
         metrics = extra+[a+"_gap_"+b for a in readers for b in PARTS]
         ids, blocks = tables.collect(path, predicted, metrics=metrics)
         if by is None:
@@ -58,13 +58,18 @@ def main(name):
             tag = dict(route=rt, method=method, n=len(y))
             if not np.allclose(x["matched"], x["shift"], atol=3e-6):
                 raise ValueError("Counterfactual energy differs")
-            means.append(dict(**tag, **{k: round(float(x[k].mean()), 6) for k in extra}))
+            keep = x["unchanged"] == 0
+            if np.any(x["aligned"][~keep] != 0) or (route.endswith("pgd") and not keep.all()):
+                raise ValueError("Unmatched archived zero edits")
+            means.append(dict(**tag, modified=int(keep.sum()), **{k: round(float(x[k].mean()), 6) for k in extra}))
             for reader in readers:
                 if not np.array_equal(prior[rt, method][reader], x[reader+"_full"]):
                     raise ValueError("Changed classification")
                 checked += len(y)
                 out, changes = contrasts(x, reader, y)
-                score.append(dict(**tag, reader=reader, **{k: int((v == 100).sum()) for k, v in out.items()}))
+                score.append(dict(**tag, reader=reader, **{k: int((v == 100).sum()) for k, v in out.items()},
+                                  changed_n=int(keep.sum()),
+                                  **{"changed_"+k: int((v[keep] == 100).sum()) for k, v in out.items()}))
                 for key, v in changes.items():
                     tags.append(dict(**tag, reader=reader, measure=key))
                     diffs.append(v)

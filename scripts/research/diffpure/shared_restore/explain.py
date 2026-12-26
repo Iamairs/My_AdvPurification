@@ -10,6 +10,7 @@ import panels
 import reference_masks
 import representation as rep
 import replay
+import fast_measure
 from advpur.research.diffpure.shared_restore import interventions as ops
 
 ROOT = s.ROOT/"explain"
@@ -40,8 +41,9 @@ def equal_withdrawal(aligned, area):
 
 
 def components(x, z, clean, support):
-    if (clean-x).abs().flatten(1).amax(1).min() <= 0:
-        raise ValueError("Nonzero perturbations only")
+    # AutoAttack keeps images already missed by its source classifier unchanged.
+    # Their interval collapses to zero. Preserve them in the primary denominator.
+    unchanged = (x == clean).flatten(1).all(1)
     aligned, residual = ops.split(x, z, clean)
     near = F.max_pool2d(support.float(), 11, 1, 5).bool()
     near_edit = aligned*near
@@ -52,7 +54,7 @@ def components(x, z, clean, support):
                     only_near=torch.where(near, z, x), except_near=torch.where(near, x, z),
                     withdraw=z-near_edit, withdraw_matched=z-remove, withdraw_shift=z-shift)
     unit = 255/(x.shape[-2]*x.shape[-1])**.5
-    info = dict(area=near.float().flatten(1).mean(1), shifted=shifted.float().flatten(1).mean(1),
+    info = dict(unchanged=unchanged.long(), area=near.float().flatten(1).mean(1), shifted=shifted.float().flatten(1).mean(1),
                 aligned=norm(aligned)*unit, residual=norm(residual)*unit, near=norm(near_edit)*unit,
                 matched=norm(remove)*unit, shift=norm(shift)*unit)
     return {k: v.clamp(0, 1) for k, v in examples.items()}, info
@@ -65,10 +67,7 @@ def metric(net, image, labels):
 
 
 def convert(data):
-    if not torch.isfinite(torch.stack(list(data.values()))).all():
-        raise ValueError("Nonfinite intervention")
-    return {k: ([round(v, 6) for v in column.tolist()] if column.is_floating_point() else column.tolist())
-            for k, column in data.items()}
+    return fast_measure.columns(data, fast_measure.pack(data).cpu(), decimals=6)
 
 
 def predict(nets, image, target):
@@ -103,7 +102,7 @@ def main(args):
     if s.json_hash(ids) != meta["ids"] or not set(args.methods).issubset(meta["methods"]):
         raise ValueError("Different image archive")
     dest = DEST/args.tag
-    code = s.signatures(__file__, ops.__file__, rep.__file__, reference_masks.__file__, replay.__file__)
+    code = s.signatures(__file__, ops.__file__, rep.__file__, reference_masks.__file__, replay.__file__, fast_measure.__file__)
     info = dict(input=s.json_hash(meta), group=args.group, methods=args.methods, routes=args.routes, code=code,
                 status="clean-counterfactuals-only", panel=s.json_hash(s.read(panels.DEST/"protocol.json")))
     s.paths.write_once(dest/"protocol.json", info)

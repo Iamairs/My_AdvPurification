@@ -80,6 +80,19 @@ class TestSharedEvaluation(unittest.TestCase):
         self.assertLess(float(((z-parts["withdraw_matched"])*(z-parts["withdraw_shift"])).abs().max()), 1e-7)
         self.assertEqual(set(parts), set(self.explain_table.PARTS))
 
+    def test_unchanged_autoattack_queries_have_zero_aligned_component(self):
+        clean = torch.rand(3, 1, 64, 64)
+        x = clean.clone()
+        x[0] = (x[0]+.02).clamp(0, 1)
+        support = torch.zeros_like(x, dtype=torch.bool)
+        support[:, :, 25:29, 21:28] = True
+        z = (x-.012).clamp(0, 1)
+        out, data = self.explain.components(x, z, clean, support)
+        self.assertEqual(data["unchanged"].tolist(), [0, 1, 1])
+        self.assertTrue(torch.equal(out["toward"][1:], x[1:]))
+        self.assertTrue(torch.equal(out["withdraw_matched"][1:], z[1:]))
+        self.assertTrue(torch.equal(data["aligned"][1:], torch.zeros(2)))
+
     def test_projection_and_bootstrap_units(self):
         y = np.array([0, 1, 0, 1])
         values = {("res_"+k): np.array([0, 1, 1, 0]) for k in self.explain_table.PARTS}
