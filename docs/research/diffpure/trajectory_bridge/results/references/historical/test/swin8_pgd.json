@@ -1,0 +1,21 @@
+{
+  "weights": "6fd83708668e4673e06a6e5b0da1e92862c5f344e84d9ff47fa6694a514dfefb",
+  "name": "prior",
+  "samples": "882c597e13115f4bcbe76b90967cc4a193338b9b9cc57982c9a4f85b8393e43b",
+  "split": "test",
+  "route": "swin8_pgd",
+  "field": "e143153f39befbf33adba71e5e8189d65bce9e4e223daaac507d820d622edb23",
+  "x": "a67a3d57fcf1d790a456695be0f75ad42e2c7789639e929883b12a3913841157",
+  "historical": true,
+  "reader": "239db8e8330fabeabbc996fef1cf04722610c297077c109ef7a17c9466f6c2e0",
+  "batch": 10,
+  "original": null,
+  "code": {
+    "readout": "13652626300804e55c5cc293866a57e9b876497c2ac075452c423f2d288a29ed",
+    "trajectory_reference": "2205f22042abe80da3dcb5f9f3c3210ae6cf9adfad6e5928353ebe28894cb887",
+    "shared": "500eb7ef1f5228e0a7c410dd6be9aa14ab0e07b50264c97e2acd60899b13e2e6",
+    "ablation": "9fc86df3d9b72b8935eb2853f144fa104aa7e3f23e13f1b8888c3d8b09e2824c"
+  },
+  "vector": "020702b1aa26a954ce608f1909ff66848a8b43c05b90886abbe8f65f4e4d26d6",
+  "sha256": "3801c7cedf36effc991bdc06ec54cc2dd0b23c3b347d8f717fa6316ccf3d624b"
+}

@@ -1,0 +1,2 @@
+reader,route,sample,actual,prior,label
+res,clean,test/BMP2/HB04978.png,7,1,1

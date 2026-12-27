@@ -1,0 +1,11 @@
+{
+  "config": "662f8f341a87c39f46894ebe9a3d5a4ce232bd13fcd88ffae90efcff9fb482b5",
+  "sha256": "0368978a0efb84f50b23662bd06a79e3cee5ba3afca330c306e588a643379aff",
+  "cache": "55a5c2cbee33c497fb09ef005848fa6c8df3c782653fa8ee2374acb1f03e50be",
+  "outputs": {
+    "plain": "4645020b3ea55bb8b4833e9951e51d054289e50e9c88e0e84537c8029fadf5fb",
+    "fit": "7f403c4e7159c3aa18c0ece84ef0540bb2994a87047d402cd371b91e1d2dd732",
+    "raw": "ba788a711e07e114135c930cdd6f67379335a6bb6ba9f89285fb75184c4a7caa"
+  },
+  "peak_mib": 2668.0
+}
