@@ -158,3 +158,32 @@ def test_shared_clean_prediction_has_known_state_difference_and_two_gradients(pr
     assert torch.autograd.gradcheck(lambda z: coupled.reverse(pur, z, e, preserve), (x,), fast_mode=True)
     no_noise = torch.zeros_like(e)
     torch.testing.assert_close(coupled.reverse(pur, x, no_noise, preserve), op.reverse(pur, x, no_noise))
+
+
+@pytest.mark.parametrize("level", [20, 180])
+def test_same_noise_target_identity_is_algebra_not_model_performance(level):
+    """With a perfect paired prediction, DDIM contracts the input difference by b_s/b_t."""
+    dtype = torch.float64
+    rng = torch.Generator().manual_seed(2720)
+    cumulative = (1-torch.linspace(1e-4, .02, 1000, dtype=dtype)).cumprod(0)
+    alpha = torch.cat((torch.ones(1, dtype=dtype), cumulative))
+    a, b = alpha.sqrt(), (1-alpha).sqrt()
+    sigma = b[level]/a[level]
+    clean = torch.rand(3, 1, 21, 21, generator=rng, dtype=dtype)*2-1
+    change = (torch.rand(clean.shape, generator=rng, dtype=dtype)*2-1)*16/255
+    obs = (clean+change).clamp(-1, 1)
+    delta = obs-clean
+    field = torch.randn(clean.shape, generator=rng, dtype=dtype)
+    times = [k+1 for k in op.times(level)]+[0]
+    for e in (field, -field):
+        z, w = a[level]*clean+b[level]*e, a[level]*obs+b[level]*e
+        for t, s in zip(times[:-1], times[1:]):
+            noise = torch.randn(z.shape, generator=rng, dtype=dtype)
+            paired = noise+delta/sigma
+            d1 = ((z-b[t]*noise)/a[t]).clamp(-1, 1)
+            d2 = ((w-b[t]*paired)/a[t]).clamp(-1, 1)
+            torch.testing.assert_close(d1, d2, rtol=0, atol=1e-12)
+            z = a[s]*d1+b[s]*(z-a[t]*d1)/b[t]
+            w = a[s]*d2+b[s]*(w-a[t]*d2)/b[t]
+            torch.testing.assert_close(w-z, b[s]*delta/sigma, rtol=0, atol=1e-12)
+        torch.testing.assert_close(w, z, rtol=0, atol=1e-12)
