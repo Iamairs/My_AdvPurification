@@ -1,0 +1,13 @@
+{
+  "protocol": "da134c0d2b5489f82e179a0c9f20c6a4c349aee6db2cf661b9ec81b21439ca71",
+  "ema": "31d26bd81627a82ae782454640d91832215a6039bb6a10ad0579676977ffe11a",
+  "sha256": "e66905968bbcd4413497b04ed90eb0fa489da2787d15bdcdacebd2b5497b34c9",
+  "step": 4000,
+  "replay": true,
+  "trace": "b3fbb7b4051f224c993e1fbe679ef3d9da8cfd86d8a1bfef2d570f40cc186349",
+  "peak_mib": 6536.0,
+  "seconds": 186.797,
+  "extra_forward_batches": 0,
+  "gpu_uuid": "GPU-296c4a32-8b73-b2ce-1c6c-d28bda254666",
+  "samples_per_step": 8
+}
