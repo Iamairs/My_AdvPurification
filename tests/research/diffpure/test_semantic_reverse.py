@@ -95,3 +95,66 @@ def test_pathway_split_and_class_sampling():
         dec.sample_classes(y, 3, 7)
     with pytest.raises(ValueError):
         dec.pathway_effects(dict(cc=base, pc=base, cp=base, pp=delta), torch.zeros_like(delta))
+
+
+def test_texture_controls_keep_the_intended_statistics():
+    from advpur.research.diffpure.semantic_reverse import texture as tx
+    gen = torch.Generator().manual_seed(727)
+    a, b = torch.rand(2, 4, 1, 16, 16, dtype=torch.double, generator=gen)
+    m, d = (a+b)/2, (a-b)/2
+    basis = tx.basis(m)
+    signs = torch.where(torch.randn(a.shape, generator=gen) > 0, 1., -1.)
+    z = tx.variants(a, m, signs, basis)
+    torch.testing.assert_close(z["second"], b)
+    torch.testing.assert_close(z["sign"], torch.where(signs > 0, a, b))
+    torch.testing.assert_close((z["roll"]-m).square().sum(), d.square().sum())
+    torch.testing.assert_close(z["low"]+z["high"]-2*m, d)
+    torch.testing.assert_close(((z["low"]-m)*(z["high"]-m)).sum(), a.new_zeros(()), atol=1e-10, rtol=0)
+    torch.testing.assert_close(z["scale"].var((-1, -2)), .5*(a.var((-1, -2))+b.var((-1, -2))))
+
+
+def test_power_preservation_is_before_display_clipping():
+    from advpur.research.diffpure.semantic_reverse import power
+    gen = torch.Generator().manual_seed(728)
+    a, b, x = torch.rand(3, 5, 1, 16, 16, dtype=torch.double, generator=gen)
+    m = (a+b)/2
+    variants = power.controls(a, m, x)
+    fft = lambda v: torch.fft.fft2(v, norm="ortho")
+    target = .5*(fft(a).abs().square()+fft(b).abs().square())
+    for name in ("rms_mean", "rms_raw"):
+        torch.testing.assert_close(fft(variants[name]).abs().square(), target)
+    torch.testing.assert_close(fft(variants["raw_mean"]).abs(), fft(x).abs())
+    torch.testing.assert_close(fft(variants["mean_raw"]).abs(), fft(m).abs())
+    assert torch.all((fft(variants["rms_mean"])*fft(m).conj()).real >= 0)
+    assert torch.isfinite(power.controls(a, torch.zeros_like(a), x)["rms_mean"]).all()
+    with pytest.raises(ValueError):
+        power.controls(a[..., 1:], m[..., 1:], x[..., 1:])
+
+
+@pytest.mark.parametrize("preserve", [True, False])
+def test_shared_clean_prediction_has_known_state_difference_and_two_gradients(preserve):
+    from advpur.research.diffpure.semantic_reverse import coupled
+    from math import sqrt
+
+    class ConsistentProcess(CountingProcess):
+        def q_sample(self, x, t, noise):
+            a = self.alphas_cumprod[t[0].item()]
+            return sqrt(a)*x+sqrt(1-a)*noise
+
+    pur = DiffusionPurifier(Noise(), ConsistentProcess(), {},
+                            dict(noise_steps=180, sampling_steps=20, sampler="ddim", gradient_checkpointing=False))
+    gen = torch.Generator().manual_seed(272)
+    x = (.3+.4*torch.rand(1, 1, 4, 6, dtype=torch.double, generator=gen)).requires_grad_()
+    e = .02*torch.randn(x.shape, dtype=torch.double, generator=gen)
+    steps = []
+
+    def observe(k, i, a, b, pos, neg, z):
+        steps.append(i)
+        torch.testing.assert_close(a-b, 2*sqrt(1-pur.process.alphas_cumprod[i])*e, rtol=0, atol=1e-12)
+
+    out = coupled.reverse(pur, x, e, preserve, observe)
+    assert steps == op.times(180) and len(pur.model.calls) == 40
+    torch.testing.assert_close(out, coupled.reverse(pur, x, -e, preserve))
+    assert torch.autograd.gradcheck(lambda z: coupled.reverse(pur, z, e, preserve), (x,), fast_mode=True)
+    no_noise = torch.zeros_like(e)
+    torch.testing.assert_close(coupled.reverse(pur, x, no_noise, preserve), op.reverse(pur, x, no_noise))

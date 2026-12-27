@@ -1,0 +1,10 @@
+{
+  "parent": "ccaa5a7de44d9f0670abad2c9ad5921d0ecd7f30bae2ddc43af7552ac9b92216",
+  "rows": "b4433dd9a8851af91b4c949a2a30a8e119cf37436ee3cf29e76af95840d0a21d",
+  "code": {
+    "target_audit": "78bb1b924b92cb4be53428a379cf916cfd0026b2844c8dba3735bd62051d81ba",
+    "summarize": "c2d6220d36809b26a5cfdd99f3a1cdcbd6a81e76d09a32e4e49a7bdb49b28359",
+    "cohort": "62140e6fa0bfc534b91183342b14b2778d5a1a6e6f68cb39ab5c70296b899959"
+  },
+  "diagnosis": "clean-oracle only"
+}

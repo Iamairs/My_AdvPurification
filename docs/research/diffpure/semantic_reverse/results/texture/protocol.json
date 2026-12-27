@@ -1,0 +1,23 @@
+{
+  "parent": "ccaa5a7de44d9f0670abad2c9ad5921d0ecd7f30bae2ddc43af7552ac9b92216",
+  "seed": 27133,
+  "n": 100,
+  "level": 180,
+  "split": "val",
+  "field": "a7e222ad583a9deddda6f5a0b85780eab2d3acc0a6424d24b0039ed026714619",
+  "readers": {
+    "res": "5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3",
+    "other": "a5b5254a6e3d6e4f1507b8966e8acc69cf7cfe4ae1bfea024781d3ea8b900009",
+    "mob": {
+      "architecture": "mobilenet_v1_gray_mstar",
+      "sha256": "a3bce4f514a6645fe4ec948440c3061eace08fc5e50c464feca5b0815a5ef46f"
+    }
+  },
+  "code": {
+    "texture_probe": "023b47aacd55d2be16774fe0ea9644a1a3f0dc3a3ce5b9e9909163e405db2b82",
+    "cohort": "62140e6fa0bfc534b91183342b14b2778d5a1a6e6f68cb39ab5c70296b899959",
+    "texture": "232af54571dbefc4b6a78251a452c7a6e6653e972e43ea5e39bee6e99e75f02a",
+    "panels": "6983767e25b080a3505dfd1a387fc3994db3818c9feca165c7e9e473f3cc7732"
+  },
+  "threshold": 0.25
+}
