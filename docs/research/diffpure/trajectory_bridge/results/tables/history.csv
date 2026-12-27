@@ -1,0 +1,4 @@
+route,n,before,after,reference,agrees,gain_over_ref,loss_vs_ref,net_vs_ref,wrong_ref_base_right,kept,spoiled,corrected_both_wrong,right_ref_base_wrong,corrected
+res8_pgd,2425,1369,2290,2298,2382,16,24,-8,25,1,24,15,954,935
+res8_autoattack,2425,1455,2300,2300,2380,21,21,0,30,3,27,18,875,860
+clean,2425,2256,2368,2364,2404,11,7,4,33,7,26,4,141,138

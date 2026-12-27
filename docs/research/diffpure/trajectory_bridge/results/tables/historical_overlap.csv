@@ -1,0 +1,13 @@
+route,method,reference_wrong,seed1,seed2,both,disagree,reference_right,neither
+res8_pgd,d0,127,36,34,28,435,395,12
+res8_pgd,d1,127,42,37,33,347,304,10
+res8_pgd,b0,127,34,31,25,420,382,13
+res8_pgd,b1,127,34,31,25,433,395,13
+res8_autoattack,d0,125,32,34,25,429,391,13
+res8_autoattack,d1,125,38,40,28,327,290,9
+res8_autoattack,b0,125,37,33,25,353,319,9
+res8_autoattack,b1,125,36,33,24,357,324,9
+clean,d0,61,23,26,21,245,217,7
+clean,d1,61,27,29,23,107,82,2
+clean,b0,61,32,33,28,51,22,1
+clean,b1,61,32,34,28,51,22,1
