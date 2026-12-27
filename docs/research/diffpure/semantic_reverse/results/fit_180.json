@@ -1,0 +1,60 @@
+{
+  "definition": {
+    "training": "584a4ea976314eaea0adefb11cf9da2d8756374cbbf2dd07f5653f828202674b",
+    "model": {
+      "mlp": "5f83eb2b6625d3afa2eb725618c1ff45a369612e3d548984216afde958a8981a",
+      "fit": "0b27f1ae34030c0fb42e1ca7813a6b2475df01e5889f74b26eb5ba6dc886522a",
+      "model": 42026,
+      "reader": 2501,
+      "name": "large_varied_100_180",
+      "ema": "af60783283894b52b03546aea653051e2037c02d972fd65bca13ec640fe456bb",
+      "checkpoint": "6fd83708668e4673e06a6e5b0da1e92862c5f344e84d9ff47fa6694a514dfefb",
+      "classifier": "5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3",
+      "parameters": 23777218,
+      "reader_parameters": 789248
+    },
+    "n": 160,
+    "seed": 27111,
+    "ridge": 1e-06,
+    "times": [
+      179,
+      170,
+      160,
+      151,
+      141,
+      132,
+      122,
+      113,
+      104,
+      94,
+      85,
+      75,
+      66,
+      57,
+      47,
+      38,
+      28,
+      19,
+      9,
+      0
+    ],
+    "sources": [
+      "early",
+      "blur"
+    ],
+    "batch": 10,
+    "labels_used": false,
+    "clean_only": true,
+    "code": {
+      "fit_local_effect": "24fd15f288a9d5489ec313613b79b67164bdd367f0d3e08850b3b9ac8bc067fe",
+      "cohort": "62140e6fa0bfc534b91183342b14b2778d5a1a6e6f68cb39ab5c70296b899959",
+      "cues": "02290002d1b9594a49adb070b8c2caee8cb40c2fe1d3f2ec6af134f9c24dcefe",
+      "conditional": "2fdbbce0381b534eb7608c32b5966ff484fefca49ccc0ac2c3bff26de928549d"
+    }
+  },
+  "source": "b7100a3936e06c0617c94d450856eb72d44b96831346dca6307f15547f9e4790",
+  "samples": "0c368deb902f69ad4aff0178d80c779bcb5102a6f07161a796503168ccbbbd78",
+  "noise": "c9c164487f16e7912b128d021bdb7bb3b60eeae314397a5db115f8e7482b715a",
+  "sha256": "7a69f77e623866c0b0f8cee22c17c4e29986bc8fd5e06a772cf7540bfb876605",
+  "weights": "7f6fac7dd09fa620a8e7b86e2b3546bd7f0605b8f7bdde61578a5d6f4dc55879"
+}
