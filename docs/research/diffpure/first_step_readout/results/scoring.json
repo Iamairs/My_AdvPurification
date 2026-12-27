@@ -1,0 +1,23 @@
+{
+  "stage": "development post hoc evaluation",
+  "source": "dc1aceb2b5a6097f41cabd02875f6da9972ef3336a895b7273e15fb02ff1abce",
+  "classes": [
+    "2S1",
+    "BMP2",
+    "BRDM2",
+    "BTR60",
+    "BTR70",
+    "D7",
+    "T62",
+    "T72",
+    "ZIL131",
+    "ZSU234"
+  ],
+  "seed": 28123,
+  "repetitions": 5000,
+  "code": {
+    "metrics": "0b73a4b001cc1134a5288773d91a1387b578a916b91bdda82d82de84e4842615",
+    "first_step_readout": "85b61ef2b5f77b6deae3f8dd9209a8a9d57c2ffdbf34ea49ecf66a7c307d1da8",
+    "archives": "011e0f63867d096d4135b42ff2f0f50fdaefd7fa49e15a3893e16a574be482e3"
+  }
+}

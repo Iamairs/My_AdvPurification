@@ -1,0 +1,21 @@
+{
+  "stage": "development control",
+  "seeds": [
+    2501,
+    2502,
+    2503
+  ],
+  "observations": "bd94212f0e211cc8f125d887870e426dcc9184873e94223ba9b28e88a0ad74d7",
+  "n": 500,
+  "teacher": "bd98da8bdcfbf2863fa50e877b71019e5c9f19b109bc233b60e0ef86c40b346c",
+  "validation": "303201eec1224c2efb2a8c4bda8610d707ef21bc2118afec77716c5a2be9b8bd",
+  "epochs": 60,
+  "code": {
+    "factor_scores": "defb2983e4049f7727fb6b977a546fe8cdc77e17cd3561cbcce594b3a15891ca",
+    "factors": "95007f45225dffda88963f0868aac6ace6ba0f070a92b823a756d6d74578657a",
+    "embedding": "02107dd5a74bf07bfafa26698bad0a240a9c7b5544095c9fea42aa4a1d0f18aa",
+    "readouts": "f5ee8e0acb1bb94641e62c7086de4208d7e2e5739e871bf5889ad4e199020494",
+    "first_step_readout": "85b61ef2b5f77b6deae3f8dd9209a8a9d57c2ffdbf34ea49ecf66a7c307d1da8",
+    "archives": "011e0f63867d096d4135b42ff2f0f50fdaefd7fa49e15a3893e16a574be482e3"
+  }
+}

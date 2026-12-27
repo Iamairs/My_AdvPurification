@@ -1,0 +1,11 @@
+route,correct_out_of_four,count,unanimous
+clean,0,2,2
+clean,1,0,0
+clean,2,0,0
+clean,3,5,0
+clean,4,406,406
+pgd,0,6,5
+pgd,1,3,0
+pgd,2,7,0
+pgd,3,11,0
+pgd,4,386,386

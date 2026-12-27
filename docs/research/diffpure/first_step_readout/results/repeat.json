@@ -1,0 +1,14 @@
+{
+  "stage": "development post hoc evaluation",
+  "source": "dc1aceb2b5a6097f41cabd02875f6da9972ef3336a895b7273e15fb02ff1abce",
+  "history": "2f5ce4a954418384fe67cae8dcb85b286be8d15531ed1610a97e2f6517d62bbb",
+  "noise_a": 27121,
+  "noise_b": 90000,
+  "history_digest": "63925e3a40b03e2ea033f73cb76da86ba639915ab4a63ef9485625e2d635f2bb",
+  "code": {
+    "repeat": "aa0f08fb93dfe7d79e3dc14280714d28a1c226ed08fa45fd51f8c38731f60491",
+    "readouts": "f5ee8e0acb1bb94641e62c7086de4208d7e2e5739e871bf5889ad4e199020494",
+    "first_step_readout": "85b61ef2b5f77b6deae3f8dd9209a8a9d57c2ffdbf34ea49ecf66a7c307d1da8",
+    "collect_shared": "aa8d02659b342586a539f6ae8e48a8b38bb6df8161b442feeb8b656f02207eab"
+  }
+}

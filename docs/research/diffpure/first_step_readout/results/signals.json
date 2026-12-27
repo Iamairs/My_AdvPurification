@@ -1,0 +1,19 @@
+{
+  "stage": "development post hoc evaluation",
+  "teacher": {
+    "contrast_rank": 9,
+    "free": 503,
+    "train_between": 0.8911951793942138,
+    "val_between": 0.8724081756041049,
+    "train_clean_hits": 2334,
+    "train_mean_hits": 413,
+    "train_mean_reference_cosine": 0.9692438244819641,
+    "val_retrieval_chance": 0.024213075060532687,
+    "train_center_margin": 14.96361255645752
+  },
+  "source": "dc1aceb2b5a6097f41cabd02875f6da9972ef3336a895b7273e15fb02ff1abce",
+  "code": {
+    "signals": "b3fbbbfa7f8a316457745f281fac7e91339171808a24a20e2a11d53c8d9ace67",
+    "first_step_readout": "85b61ef2b5f77b6deae3f8dd9209a8a9d57c2ffdbf34ea49ecf66a7c307d1da8"
+  }
+}

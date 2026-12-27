@@ -1,0 +1,37 @@
+{
+  "stage": "controlled development observations",
+  "split": [
+    "train",
+    "val"
+  ],
+  "each": 50,
+  "subset": 28131,
+  "ids": "896cb61c83acd1bb65d869f94d3366042f497f20d28ba41d5372e50ac8a1b444",
+  "draw": 28132,
+  "training_noise": "dbcb3d5622984310eca0498e0950100568d2751628e993bf83b98157a2b59902",
+  "levels": [
+    0,
+    100,
+    180
+  ],
+  "condition": 180,
+  "transforms": [
+    "input",
+    "gaussian",
+    "lower",
+    "first",
+    "known",
+    "shifted",
+    "no_noise",
+    "higher"
+  ],
+  "batch": 10,
+  "registered": "d189541b14f329afdf3dbb98c43f7a827e2cccc74719b5ea7b2997b2af99fbe5",
+  "code": {
+    "factors": "95007f45225dffda88963f0868aac6ace6ba0f070a92b823a756d6d74578657a",
+    "observe": "d5657c01655b620f877979575f35fb68e9f28184813ba64f8f1e74998c80957c",
+    "ablation": "9fc86df3d9b72b8935eb2853f144fa104aa7e3f23e13f1b8888c3d8b09e2824c",
+    "trajectory_reference": "2205f22042abe80da3dcb5f9f3c3210ae6cf9adfad6e5928353ebe28894cb887",
+    "noise_control": "b98232f432e5dfccaf48b21e29e75e715b624a5e19a4ff5816a97f2647a341dd"
+  }
+}

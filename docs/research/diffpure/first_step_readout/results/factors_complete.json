@@ -1,0 +1,8 @@
+{
+  "protocol": "7397cc6d06674d571ac5297357a203d4fc595b952cac389e682dfe934f6cdc60",
+  "arrays": {
+    "train": "0876d1aaaf3e750b492953bf7d0f36533d6be27963d29482bbeed8b450798124",
+    "clean": "fe7cc88ef9909417bba7d9b6d1ddc66abc371e145b4b19029be7781724005393",
+    "pgd": "412891182ec47cd6c78acd8623fbb8f82ca838b98a64cfc1bec185fb88ba4df0"
+  }
+}
