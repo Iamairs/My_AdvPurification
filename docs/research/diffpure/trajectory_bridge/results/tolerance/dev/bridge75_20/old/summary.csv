@@ -1,0 +1,5 @@
+model,route,kind,n,ref_right,base_right,hit,follows,separated,starts_inside,ends_inside,moved,kept_wrong,missed_right,missed_inside,missed_no_edit,missed_outside,forced_wrong,resisted,vulnerable,spoiled,mean_tau,excess,mismatches,mismatch_plain
+bridge75_20,old,q50,253,250,224,250,251,243,0,226,253,0,1,1,0,0,2,1,3,2,1.60392153,0.06347108,0,0
+bridge75_20,old,q90,253,250,224,249,250,228,27,251,226,0,2,2,0,0,1,1,3,2,4.09961271,0.00348738,0,0
+bridge75_20,old,q50_15,253,250,224,247,248,243,0,63,253,0,4,0,0,4,2,1,3,2,1.60392153,0.93494958,0,0
+bridge75_20,old,q90_15,253,250,224,249,250,228,27,252,226,0,2,2,0,0,1,1,3,2,4.09961271,0.00940276,0,0

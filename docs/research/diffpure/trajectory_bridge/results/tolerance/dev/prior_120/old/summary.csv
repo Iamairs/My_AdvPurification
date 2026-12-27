@@ -1,0 +1,5 @@
+model,route,kind,n,ref_right,base_right,hit,follows,separated,starts_inside,ends_inside,moved,kept_wrong,missed_right,missed_inside,missed_no_edit,missed_outside,forced_wrong,resisted,vulnerable,spoiled,mean_tau,excess,mismatches,mismatch_plain
+prior_120,old,q50,253,246,131,223,228,125,16,248,237,1,24,24,0,0,0,1,1,0,6.14016819,0.01180698,0,0
+prior_120,old,q90,253,246,131,194,199,26,81,252,172,11,53,53,8,0,0,1,1,0,9.54458618,1.8e-06,0,0
+prior_120,old,q50_15,253,246,131,239,244,125,16,235,237,1,8,7,0,1,0,1,1,0,6.14016819,0.05713615,0,0
+prior_120,old,q90_15,253,246,131,209,214,26,81,253,172,11,38,38,8,0,0,1,1,0,9.54458618,0.0,0,0

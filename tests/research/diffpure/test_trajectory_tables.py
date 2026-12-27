@@ -2,10 +2,14 @@
 import importlib.util
 from pathlib import Path
 import sys
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import numpy as np
 import pytest
+import torch
+
+from advpur.research.diffpure.trajectory_bridge import semantic
 
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -20,8 +24,36 @@ def module(name):
 
 
 pt = module("pair_tables")
-with patch.dict(sys.modules, {"pair_tables": pt}):
+with patch.dict(sys.modules, {"pair_tables": pt, "score": SimpleNamespace(),
+                             "experiment": SimpleNamespace(s=None, DOC=None, TEMP=None, semantic=semantic)}):
     choose = module("choose")
+    margin = module("margin_check")
+
+
+def test_tolerance_is_sufficient_for_top1_only_with_separation():
+    # The first winner beats all competitors by more than their combined widths.
+    # The second winner is allowed to lose. At exact equality a tie is possible.
+    ref = torch.tensor([[5., 2., 1.], [1., 2., 1.], [1., 1., 3.]])
+    tau = torch.tensor([.5, 1., 1.])
+    assert margin.separation(ref, tau).tolist() == [True, False, False]
+    edited = torch.tensor([[5., 2., 1.], [1.5, 1., 1.5], [1., 1., 3.]])
+    y = torch.tensor([0, 1, 0])
+    indicators, _, excess = margin.per_image(y, {"plain": ref, "after": edited}, ref, tau, "after")
+    assert (excess <= 0).all()
+    assert indicators["missed_inside"].tolist() == [False, True, False]
+    assert indicators["missed_outside"].sum() == 0
+    assert torch.equal(margin.separation(ref, tau), margin.separation(ref+15, tau))
+
+
+def test_tolerance_separates_edit_failure_and_reference_failure():
+    y = torch.tensor([0, 0, 0, 0])
+    ref = torch.tensor([[3., 1.], [1., 3.], [1., 3.], [1., 3.]])
+    plain = torch.tensor([[1., 3.], [3., 1.], [3., 1.], [1., 3.]])
+    after = torch.tensor([[1., 3.], [1., 3.], [3., 1.], [1., 3.]])
+    ind, _, _ = margin.per_image(y, {"plain": plain, "new": after}, ref, torch.ones(2)*.1, "new")
+    assert ind["missed_outside"].sum() == 1 and ind["missed_inside"].sum() == 0
+    assert ind["resisted"].sum() == ind["spoiled"].sum() == 1
+    assert ind["vulnerable"].sum() == 2 and ind["kept_wrong"].sum() == 1
 
 
 def test_reference_mistakes_are_not_confused_with_net_change():

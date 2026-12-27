@@ -1,0 +1,5 @@
+model,route,kind,n,ref_right,base_right,hit,follows,separated,starts_inside,ends_inside,moved,kept_wrong,missed_right,missed_inside,missed_no_edit,missed_outside,forced_wrong,resisted,vulnerable,spoiled,mean_tau,excess,mismatches,mismatch_plain
+roll75_120,pgd,q50,253,248,82,195,197,64,8,230,245,0,54,43,0,11,0,1,1,0,8.07904816,0.0583769,0,0
+roll75_120,pgd,q90,253,248,82,143,145,0,47,253,206,8,106,106,7,0,0,1,1,0,12.46868992,0.0,0,0
+roll75_120,pgd,q50_15,253,248,82,221,223,64,8,247,245,0,28,26,0,2,0,1,1,0,8.07904816,0.01860881,0,0
+roll75_120,pgd,q90_15,253,248,82,156,158,0,47,253,206,8,93,93,7,0,0,1,1,0,12.46868992,0.0,0,0

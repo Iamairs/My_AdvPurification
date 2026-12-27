@@ -1,0 +1,5 @@
+model,route,kind,n,ref_right,base_right,hit,follows,separated,starts_inside,ends_inside,moved,kept_wrong,missed_right,missed_inside,missed_no_edit,missed_outside,forced_wrong,resisted,vulnerable,spoiled,mean_tau,excess,mismatches,mismatch_plain
+direct75_20,old,q50,253,246,231,246,251,248,0,211,253,0,1,0,0,1,3,1,5,4,1.4745307,0.08276217,0,0
+direct75_20,old,q90,253,246,231,247,249,230,31,253,222,1,1,1,0,0,1,2,5,3,3.7858181,0.0,0,0
+direct75_20,old,q50_15,253,246,231,244,247,248,0,49,253,0,4,0,0,4,3,2,5,3,1.4745307,1.06995988,0,0
+direct75_20,old,q90_15,253,246,231,246,251,230,31,253,222,1,1,1,0,0,1,1,5,4,3.7858181,0.0,0,0

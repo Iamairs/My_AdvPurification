@@ -1,0 +1,11 @@
+{
+  "script": "fc0566cc1b1571ae12189f9593da125455d3a1c26df4de133b805025ea5e8adb",
+  "packet": "9e211f878f9aba4a222a86b52c00fc1053f7c8b315a896dadda6531f8902b180",
+  "classifier": "5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3",
+  "thresholds": "9c9ec5a10d18c8abf4b12481b864c049357f9a38c297932c19df55570ce6794e",
+  "torch": "2.10.0+cu128",
+  "device": "cpu",
+  "protocol": "732fa06ae24d972767d03c3bf1b8db139f5e34082b8fa3fdd2f632f92faff6f3",
+  "rows": "ed307fdb1ed8aaa998ea5262ed6362a9f4624d100dd25b2cac4287a5144dc69d",
+  "items": "a7beb82cc41e1ca8897e47cebc8bd6c3cda09fdde6c9a7dbdee77eaaa918f1aa"
+}
