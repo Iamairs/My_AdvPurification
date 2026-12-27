@@ -32,6 +32,18 @@ with patch.dict(sys.modules, {"pair_tables": pt, "score": SimpleNamespace(),
     with patch.dict(sys.modules, {"contrasts": ct}):
         extra = module("secondary")
         mech = module("mechanism")
+        restoration = module("restoration")
+
+
+def test_image_projection_separates_orthogonal_edits_and_skips_identical_inputs():
+    # The first edit removes half of a 2-gray residual, then adds a perpendicular 3-gray error.
+    values = restoration.geometry([2., 0.], [np.sqrt(10.), 4.], [np.sqrt(10.), 4.])
+    assert values["n"] == 1
+    assert values["projected"] == .5 and values["toward_but_worse"] == 1
+    assert values["residual_parallel"] == 1 and values["introduced_orthogonal"] == 9
+    assert values["out_mse"] == 10
+    with pytest.raises(ValueError):
+        restoration.geometry([1.], [5.], [1.])
 
 
 def test_distinct_image_error_and_perturbation_response_include_interaction():
@@ -130,6 +142,9 @@ def test_strict_counts_only_damaged_chips_with_all_five_and_cosine():
     assert pt.yes(result["ext2_damaged"]) == pt.yes(result["ext2_repaired"]) == 3
     assert pt.yes(result["ext2_strict"]) == 1
     assert result["res"]["strict"].tolist() == [False, False, False, False, True]
+    gates = restoration.breakdown(after, before, "res")
+    assert gates["repaired"] == 3 and gates["cosine"] == 2 and gates["strict"] == 1
+    assert gates["only_miss_stable_rmse"] == 1 and gates["passes_5"] == 1
 
 
 @pytest.mark.parametrize("passed", [True, False])
