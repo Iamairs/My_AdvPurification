@@ -149,16 +149,60 @@ def check_split(split, local):
     print(split, "verified", len(items), "individual conditions and", counted*len(ids), "records", flush=True)
 
 
+def check_tolerance(split):
+    root = pt.DOC/"tolerance"/split
+    expected = 18 if split == "dev" else 12
+    ids = pt.read(pt.DOC/"splits"/(split+".json"))["samples"]
+    merged = []
+    for path in sorted(root.glob("*/*/complete.json")):
+        tag, rt = path.parents[1].name, path.parent.name
+        meta = pt.read(path)
+        folder = pt.DOC/"measurements"/tag/split/rt
+        config = pt.read(folder/"protocol.json")
+        proof = {k: v for k, v in meta.items() if k not in ("protocol", "rows", "items")}
+        if (hash_object(proof) != meta["protocol"] or hash_object(config) != meta["packet"]
+                or hash_object(pt.read(pt.DOC/"calibration"/(tag+".json"))) != meta["thresholds"]
+                or config["readers"]["res"] != meta["classifier"]
+                or pt.sha(path.parent/"summary.csv") != meta["rows"]
+                or pt.sha(path.parent/"items.csv.gz") != meta["items"]):
+            raise ValueError(f"{path} inconsistent tolerance evidence")
+        summary = pt.csv_rows(path.parent/"summary.csv")
+        observations = pt.csv_rows(path.parent/"items.csv.gz")
+        if (len(observations) != 4*len(ids) or len(summary) != 4
+                or {r["kind"] for r in summary} != {"q50", "q90", "q50_15", "q90_15"}):
+            raise ValueError("Missing or repeated threshold")
+        for r in summary:
+            samples = [v for v in observations if v["kind"] == r["kind"]]
+            if ([v["sample"] for v in samples] != ids or int(r["n"]) != len(ids)
+                    or tag != r["model"] or rt != r["route"]):
+                raise ValueError("Different query set")
+            for col in samples[0].keys()-{"sample", "label", "kind", "initial", "residual"}:
+                v = np.array([int(item[col]) for item in samples])
+                if not np.isin(v, (0, 1)).all() or int(v.sum()) != int(r[col]):
+                    raise ValueError(f"{tag}/{rt} inconsistent {col}")
+            for v in samples:
+                if (int(v["missed_inside"])+int(v["missed_outside"]) != int(v["missed_right"])
+                        or (v["ends_inside"] == v["separated"] == "1" and v["follows"] == "0")):
+                    raise ValueError("Inconsistent bound or failure partition")
+        merged.extend(summary)
+    if len(merged) != 4*expected or merged != pt.csv_rows(pt.DOC/"tables"/split/"tolerance.csv"):
+        raise ValueError(f"{split} missing tolerance measurements")
+    print(split, "verified tolerance diagnostics", len(merged), flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--partial", action="store_true")
     parser.add_argument("--local", action="store_true")
+    parser.add_argument("--bands", action="store_true")
     parser.add_argument("--splits", nargs="*", default=[], choices=tuple(SIZES))
     args = parser.parse_args()
     train_ledgers(args.partial)
     check_mlp(args.partial)
     for split in args.splits:
         check_split(split, args.local)
+        if args.bands:
+            check_tolerance(split)
 
 
 if __name__ == "__main__":

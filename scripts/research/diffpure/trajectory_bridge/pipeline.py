@@ -18,6 +18,14 @@ HISTORICAL = ("old_b0", "old_d0", "old_d1")
 
 
 def queue(phase):
+    if phase == "bands":
+        import json
+        level = json.loads((RESULTS/"test_plan.json").read_text(encoding="utf-8"))["chosen"]["level"]
+        for split, t in (("test", level), ("detail", 20), ("single_test", 120), ("single_dev", 120)):
+            suffix = "_single" if split.startswith("single_") else ""
+            tags = [f"{g}_{t}{suffix}" for g in ("prior", *PRIMARY)]
+            routes = ("clean", "pgd", "old") if split.endswith("dev") else ("clean", "res8_pgd", "res8_autoattack")
+            yield ["margin_check", split, "--tags", *tags, "--routes", *routes]
     if phase == "detail":
         yield ["structure_control"]
     if phase == "branch":
@@ -57,7 +65,8 @@ def queue(phase):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("phases", nargs="+", choices=("smoke", "archive", "20", "40", "120", "test", "branch", "single", "detail"))
+    parser.add_argument("phases", nargs="+", choices=("smoke", "archive", "20", "40", "120", "test", "branch",
+                                                      "single", "detail", "bands"))
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
     env = os.environ.copy()

@@ -1,0 +1,21 @@
+{
+  "weights": "6fd83708668e4673e06a6e5b0da1e92862c5f344e84d9ff47fa6694a514dfefb",
+  "name": "prior",
+  "samples": "f2b3e3f03eabe94e9b4b391b5e232a819d863a4736c7c6d83730c34a4fc68fd3",
+  "split": "dev",
+  "route": "pgd",
+  "field": "1de9d47d09aff9dc365746a689c0d5e78c598f57da8c7404e768064c3a3a7787",
+  "x": "2e684506a1c7f1abf2f35c10112fb0b166f5281e12b159abe4c42bf8516ef20b",
+  "historical": true,
+  "reader": "239db8e8330fabeabbc996fef1cf04722610c297077c109ef7a17c9466f6c2e0",
+  "batch": 10,
+  "original": null,
+  "code": {
+    "readout": "13652626300804e55c5cc293866a57e9b876497c2ac075452c423f2d288a29ed",
+    "trajectory_reference": "2205f22042abe80da3dcb5f9f3c3210ae6cf9adfad6e5928353ebe28894cb887",
+    "shared": "500eb7ef1f5228e0a7c410dd6be9aa14ab0e07b50264c97e2acd60899b13e2e6",
+    "ablation": "9fc86df3d9b72b8935eb2853f144fa104aa7e3f23e13f1b8888c3d8b09e2824c"
+  },
+  "vector": "4afc712ec544ff56b429b3b20a9488a8a3bf8e7759b0235071859355f3189028",
+  "sha256": "54a76c8fce0a02ab35d43c217ad0cb89f10b63cc6b3d2c8af8d20173f6919409"
+}

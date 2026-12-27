@@ -1,0 +1,21 @@
+{
+  "weights": "546ed479b4707fd77a6419935e71cb0178062c22529f0c2dac1546a9ebd986a3",
+  "name": "bridge75_20",
+  "samples": "08a5f829f9363a1b58928ae6f77ddacc8ea8b67b0d6536d660526d86fcafc7e1",
+  "split": "cal",
+  "route": "clean",
+  "field": "58e985e0ee76350751ad3f38c505a11947c21454ebb6d41dbabf5b2ed9683813",
+  "x": "8260ad48f58a1541a4c201a0602adff270a9e201111dd0946a0b11e0f3432b5f",
+  "historical": false,
+  "reader": "eb71c60e867a41dcdf7394a851f8c7e996160e01de3556c35964af4d2f10d968",
+  "batch": 10,
+  "original": "239db8e8330fabeabbc996fef1cf04722610c297077c109ef7a17c9466f6c2e0",
+  "code": {
+    "readout": "13652626300804e55c5cc293866a57e9b876497c2ac075452c423f2d288a29ed",
+    "trajectory_reference": "2205f22042abe80da3dcb5f9f3c3210ae6cf9adfad6e5928353ebe28894cb887",
+    "shared": "500eb7ef1f5228e0a7c410dd6be9aa14ab0e07b50264c97e2acd60899b13e2e6",
+    "ablation": "9fc86df3d9b72b8935eb2853f144fa104aa7e3f23e13f1b8888c3d8b09e2824c"
+  },
+  "vector": "53321e504d6303d9a6a3de8f99beebd1b5fba85d3f4a71b42d4c4def7d866d8e",
+  "sha256": "b025d8ed7585d89974b4bb72f8026ac1dcc6e54583645686ed72480a8d192ec9"
+}

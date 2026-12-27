@@ -1,0 +1,21 @@
+{
+  "weights": "a4cc8d323a51ede01235bd36fde8e8f7bbfddbdd5bebc6cfec86c8d92e5c3308",
+  "name": "roll75_20",
+  "samples": "08a5f829f9363a1b58928ae6f77ddacc8ea8b67b0d6536d660526d86fcafc7e1",
+  "split": "cal",
+  "route": "clean",
+  "field": "58e985e0ee76350751ad3f38c505a11947c21454ebb6d41dbabf5b2ed9683813",
+  "x": "8260ad48f58a1541a4c201a0602adff270a9e201111dd0946a0b11e0f3432b5f",
+  "historical": false,
+  "reader": "4cbd68f81575759837b1d35769a6753b177f7626d5f5cbad327389761f7c3bc2",
+  "batch": 10,
+  "original": "239db8e8330fabeabbc996fef1cf04722610c297077c109ef7a17c9466f6c2e0",
+  "code": {
+    "readout": "13652626300804e55c5cc293866a57e9b876497c2ac075452c423f2d288a29ed",
+    "trajectory_reference": "2205f22042abe80da3dcb5f9f3c3210ae6cf9adfad6e5928353ebe28894cb887",
+    "shared": "500eb7ef1f5228e0a7c410dd6be9aa14ab0e07b50264c97e2acd60899b13e2e6",
+    "ablation": "9fc86df3d9b72b8935eb2853f144fa104aa7e3f23e13f1b8888c3d8b09e2824c"
+  },
+  "vector": "ce0f3dbe43a6acc6ee23a3ad3d40387240f003bf19b8a73da5f1d9a17a47184f",
+  "sha256": "ef231d0b071194116948eeda433a1a5832e2a632cb90be86392fcaadd48b19d0"
+}

@@ -1,0 +1,20 @@
+{
+  "script": "8c30052c9a4cf03fb9d48017c30e5fa431f824f97c07d065e510297754437cb1",
+  "teacher": "5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3",
+  "originals": "25f6131e5cc7dbf32ad05478438435e771bb29214cbe5f15737fe9fbb74d3776",
+  "n": 2334,
+  "old_batch": 48,
+  "current_batch": 10,
+  "old": "96bf1e72726c1c673aca4cc0b5ec84b8edaca12b91ef3f18a5d98027e4f0fe9d",
+  "current": "9b77327f56f7231215cfa4b819dca90c53d4d20c80dbb6a2117c5cb266d7b8e8",
+  "old_stats": "b0fe85e4744a044ca20d29b5a13921eee270ac8075036b53c9327bb4ab8ff7fa",
+  "current_stats": "119ede6d6b833a200d498d6b0ad4d9850ad9be7c6fa47b6bf3563eb4d01b57e1",
+  "count": 12,
+  "mean_difference": 0.000142220567795448,
+  "maximum_difference": 0.001997709274291992,
+  "max_center_change": 0.00046253204345703125,
+  "average_cosine": 0.9999999899124281,
+  "prediction_changes": 0,
+  "old_correct": 2334,
+  "current_correct": 2334
+}

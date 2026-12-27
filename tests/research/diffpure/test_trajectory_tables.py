@@ -31,6 +31,26 @@ with patch.dict(sys.modules, {"pair_tables": pt, "score": SimpleNamespace(),
     ct = module("contrasts")
     with patch.dict(sys.modules, {"contrasts": ct}):
         extra = module("secondary")
+        mech = module("mechanism")
+
+
+def test_distinct_image_error_and_perturbation_response_include_interaction():
+    # The common clean estimate and residual can partially cancel.
+    a = np.array([[3., 4.], [1., -2.]])
+    d = np.array([[-1., -2.], [2., 1.]])
+    def rms(x):
+        return np.sqrt(np.mean(x*x, axis=1))
+    result = mech.decompose(rms(a), rms(a+d), rms(d))
+    np.testing.assert_allclose(result["interaction"], 2*(a*d).mean(1), atol=1e-12)
+    with pytest.raises(ValueError):
+        mech.decompose(rms(a), rms(a+d), -rms(d))
+
+
+def test_cosine_of_individual_responses_from_their_rms_and_average():
+    np.testing.assert_allclose(mech.sign_alignment([1., 2., 1.], [1., 1., 1.], [0., 1.5, np.sqrt(.5)]),
+                               [-1., 1., 0.], atol=1e-12)
+    with pytest.raises(ValueError):
+        mech.sign_alignment([1.], [1.], [1.1])
 
 
 def test_external_interval_resamples_one_chip_once_across_correlated_sources():

@@ -1,0 +1,132 @@
+"""Rebuild the diagnostic figures using only the UTF-8 result tables."""
+from __future__ import annotations
+
+import argparse
+import os
+from pathlib import Path
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from matplotlib import font_manager
+import numpy as np
+
+import pair_tables as pt
+
+TAB = pt.DOC/"tables"
+FIG = pt.DOC.parent/"figures"
+NAVY = "#17314B"
+BLUE = "#2667A4"
+TEAL = "#007D73"
+ORANGE = "#C95628"
+GREY = "#52677C"
+LINE = "#CFDCE7"
+font = Path(os.environ.get("ADVPUR_CN_FONT", "C:/Windows/Fonts/msyh.ttc"))
+if font.is_file():
+    font_manager.fontManager.addfont(str(font))
+    family = font_manager.FontProperties(fname=str(font)).get_name()
+else:
+    family = "Noto Sans CJK SC"
+plt.rcParams.update({"font.family": family, "font.size": 11.5, "axes.unicode_minus": False,
+                     "text.color": NAVY, "axes.labelcolor": GREY, "axes.edgecolor": LINE,
+                     "xtick.color": GREY, "ytick.color": GREY, "axes.spines.top": False,
+                     "axes.spines.right": False, "axes.titleweight": "bold", "axes.titlecolor": NAVY,
+                     "axes.titlepad": 12, "xtick.major.size": 0, "ytick.major.size": 0,
+                     "legend.frameon": False, "legend.fontsize": 10.5, "figure.dpi": 120})
+
+
+def canvas(title, subtitle):
+    fig, grid = plt.subplots(2, 2, figsize=(15, 10))
+    fig.subplots_adjust(left=.077, right=.97, top=.818, bottom=.125, wspace=.23, hspace=.51)
+    fig.text(.046, .928, title, size=23, weight="bold", color=NAVY)
+    fig.text(.047, .877, subtitle, size=12, color=GREY)
+    for ax in grid.flatten():
+        ax.set_axisbelow(True)
+        ax.grid(axis="y", color=LINE, alpha=.72, lw=.8)
+        ax.tick_params(pad=6)
+    return fig, grid.flatten()
+
+
+def save(fig, name, footer):
+    FIG.mkdir(parents=True, exist_ok=True)
+    fig.text(.046, .028, footer, color=GREY, fontsize=11)
+    fig.savefig(FIG/(name+".png"), dpi=155, facecolor="white", metadata={"Software": "Matplotlib"})
+    plt.close(fig)
+
+
+def pick(rows, **conditions):
+    matched = [r for r in rows if all(r[k] == str(v) for k, v in conditions.items())]
+    if len(matched) != 1:
+        raise ValueError(f"{conditions} has {len(matched)} matches")
+    return matched[0]
+
+
+def lines(ax, x, y, label, color, marker="o", style="-"):
+    ax.plot(x, y, color=color, label=label, lw=2.3, marker=marker, markersize=6.5,
+            markeredgecolor="white", linestyle=style)
+
+
+def mechanism():
+    root = TAB/"dev"
+    energy, signs, reads = [pt.csv_rows(root/(k+".csv")) for k in
+                            ("energy", "signs", "readout_ablation")]
+    fig, (a, b, c, d) = canvas("为什么扰动影响减弱，净化图却未必更接近原片？",
+        "MSTAR SOC  ·  253 张开发原片  ·  A、B、D 读取当前 ResNet-18 的固定 PGD-10 输入，C 读取干净图")
+    a.set_title("A    40 档，恢复后两路图像的差异", loc="left")
+    steps = [1, 5, 10, 15, 20]
+    for tag, name, color in (("bridge75_40", "普通桥", BLUE), ("roll75_40", "纠偏桥", ORANGE)):
+        rows = [pick(energy, model=tag, route="pgd", step=i) for i in steps]
+        for k, suffix, marker, style in (("output_gap", "两路差", "o", "-"), ("clean_rmse", "干净误差", "s", "--")):
+            lines(a, steps, [float(r[k]) for r in rows], name+" · "+suffix, color, marker, style)
+    a.set_xticks(steps)
+    a.set_xlabel("反向更新次数")
+    a.set_ylabel("灰度 RMS")
+    a.legend(ncol=2, loc="best", columnspacing=1.1)
+    b.set_title("B    40 档末图，纠偏桥相对普通桥的变化", loc="left")
+    base, roll = [pick(energy, model=name+"_40", route="pgd", step=20) for name in ("bridge75", "roll75")]
+    delta = [float(roll[k])-float(base[k]) for k in ("clean", "response", "interaction", "observed")]
+    b.bar(np.arange(4), delta, color=[ORANGE, TEAL, TEAL, NAVY], width=.57)
+    for i, v in enumerate(delta):
+        b.text(i, v+(.7 if v >= 0 else -.7), f"{v:+.2f}", ha="center",
+               va="bottom" if v >= 0 else "top", weight="bold")
+    b.set_ylim(-9, 21)
+    b.axhline(0, color=GREY, lw=1)
+    b.set_xticks(range(4), ["干净误差项", "输入响应项", "交叉项", "受扰总误差"])
+    b.set_ylabel("均方误差差值（灰度²）")
+    c.set_title("C    120 档原先验，平均图与单条路径", loc="left")
+    rows = [r for r in signs if r["model"] == "prior_120" and r["route"] == "clean"]
+    xs = [100*float(r["weight"]) for r in rows]
+    if xs != [0, 25, 50, 75, 100]:
+        raise ValueError("Missing sign comparison")
+    for reader, name, color in (("res", "当前 ResNet-18", BLUE), ("other", "旧 ResNet-18", ORANGE)):
+        ys = [50*(int(r[reader+"_plus"])+int(r[reader+"_minus"]))/int(r["n"]) for r in rows]
+        lines(c, xs, ys, name, color)
+    c.set_xlabel("从均值图到两张单路径图的插值比例（%）")
+    c.set_ylabel("两条路径各自判对率的均值（%）")
+    c.set_xticks(xs)
+    c.set_ylim(0, 106)
+    c.legend(loc="lower right")
+    d.set_title("D    纠偏桥，原 MLP 与重新拟合的 MLP", loc="left")
+    x = np.arange(3)
+    for i, (variant, label, color) in enumerate((("B2", "原 MLP", BLUE), ("B3", "重新拟合", TEAL))):
+        vals = [int(pick(reads, model=f"roll75_{t}", route="pgd", variant=variant)["reference"])
+                for t in (20, 40, 120)]
+        points = x+(i-.5)*.37
+        d.bar(points, vals, color=color, width=.33, label=label)
+        for v, pos in zip(vals, points):
+            d.text(pos, v+4, str(v), ha="center", size=11)
+    d.set_ylim(0, 315)
+    d.set_yticks([0, 50, 100, 150, 200, 250])
+    d.set_xticks(x, ["20 档", "40 档", "120 档"])
+    d.set_ylabel("首步语义参考判对数")
+    d.legend(loc="upper left", ncol=2)
+    if {r["n"] for r in energy+signs+reads} != {"253"}:
+        raise ValueError("Wrong validation partition")
+    save(fig, "development", "A、B 的输出均取校正前的正反均值。两路使用相同噪声，分别输入原片和受扰图。D 中首步始终使用 100 和 180 档，横轴为恢复模型的微调档位。")
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("figures", nargs="+", choices=("development",))
+    for name in p.parse_args().figures:
+        {"development": mechanism}[name]()

@@ -1,0 +1,130 @@
+{
+  "chosen": {
+    "model": "roll75_40",
+    "method": "q50_15",
+    "level": 40,
+    "eligible": 0,
+    "current": 251,
+    "previous": 116,
+    "clean_current": 252,
+    "clean_previous": 153,
+    "strict_current": 0,
+    "strict_previous": 0,
+    "n": 253,
+    "total": 116,
+    "worst_strict": 0,
+    "combined_strict": 0,
+    "min_clean": 153,
+    "pair_total": 367
+  },
+  "groups": {
+    "prior_180": {
+      "main": {
+        "methods": [
+          "plain",
+          "fit"
+        ],
+        "late": false
+      },
+      "transfer": {
+        "methods": [
+          "plain",
+          "fit"
+        ],
+        "late": false
+      }
+    },
+    "prior_40": {
+      "main": {
+        "methods": [
+          "plain",
+          "fit",
+          "zero",
+          "q90",
+          "q50",
+          "fit15",
+          "zero_15",
+          "q90_15",
+          "q50_15"
+        ],
+        "late": true
+      },
+      "transfer": null
+    },
+    "direct75_40": {
+      "main": {
+        "methods": [
+          "plain",
+          "fit",
+          "zero",
+          "q90",
+          "q50",
+          "fit15",
+          "zero_15",
+          "q90_15",
+          "q50_15"
+        ],
+        "late": true
+      },
+      "transfer": null
+    },
+    "bridge75_40": {
+      "main": {
+        "methods": [
+          "plain",
+          "fit",
+          "zero",
+          "q90",
+          "q50",
+          "fit15",
+          "zero_15",
+          "q90_15",
+          "q50_15"
+        ],
+        "late": true
+      },
+      "transfer": {
+        "methods": [
+          "plain",
+          "fit",
+          "q90",
+          "q50_15"
+        ],
+        "late": false
+      }
+    },
+    "roll75_40": {
+      "main": {
+        "methods": [
+          "plain",
+          "fit",
+          "zero",
+          "q90",
+          "q50",
+          "fit15",
+          "zero_15",
+          "q90_15",
+          "q50_15"
+        ],
+        "late": true
+      },
+      "transfer": {
+        "methods": [
+          "plain",
+          "fit",
+          "q90",
+          "q50_15"
+        ],
+        "late": false
+      }
+    }
+  },
+  "inputs": {
+    "summary.csv": "9a6e4ba030cdc2585775c8a344d54bc6f69ea0ccb4babd4ded9ffcb9d3d51679",
+    "readers.csv": "d171aee1822c50d2ef9e711885b6dccec44e76e448211042a7efbef0d20aa047",
+    "reference.csv": "c7fab5328cce7d2c206349e1892daaaffa74a3aa3149e833ce1ba7d95c765eb9",
+    "trajectory.csv": "2525e3b8ca8c864398c3aad764d00f866180411bed2e1a8cac6b99de99e984f5"
+  },
+  "selector": "74d89eb1c4da72af3ec74c770450c2c260c23f2edbe083916885f62fe3ae7d40",
+  "calibration": "9a40a9baac362be38d7543c1beb61581914ebef06b7fba430c74a8b9d6d78834"
+}
