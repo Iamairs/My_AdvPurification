@@ -1,0 +1,21 @@
+{
+  "weights": "bfb27a7742c89585461e80ab3e81924be4e5227b5a1e47b0229879be7e9f25da",
+  "name": "direct75_40",
+  "samples": "882c597e13115f4bcbe76b90967cc4a193338b9b9cc57982c9a4f85b8393e43b",
+  "split": "test",
+  "route": "clean",
+  "field": "04873397e2cb174419fabc9d586c1184bc07b2267e5d8c4fc23e34ab58a5e73f",
+  "x": "deaa82d5c593c83ea4730b68c5080f2c65716cff98379a98b77d25d6c92de38a",
+  "historical": false,
+  "reader": "6ce4d3733ff35e180a0ed134607ebcafa629fa894ea64e332856e57b3c89fbbf",
+  "batch": 10,
+  "original": "239db8e8330fabeabbc996fef1cf04722610c297077c109ef7a17c9466f6c2e0",
+  "code": {
+    "readout": "13652626300804e55c5cc293866a57e9b876497c2ac075452c423f2d288a29ed",
+    "trajectory_reference": "2205f22042abe80da3dcb5f9f3c3210ae6cf9adfad6e5928353ebe28894cb887",
+    "shared": "500eb7ef1f5228e0a7c410dd6be9aa14ab0e07b50264c97e2acd60899b13e2e6",
+    "ablation": "9fc86df3d9b72b8935eb2853f144fa104aa7e3f23e13f1b8888c3d8b09e2824c"
+  },
+  "vector": "ed29b080d05069155ddffeadb66cebc34f7c1a2b5231ef65107d55c266390693",
+  "sha256": "30eb86a4e2634997c87a233ba661ff3bb4349853448024bb63dedf06eaf5e9d2"
+}
