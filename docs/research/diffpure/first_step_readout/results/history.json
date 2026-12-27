@@ -1,0 +1,16 @@
+{
+  "stage": "historical predictions only",
+  "model": 42026,
+  "reader": 2501,
+  "seed": 28123,
+  "bootstrap": 5000,
+  "script": "011e0f63867d096d4135b42ff2f0f50fdaefd7fa49e15a3893e16a574be482e3",
+  "files": {
+    "reference_mechanism/results/capacity_42026_items.csv": "7c9923240d717566f2c76b8e49e8b2043e9cdf90b9606458643061c4bc5289fd",
+    "reference_mechanism/results/matched_readers_capacity_items.csv": "7e0c255681793d3e0e385d1dccf20e5a04fc611b494aa09a86e3921482c63602",
+    "shared_restore/results/direct/primary/foundation/scores.csv": "4d1f87a6fc05ea8e1c854c197bed3e7b11357f37a037d643110f2007cadeb525",
+    "shared_restore/results/direct/primary/foundation/clean.csv": "a229e5e2d0201d9b4ecd3cdba6e2f69f0404e8dd321078a60fcd5aa69594515f",
+    "shared_restore/results/direct/primary/foundation/res8_pgd.csv": "986c196ca7bacb5950be872b9f20b046de91f5ffeecdf54fb455184993e1554d",
+    "shared_restore/results/direct/primary/foundation/res8_autoattack.csv": "a6335d2342563f27e74145481830a967f849573d7b6eba3009fd767a47748420"
+  }
+}

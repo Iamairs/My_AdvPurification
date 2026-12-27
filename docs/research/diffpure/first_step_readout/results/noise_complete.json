@@ -1,0 +1,9 @@
+{
+  "protocol": "e42cdec551a8dd1e6313e6f8d6d11b4a77ba2d7d16d56e2278a3a4a0ec845c46",
+  "field": "47e4ce65a2d25e4faba4ad726f960f21b9d1ffded9b5bff6f40e34b5858c30c0",
+  "inputs": {
+    "raw": "311422623fcd7deec98392d7b0bc9ee0a5d781caeb3fd2385dcf5c4f9224f5a2",
+    "gaussian": "5322acb4d04b06802be276370963efdd9bf2d7aa68f131a15b81f9c5d86ab782"
+  },
+  "trace": "5a72519a555dac2af88667f47d92afc45c54fd730da9944f3266d4fc75e18ff5"
+}

@@ -1,0 +1,45 @@
+{
+  "stage": "frozen post hoc observation replay",
+  "split": "val",
+  "device": "cpu",
+  "threads": 5,
+  "batch": 10,
+  "n": 413,
+  "model": {
+    "mlp": "5f83eb2b6625d3afa2eb725618c1ff45a369612e3d548984216afde958a8981a",
+    "fit": "0b27f1ae34030c0fb42e1ca7813a6b2475df01e5889f74b26eb5ba6dc886522a",
+    "model": 42026,
+    "reader": 2501,
+    "name": "large_varied_100_180",
+    "ema": "af60783283894b52b03546aea653051e2037c02d972fd65bca13ec640fe456bb",
+    "checkpoint": "6fd83708668e4673e06a6e5b0da1e92862c5f344e84d9ff47fa6694a514dfefb",
+    "classifier": "5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3",
+    "parameters": 23777218,
+    "reader_parameters": 789248
+  },
+  "previous": "a756364f556b91bed81a554e3808c3d87be4d335947df394ede94d7766276f55",
+  "reference_seed": 27121,
+  "field": "5009a9ee7dab8c413262888f0e7a61bb5ba7f2ea8587eb798c23bec1b45a8fda",
+  "routes": {
+    "clean": "raw",
+    "pgd": "raw_current",
+    "old": "raw_old"
+  },
+  "sigma": {
+    "100": 0.16941417449175372,
+    "180": 0.31780543833953584
+  },
+  "torch": "2.10.0+cu128",
+  "code": {
+    "observe": "d5657c01655b620f877979575f35fb68e9f28184813ba64f8f1e74998c80957c",
+    "cohort": "62140e6fa0bfc534b91183342b14b2778d5a1a6e6f68cb39ab5c70296b899959",
+    "study": "65675745e396c03a4ef1c7a96d242422353b2df9f0a7973d1639ccf10e3093e3",
+    "fit_local_effect": "24fd15f288a9d5489ec313613b79b67164bdd367f0d3e08850b3b9ac8bc067fe",
+    "trajectory_reference": "2205f22042abe80da3dcb5f9f3c3210ae6cf9adfad6e5928353ebe28894cb887",
+    "ablation": "9fc86df3d9b72b8935eb2853f144fa104aa7e3f23e13f1b8888c3d8b09e2824c",
+    "conditioned": "b95306fe865225c887011940d04e8bd941337c88cc3f1b7362c0b30bc1f8a210",
+    "shared": "500eb7ef1f5228e0a7c410dd6be9aa14ab0e07b50264c97e2acd60899b13e2e6",
+    "capacity_endpoint": "694c2b36de0aceb6b5b66c146685ed5299f753e5bc6976654a2badd68d6d47eb",
+    "local_observations": "a6af152028ea78435f76200e6e2a6b0d0323d9faaec6a4215a7f7cb12e579716"
+  }
+}

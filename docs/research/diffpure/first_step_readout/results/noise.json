@@ -1,0 +1,20 @@
+{
+  "stage": "development-only paired training control",
+  "sigma": 0.16941417449175372,
+  "n": 2334,
+  "draw": 28126,
+  "seeds": [
+    2501,
+    2502,
+    2503
+  ],
+  "parent": "bc193cac4f4436f0b55a1ee0f0aa0687eb50a059e083eca657870c196e4c698b",
+  "train": "25f6131e5cc7dbf32ad05478438435e771bb29214cbe5f15737fe9fbb74d3776",
+  "batch": 10,
+  "code": {
+    "noise_control": "b98232f432e5dfccaf48b21e29e75e715b624a5e19a4ff5816a97f2647a341dd",
+    "probes": "a1fde50f19350c87277be3f5e00ad695740285c8c5acc6d2dcb4dd73696cc2a1",
+    "embedding": "02107dd5a74bf07bfafa26698bad0a240a9c7b5544095c9fea42aa4a1d0f18aa",
+    "trajectory_reference": "2205f22042abe80da3dcb5f9f3c3210ae6cf9adfad6e5928353ebe28894cb887"
+  }
+}

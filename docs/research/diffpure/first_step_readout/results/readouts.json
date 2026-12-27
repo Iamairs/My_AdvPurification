@@ -1,0 +1,20 @@
+{
+  "stage": "post hoc SOC validation only",
+  "samples": "303201eec1224c2efb2a8c4bda8610d707ef21bc2118afec77716c5a2be9b8bd",
+  "features": "902422896e76c35ea5fe66cc99e7d8001449a971c1d82f3f64357a7b365aafbb",
+  "fit": "bc193cac4f4436f0b55a1ee0f0aa0687eb50a059e083eca657870c196e4c698b",
+  "controls": "e42cdec551a8dd1e6313e6f8d6d11b4a77ba2d7d16d56e2278a3a4a0ec845c46",
+  "penalty": 0.1,
+  "seeds": [
+    2501,
+    2502,
+    2503
+  ],
+  "code": {
+    "readouts": "f5ee8e0acb1bb94641e62c7086de4208d7e2e5739e871bf5889ad4e199020494",
+    "probes": "a1fde50f19350c87277be3f5e00ad695740285c8c5acc6d2dcb4dd73696cc2a1",
+    "noise_control": "b98232f432e5dfccaf48b21e29e75e715b624a5e19a4ff5816a97f2647a341dd",
+    "regression": "803a9ac4e30d612ae9aa4f9217129a1c30eddc30190410c4da608c58c50625a8"
+  },
+  "max_abs": 2.86102294921875e-06
+}

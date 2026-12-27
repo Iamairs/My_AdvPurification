@@ -1,0 +1,23 @@
+{
+  "observation": "d189541b14f329afdf3dbb98c43f7a827e2cccc74719b5ea7b2997b2af99fbe5",
+  "replay": "df065c05fd295f5f5a389a134ad31ebb721417d496be33e9181823065283936e",
+  "split": "val",
+  "n": 413,
+  "noise": "e42cdec551a8dd1e6313e6f8d6d11b4a77ba2d7d16d56e2278a3a4a0ec845c46",
+  "views": [
+    "raw",
+    "gaussian_plus",
+    "gaussian_minus",
+    "first_plus",
+    "first_minus"
+  ],
+  "classifier": "5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3",
+  "sigma": 0.16941417449175372,
+  "code": {
+    "collect": "9f63fb1f075d4d20bdaea865e3fdb023126af81c7673c43f2c73daf142b6c409",
+    "noise_control": "b98232f432e5dfccaf48b21e29e75e715b624a5e19a4ff5816a97f2647a341dd",
+    "observe": "d5657c01655b620f877979575f35fb68e9f28184813ba64f8f1e74998c80957c",
+    "trajectory_reference": "2205f22042abe80da3dcb5f9f3c3210ae6cf9adfad6e5928353ebe28894cb887",
+    "regression": "803a9ac4e30d612ae9aa4f9217129a1c30eddc30190410c4da608c58c50625a8"
+  }
+}

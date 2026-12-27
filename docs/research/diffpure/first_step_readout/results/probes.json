@@ -1,0 +1,52 @@
+{
+  "stage": "development post hoc probes",
+  "n": 2334,
+  "split": "train",
+  "match": "25f6131e5cc7dbf32ad05478438435e771bb29214cbe5f15737fe9fbb74d3776",
+  "classifier": {
+    "mlp": "5f83eb2b6625d3afa2eb725618c1ff45a369612e3d548984216afde958a8981a",
+    "fit": "0b27f1ae34030c0fb42e1ca7813a6b2475df01e5889f74b26eb5ba6dc886522a",
+    "model": 42026,
+    "reader": 2501,
+    "name": "large_varied_100_180"
+  },
+  "data": "a35ce8a00cc03b9c05347892664956e170ca888706926796163d9e32a747b550",
+  "splits": {
+    "train": "584a4ea976314eaea0adefb11cf9da2d8756374cbbf2dd07f5653f828202674b",
+    "val": "53bb031ea49afd03800fd7386f769a3546ff3f3348410067202668ddcfd4390b",
+    "test": "5f6cc6b2ce497599d0902fad1272d00df1d56b0bf805d79b31de0748a4ae8fb7"
+  },
+  "x": "ba0cad06758d019f773e65decf8608a38fc2d4d0351635fdaa94930478cb3f94",
+  "h": "96bf1e72726c1c673aca4cc0b5ec84b8edaca12b91ef3f18a5d98027e4f0fe9d",
+  "training_label_digest": "29aaed32cc215f47fca1b838c22b2ef64513dd0c9efc46519260337baf6aac9f",
+  "controls": [
+    "full",
+    "means",
+    "std",
+    "within",
+    "center",
+    "shuffle"
+  ],
+  "seeds": [
+    2501,
+    2502,
+    2503
+  ],
+  "shuffle": 28125,
+  "batch": 128,
+  "epochs": 60,
+  "width": [
+    1024,
+    512,
+    256,
+    512
+  ],
+  "torch": "2.10.0+cu128",
+  "threads": 5,
+  "code": {
+    "probes": "a1fde50f19350c87277be3f5e00ad695740285c8c5acc6d2dcb4dd73696cc2a1",
+    "observe": "d5657c01655b620f877979575f35fb68e9f28184813ba64f8f1e74998c80957c",
+    "embedding": "02107dd5a74bf07bfafa26698bad0a240a9c7b5544095c9fea42aa4a1d0f18aa",
+    "replacement": "177d75ff7b815a0211ade2c5366de2fab6c4d508560641c99044fb837d28fe4d"
+  }
+}
