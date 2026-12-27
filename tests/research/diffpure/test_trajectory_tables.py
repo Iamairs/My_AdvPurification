@@ -1,0 +1,70 @@
+"""Synthetic audit cases for the calibration, outcome denominators and frozen selection."""
+import importlib.util
+from pathlib import Path
+import sys
+from unittest.mock import patch
+
+import numpy as np
+import pytest
+
+
+ROOT = Path(__file__).resolve().parents[3]
+FOLDER = ROOT/"scripts/research/diffpure/trajectory_bridge"
+
+
+def module(name):
+    spec = importlib.util.spec_from_file_location(name, FOLDER/f"{name}.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+pt = module("pair_tables")
+with patch.dict(sys.modules, {"pair_tables": pt}):
+    choose = module("choose")
+
+
+def test_reference_mistakes_are_not_confused_with_net_change():
+    plain = dict(label=np.zeros(6), res=np.array([0, 0, 1, 1, 0, 1]))
+    image = dict(ref=np.array([1, 1, 1, 0, 0, 0]), res=np.array([1, 0, 0, 0, 1, 1]), edit=np.arange(6))
+    result = pt.complement(image, plain)
+    assert result["wrong_ref_base_right"] == 2 and result["kept"] == result["spoiled"] == 1
+    assert result["corrected_both_wrong"] == 1 and result["corrected"] == 1
+    assert result["gain_over_ref"] == result["loss_vs_ref"] == 2
+    assert result["net_vs_ref"] == 0
+
+
+def test_strict_counts_only_damaged_chips_with_all_five_and_cosine():
+    before = dict(label=np.zeros(5), **{k: np.ones(5) for k in pt.KEYS})
+    for r in pt.READERS:
+        before[r] = np.array([0, 1, 1, 1, 1])
+        before[r+"_orig"] = np.array([0, 1, 0, 0, 0])
+        before[r+"_cos"] = np.zeros(5)
+    after = {k: v.copy() for k, v in before.items()}
+    for key in pt.KEYS:
+        after[key] += .2 if key == "ssim" else -.2
+    after["stable_rmse"][2] = 1.
+    for r in pt.READERS:
+        after[r] *= 0
+        after[r+"_cos"][:] = [1, 1, 1, 0, 1]
+    result = pt.measures(after, before)
+    assert pt.yes(result["ext2_damaged"]) == pt.yes(result["ext2_repaired"]) == 3
+    assert pt.yes(result["ext2_strict"]) == 1
+    assert result["res"]["strict"].tolist() == [False, False, False, False, True]
+
+
+@pytest.mark.parametrize("passed", [True, False])
+def test_selection_prefers_strict_only_after_matching_recognition(passed):
+    rows, readers = [], []
+    for route in ("pgd", "old", "clean"):
+        rows.append(dict(model="prior_180_single", route=route, method="fit", res=235, other=235, n=253))
+        for level in choose.LEVELS:
+            for method in choose.METHODS:
+                name = f"roll75_{level}"
+                hits = {20: 175, 40: 235 if passed else 220, 120: 236 if passed else 230}[level]
+                rows.append(dict(model=name, route=route, method=method, res=hits, other=hits, n=253))
+                for reader in ("res", "other"):
+                    readers.append(dict(model=name, route=route, method=method, reader=reader, strict=120-level))
+    first = choose.rank(rows, readers)[0]
+    assert bool(first["eligible"]) == passed
+    assert first["level"] == (40 if passed else 120)
