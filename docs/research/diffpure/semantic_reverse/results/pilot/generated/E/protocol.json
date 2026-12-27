@@ -1,0 +1,114 @@
+{
+  "group": "E",
+  "variants": [
+    "E",
+    "E_fit"
+  ],
+  "validation": {
+    "model": {
+      "mlp": "5f83eb2b6625d3afa2eb725618c1ff45a369612e3d548984216afde958a8981a",
+      "fit": "0b27f1ae34030c0fb42e1ca7813a6b2475df01e5889f74b26eb5ba6dc886522a",
+      "model": 42026,
+      "reader": 2501,
+      "name": "large_varied_100_180",
+      "ema": "af60783283894b52b03546aea653051e2037c02d972fd65bca13ec640fe456bb",
+      "checkpoint": "6fd83708668e4673e06a6e5b0da1e92862c5f344e84d9ff47fa6694a514dfefb",
+      "classifier": "5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3",
+      "parameters": 23777218,
+      "reader_parameters": 789248
+    },
+    "old": "a5b5254a6e3d6e4f1507b8966e8acc69cf7cfe4ae1bfea024781d3ea8b900009",
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "torch": "2.10.0+cu128",
+    "batch": 10,
+    "split": "val",
+    "data": "a35ce8a00cc03b9c05347892664956e170ca888706926796163d9e32a747b550",
+    "validation": "53bb031ea49afd03800fd7386f769a3546ff3f3348410067202668ddcfd4390b",
+    "masks": "bcf3478f7e0b144c909de76a00bd29d0d49207609d5c0c6339ce86655def18ed",
+    "archive": "5b2105cbd46885949f9012a96343387dcc5204ddd10fd856b152a619fad45a1a",
+    "samples": "303201eec1224c2efb2a8c4bda8610d707ef21bc2118afec77716c5a2be9b8bd",
+    "labels": "f98f0b9258ddcc2cb395a1f69f76e91a95e6415451c1872fcc758b2d6a144939",
+    "field": "63925e3a40b03e2ea033f73cb76da86ba639915ab4a63ef9485625e2d635f2bb",
+    "source": "d482bd01a79c37c10e1bf5d3f8aae9a85d34b0d51896919a0a0b1a2ad596b4d7",
+    "reference": "5009a9ee7dab8c413262888f0e7a61bb5ba7f2ea8587eb798c23bec1b45a8fda",
+    "independent": "1f6d401de9b6819fd0e547b9c8184bed413fbd6935f3a9d379e4f4fbaac86f5b",
+    "seed": 27121,
+    "extra_seed": 27132,
+    "order": [
+      "clean",
+      "pgd",
+      "old"
+    ],
+    "swaps": {
+      "within": "3983d6a94875c9f961e90abe2a1789417d8772e2e7b2041ddb8f10c89828f792",
+      "between": "2e0795886caf708022d87a4c659a58939dc4a102d1c0dcb12874a5c82ecd915e"
+    },
+    "references": {
+      "clean": "0c05f5a692fa1b32ce3a0e091dfaac575c894569188ffab46db19d9364a6a3df",
+      "pgd": "12ca5a052cc8cbc9da3c952bc9d9512ca093824f819ffc063e9573417361fadc",
+      "old": "14b6cc47e03d213b2895bbc1acab834f887b9bb992edb1db5e088155d91c8a6a"
+    }
+  },
+  "weights": {
+    "protocol": "fadf3c53d03f46ac68913352a88a5f5e1ca593903a22b1ea1c7a194e25485acb",
+    "steps": 1500,
+    "count": 427264,
+    "initial": "038ada57f1b8b45a8eac99b77d487e39948dde33e405131e8984787d80f2e7a9",
+    "parameters": "b388de55b222351ff63e4149201856cbcec9bddd3b8316d35886aabf499f70a2",
+    "constant": "093f425cd912062611ea6854db92086d715b524ad4598feeb0184935cbd72801",
+    "sha256": "b655af442af929495465f1a331984b6d87bc320a4e5e3843712e0a82da76e8d4",
+    "replayed": true,
+    "peak_mib": 4950.0,
+    "trace": "efa72aefb26b0188cae8587c7ae1214e3eff7245719aa9c7340de6e9d978f189"
+  },
+  "same_noise": "a756364f556b91bed81a554e3808c3d87be4d335947df394ede94d7766276f55",
+  "grid": [
+    19,
+    18,
+    17,
+    16,
+    15,
+    14,
+    13,
+    12,
+    11,
+    10,
+    9,
+    8,
+    7,
+    6,
+    5,
+    4,
+    3,
+    2,
+    1,
+    0
+  ],
+  "taps": [
+    0,
+    4,
+    9,
+    14,
+    19
+  ],
+  "seed_swap": 27001,
+  "correct": {
+    "reference": "query",
+    "steps": 10,
+    "strength": 0.6
+  },
+  "pre_correct": true,
+  "n": 413,
+  "code": {
+    "bridge_generate": "7a4ff4d0fa23c7ad56a16fbd9d88b863c670ff1697bde2e8b054290d15829d75",
+    "bridge_train": "7f70b27fb802ab15de488674e3b1340fa5ea8ec7f82d6c9819ef75e4542751cc",
+    "paired_model": "792fd670342c6d7906f0c8c432076e8e670e453393fb33579ec1c42282f37a6c",
+    "paired_path": "1e50764df89abf25e89e96e3eb0b93f1a4194550429176524b750873e36bc0f0",
+    "bridge_data": "97f63556d1b4b94dacac44bcfe02f1ad2c98a04690fe17350e3b6a681837f8dd",
+    "cohort": "62140e6fa0bfc534b91183342b14b2778d5a1a6e6f68cb39ab5c70296b899959",
+    "cues": "02290002d1b9594a49adb070b8c2caee8cb40c2fe1d3f2ec6af134f9c24dcefe",
+    "replay": "e7f499a0c91ae5255153dd89584e2e15b7f0025de2fece8a91ac8da1fef08aad",
+    "graph_step": "b640b572dd2eae925d44fc9fe2e3e4e09cdc0d5363c5dfae68a1e3fcfb7cc63f",
+    "replacement": "177d75ff7b815a0211ade2c5366de2fab6c4d508560641c99044fb837d28fe4d"
+  }
+}
