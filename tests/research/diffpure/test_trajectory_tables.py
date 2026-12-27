@@ -28,6 +28,33 @@ with patch.dict(sys.modules, {"pair_tables": pt, "score": SimpleNamespace(),
                              "experiment": SimpleNamespace(s=None, DOC=None, TEMP=None, semantic=semantic)}):
     choose = module("choose")
     margin = module("margin_check")
+    ct = module("contrasts")
+    with patch.dict(sys.modules, {"contrasts": ct}):
+        extra = module("secondary")
+
+
+def test_external_interval_resamples_one_chip_once_across_correlated_sources():
+    a = np.array([[100.], [0.], [0.], [100.]])
+    # Even though the individual differences vary, their per-chip average is constant.
+    combined = extra.aggregate([a, a, 100-a, 100-a])
+    assert combined.shape == (4, 1)
+    weights = ct.boot_counts(np.array([1, 1, 2, 2]), reps=100)
+    assert np.allclose(weights[:, :2].sum(1), .5)
+    estimate = ct.paired(combined, 0*combined, weights, ["accuracy"])[0]
+    assert estimate["low"] == estimate["high"] == estimate["delta"] == 50.
+    with pytest.raises(ValueError):
+        extra.aggregate([a, a, a])
+
+
+def test_no_reverse_contrasts_pair_the_same_model_and_loss():
+    tag = "direct75_20"
+    variants = ["raw", "plain", *extra.MATCH, *["input_"+m for m in extra.MATCH]]
+    pairs = list(extra.comparisons("detail", {tag: dict.fromkeys(variants)}))
+    bypass = [(a, b) for a, b in pairs if b[1].startswith("input_")]
+    assert len(bypass) == 4
+    for (model, left), (other, right) in bypass:
+        assert model == other == tag
+        assert right == "input_"+left
 
 
 def test_tolerance_is_sufficient_for_top1_only_with_separation():
