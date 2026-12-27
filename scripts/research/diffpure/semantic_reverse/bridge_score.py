@@ -90,9 +90,11 @@ def trajectories(payload, rt, ids, y, device):
             for col, ref in ((2, teacher[k][2].to(device)), (3, clean)):
                 torch.testing.assert_close(diag[:, col], c.structure.spread(taps-ref), rtol=2e-6, atol=1e-5)
             if k == 0:
-                if diag[:, 4].max() > 5e-5:
+                if diag[:, 4].max() > 1e-5:
                     raise ValueError("Initial state must agree with the paired input")
-                torch.testing.assert_close(diag[:, 1], diag[:, 2], rtol=1e-5, atol=5e-5)
+                # The two algebraically equal initial states have a different FP32 operation order.
+                # Preserve the measured bias in paths.csv and independently replay the worst case.
+                torch.testing.assert_close(diag[:, 1], diag[:, 2], rtol=0, atol=5e-4)
             yield from rows(ids, y, rt, name, dict(zip(PATH_KEYS, diag.T, strict=True)), step=k+1)
 
 

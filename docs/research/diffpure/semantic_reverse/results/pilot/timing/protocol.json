@@ -1,0 +1,49 @@
+{
+  "stage": "development post hoc frozen paired-state and free positive branch",
+  "base": "45c24a1098aeee545da19388077472929f5f49d1059ae7df31da5db684a1a9c6",
+  "n": 413,
+  "factors": [
+    {
+      "step": 1,
+      "timestep": 19,
+      "sigma": 0.07617429587071081,
+      "x0_error_scale": 9.712222723515628,
+      "residual_fraction": 1.0
+    },
+    {
+      "step": 5,
+      "timestep": 15,
+      "sigma": 0.063237093798177,
+      "x0_error_scale": 8.062729459267567,
+      "residual_fraction": 0.8301631551082287
+    },
+    {
+      "step": 10,
+      "timestep": 10,
+      "sigma": 0.04688549021144125,
+      "x0_error_scale": 5.977900001958759,
+      "residual_fraction": 0.6155027713156561
+    },
+    {
+      "step": 15,
+      "timestep": 5,
+      "sigma": 0.029987892604830493,
+      "x0_error_scale": 3.823456307115888,
+      "residual_fraction": 0.39367469383279075
+    },
+    {
+      "step": 20,
+      "timestep": 0,
+      "sigma": 0.010000500037502573,
+      "x0_error_scale": 1.2750637547815782,
+      "residual_fraction": 0.1312844434358308
+    }
+  ],
+  "batch": 10,
+  "code": {
+    "bridge_time": "e1f8b12a562ce5459aa47bc5f4e33cc01be984dac9582211b4e992c51ef116ec",
+    "bridge_generate": "7a4ff4d0fa23c7ad56a16fbd9d88b863c670ff1697bde2e8b054290d15829d75",
+    "paired_path": "1e50764df89abf25e89e96e3eb0b93f1a4194550429176524b750873e36bc0f0",
+    "bridge_score": "30f2d06ac26dd4a16be1694f4f1d2df784e2e6e8bff0fc74fc73bfccbf8e8b41"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "sample": "val/BRDM2/HB19853.png",
+  "group": "E",
+  "route": "old",
+  "batch_start": 100,
+  "source": "149850e0c868a581e84696ff67025f45f182d841ea0988bc1bb10e7ac284d133",
+  "digest": "cb7c72351a3ee400ce30db42e2c34e7f7875491399c6fbc21f0b5367581fa7cc",
+  "eager_exact": true,
+  "error_delta": 0.00019884109497070312,
+  "input_rms": 2.6794225505000213e-06,
+  "paired_rmse": 7.290188789367676,
+  "direct_rmse": 7.2903876304626465,
+  "output_rms": 0.0014491828624159098
+}

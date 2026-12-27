@@ -27,7 +27,7 @@
   "device": "cpu",
   "torch": "2.10.0+cu128",
   "code": {
-    "bridge_score": "d8853f0077d3de8903a3ab8b3aa3103f1fe732e7d8ab846a74236cc40b00789a",
+    "bridge_score": "30f2d06ac26dd4a16be1694f4f1d2df784e2e6e8bff0fc74fc73bfccbf8e8b41",
     "bridge_generate": "7a4ff4d0fa23c7ad56a16fbd9d88b863c670ff1697bde2e8b054290d15829d75",
     "representation": "1daed4fd01cb369f814a0091d4b7a3c7d2896289afb890f37d6ae272d641563d",
     "panels": "6983767e25b080a3505dfd1a387fc3994db3818c9feca165c7e9e473f3cc7732",

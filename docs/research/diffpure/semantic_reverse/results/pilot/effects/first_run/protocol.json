@@ -1,0 +1,82 @@
+{
+  "split": "val",
+  "n": 413,
+  "source": "d482bd01a79c37c10e1bf5d3f8aae9a85d34b0d51896919a0a0b1a2ad596b4d7",
+  "generated": {
+    "A": "45c24a1098aeee545da19388077472929f5f49d1059ae7df31da5db684a1a9c6",
+    "B": "1f2f6481bc7dc9dfd7b78424ddea61c0442ca5da0714cb23a96061086bd58a5a",
+    "C": "4a0cde42054a5d76a68e81231f24334bada5d88f6c887100978fa8a9741a0bc8",
+    "D": "91a821c539f91e08c1b232da9e789138abc80ac2b9364a883347e2ae74ac7059",
+    "E": "cb7c72351a3ee400ce30db42e2c34e7f7875491399c6fbc21f0b5367581fa7cc",
+    "ablation": "40838ff7bbfa4d632202f24b26f2d688c6e3157e124fc7a9b49b9268af7a215a"
+  },
+  "stage": "post hoc image geometry",
+  "controls": [
+    [
+      "C",
+      "base"
+    ],
+    [
+      "C",
+      "B"
+    ],
+    [
+      "C",
+      "D"
+    ],
+    [
+      "C",
+      "E"
+    ],
+    [
+      "C",
+      "off"
+    ],
+    [
+      "C",
+      "first"
+    ],
+    [
+      "C",
+      "constant"
+    ],
+    [
+      "C",
+      "within"
+    ],
+    [
+      "C",
+      "between"
+    ],
+    [
+      "first",
+      "off"
+    ],
+    [
+      "C_fit",
+      "C"
+    ],
+    [
+      "C_fit",
+      "B_fit"
+    ],
+    [
+      "C_fit",
+      "constant_fit"
+    ],
+    [
+      "C_fit",
+      "between_fit"
+    ],
+    [
+      "fresh",
+      "ddim"
+    ]
+  ],
+  "target": "base(clean)",
+  "code": {
+    "bridge_effect": "45934036d527d839e32f270f106bd973b510668f4d5de147144d10ec853e3e61",
+    "bridge_generate": "7a4ff4d0fa23c7ad56a16fbd9d88b863c670ff1697bde2e8b054290d15829d75",
+    "bridge_score": "d8853f0077d3de8903a3ab8b3aa3103f1fe732e7d8ab846a74236cc40b00789a"
+  }
+}

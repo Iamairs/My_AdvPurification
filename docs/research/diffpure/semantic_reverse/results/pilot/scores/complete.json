@@ -1,0 +1,17 @@
+{
+  "protocol": "54b7e8981216a31df865fa4c1f4ff23650a2b18d18fec31e573465264d8c3ec6",
+  "tables": {
+    "items": {
+      "n": 34692,
+      "sha": "fd56b332ac024ad51ebb3ac8eeaef5708f910e4ac873743a1f29321848e6ca8d"
+    },
+    "paths": {
+      "n": 24780,
+      "sha": "cc524800d6f565ac7729ae8a7d2f60da72456dc6ec0668242be6ed23fb95a42d"
+    },
+    "references": {
+      "n": 1239,
+      "sha": "4756c89212f13f2291482cacf533549bb3efb82f21d5bc442490c46fb1a4e98b"
+    }
+  }
+}
