@@ -10,7 +10,7 @@ import numpy as np
 
 import pair_tables as pt
 
-SIZES = {"dev": 253, "test": 2425}
+SIZES = {"dev": 253, "test": 2425, "single_dev": 253, "single_test": 2425}
 
 
 def hash_object(value):
@@ -97,6 +97,15 @@ def check_split(split, local):
     summaries = {(r["model"], r["route"], r["method"]): r for r in items}
     if len(summaries) != len(items):
         raise ValueError("Duplicate output")
+    if "tasks" in inventory:
+        expected = set()
+        for task in inventory["tasks"]:
+            name = f"{task['group']}_{task['level']}_single"
+            for rt in task["routes"]:
+                for method in [*task["methods"], "raw"]+(["late"] if split == "single_dev" else []):
+                    expected.add((name, rt, method))
+        if expected != set(summaries):
+            raise ValueError("Missing or unexpected single-path measurement")
     counted = 0
     readers, equal_outputs = {}, {}
     if local:
@@ -144,7 +153,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--partial", action="store_true")
     parser.add_argument("--local", action="store_true")
-    parser.add_argument("--splits", nargs="*", default=[], choices=("dev", "test"))
+    parser.add_argument("--splits", nargs="*", default=[], choices=tuple(SIZES))
     args = parser.parse_args()
     train_ledgers(args.partial)
     check_mlp(args.partial)

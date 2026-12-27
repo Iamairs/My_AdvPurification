@@ -1,5 +1,6 @@
 """Freeze the development-only comparison and the independent-reader test manifest."""
 import json
+import hashlib
 from pathlib import Path
 
 import pair_tables as pt
@@ -75,8 +76,9 @@ def plan():
             cross = dict(methods=list(dict.fromkeys(["plain", "fit", "q90"]+([] if method == "late" else [method]))),
                          late=method == "late")
         groups[f"{group}_{level}"] = dict(main=main, transfer=cross)
+    split = json.dumps(pt.read(pt.DOC/"splits/dev.json"), ensure_ascii=False, sort_keys=True)
     return dict(chosen=choice, groups=groups, inputs={f.name: pt.sha(f) for f in files},
-                selector=pt.sha(Path(__file__)), calibration=pt.sha(pt.DOC/"splits/dev.json")), order
+                selector=pt.sha(Path(__file__)), calibration=hashlib.sha256(split.encode()).hexdigest()), order
 
 
 if __name__ == "__main__":
