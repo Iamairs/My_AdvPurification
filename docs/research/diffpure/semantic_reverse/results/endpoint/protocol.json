@@ -1,0 +1,48 @@
+{
+  "model": {
+    "mlp": "5f83eb2b6625d3afa2eb725618c1ff45a369612e3d548984216afde958a8981a",
+    "fit": "0b27f1ae34030c0fb42e1ca7813a6b2475df01e5889f74b26eb5ba6dc886522a",
+    "model": 42026,
+    "reader": 2501,
+    "name": "large_varied_100_180",
+    "ema": "af60783283894b52b03546aea653051e2037c02d972fd65bca13ec640fe456bb",
+    "checkpoint": "6fd83708668e4673e06a6e5b0da1e92862c5f344e84d9ff47fa6694a514dfefb",
+    "classifier": "5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3",
+    "parameters": 23777218,
+    "reader_parameters": 789248
+  },
+  "old": "a5b5254a6e3d6e4f1507b8966e8acc69cf7cfe4ae1bfea024781d3ea8b900009",
+  "gpu": "NVIDIA GeForce RTX 4090",
+  "torch": "2.10.0+cu128",
+  "batch": 10,
+  "split": "val",
+  "data": "a35ce8a00cc03b9c05347892664956e170ca888706926796163d9e32a747b550",
+  "validation": "53bb031ea49afd03800fd7386f769a3546ff3f3348410067202668ddcfd4390b",
+  "masks": "bcf3478f7e0b144c909de76a00bd29d0d49207609d5c0c6339ce86655def18ed",
+  "archive": "5b2105cbd46885949f9012a96343387dcc5204ddd10fd856b152a619fad45a1a",
+  "samples": "303201eec1224c2efb2a8c4bda8610d707ef21bc2118afec77716c5a2be9b8bd",
+  "labels": "f98f0b9258ddcc2cb395a1f69f76e91a95e6415451c1872fcc758b2d6a144939",
+  "field": "63925e3a40b03e2ea033f73cb76da86ba639915ab4a63ef9485625e2d635f2bb",
+  "source": "d482bd01a79c37c10e1bf5d3f8aae9a85d34b0d51896919a0a0b1a2ad596b4d7",
+  "stage": "endpoint-only validation diagnosis",
+  "seeds": [
+    27001,
+    27002,
+    27003
+  ],
+  "steps": 10,
+  "strength": 0.6,
+  "permutations": {
+    "within1": "3983d6a94875c9f961e90abe2a1789417d8772e2e7b2041ddb8f10c89828f792",
+    "within2": "bba143908e92c81206e00f056a1b5ea2db3c6a699a336c1ecdcb4b1c9fd84963",
+    "within3": "d97bdbd0a0c2e3789a8536574f94fb9e05139cb56a3281bb0f9d5ba0e1f855a8",
+    "between": "2e0795886caf708022d87a4c659a58939dc4a102d1c0dcb12874a5c82ecd915e"
+  },
+  "code": {
+    "swap_global": "beb7ffc1a2a1825ba55386fe661526ca2461cfef03d6fb4ccb703ed217e32755",
+    "cohort": "62140e6fa0bfc534b91183342b14b2778d5a1a6e6f68cb39ab5c70296b899959",
+    "structure": "87574698a56652ae80ab8e64d0277f263ec4b0eac7318abd674c61b9bc993179",
+    "replacement": "177d75ff7b815a0211ade2c5366de2fab6c4d508560641c99044fb837d28fe4d",
+    "layer_guidance": "5b7bcce5621fdd2eee633e2557763b650d3a7ca9261c09129e7993454038dbb5"
+  }
+}
