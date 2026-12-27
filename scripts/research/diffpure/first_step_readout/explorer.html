@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>同一张 SAR 图，换一种读法</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f9;color:#142943;font:16px/1.65 "Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1150px,94%);margin:38px auto 64px}h1{font-size:clamp(25px,4vw,36px);margin:4px 0 6px}h2{font-size:20px;margin:0 0 15px}
+p{margin:6px 0 14px}.sub,small,footer{color:#51637a}.kicker{color:#047667;font-weight:700;font-size:14px;letter-spacing:1px}
+.picker{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 18px}button,select{cursor:pointer;border:1px solid #cbd9e4;background:white;padding:10px 15px;font:inherit;color:inherit;border-radius:8px}
+button:hover,select:hover{border-color:#047667}button[aria-pressed=true]{color:white;background:#026b62;border-color:#026b62}button:focus-visible,select:focus-visible{outline:3px solid #d88a32}
+section{background:white;border:1px solid #e1e9f2;border-radius:16px;padding:24px;margin-top:18px}
+#chips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:15px}figure{margin:0;min-width:0}img{width:100%;display:block;image-rendering:pixelated;border-radius:6px}figcaption{text-align:center;font-size:15px;margin-top:6px}
+figure.on img{outline:4px solid #047667}figure.on figcaption{color:#00685d;font-weight:700}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:18px}.compare{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.compare label{font-weight:bold;font-size:19px}
+select{max-width:100%;font-size:16px;padding:7px}.line{display:grid;grid-template-columns:70px 1fr 64px;gap:6px;align-items:center;font-size:14px;line-height:1.75}.line b{text-align:right;font-weight:500}.track{background:#edf1f6;height:11px;border-radius:4px;overflow:hidden}.track div{height:100%;background:#a1b4c9}
+.tag{display:inline-block;font-size:25px;font-weight:bold}.line.truth,.yes{color:#007163}.line.truth .track div{background:#087e70}.line.wrong,.no{color:#b43b2c}.line.wrong .track div{background:#c95443}
+.stats{margin:20px 0 12px}.summary{display:flex;gap:24px;flex-wrap:wrap;border-top:1px solid #e2e8ef;padding-top:12px;margin:14px 0 4px;font-size:14px}
+.summary strong{display:block;font-size:20px}.hint{background:#dfeeed;color:#164b48;padding:16px 21px;border-radius:12px;margin:18px 0}
+footer{font-size:14px}a{color:#00685d}#intro{font-size:14px;margin:15px 0 0}
+@media(max-width:750px){main{margin-top:22px}.pair{display:block}section{padding:16px}#chips{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}figcaption{font-size:12px}.picker button{flex-grow:1;font-size:14px;padding:8px}.summary{gap:15px}.summary strong{font-size:18px}}
+</style>
+</head>
+<body>
+<main>
+<div class="kicker">MSTAR SOC  ·  研究诊断  /  单张图对照</div>
+<h1>同一张 SAR 图，换一种读法</h1>
+<p class="sub">切换样本或下方两种读法，观察正确类别与最强错类之间的分数差。输入均为当前 ResNet-18 的固定 PGD-10，预算 8/255。</p>
+<div id="cases" class="picker" role="group" aria-label="切换示例"></div>
+<section>
+<h2 id="title"></h2>
+<div id="chips"></div>
+<p class="sub" id="intro">绿框标出两种读法实际使用的观测。灰度统一显示为 0 至 255。干净原片用于事后核对，预测时不输入这张图。</p>
+</section>
+<div class="pair">
+<section><div class="compare"><label for="left">读法 A</label><select id="left"></select></div><div id="a" aria-live="polite"></div></section>
+<section><div class="compare"><label for="right">读法 B</label><select id="right"></select></div><div id="b" aria-live="polite"></div></section>
+</div>
+<div class="hint" id="lesson"></div>
+<footer>
+<p>条形长度按同一张图的两组原始分类分数统一缩放，数字显示未归一化的分数。绿色代表真类，红色标出误判时分数最高的错类。间隔等于真类分数减去最强错类分数。正值意味着分类正确。</p>
+<p>同类排名按预测向量与开发集中同类干净向量的余弦计算，只用于评价。每种读法的判对数来自 413 张开发图。MLP 固定读出种子 2501，正反两次先平均向量。各组首步图误差的中位样本用于展示。固定输入结果无法证明全链自适应鲁棒性。</p>
+</footer>
+</main>
+<script>
+const data=__EXPERIMENT_DATA__
+const el=id=>document.getElementById(id)
+const chips={clean:"干净原片",raw:"受扰输入",noise:"实际加噪 100",first:"首步估计  +",minus:"首步估计  −"}
+const inputs=name=>name==="raw"?["raw"]:name.includes("gaussian")?["noise"]:name==="pair_full"?["first","minus"]:["first"]
+const lessons=[
+  "这张 BRDM2 在同类图库中也能找回原片。把读法 B 换成同类替换，观察训练时打乱实例配对后排名如何变化。",
+  "这张 T72 在两份随机场及其反号下四次都能判对。原始 MLP 的同类排名为 14/35。分类正确仍允许大量实例差异。",
+  "这张 BTR60 在四次单独观测下都判错。原始 MLP 的同类排名为 2/38。能找到很相近的原片，仍可能跨过错误的类别边界。"
+]
+let index=1
+for(const [i,card] of data.cards.entries()){
+ const button=document.createElement("button")
+ button.textContent=data.labels[card.y]+" · "+card.group
+ button.onclick=()=>{index=i;render()}
+ el("cases").append(button)
+}
+for(const side of ["left","right"]){
+ const picker=el(side)
+ for(const [key,value] of Object.entries(data.methods))picker.add(new Option(value,key))
+ picker.value=side==="left"?"first_plus":"mlp_full"
+ picker.onchange=render
+}
+function show(where,card,key,lo,hi){
+ const s=card.results[key],v=s.logits,p=v.indexOf(Math.max(...v)),ok=p===card.y
+ const bars=v.map((val,i)=>'<div class="line '+(i===card.y?'truth':i===p?'wrong':'')+'"><span>'+data.labels[i]+'</span><div class="track"><div style="width:'+100*(val-lo)/(hi-lo)+'%"></div></div><b>'+val.toFixed(2)+'</b></div>').join("")
+ el(where).innerHTML='<div class="stats"><span class="tag '+(ok?"yes":"no")+'">'+data.labels[p]+' · '+(ok?"判对":"判错")+'</span></div>'+bars+
+ '<div class="summary"><span>真类间隔<strong>'+(s.margin>0?"+":"")+s.margin.toFixed(2)+'</strong></span><span>同类排名<strong>'+s.rank+' / '+card.peers+'</strong></span><span>全组判对<strong>'+data.correct[key]+' / '+data.n+'</strong></span></div>'
+}
+function render(){
+ const card=data.cards[index],a=el("left").value,b=el("right").value
+ const active=new Set([...inputs(a),...inputs(b)])
+ Array.from(el("cases").children).forEach((btn,i)=>btn.setAttribute("aria-pressed",i===index))
+ el("title").textContent="真实类别  "+data.labels[card.y]+"   /   "+card.name
+ el("chips").innerHTML=Object.entries(chips).map(([k,label])=>'<figure class="'+(active.has(k)?"on":"")+'"><img alt="'+label+'" src="'+card.views[k]+'"><figcaption>'+label+'</figcaption></figure>').join("")
+ const values=[...card.results[a].logits,...card.results[b].logits]
+ const lo=Math.min(...values),hi=Math.max(...values)
+ show("a",card,a,lo,hi)
+ show("b",card,b,lo,hi)
+ el("lesson").textContent=lessons[index]
+}
+render()
+</script>
+</body>
+</html>

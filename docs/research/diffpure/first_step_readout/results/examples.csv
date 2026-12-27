@@ -1,0 +1,4 @@
+group,n,sample,label,head,mlp,rank,peers,nearest,rmse,four_hits
+分类对，找回原片,57,val/BRDM2/HB19434.png,BRDM2,ZIL131,BRDM2,1.0,45,val/BRDM2/HB19434.png,35.2362479281939,4
+分类对，原片未排第一,144,val/T72/HB04033.png,T72,2S1,T72,14.0,35,val/T72/HB03967.png,34.74059324087376,4
+换噪声仍判错,6,val/BTR60/HB03917.png,BTR60,BTR70,BTR70,2.0,38,val/BTR60/HB03850.png,35.65286201698961,0
