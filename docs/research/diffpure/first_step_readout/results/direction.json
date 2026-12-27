@@ -1,0 +1,11 @@
+{
+  "stage": "development post hoc paired projection",
+  "parent": "38b05a0da3643ea9ab59e672dd2566929332c1bacbcc6001a9fe6defda1211c9",
+  "seed": 28123,
+  "repetitions": 5000,
+  "code": {
+    "direction": "207942a8d2a555065b5e28c2eb8206fb69774ea073112d064e4a0d4d09e4e772",
+    "swap": "249038a868443864735a40303adefeca27e4fbc6f3dea03dc2ff89f8d6112c71",
+    "first_step_readout": "85b61ef2b5f77b6deae3f8dd9209a8a9d57c2ffdbf34ea49ecf66a7c307d1da8"
+  }
+}

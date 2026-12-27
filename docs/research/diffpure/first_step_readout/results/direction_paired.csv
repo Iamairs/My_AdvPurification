@@ -1,0 +1,13 @@
+route,base,variant,baseline,delta,low,high
+pgd,lower,parallel,both,23.16384181,19.2897498,26.87651332
+pgd,lower,orthogonal,both,48.42615012,44.55205811,52.30024213
+pgd,lower,reverse_parallel,both,51.49313963,47.78046812,55.20581114
+pgd,first,parallel,both,3.87409201,2.09846651,5.81113801
+pgd,first,orthogonal,both,-2.25988701,-3.71468927,-0.968523
+pgd,first,reverse_parallel,both,-6.53753027,-8.87812752,-4.35835351
+old,lower,parallel,both,5.08474576,3.22841001,7.18321227
+old,lower,orthogonal,both,6.69895077,4.60048426,8.95883777
+old,lower,reverse_parallel,both,8.55528652,6.21468927,11.05730428
+old,first,parallel,both,2.90556901,1.4527845,4.51977401
+old,first,orthogonal,both,-0.24213075,-0.968523,0.40355125
+old,first,reverse_parallel,both,-2.50201776,-4.27764326,-0.8071025

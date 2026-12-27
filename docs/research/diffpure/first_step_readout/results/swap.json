@@ -1,0 +1,24 @@
+{
+  "stage": "development post hoc clean paired cross-over",
+  "n": 413,
+  "sources": "68ed5c38c4fa6b87f854814e59aba62891941654d3b9f6f837234db2e7b36942",
+  "signs": {
+    "plus": 1,
+    "minus": -1
+  },
+  "levels": [
+    "lower",
+    "first"
+  ],
+  "pairs": [
+    "natural",
+    "equal",
+    "reversed"
+  ],
+  "seed": 28123,
+  "repeats": 5000,
+  "code": {
+    "swap": "249038a868443864735a40303adefeca27e4fbc6f3dea03dc2ff89f8d6112c71",
+    "first_step_readout": "85b61ef2b5f77b6deae3f8dd9209a8a9d57c2ffdbf34ea49ecf66a7c307d1da8"
+  }
+}

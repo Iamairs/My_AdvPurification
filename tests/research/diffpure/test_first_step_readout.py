@@ -15,8 +15,10 @@ HERE = Path(__file__).resolve().parents[3]/"scripts/research/diffpure/first_step
 _before = set(sys.modules)
 with patch.object(sys, "path", [str(HERE), *sys.path]):
     import archives
+    import direction
     import factors
     import probes
+    import swap
 for _key in set(sys.modules)-_before:
     _file = getattr(sys.modules[_key], "__file__", None)
     if _file and Path(_file).is_relative_to(HERE.parent):
@@ -116,3 +118,34 @@ def test_archive_rejects_missing_repeat_or_misaligned_labels():
     results = archives.paired(y == 0, y == 1, archives.draws(y))
     assert results["rescued"] == results["lost"] == 1
     assert results["low"] == results["high"] == 0
+
+
+def test_swapped_offsets_have_equal_length_and_leave_base_fixed():
+    a = torch.full((2, 1, 6, 6), .4)
+    b = a+.1
+    d1 = torch.tensor([.07, .03])[:, None, None, None].expand_as(a)
+    d2 = torch.tensor([-.02, -.09])[:, None, None, None].expand_as(a)
+    images = dict(clean=dict(lower=a, first=b), pgd=dict(lower=a+d1, first=b+d2))
+    data = {(k, case, src): x for k, case, src, x, _, _ in swap.matched_views(images)}
+    assert len(data) == 12
+    for k, base in images["clean"].items():
+        torch.testing.assert_close(data[k, "natural", k], images["pgd"][k])
+        first = data[k, "equal", "first"]-base
+        second = data[k, "equal", "lower"]-base
+        torch.testing.assert_close(first, -second)
+        torch.testing.assert_close(data[k, "reversed", "first"], base+second)
+        torch.testing.assert_close(first.abs(), torch.minimum(d1.abs(), d2.abs()))
+    with pytest.raises(ValueError):
+        swap.equalize({"first": d1, "lower": torch.zeros_like(d2)})
+
+
+def test_direction_removal_preserves_orthogonal_response_and_flip_preserves_norm():
+    delta = torch.tensor([[[[.25, 0.]]]])
+    h = torch.tensor([[[[-.125, .33]]]])
+    parts = direction.decompose(h, delta)
+    torch.testing.assert_close(parts["parallel"], -.5*delta)
+    torch.testing.assert_close(parts["orthogonal"], torch.tensor([[[[0., .33]]]]))
+    torch.testing.assert_close(parts["reverse_parallel"], h+delta)
+    torch.testing.assert_close(op.pixel_rms(h), op.pixel_rms(parts["reverse_parallel"]))
+    with pytest.raises(ValueError):
+        direction.decompose(h, torch.zeros_like(delta))
