@@ -22,6 +22,8 @@ from advpur.research.diffpure.trajectory_bridge import path, semantic
 ROOT = s.paths.ROOT/"outputs/diffpure/diagnostics/trajectory_bridge_20261228"
 DOC = s.paths.ROOT/"docs/research/diffpure/trajectory_bridge/results"
 TEMP = Path(os.environ.get("ADVPUR_TRAJECTORY_CACHE", ROOT/"cache"))
+if TEMP.drive and not TEMP.is_absolute():
+    raise ValueError("Cache paths with a drive must include the root separator")
 if not TEMP.is_absolute():
     TEMP = s.paths.ROOT/TEMP
 DEVICE = "cuda:0"
