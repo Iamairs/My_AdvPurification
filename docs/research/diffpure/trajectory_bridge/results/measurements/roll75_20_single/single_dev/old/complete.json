@@ -1,0 +1,19 @@
+{
+  "config": "e314f13daea60e96da50af3149badfd32dfb22a4e382b797b5900744761c1933",
+  "sha256": "138a0e880026bf94bf3308e4fd13aae25ca60faa989efd97edad5f103cd67edf",
+  "cache": "b76223eda55ef2023d3fb028e8cf5be01abe558a5e0a5f909afe8616bab2ac3f",
+  "outputs": {
+    "plain": "ee6987e840b29467483cbe07248601a7dfa192becbcddcfd5cbe2d12d3a54cc1",
+    "fit": "e92ce3cc0c9dea8b68e094bb09f7519a442724f2092138217f3d779d420b6370",
+    "zero": "b52b9255440b1dd7fe17a67db80de81946003c58674dbeac7cca897aca77e8bb",
+    "q50": "a345e3236629f4b4f98cba9718ba6e158b90ae0bd9f040f7cc61bba1297a2dd4",
+    "q90": "d685b4d1ccc6791ed395f96a2c681c03611bae4e657a4add7cc4ebd8c1092d85",
+    "fit15": "d281ff6a2720c35bd9daf102c057ddfd4f346fbd4e85633d39587235c618e7b2",
+    "zero_15": "96dadb2efd8eb7d418bfb872c42b6d62132073c1d615503a0fc32a4eabc14656",
+    "q50_15": "300b39cd9cdd306bdbcf0f76e8cccedf50b13a5a4f0addb4abe696ea3af1fb00",
+    "q90_15": "e88dfb6aa9f31461741f3c41f6dac913c3a6cdb5ebcf4021da0bb53743ab9b7c",
+    "raw": "7ba237b636a5bd2f906a55aaa7cc445abe99d43049cddef2125ca9fb89203f33",
+    "late": "64008f45959d1da9f59249f9d9a5cca27ef151c1bab0c7f4dcfafa93a4435c6e"
+  },
+  "peak_mib": 3288.0
+}

@@ -77,9 +77,12 @@ def comparisons(split, tags):
         for a, b in (("q50", "zero"), ("q90", "zero"), ("q50", "fit"), ("q50_15", "q50")):
             if {a, b} <= tags[tag].keys():
                 yield (tag, a), (tag, b)
-        if tag.startswith("roll75"):
+        if tag.startswith(("roll75_", "direct75_")):
+            family = tag.split("_")[0]
             for name in FAMILIES[:-1]:
-                ctrl = tag.replace("roll75", name, 1)
+                if name == family:
+                    continue
+                ctrl = tag.replace(family, name, 1)
                 if ctrl in tags:
                     for m in ("plain", "fit", "q90", "q50", "zero", "q50_15"):
                         if m in tags[tag] and m in tags[ctrl]:
@@ -166,7 +169,10 @@ def external_comparisons(tags):
         if {"zero", "q50"} <= tags[tag]:
             yield (tag, "q50"), (tag, "zero")
     for a, b, kinds in ((main, main.replace("roll75", "bridge75"), ("plain", "fit", method)),
-                        ("roll75_20", "direct75_20", ("plain", "fit", "zero", "q50", "q50_15"))):
+                        ("roll75_20", "direct75_20", ("plain", "fit", "zero", "q50", "q50_15")),
+                        ("direct75_120_single", "prior_120_single", ("plain", "fit", "q90")),
+                        ("direct75_120_single", "bridge75_120_single", ("plain", "fit", "q90")),
+                        ("roll75_120_single", "bridge75_120_single", ("plain", "fit", "q90"))):
         for kind in kinds:
             yield (a, kind), (b, kind)
 
@@ -182,7 +188,7 @@ def external():
         for reader in ct.EXTERNAL:
             rt = f"{reader}8_{attack}"
             tags = {}
-            for split in ("test", "detail", "single_test"):
+            for split in ("test", "detail", "single_test", "matched_single"):
                 subset = load(split, rt, ids, identity)
                 if subset.keys() & tags.keys():
                     raise ValueError("Source measurements must not be repeated")
@@ -219,7 +225,7 @@ def external():
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("splits", nargs="+", choices=("single_dev", "detail", "single_test", "external"))
+    p.add_argument("splits", nargs="+", choices=("single_dev", "detail", "single_test", "matched_single", "external"))
     for part in p.parse_args().splits:
         if part == "external":
             external()

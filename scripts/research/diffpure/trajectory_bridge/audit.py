@@ -10,7 +10,8 @@ import numpy as np
 
 import pair_tables as pt
 
-SIZES = {"dev": 253, "test": 2425, "single_dev": 253, "single_test": 2425, "detail": 2425, "archive_single": 253}
+SIZES = {"dev": 253, "test": 2425, "single_dev": 253, "single_test": 2425, "detail": 2425,
+         "archive_single": 253, "matched_single": 2425}
 
 
 def hash_object(value):
@@ -100,7 +101,7 @@ def check_split(split, local):
     if "tasks" in inventory:
         expected = set()
         for task in inventory["tasks"]:
-            use_one = split.startswith("single_") or split == "archive_single"
+            use_one = split.startswith("single_") or split.endswith("_single")
             name = f"{task['group']}_{task['level']}"+("_single" if use_one else "")
             for rt in task["routes"]:
                 for method in [*task["methods"], "raw"]+(["late"] if split == "single_dev" else []):
@@ -202,7 +203,7 @@ def main():
     check_mlp(args.partial)
     for split in args.splits:
         check_split(split, args.local)
-        if args.bands and split != "archive_single":
+        if args.bands and not split.endswith("_single"):
             check_tolerance(split)
 
 
