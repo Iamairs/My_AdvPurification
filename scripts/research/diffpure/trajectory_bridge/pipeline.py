@@ -18,6 +18,8 @@ HISTORICAL = ("old_b0", "old_d0", "old_d1")
 
 
 def queue(phase):
+    if phase == "detail":
+        yield ["structure_control"]
     if phase == "branch":
         yield ["branch_probe"]
         yield ["single_path", "dev"]
@@ -55,7 +57,7 @@ def queue(phase):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("phases", nargs="+", choices=("smoke", "archive", "20", "40", "120", "test", "branch", "single"))
+    parser.add_argument("phases", nargs="+", choices=("smoke", "archive", "20", "40", "120", "test", "branch", "single", "detail"))
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
     env = os.environ.copy()

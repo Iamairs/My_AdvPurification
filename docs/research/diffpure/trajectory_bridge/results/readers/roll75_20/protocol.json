@@ -1,0 +1,29 @@
+{
+  "data": {
+    "split": "584a4ea976314eaea0adefb11cf9da2d8756374cbbf2dd07f5653f828202674b",
+    "n": 2334,
+    "paired": "b7100a3936e06c0617c94d450856eb72d44b96831346dca6307f15547f9e4790",
+    "ids": "25f6131e5cc7dbf32ad05478438435e771bb29214cbe5f15737fe9fbb74d3776",
+    "clean": "09f7483d3670283166960e36a2a0e737708c8054709b4808c38af3df68bf7be8",
+    "observed": "928ac6f19ec82b0683a27ee0b0439fe4dd3db45da927dcbae75f36d14803ace6",
+    "classifier": "5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3",
+    "attack": "archived PGD10 8/255"
+  },
+  "checkpoint": "a4cc8d323a51ede01235bd36fde8e8f7bbfddbdd5bebc6cfec86c8d92e5c3308",
+  "level": [
+    100,
+    180
+  ],
+  "field": "364c3af44107c04298a9233ab9b8566290d0305ef786f37a7eef8db9cf4ca357",
+  "epochs": 60,
+  "seed": 2501,
+  "batch": 10,
+  "torch": "2.10.0+cu128",
+  "code": {
+    "readout": "13652626300804e55c5cc293866a57e9b876497c2ac075452c423f2d288a29ed",
+    "embedding": "02107dd5a74bf07bfafa26698bad0a240a9c7b5544095c9fea42aa4a1d0f18aa",
+    "ablation": "9fc86df3d9b72b8935eb2853f144fa104aa7e3f23e13f1b8888c3d8b09e2824c",
+    "trajectory_reference": "2205f22042abe80da3dcb5f9f3c3210ae6cf9adfad6e5928353ebe28894cb887",
+    "conditioned": "b95306fe865225c887011940d04e8bd941337c88cc3f1b7362c0b30bc1f8a210"
+  }
+}

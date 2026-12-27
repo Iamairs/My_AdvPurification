@@ -10,7 +10,7 @@ import numpy as np
 
 import pair_tables as pt
 
-SIZES = {"dev": 253, "test": 2425, "single_dev": 253, "single_test": 2425}
+SIZES = {"dev": 253, "test": 2425, "single_dev": 253, "single_test": 2425, "detail": 2425}
 
 
 def hash_object(value):
@@ -100,7 +100,7 @@ def check_split(split, local):
     if "tasks" in inventory:
         expected = set()
         for task in inventory["tasks"]:
-            name = f"{task['group']}_{task['level']}_single"
+            name = f"{task['group']}_{task['level']}"+("_single" if split.startswith("single_") else "")
             for rt in task["routes"]:
                 for method in [*task["methods"], "raw"]+(["late"] if split == "single_dev" else []):
                     expected.add((name, rt, method))
