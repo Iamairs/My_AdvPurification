@@ -196,7 +196,7 @@ def history():
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("split", choices=("history", "dev", "test", "single_dev", "single_test", "detail"))
+    p.add_argument("split", choices=("history", "dev", "test", "single_dev", "single_test", "detail", "archive_single"))
     p.add_argument("--partial", action="store_true")
     args = p.parse_args()
     if args.split == "history":

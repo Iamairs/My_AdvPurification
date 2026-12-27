@@ -1,0 +1,19 @@
+{
+  "code": "df4db6e0da6094d35900b7c599f3412ac45af269508c3743f3ddf3ed8626891e",
+  "n": 253,
+  "weights": "a4cc8d323a51ede01235bd36fde8e8f7bbfddbdd5bebc6cfec86c8d92e5c3308",
+  "model": "roll75_20",
+  "route": "clean",
+  "cpu_reconstructed_negative": false,
+  "max_tolerance": 0,
+  "max_mean_error": 0.0,
+  "scales": [
+    0.0,
+    0.25,
+    0.5,
+    0.75,
+    1.0
+  ],
+  "inputs": "9168e0f3fdc2857f21c12315cfc44ab4be735eb52fabc5387a7b179a70392c32",
+  "data": "7158c0e2b02850e390c061f1f3c2a7561a5766dc4c252eef1efb552a8c773a82"
+}

@@ -1,0 +1,19 @@
+{
+  "code": "df4db6e0da6094d35900b7c599f3412ac45af269508c3743f3ddf3ed8626891e",
+  "n": 253,
+  "weights": "6fd83708668e4673e06a6e5b0da1e92862c5f344e84d9ff47fa6694a514dfefb",
+  "model": "prior_120",
+  "route": "old",
+  "cpu_reconstructed_negative": false,
+  "max_tolerance": 0,
+  "max_mean_error": 0.0,
+  "scales": [
+    0.0,
+    0.25,
+    0.5,
+    0.75,
+    1.0
+  ],
+  "inputs": "8ecd430c377f8151787212b050891499163e09be38ef7337b97bf0495df5de88",
+  "data": "e73433bde50398e64a2e89f703144e6c7bcccc6e3e82c74e4dc05e0f2b158526"
+}
