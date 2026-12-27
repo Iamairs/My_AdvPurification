@@ -1,0 +1,30 @@
+{
+  "stage": "development-only",
+  "teacher": "c931510e2979102714862a2e6f7343e2fdda72a5b5b60ba0e495eda27f9226a4",
+  "targets": "eb809205c6590c3483e170ab49fa816e6b14cb08ea25a4aa060d70b375c04ed8",
+  "mode": "B",
+  "initialization": 27142,
+  "batch": 8,
+  "seed": 27143,
+  "order": "cad49c13ceead40f4cc95d80bb5fa378b2dcb992f9c8559907e415ab15a6cfe5",
+  "rank": 4,
+  "step_count": 1500,
+  "checkpoint": 250,
+  "optimizer": "AdamW fused",
+  "lr": 0.0001,
+  "weight_decay": 0.0001,
+  "grad_clip": 1.0,
+  "ema": 0.997,
+  "precision": "float32",
+  "identity_pairs": true,
+  "fixed_half": true,
+  "steps": 20,
+  "condition": "train_clean_mean",
+  "code": {
+    "bridge_train": "7f70b27fb802ab15de488674e3b1340fa5ea8ec7f82d6c9819ef75e4542751cc",
+    "paired_model": "792fd670342c6d7906f0c8c432076e8e670e453393fb33579ec1c42282f37a6c",
+    "paired_path": "1e50764df89abf25e89e96e3eb0b93f1a4194550429176524b750873e36bc0f0",
+    "bridge_data": "97f63556d1b4b94dacac44bcfe02f1ad2c98a04690fe17350e3b6a681837f8dd",
+    "graph_step": "b640b572dd2eae925d44fc9fe2e3e4e09cdc0d5363c5dfae68a1e3fcfb7cc63f"
+  }
+}

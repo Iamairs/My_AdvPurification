@@ -1,0 +1,12 @@
+{
+  "protocol": "b547d28db9859c72691f4a016be947edbde9611a7d3003930ddf7a9dade75ec2",
+  "steps": 1500,
+  "count": 427264,
+  "initial": "038ada57f1b8b45a8eac99b77d487e39948dde33e405131e8984787d80f2e7a9",
+  "parameters": "b4de1959c5efeaade030c5e80f7d1690ad9e5e92614ed8dab48e2d7cb6074746",
+  "constant": "093f425cd912062611ea6854db92086d715b524ad4598feeb0184935cbd72801",
+  "sha256": "2724d86c7dc2b12fb8e84844d6b9fafcc975849e09acfec117f002d384d05d9d",
+  "replayed": true,
+  "peak_mib": 4720.0,
+  "trace": "b212fea842a8cd28a9803cb0cbd91d75a491c6cacb9e14080a8514e157eb81a5"
+}
