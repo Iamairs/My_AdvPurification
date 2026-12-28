@@ -13,6 +13,7 @@ from torch import nn
 
 from advpur.research.diffpure.mstar_linear import native, readout, resources, training, validation
 from advpur.research.diffpure.mstar_linear.resources import Chips, configuration, tensor_digest
+from scripts.research.diffpure.mstar_linear import audit
 
 
 class MiniProcess:
@@ -168,6 +169,23 @@ class RetrainingTests(unittest.TestCase):
                                        {"clean": x, "pgd10": x}, labels)
         self.assertEqual(summary["reference"]["both_correct"], {"resnet18": 1})
         self.assertEqual(summary["reference"]["pgd10"]["rmse"], 2.5)
+
+    def test_audit_recounts_from_aligned_predictions(self):
+        chips = make_data()["val"]
+        raw = {"clean": {"resnet18": [0, 1]}, "pgd10": {"resnet18": [1, 1]}}
+        record = {"ids": chips.ids, "labels": chips.labels.tolist(), "results": {"reference": raw}}
+        exact = {"correct": 2, "input_correct": 2, "recovered": 0, "lost": 0}
+        expected = {"reference": {"clean": {"resnet18": exact}, "both_correct": {"resnet18": 1},
+                                  "pgd10": {"resnet18": {**exact, "correct": 1, "input_correct": 1}}}}
+        audit.check_records(record, chips, raw, expected)
+        with self.assertRaisesRegex(ValueError, "Samples"):
+            audit.check_records({**record, "ids": chips.ids[::-1]}, chips, raw, expected)
+        expected["reference"]["both_correct"]["resnet18"] = 2
+        with self.assertRaisesRegex(ValueError, "intersection"):
+            audit.check_records(record, chips, raw, expected)
+        expected["reference"]["pgd10"]["resnet18"]["recovered"] = 1
+        with self.assertRaisesRegex(ValueError, "counts"):
+            audit.check_records(record, chips, raw, expected)
 
     def test_full_ddim_starting_times_and_input_gradients(self):
         class Purifier(nn.Module):

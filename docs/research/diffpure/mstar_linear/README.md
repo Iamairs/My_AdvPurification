@@ -53,3 +53,5 @@ B0 和 D1 保留原噪声与学习方差联合目标、两个独立样本的 0.7
 训练和验证使用新版冻结 ResNet-18 单独生成的固定 PGD-10，L∞ 8/255、步长 2/255、随机起点、单次启动、交叉熵。训练与验证样本严格分开。只保存一份 float32 配对张量和清单，位于 `data/derived/diffpure/mstar_soc_linear_v1/pgd10_resnet18_v1/`。训练目录为 `outputs/diffpure/mstar_soc_linear_v1/resnet18/research/retrain_v1/`。每组仅覆盖一份 `last.pt`，其中含优化器、EMA、进度与所需随机状态。重启同一命令会复核身份和进度，已完成的组不会重复训练。
 
 验证集 413 张，干净与固定受扰图共用初始噪声，同一 VP-SDE 批也共用布朗路径。VP-SDE 沿用 dt=0.001，分类前将输出显式裁回 [0,1]。独立的 MobileNet-v1 仅用于读取与 ResNet-18 相同的图像。只保存每张的分类和成像指标、汇总以及事先按 ID 哈希选出的每类一张示例。每张图只抽一次随机路径。结果反映固定输入上的开发表现，无法代替自适应白盒、跨源攻击或独立测试。
+
+训练和验证全部完成后，用相同的原生运行目录执行 `python scripts/research/diffpure/mstar_linear/audit.py --native-run <原生运行目录>`。该脚本在 CPU 严格加载六份 EMA 和三份特征预测器，按逐图记录复算正确数、判回、误改、同图两路都正确的交集与成像均值。通过后写入本目录 `results/training.json`、`results/trace.csv` 和 `results/validation.csv`。原始权重、图像与中间缓存留在本机。
