@@ -69,7 +69,7 @@ def lines(ax, x, y, label, color, marker="o", style="-"):
 def mechanism():
     root = TAB/"dev"
     energy, signs, reads = [pt.csv_rows(root/(k+".csv")) for k in
-                            ("energy", "signs", "readout_ablation")]
+                            ("energy", "signs", "normalization")]
     fig, (a, b, c, d) = canvas("为什么扰动影响减弱，净化图却未必更接近原片？",
         "MSTAR SOC  ·  253 张开发原片  ·  A、B、D 读取当前 ResNet-18 的固定 PGD-10 输入，C 读取干净图")
     a.set_title("A    40 档，恢复后两路图像的差异", loc="left")
@@ -106,20 +106,22 @@ def mechanism():
     c.set_xticks(xs)
     c.set_ylim(0, 106)
     c.legend(loc="lower right")
-    d.set_title("D    纠偏桥，原 MLP 与重新拟合的 MLP", loc="left")
+    d.set_title("D    纠偏桥，只更新输入标准化能恢复多少判别能力？", loc="left")
     x = np.arange(3)
-    for i, (variant, label, color) in enumerate((("B2", "原 MLP", BLUE), ("B3", "重新拟合", TEAL))):
-        vals = [int(pick(reads, model=f"roll75_{t}", route="pgd", variant=variant)["reference"])
+    variants = (("old", "原 MLP", BLUE), ("standardized", "只换均值和标准差", ORANGE),
+                ("new", "重新拟合", TEAL))
+    for i, (variant, label, color) in enumerate(variants):
+        vals = [int(pick(reads, model=f"roll75_{t}", route="pgd")[variant])
                 for t in (20, 40, 120)]
-        points = x+(i-.5)*.37
-        d.bar(points, vals, color=color, width=.33, label=label)
+        points = x+(i-1)*.27
+        d.bar(points, vals, color=color, width=.24, label=label)
         for v, pos in zip(vals, points):
             d.text(pos, v+4, str(v), ha="center", size=11)
     d.set_ylim(0, 315)
     d.set_yticks([0, 50, 100, 150, 200, 250])
     d.set_xticks(x, ["20 档", "40 档", "120 档"])
     d.set_ylabel("首步语义参考判对数")
-    d.legend(loc="upper left", ncol=2)
+    d.legend(loc="upper left", ncol=3, columnspacing=1.1)
     if {r["n"] for r in energy+signs+reads} != {"253"}:
         raise ValueError("Wrong validation partition")
     save(fig, "development", "A、B 的输出均取校正前的正反均值。两路使用相同噪声，分别输入原片和受扰图。D 中首步始终使用 100 和 180 档，横轴为恢复模型的微调档位。")
