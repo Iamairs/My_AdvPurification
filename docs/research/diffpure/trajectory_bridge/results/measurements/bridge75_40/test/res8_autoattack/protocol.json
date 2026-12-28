@@ -1,0 +1,101 @@
+{
+  "tag": "bridge75_40",
+  "split": "test",
+  "route": "res8_autoattack",
+  "source": "3d7b2780c9a69f185fce4d69194cf39d182d7b97b8a25e2d2eef55a8856c5f1a",
+  "n": 2425,
+  "samples": "882c597e13115f4bcbe76b90967cc4a193338b9b9cc57982c9a4f85b8393e43b",
+  "labels": "5f0a2b822ff9dab439c2ca7e8b0235eebd9d1a1cf553bd46bfa22d31eb5b9684",
+  "area": "4fdfa6386095acfa8ac1f10f62c86fed9c048fdc777641004148a2e3897445c8",
+  "readers": {
+    "res": "5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3",
+    "other": "a5b5254a6e3d6e4f1507b8966e8acc69cf7cfe4ae1bfea024781d3ea8b900009",
+    "mob": "a3bce4f514a6645fe4ec948440c3061eace08fc5e50c464feca5b0815a5ef46f",
+    "vit": "21a99920a1060f12e699214028fc1598ce10ced9db58dcbc57682aeddf92614e",
+    "swin": "3b4e7b4972df2b5232a64b8f85654ccc722010595fc3e13015ac3aa803273e6b",
+    "vgg": "8cceb1e0b670cd080f4cb2777cfe03c6a73801e2d128c395bd7a6ee52034b8d9"
+  },
+  "refs": {
+    "v": "84909bc4738cebcd98e765297903df2f644d67af933252ae44a7236f41923af8",
+    "b2": "6c81cda6af37d18c311b40644584f9f20ddf99a3e5a1db81db7a09ecc1afdf3b",
+    "b1": "6568621b46e5cf3d3a52436d5b5710478b39166bd94b58fe03f6a868fbe213e1"
+  },
+  "thresholds": {
+    "zero": "67042dfda5683aead81b6055d19c4dba238341f9dd82f49c0e7cc0c19c5f10d1",
+    "q50": "7730118b23156c3fe3abeae8fb556a35f99875972f477cf71c738a1b2ac2cf56",
+    "q90": "9c6ec28c813040a8a56d5c76a0aa7bcdd3b53a8030167e7362e25c8e6555338a"
+  },
+  "base": "07db00a2d2830332dd32e84f958300d7ef4381c15a60a7807e7e9595eaf8a40c",
+  "extra": {
+    "raw": "264486cb7b139081f546f936b63ba3b0e9fdcd1034695c25b78895d9c9797d02",
+    "late": "dd95bd30cbd865b1fab739ba574686088d2158c5030778d9d0e954b23249ae44"
+  },
+  "variants": [
+    "plain",
+    "fit",
+    "zero",
+    "q90",
+    "q50",
+    "fit15",
+    "zero_15",
+    "q90_15",
+    "q50_15",
+    "raw",
+    "late"
+  ],
+  "settings": {
+    "plain": [
+      "none",
+      null,
+      0.6
+    ],
+    "fit": [
+      "feature",
+      null,
+      0.6
+    ],
+    "zero": [
+      "semantic",
+      "zero",
+      0.6
+    ],
+    "q90": [
+      "semantic",
+      "q90",
+      0.6
+    ],
+    "q50": [
+      "semantic",
+      "q50",
+      0.6
+    ],
+    "fit15": [
+      "feature",
+      null,
+      1.5
+    ],
+    "zero_15": [
+      "semantic",
+      "zero",
+      1.5
+    ],
+    "q90_15": [
+      "semantic",
+      "q90",
+      1.5
+    ],
+    "q50_15": [
+      "semantic",
+      "q50",
+      1.5
+    ]
+  },
+  "code": {
+    "score": "b8fe5fa1092dd7362ed39077c0ebeaed587398d78badb177baf4be99d92eca91",
+    "semantic": "d376b18017a6bbf553413f56ef5efd79adf1998e1bb1f5ee8b41699549dfdab5",
+    "structure": "87574698a56652ae80ab8e64d0277f263ec4b0eac7318abd674c61b9bc993179",
+    "representation": "1daed4fd01cb369f814a0091d4b7a3c7d2896289afb890f37d6ae272d641563d",
+    "fast_measure": "8c2d3c5998dd79d68ba8e08f2018f762b1387194080cbc90f8e1e57e95fbfc0b",
+    "layer_guidance": "5b7bcce5621fdd2eee633e2557763b650d3a7ca9261c09129e7993454038dbb5"
+  }
+}
