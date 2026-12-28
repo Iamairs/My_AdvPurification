@@ -1,0 +1,129 @@
+{
+  "model": "bridge75_40",
+  "input": "4244ae1cd2db21c2e8931d27b0cd91e8d7aeee1f38978f89c180b1d4f2bc4082",
+  "reference": "f448eb34b3b16b29f76b8be4158dbfc1e6db80731ab60ae04daf9c3f0c2c09b4",
+  "weights": "b9d1e1da75f9f56d88266fcd93990be850be8c0731e04d4f6dda28e3b22beba3",
+  "rows": [
+    {
+      "model": "bridge75_40",
+      "route": "res8_pgd",
+      "reader": "res",
+      "part": "test",
+      "method": "raw",
+      "n": 100,
+      "correct": 0,
+      "outputs": "4244ae1cd2db21c2e8931d27b0cd91e8d7aeee1f38978f89c180b1d4f2bc4082",
+      "predictions": "e434472c52be65aa3eedd43784039542d0c628a8d14079493ce0d9345e6d2156"
+    },
+    {
+      "model": "bridge75_40",
+      "route": "res8_pgd",
+      "reader": "res",
+      "part": "test",
+      "method": "plain",
+      "n": 100,
+      "correct": 0,
+      "outputs": "3ce5b0d1fbc46577e56d7f8f21c7972f9f2f8ffeb863a15d5759db182d650b1c",
+      "predictions": "e434472c52be65aa3eedd43784039542d0c628a8d14079493ce0d9345e6d2156"
+    },
+    {
+      "model": "bridge75_40",
+      "route": "res8_pgd",
+      "reader": "res",
+      "part": "test",
+      "method": "fit",
+      "n": 100,
+      "correct": 66,
+      "outputs": "456305645672f9e76ca8f6ff623d9a3096c3fb05d604789a9f6cee2099b2c5e2",
+      "predictions": "4a35776105615a6d6b9d3d928fbf493a5b75230cd28a1f8cf81be0a715c926e4"
+    },
+    {
+      "model": "bridge75_40",
+      "route": "res8_pgd",
+      "reader": "res",
+      "part": "test",
+      "method": "zero",
+      "n": 100,
+      "correct": 77,
+      "outputs": "68672d4f7676fcd0b3cca128df85897a8456c6a7a59a7eecf0ea97cbf54a81e5",
+      "predictions": "d5b2f369eb073080d2a01c2c0e52bc79d69ec3c72f4214d00f541b8861a0883f"
+    },
+    {
+      "model": "bridge75_40",
+      "route": "res8_pgd",
+      "reader": "res",
+      "part": "test",
+      "method": "q50",
+      "n": 100,
+      "correct": 76,
+      "outputs": "df0a64318a65963895156bd95777fb5a9f1c15a71b56d07ba252ae5dc8258b37",
+      "predictions": "13a505cc9757da7266e5efe3f2be2466cafe20ec69cde953fed34f8ea79ccb8e"
+    },
+    {
+      "model": "bridge75_40",
+      "route": "res8_pgd",
+      "reader": "res",
+      "part": "test",
+      "method": "q90",
+      "n": 100,
+      "correct": 75,
+      "outputs": "a8f50ae2098e22354f98283f2f22d9c3ec3026d136aebea27f19aff852ad3987",
+      "predictions": "63f341e70f9124dddd5577d149b3c503b6355ced4b9c72f7e5db319bcac9c944"
+    },
+    {
+      "model": "bridge75_40",
+      "route": "res8_pgd",
+      "reader": "res",
+      "part": "test",
+      "method": "fit15",
+      "n": 100,
+      "correct": 91,
+      "outputs": "effa6a5dc270e65ffc8978ef62828d7ff3f476ee1ad3c10455a1c0dc86afd60d",
+      "predictions": "12f38c191e351e670d796e42403463ad3b53184e00514bebc1202a2bd94c40d1"
+    },
+    {
+      "model": "bridge75_40",
+      "route": "res8_pgd",
+      "reader": "res",
+      "part": "test",
+      "method": "zero_15",
+      "n": 100,
+      "correct": 92,
+      "outputs": "2bd2b116cd97b395d558e72374790c084693d90efeefad37d84b538dfd986313",
+      "predictions": "7f36d3121085d14fe7619a6ccabe8adebeb71499cce2c563ae0222cc0ea1baf5"
+    },
+    {
+      "model": "bridge75_40",
+      "route": "res8_pgd",
+      "reader": "res",
+      "part": "test",
+      "method": "q50_15",
+      "n": 100,
+      "correct": 90,
+      "outputs": "6c2696df0e6c34fb075716e9d67f71e18b5b72acc50920e7ef4b45eb8d26d74b",
+      "predictions": "8c5d31b654254b4e3afac0bc57ac743ef73ace4bb51a772f3a099a0f145a0358"
+    },
+    {
+      "model": "bridge75_40",
+      "route": "res8_pgd",
+      "reader": "res",
+      "part": "test",
+      "method": "q90_15",
+      "n": 100,
+      "correct": 89,
+      "outputs": "95c9ab379014d15a9c66b517afaae3bd30d5366857d2c706af0be04a87f627ce",
+      "predictions": "8d4fbbdeaa6a61eeddb3495c12d7de45b59452499e5c3d1b9c633e4cab7410d5"
+    },
+    {
+      "model": "bridge75_40",
+      "route": "res8_pgd",
+      "reader": "res",
+      "part": "test",
+      "method": "late",
+      "n": 100,
+      "correct": 2,
+      "outputs": "d9578acf09ead480779ad701b2787e8a0996980baa99e124fb27d3d9d1456d00",
+      "predictions": "c4b85199d93e7c6c8ca7da6a06392ca35138a766768eb6340b9e3471f7408a28"
+    }
+  ]
+}

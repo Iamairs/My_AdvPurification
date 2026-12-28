@@ -1,0 +1,162 @@
+{
+  "model": "roll75_20",
+  "input": "e3d62faee27445e88573673f4024fd384dbbb7fcf26afed2383bc572e94fde23",
+  "reference": "ad9aa84a413d0c7c4051cc22baf55ae11b44d4888cf084d5b01239c21b2db2a2",
+  "weights": "a4cc8d323a51ede01235bd36fde8e8f7bbfddbdd5bebc6cfec86c8d92e5c3308",
+  "rows": [
+    {
+      "model": "roll75_20",
+      "route": "clean",
+      "reader": "res",
+      "part": "detail",
+      "method": "raw",
+      "n": 100,
+      "correct": 99,
+      "outputs": "e3d62faee27445e88573673f4024fd384dbbb7fcf26afed2383bc572e94fde23",
+      "predictions": "ae1008e85d7bb87e7ef5b001e949ead26efe86930418b7c81fb547424318d747"
+    },
+    {
+      "model": "roll75_20",
+      "route": "clean",
+      "reader": "res",
+      "part": "detail",
+      "method": "plain",
+      "n": 100,
+      "correct": 93,
+      "outputs": "d3ee1c556f8377cee98adac3d410c974f5ffa03baaa62557f32ea2c9aabeff4a",
+      "predictions": "2257977c90b092a00c41d507d01a9dd8979c109edb2a093037df3ab70bb61dc4"
+    },
+    {
+      "model": "roll75_20",
+      "route": "clean",
+      "reader": "res",
+      "part": "detail",
+      "method": "fit",
+      "n": 100,
+      "correct": 90,
+      "outputs": "5b2bf93eed536dce3f1bae0dc80ea2989143bfe1622530c51ddeced7f2f53278",
+      "predictions": "6204297b04e3d8c94f11347b43155c5aff202d3570f8b3105ff7db5874b1148d"
+    },
+    {
+      "model": "roll75_20",
+      "route": "clean",
+      "reader": "res",
+      "part": "detail",
+      "method": "zero",
+      "n": 100,
+      "correct": 91,
+      "outputs": "17729765416ad5097c1737e05c286de7bc0510996c3f680720a38ec928585b16",
+      "predictions": "8d499ab1cccafd72d671634ac003a362dcabf1bafc97c3c3804b78ebbb3bacd3"
+    },
+    {
+      "model": "roll75_20",
+      "route": "clean",
+      "reader": "res",
+      "part": "detail",
+      "method": "q50",
+      "n": 100,
+      "correct": 91,
+      "outputs": "d0cf86a1e885d8452fe2716d9378349f8e34a0edb35b4bed30420c0aebc8670e",
+      "predictions": "8d499ab1cccafd72d671634ac003a362dcabf1bafc97c3c3804b78ebbb3bacd3"
+    },
+    {
+      "model": "roll75_20",
+      "route": "clean",
+      "reader": "res",
+      "part": "detail",
+      "method": "q90",
+      "n": 100,
+      "correct": 89,
+      "outputs": "9766af97365a57e4d819b775275d9db07a45a4333cc9878f8ecee434236c011b",
+      "predictions": "23a3e7a1ca540b27b61a18d8704579263437a7cd1e4592fdd3f2b3650ff37004"
+    },
+    {
+      "model": "roll75_20",
+      "route": "clean",
+      "reader": "res",
+      "part": "detail",
+      "method": "fit15",
+      "n": 100,
+      "correct": 89,
+      "outputs": "46f9b7220d21ef0b77213c9c634c7690ab408da6ef58166345225f5daf311a52",
+      "predictions": "23a3e7a1ca540b27b61a18d8704579263437a7cd1e4592fdd3f2b3650ff37004"
+    },
+    {
+      "model": "roll75_20",
+      "route": "clean",
+      "reader": "res",
+      "part": "detail",
+      "method": "zero_15",
+      "n": 100,
+      "correct": 90,
+      "outputs": "71bbb36101ae82a99ff68330f6a64ec86e9f3f1330707143bda371de6ff83b35",
+      "predictions": "e176c159b1a55424ed5ed29b7e539f732dd8aaa8c57cf4e3d9ab0b9ecc80a93a"
+    },
+    {
+      "model": "roll75_20",
+      "route": "clean",
+      "reader": "res",
+      "part": "detail",
+      "method": "q50_15",
+      "n": 100,
+      "correct": 89,
+      "outputs": "57a2dbebb062a2c364e7353982f759bfe49217ebab5d810cdc16a1e00842a4a5",
+      "predictions": "8245e07e3b84df840703ee49a52d749a6da3006b4ba7f7f08ac14d5dff4ed0ff"
+    },
+    {
+      "model": "roll75_20",
+      "route": "clean",
+      "reader": "res",
+      "part": "detail",
+      "method": "q90_15",
+      "n": 100,
+      "correct": 90,
+      "outputs": "b9d8989fc51d3c47a45ea53bc5ccb83dad63928578a8825f75f87a423b0bb452",
+      "predictions": "3e9667f5228932a58925053f742b4583b00e8f0af20a881003a2ccf2c3e4b8c5"
+    },
+    {
+      "model": "roll75_20",
+      "route": "clean",
+      "reader": "res",
+      "part": "detail",
+      "method": "input_fit",
+      "n": 100,
+      "correct": 90,
+      "outputs": "b5d1dcaf01531261c9916c984b146af0838d20cd73fe0145e887e6bc438d8b40",
+      "predictions": "6204297b04e3d8c94f11347b43155c5aff202d3570f8b3105ff7db5874b1148d"
+    },
+    {
+      "model": "roll75_20",
+      "route": "clean",
+      "reader": "res",
+      "part": "detail",
+      "method": "input_zero",
+      "n": 100,
+      "correct": 91,
+      "outputs": "dfb4a890ebad2c3f12f916b8b41c3a2736ef888150e8876e9c73135480f477cc",
+      "predictions": "8d499ab1cccafd72d671634ac003a362dcabf1bafc97c3c3804b78ebbb3bacd3"
+    },
+    {
+      "model": "roll75_20",
+      "route": "clean",
+      "reader": "res",
+      "part": "detail",
+      "method": "input_q50",
+      "n": 100,
+      "correct": 90,
+      "outputs": "c275753693573ab98d0cae345ff64c95c80748901a21abb1888cc3b516b2a107",
+      "predictions": "6204297b04e3d8c94f11347b43155c5aff202d3570f8b3105ff7db5874b1148d"
+    },
+    {
+      "model": "roll75_20",
+      "route": "clean",
+      "reader": "res",
+      "part": "detail",
+      "method": "input_q50_15",
+      "n": 100,
+      "correct": 89,
+      "outputs": "66a3d12367216c8dfc61333a42b99bc10354c7aa0e1cb281cb7e66ff896aa5fe",
+      "predictions": "23a3e7a1ca540b27b61a18d8704579263437a7cd1e4592fdd3f2b3650ff37004"
+    }
+  ]
+}

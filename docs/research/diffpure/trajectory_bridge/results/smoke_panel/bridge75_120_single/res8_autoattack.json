@@ -1,0 +1,118 @@
+{
+  "model": "bridge75_120_single",
+  "input": "5ae1ca14e3f2d239f873557d152fd45dbe8bef601ab917cbd6fbdff6e65be6ab",
+  "reference": "8dbe339e5ae9885dfe270afcb6750fb4f4c4c8f6570f72f7b2531b8d3b54b3ec",
+  "weights": "1a6ccf6e2465db7df1dac22a17938fd0d6572ac919a09ece162a3c1c76cd0594",
+  "rows": [
+    {
+      "model": "bridge75_120_single",
+      "route": "res8_autoattack",
+      "reader": "res",
+      "part": "single_test",
+      "method": "raw",
+      "n": 100,
+      "correct": 0,
+      "outputs": "5ae1ca14e3f2d239f873557d152fd45dbe8bef601ab917cbd6fbdff6e65be6ab",
+      "predictions": "bf6c4998af079d3a7c44fb540e2d6d4e775cd172e8009396dd75e4f85ddd9e4f"
+    },
+    {
+      "model": "bridge75_120_single",
+      "route": "res8_autoattack",
+      "reader": "res",
+      "part": "single_test",
+      "method": "plain",
+      "n": 100,
+      "correct": 41,
+      "outputs": "68c190fc2e29c900956472e7cab0559ed7b6323151ee62a66844d9e1db0edbe1",
+      "predictions": "34e7fce745442826e2ad2cb1d151c1a515fbd8caaa6a02aec2689eb46f7fd2ed"
+    },
+    {
+      "model": "bridge75_120_single",
+      "route": "res8_autoattack",
+      "reader": "res",
+      "part": "single_test",
+      "method": "fit",
+      "n": 100,
+      "correct": 93,
+      "outputs": "1d880c22243ad3230a29097a07b329aca98a31b6151ab45fdc17e9dd3b54b59c",
+      "predictions": "c02413423c572997656f89535e8411b1eb849f354dfe63f0b4d24618a3d4e063"
+    },
+    {
+      "model": "bridge75_120_single",
+      "route": "res8_autoattack",
+      "reader": "res",
+      "part": "single_test",
+      "method": "zero",
+      "n": 100,
+      "correct": 93,
+      "outputs": "bf35b2f6dbf71bde608eca27a9def0ef8fed398ecfd35a114cfe4dc724d5195e",
+      "predictions": "c02413423c572997656f89535e8411b1eb849f354dfe63f0b4d24618a3d4e063"
+    },
+    {
+      "model": "bridge75_120_single",
+      "route": "res8_autoattack",
+      "reader": "res",
+      "part": "single_test",
+      "method": "q50",
+      "n": 100,
+      "correct": 94,
+      "outputs": "2c80408856a0de78b6c40fc3b1ed5d968812211fcb3c0b915df0596125b4f7aa",
+      "predictions": "9df1ece840b12aa0668a4d8d369a24d8be6bfcbbe98284ef44ca3f4a85c4fdac"
+    },
+    {
+      "model": "bridge75_120_single",
+      "route": "res8_autoattack",
+      "reader": "res",
+      "part": "single_test",
+      "method": "q90",
+      "n": 100,
+      "correct": 93,
+      "outputs": "9bb8ab9f0f2990ef0e5c977a305b2fb0f25b529b677f71e1e929f8b2a966be64",
+      "predictions": "c02413423c572997656f89535e8411b1eb849f354dfe63f0b4d24618a3d4e063"
+    },
+    {
+      "model": "bridge75_120_single",
+      "route": "res8_autoattack",
+      "reader": "res",
+      "part": "single_test",
+      "method": "fit15",
+      "n": 100,
+      "correct": 95,
+      "outputs": "9bf02b821d74ae7bb5f59b5d35942545613821050904b6ee0f71b16700b83cdf",
+      "predictions": "b03f4fef508a73491663fe0334cafbc4f7094768a255ea745507735a5bbfd1d0"
+    },
+    {
+      "model": "bridge75_120_single",
+      "route": "res8_autoattack",
+      "reader": "res",
+      "part": "single_test",
+      "method": "zero_15",
+      "n": 100,
+      "correct": 93,
+      "outputs": "a5e540f9b2eeebb2618849162083156653f8ffebd76291906a0377278beeb19f",
+      "predictions": "42f001a892b771f7b85e3d96629d4cda4bdddca3ff860b3948143e255dac663b"
+    },
+    {
+      "model": "bridge75_120_single",
+      "route": "res8_autoattack",
+      "reader": "res",
+      "part": "single_test",
+      "method": "q50_15",
+      "n": 100,
+      "correct": 95,
+      "outputs": "f4f95fceaffbe7ff90fbd81f56d60f9c04b4c0f97093e6d0321becdb97a2c7b2",
+      "predictions": "965ea0e8af34825b5f09bee306c097a27a2221b43e80786a6e4a356305970f41"
+    },
+    {
+      "model": "bridge75_120_single",
+      "route": "res8_autoattack",
+      "reader": "res",
+      "part": "single_test",
+      "method": "q90_15",
+      "n": 100,
+      "correct": 93,
+      "outputs": "75e754e9a548a944a3c9c69175dcf459ba08a8f5f77b17628d78bcbf67ff1b03",
+      "predictions": "c02413423c572997656f89535e8411b1eb849f354dfe63f0b4d24618a3d4e063"
+    }
+  ]
+}

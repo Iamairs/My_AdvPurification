@@ -1,0 +1,63 @@
+{
+  "model": "roll75_40",
+  "input": "9c479ccaeb1d35abbaf6a7ccf05b382d172f55478be9a40fceb2347613829400",
+  "reference": "5473cd3afd12a9f6d47617c4947e3b2f7bb56670579b7aa6778db81fa6a12771",
+  "weights": "8850729b38fc194041434e5c02337c956d9e9defd04d3d6b60de24e9909e6f43",
+  "rows": [
+    {
+      "model": "roll75_40",
+      "route": "mob8_pgd",
+      "reader": "mob",
+      "part": "test",
+      "method": "raw",
+      "n": 100,
+      "correct": 0,
+      "outputs": "9c479ccaeb1d35abbaf6a7ccf05b382d172f55478be9a40fceb2347613829400",
+      "predictions": "c180d5c21b3e7e57c71afac014ee65300a18de894830a6b9b5aaa6212ddbe10a"
+    },
+    {
+      "model": "roll75_40",
+      "route": "mob8_pgd",
+      "reader": "mob",
+      "part": "test",
+      "method": "plain",
+      "n": 100,
+      "correct": 19,
+      "outputs": "bebbfd1ab687c7df753772acffd7108381a4974aa4c1d6ed1f3ed8ea459ade8d",
+      "predictions": "09ea956c4015e4d06aa374cd09ec18260ff5e8d2eb8b6bc2f4bdecb479415bea"
+    },
+    {
+      "model": "roll75_40",
+      "route": "mob8_pgd",
+      "reader": "mob",
+      "part": "test",
+      "method": "fit",
+      "n": 100,
+      "correct": 21,
+      "outputs": "e9826e42b41260497529a6cbae90968ef486c1bc009b19133137d133279e6089",
+      "predictions": "86b2a8439d63bb4b19941ebfbf47c6b2c295c831b89d24b6a4d3ec80f3515015"
+    },
+    {
+      "model": "roll75_40",
+      "route": "mob8_pgd",
+      "reader": "mob",
+      "part": "test",
+      "method": "q90",
+      "n": 100,
+      "correct": 20,
+      "outputs": "3e0d80ab38e9f249dc92bc8b5d66d86921b854e5d86a3a111330ff3d60f3a7f4",
+      "predictions": "3b15c13563b1b06888342492f392dc5859752e2895609345ec185f6e1b771099"
+    },
+    {
+      "model": "roll75_40",
+      "route": "mob8_pgd",
+      "reader": "mob",
+      "part": "test",
+      "method": "q50_15",
+      "n": 100,
+      "correct": 21,
+      "outputs": "d26378d040c9eb2d92675a51bb410def2cbeb2b0e29691ad498fe2ce15bd63c7",
+      "predictions": "9f73bab1f2c183690b6107fb9aaa9f62cf811e03427f9f5d7033454f4f564112"
+    }
+  ]
+}

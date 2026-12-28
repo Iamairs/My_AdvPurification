@@ -1,0 +1,52 @@
+{
+  "model": "roll75_120_single",
+  "input": "acee6a8d3836269da017319480b7fe3f56afa78eaaff09651ef9e2f1ffbfc4ca",
+  "reference": "a650d9e8dec9e9c2ecf42cb132142a50728259a3107af6513a9c9f792eb64867",
+  "weights": "cdb63601cbeeb7c29ce3824fd8ad0917b7cc2f94dbe880d5b963046c904cfd89",
+  "rows": [
+    {
+      "model": "roll75_120_single",
+      "route": "vit8_autoattack",
+      "reader": "vit",
+      "part": "single_test",
+      "method": "raw",
+      "n": 100,
+      "correct": 0,
+      "outputs": "acee6a8d3836269da017319480b7fe3f56afa78eaaff09651ef9e2f1ffbfc4ca",
+      "predictions": "281d7a783b431550cb4ab594b1d587a8acac2c1617d10310807d4c80b1512d75"
+    },
+    {
+      "model": "roll75_120_single",
+      "route": "vit8_autoattack",
+      "reader": "vit",
+      "part": "single_test",
+      "method": "plain",
+      "n": 100,
+      "correct": 47,
+      "outputs": "a31cb4f9008d19ad36d050eab77ac4aa9120da819bbc5aad707bdb0d0d947d05",
+      "predictions": "81a1770f045c621aefb1487770dec82f2a410634804f279c9c4d9e2463b23e90"
+    },
+    {
+      "model": "roll75_120_single",
+      "route": "vit8_autoattack",
+      "reader": "vit",
+      "part": "single_test",
+      "method": "fit",
+      "n": 100,
+      "correct": 52,
+      "outputs": "4295e7810a896d848a1a7f47580a5f938f4cba4f076a878dc416e1d5ad54190a",
+      "predictions": "ec48773b5496ed5964ba62390855b4d825a58f4ae928b6a6d4768cb10ab16144"
+    },
+    {
+      "model": "roll75_120_single",
+      "route": "vit8_autoattack",
+      "reader": "vit",
+      "part": "single_test",
+      "method": "q90",
+      "n": 100,
+      "correct": 48,
+      "outputs": "c5eec4a1d052ccf416e46c624790a3c7b833eca62f7c220f59ed00614ab23a18",
+      "predictions": "268fad1bea65bf8beaf4e34f06315e62f5942ac20d82af2d194080c70600dc66"
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "model": "roll75_40",
+  "input": "0e9f9f95dbe9ea0c1bbf0d7f25d43b3e656ea21cbfdfc192be4cd005c1214d5a",
+  "reference": "5d28c6ddccb08368bfa44fe894dcc49e603fd47126d1323f23ac5e162b02adc6",
+  "weights": "8850729b38fc194041434e5c02337c956d9e9defd04d3d6b60de24e9909e6f43",
+  "rows": [
+    {
+      "model": "roll75_40",
+      "route": "swin8_autoattack",
+      "reader": "swin",
+      "part": "test",
+      "method": "raw",
+      "n": 100,
+      "correct": 0,
+      "outputs": "0e9f9f95dbe9ea0c1bbf0d7f25d43b3e656ea21cbfdfc192be4cd005c1214d5a",
+      "predictions": "02dbbc19d802d44bdc1bbe4cc8ac32f4f57e389ff8f506a36512f71b1e3cae2e"
+    },
+    {
+      "model": "roll75_40",
+      "route": "swin8_autoattack",
+      "reader": "swin",
+      "part": "test",
+      "method": "plain",
+      "n": 100,
+      "correct": 12,
+      "outputs": "2b7f0d395268b86df61eb8e7fee80edaf6bf73804c253a8790f4c90acd3233c0",
+      "predictions": "1af12249296a660d5ff8337439f630076fe56a67f1465f6ee8e116a2feda1d8f"
+    },
+    {
+      "model": "roll75_40",
+      "route": "swin8_autoattack",
+      "reader": "swin",
+      "part": "test",
+      "method": "fit",
+      "n": 100,
+      "correct": 15,
+      "outputs": "b3d6c80f820aadad4f6034d49eebcc355ef31f3008755480325af141a392e952",
+      "predictions": "051d7fa6ca0ae61aba02e5fd56c1d4ccd44eb7b2d0128d5a307f4feead8134af"
+    },
+    {
+      "model": "roll75_40",
+      "route": "swin8_autoattack",
+      "reader": "swin",
+      "part": "test",
+      "method": "q90",
+      "n": 100,
+      "correct": 12,
+      "outputs": "8879bac95e6b7873d3ffde76488c116db14803fc5859e6580fa18301dc3bd4f7",
+      "predictions": "fa81055a527e86dec4e6969a405c40644e54d4ac0293de525ed610e1a18bbdbe"
+    },
+    {
+      "model": "roll75_40",
+      "route": "swin8_autoattack",
+      "reader": "swin",
+      "part": "test",
+      "method": "q50_15",
+      "n": 100,
+      "correct": 12,
+      "outputs": "c3ab47eafb27980d44229fd44f1c753fc88f49eb89fdcd8404320f253f39a314",
+      "predictions": "f95631337b45d963e51c640a9a2e295fe7ab189900e4e37270d3703e549ec3ba"
+    }
+  ]
+}

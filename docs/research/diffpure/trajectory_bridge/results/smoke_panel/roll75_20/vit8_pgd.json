@@ -1,0 +1,129 @@
+{
+  "model": "roll75_20",
+  "input": "ed479702f431505345f02a3a0bef6e4cf869f4118cdacf774981b52498fb1b74",
+  "reference": "6bb923c2aa3db734536b9a3ed40cb21aff2538a6cfad4cd4c953eef6ea189405",
+  "weights": "a4cc8d323a51ede01235bd36fde8e8f7bbfddbdd5bebc6cfec86c8d92e5c3308",
+  "rows": [
+    {
+      "model": "roll75_20",
+      "route": "vit8_pgd",
+      "reader": "vit",
+      "part": "detail",
+      "method": "raw",
+      "n": 100,
+      "correct": 0,
+      "outputs": "ed479702f431505345f02a3a0bef6e4cf869f4118cdacf774981b52498fb1b74",
+      "predictions": "077bfedd22a896d123d60e1719bc067e9483b85ee4bab294902b547a442b5ed5"
+    },
+    {
+      "model": "roll75_20",
+      "route": "vit8_pgd",
+      "reader": "vit",
+      "part": "detail",
+      "method": "plain",
+      "n": 100,
+      "correct": 0,
+      "outputs": "f5d18e1848e324a2de3ea2d9459709f7f3b845bc9a9bd0695c5b23ce89182e0e",
+      "predictions": "077bfedd22a896d123d60e1719bc067e9483b85ee4bab294902b547a442b5ed5"
+    },
+    {
+      "model": "roll75_20",
+      "route": "vit8_pgd",
+      "reader": "vit",
+      "part": "detail",
+      "method": "fit",
+      "n": 100,
+      "correct": 0,
+      "outputs": "b4942eb7aa4489aa8dafcdfe7e8da81956417b74a23786d9d09de235710b52ba",
+      "predictions": "ce4c8e858537132075ce85cecca75b87b022e0a624480285cde7646e542b50bb"
+    },
+    {
+      "model": "roll75_20",
+      "route": "vit8_pgd",
+      "reader": "vit",
+      "part": "detail",
+      "method": "zero",
+      "n": 100,
+      "correct": 0,
+      "outputs": "e9e25247d7a6acabd77b948ade97904e9a46a5eba90624d252749a2fb8d09ae6",
+      "predictions": "ce4c8e858537132075ce85cecca75b87b022e0a624480285cde7646e542b50bb"
+    },
+    {
+      "model": "roll75_20",
+      "route": "vit8_pgd",
+      "reader": "vit",
+      "part": "detail",
+      "method": "q50",
+      "n": 100,
+      "correct": 0,
+      "outputs": "b5aa74331a8458485c9def305ecd484da8bba61aaa86a4af539709944eaf910a",
+      "predictions": "ce4c8e858537132075ce85cecca75b87b022e0a624480285cde7646e542b50bb"
+    },
+    {
+      "model": "roll75_20",
+      "route": "vit8_pgd",
+      "reader": "vit",
+      "part": "detail",
+      "method": "q90",
+      "n": 100,
+      "correct": 0,
+      "outputs": "e06ea99d75b574410f0cc545036f9de1b9f3bb603efc24111dd35da0fc276db5",
+      "predictions": "ce4c8e858537132075ce85cecca75b87b022e0a624480285cde7646e542b50bb"
+    },
+    {
+      "model": "roll75_20",
+      "route": "vit8_pgd",
+      "reader": "vit",
+      "part": "detail",
+      "method": "q50_15",
+      "n": 100,
+      "correct": 0,
+      "outputs": "0f68aa3782aa99e6576ae3785192c05df6005aaeefc4f08bec60c9b7f0fbeec5",
+      "predictions": "ce4c8e858537132075ce85cecca75b87b022e0a624480285cde7646e542b50bb"
+    },
+    {
+      "model": "roll75_20",
+      "route": "vit8_pgd",
+      "reader": "vit",
+      "part": "detail",
+      "method": "input_fit",
+      "n": 100,
+      "correct": 0,
+      "outputs": "9223378787447d2b16400832f533dc9cc75dfe27c78cc2161ce395c1ebb15f1e",
+      "predictions": "077bfedd22a896d123d60e1719bc067e9483b85ee4bab294902b547a442b5ed5"
+    },
+    {
+      "model": "roll75_20",
+      "route": "vit8_pgd",
+      "reader": "vit",
+      "part": "detail",
+      "method": "input_zero",
+      "n": 100,
+      "correct": 0,
+      "outputs": "bad06554f92da49e34dda01ae451bd32c5070fae8bf60a2d98510098669e9ed7",
+      "predictions": "077bfedd22a896d123d60e1719bc067e9483b85ee4bab294902b547a442b5ed5"
+    },
+    {
+      "model": "roll75_20",
+      "route": "vit8_pgd",
+      "reader": "vit",
+      "part": "detail",
+      "method": "input_q50",
+      "n": 100,
+      "correct": 0,
+      "outputs": "560d4058f5165f658aaaaf192eb0388776476fe984e01aadc2db59ad4d206201",
+      "predictions": "077bfedd22a896d123d60e1719bc067e9483b85ee4bab294902b547a442b5ed5"
+    },
+    {
+      "model": "roll75_20",
+      "route": "vit8_pgd",
+      "reader": "vit",
+      "part": "detail",
+      "method": "input_q50_15",
+      "n": 100,
+      "correct": 0,
+      "outputs": "f5619d39f2a94316ecdc705776d011522276ee562a8ad5b779be126849f18e93",
+      "predictions": "077bfedd22a896d123d60e1719bc067e9483b85ee4bab294902b547a442b5ed5"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "model": "prior_120_single",
+  "input": "5a7489543e2575f9296d3c3ba514098215d6e80a6e0641744d6118075b849c32",
+  "reference": "7318e6a1957675b8de5a2b27d28c3a1dcee6d42111bda092093685b6496b67cd",
+  "weights": "6fd83708668e4673e06a6e5b0da1e92862c5f344e84d9ff47fa6694a514dfefb",
+  "rows": [
+    {
+      "model": "prior_120_single",
+      "route": "vgg8_autoattack",
+      "reader": "vgg",
+      "part": "matched_single",
+      "method": "raw",
+      "n": 100,
+      "correct": 0,
+      "outputs": "5a7489543e2575f9296d3c3ba514098215d6e80a6e0641744d6118075b849c32",
+      "predictions": "29876a09ff0c0a080fa2c41d6b474163c33c7874ebb510033bc303e730c93a6d"
+    },
+    {
+      "model": "prior_120_single",
+      "route": "vgg8_autoattack",
+      "reader": "vgg",
+      "part": "matched_single",
+      "method": "plain",
+      "n": 100,
+      "correct": 18,
+      "outputs": "42bb3c3667ecb8b1356a722a900511f60515c64f5675c514dc374fbc176df086",
+      "predictions": "bf6088d0bd83c384f062dfd2498e293d19865aee0bc83d4c7b72cde329c1fdf4"
+    },
+    {
+      "model": "prior_120_single",
+      "route": "vgg8_autoattack",
+      "reader": "vgg",
+      "part": "matched_single",
+      "method": "fit",
+      "n": 100,
+      "correct": 28,
+      "outputs": "1ed2719d36ed6c4aa417feab90817a66254134ace194db6228f9dc98d2a53de5",
+      "predictions": "8a39795c399edabbb2a9633778fb6764d5199db4cd075a786da9ab9e7b48608b"
+    },
+    {
+      "model": "prior_120_single",
+      "route": "vgg8_autoattack",
+      "reader": "vgg",
+      "part": "matched_single",
+      "method": "q90",
+      "n": 100,
+      "correct": 21,
+      "outputs": "ac649cd2b824da1ba1ef649e8d414faef9356f5f9aedef12b82c4675b81a4dc2",
+      "predictions": "e637c1f8643ba6d09e67bd4750362828ea908d1e25eaa2b75b80ced7778ce532"
+    }
+  ]
+}

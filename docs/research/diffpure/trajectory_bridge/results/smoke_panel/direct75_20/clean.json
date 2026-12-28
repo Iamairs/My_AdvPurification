@@ -1,0 +1,162 @@
+{
+  "model": "direct75_20",
+  "input": "e3d62faee27445e88573673f4024fd384dbbb7fcf26afed2383bc572e94fde23",
+  "reference": "64c4211841196b3bd719f3a797a42976bf272a81aeb84a63a71c691feb8b86c9",
+  "weights": "597b1d9e5c8e1caf0bab6415db573557f97d5a6a8460fc57340e9ec0adf5ea13",
+  "rows": [
+    {
+      "model": "direct75_20",
+      "route": "clean",
+      "reader": "res",
+      "part": "detail",
+      "method": "raw",
+      "n": 100,
+      "correct": 99,
+      "outputs": "e3d62faee27445e88573673f4024fd384dbbb7fcf26afed2383bc572e94fde23",
+      "predictions": "ae1008e85d7bb87e7ef5b001e949ead26efe86930418b7c81fb547424318d747"
+    },
+    {
+      "model": "direct75_20",
+      "route": "clean",
+      "reader": "res",
+      "part": "detail",
+      "method": "plain",
+      "n": 100,
+      "correct": 95,
+      "outputs": "3ef3bdc4b5f4aa02ade270e91c3a94ae1273821ffcf0392a530ce39aa4725659",
+      "predictions": "ed70c7b6f99c90797ad930ebab33deaeaa7c83b53b899cebc4485eed89971087"
+    },
+    {
+      "model": "direct75_20",
+      "route": "clean",
+      "reader": "res",
+      "part": "detail",
+      "method": "fit",
+      "n": 100,
+      "correct": 88,
+      "outputs": "9db041eb662598dfd5289401ca976b8f63faf810404ffc50677a7310652293c8",
+      "predictions": "0db890506c68ca429c763c3ec773e5a32a206139d56ebce0c9752942a6b1f3a0"
+    },
+    {
+      "model": "direct75_20",
+      "route": "clean",
+      "reader": "res",
+      "part": "detail",
+      "method": "zero",
+      "n": 100,
+      "correct": 88,
+      "outputs": "6562496a938c0de05a8035fb0f5bca0612331f750ecc64f26546655c6d3d68cf",
+      "predictions": "a16bdb1cf0e4cde363d2e9e46b36535a9f70c6dc9b27d95b3a07356047fd03a4"
+    },
+    {
+      "model": "direct75_20",
+      "route": "clean",
+      "reader": "res",
+      "part": "detail",
+      "method": "q50",
+      "n": 100,
+      "correct": 89,
+      "outputs": "203740717863757ed3810a834064b3e0f7cb583084e7351210ca5a8d00eb9eb2",
+      "predictions": "ca3849c09d056392973985a72adc8c1534cda6f3132d97321152893f7b453190"
+    },
+    {
+      "model": "direct75_20",
+      "route": "clean",
+      "reader": "res",
+      "part": "detail",
+      "method": "q90",
+      "n": 100,
+      "correct": 89,
+      "outputs": "2f0f602816487164cca86bc4c948b9b0fef8acdcca268ff9998be400572b1ad0",
+      "predictions": "dc1eb7ce32fd5f92794143fdc30d0ca22c6f7bcd9797f8f5aad322ebdd31a9c2"
+    },
+    {
+      "model": "direct75_20",
+      "route": "clean",
+      "reader": "res",
+      "part": "detail",
+      "method": "fit15",
+      "n": 100,
+      "correct": 89,
+      "outputs": "d9a2d01ef03a25c01a8e3b8ae10f0d8d7fc477849a9eb7f84309a3e4028c38cb",
+      "predictions": "ca3849c09d056392973985a72adc8c1534cda6f3132d97321152893f7b453190"
+    },
+    {
+      "model": "direct75_20",
+      "route": "clean",
+      "reader": "res",
+      "part": "detail",
+      "method": "zero_15",
+      "n": 100,
+      "correct": 88,
+      "outputs": "86aea498a5404eb065ce831e824d815f1db80c260009b6fbadd5628b1fd12e57",
+      "predictions": "7d83f1d339d9bddd09b85f8858f5eaf49c5bc6f3dc5cc685b42346b9ce17fdfa"
+    },
+    {
+      "model": "direct75_20",
+      "route": "clean",
+      "reader": "res",
+      "part": "detail",
+      "method": "q50_15",
+      "n": 100,
+      "correct": 87,
+      "outputs": "07a02b8dcba321e3a130920c01059bf9427428442d512039b5e7326fe60c4f2b",
+      "predictions": "0dfded95cbaecae105a7a3b2466a063ee76d149305c856bbfef06487184cdbab"
+    },
+    {
+      "model": "direct75_20",
+      "route": "clean",
+      "reader": "res",
+      "part": "detail",
+      "method": "q90_15",
+      "n": 100,
+      "correct": 88,
+      "outputs": "268181f1fb20391953b4c532a0aa357d61bdad33c608bf6e95da2b3885a05d75",
+      "predictions": "a16bdb1cf0e4cde363d2e9e46b36535a9f70c6dc9b27d95b3a07356047fd03a4"
+    },
+    {
+      "model": "direct75_20",
+      "route": "clean",
+      "reader": "res",
+      "part": "detail",
+      "method": "input_fit",
+      "n": 100,
+      "correct": 89,
+      "outputs": "c52f1068ff320092358233ff2c162210f437a1592b2b1f09c0e2a6538ecd1e93",
+      "predictions": "6d2c7060c05d7a79d65301d0ca3cbee8935a6a4eea6398f19ea83ca0e0d5d586"
+    },
+    {
+      "model": "direct75_20",
+      "route": "clean",
+      "reader": "res",
+      "part": "detail",
+      "method": "input_zero",
+      "n": 100,
+      "correct": 88,
+      "outputs": "42302ccd82b79cf198e2f3f19523f7708e39387fac6bf5d0b0a713586b6f77d1",
+      "predictions": "ec96ba4e43c6f59af889f81ad4a1bd4b400ffc1e3e09f57a9a77a3817c5367d1"
+    },
+    {
+      "model": "direct75_20",
+      "route": "clean",
+      "reader": "res",
+      "part": "detail",
+      "method": "input_q50",
+      "n": 100,
+      "correct": 89,
+      "outputs": "121ca9d35331f031c01436c11ecfc6e8c0e84a9b22ec6ab644ee910b79a3e691",
+      "predictions": "6d2c7060c05d7a79d65301d0ca3cbee8935a6a4eea6398f19ea83ca0e0d5d586"
+    },
+    {
+      "model": "direct75_20",
+      "route": "clean",
+      "reader": "res",
+      "part": "detail",
+      "method": "input_q50_15",
+      "n": 100,
+      "correct": 87,
+      "outputs": "0baa1c484aa4ec19b3dfb67d7c859f3509509d6624cac856a5e95da17ab78964",
+      "predictions": "08d4f26aad35667ab1493b57d394c1a6c94c213d5ffe205e17d49384845c17e4"
+    }
+  ]
+}

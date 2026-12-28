@@ -1,0 +1,63 @@
+{
+  "model": "bridge75_40",
+  "input": "0e9f9f95dbe9ea0c1bbf0d7f25d43b3e656ea21cbfdfc192be4cd005c1214d5a",
+  "reference": "c8588406e983a684e6e9928c43784a6a933f87ff04aa36f8c5eaa747aa573c89",
+  "weights": "b9d1e1da75f9f56d88266fcd93990be850be8c0731e04d4f6dda28e3b22beba3",
+  "rows": [
+    {
+      "model": "bridge75_40",
+      "route": "swin8_autoattack",
+      "reader": "swin",
+      "part": "test",
+      "method": "raw",
+      "n": 100,
+      "correct": 0,
+      "outputs": "0e9f9f95dbe9ea0c1bbf0d7f25d43b3e656ea21cbfdfc192be4cd005c1214d5a",
+      "predictions": "02dbbc19d802d44bdc1bbe4cc8ac32f4f57e389ff8f506a36512f71b1e3cae2e"
+    },
+    {
+      "model": "bridge75_40",
+      "route": "swin8_autoattack",
+      "reader": "swin",
+      "part": "test",
+      "method": "plain",
+      "n": 100,
+      "correct": 7,
+      "outputs": "fe8e1b06ec8b2510c70e3ae65e31134ce8a3361efd972642327680c85ac0f37f",
+      "predictions": "5ef41197c87349e3f25c9baea4009f8af7c78f71c183d08637c2ebfa08edf230"
+    },
+    {
+      "model": "bridge75_40",
+      "route": "swin8_autoattack",
+      "reader": "swin",
+      "part": "test",
+      "method": "fit",
+      "n": 100,
+      "correct": 9,
+      "outputs": "c882477d104757c71fd13b2aba328932d10ef5a27633a236339475d574df828a",
+      "predictions": "9d61b5c326be5a502c622022b9399dbbbcbdf6311c8e88080611d232607a4a97"
+    },
+    {
+      "model": "bridge75_40",
+      "route": "swin8_autoattack",
+      "reader": "swin",
+      "part": "test",
+      "method": "q90",
+      "n": 100,
+      "correct": 8,
+      "outputs": "df237e69c486b58d931830eb3eb3dc99d8d38ef7f3290e31d5f5efc74fa50f11",
+      "predictions": "86dfe13a30fe035d8d3a3c1414a865b200d2e41e1c4ab3ae36ae60ceed794e17"
+    },
+    {
+      "model": "bridge75_40",
+      "route": "swin8_autoattack",
+      "reader": "swin",
+      "part": "test",
+      "method": "q50_15",
+      "n": 100,
+      "correct": 9,
+      "outputs": "7ddc6d7d2c66b9abc0a2d33c3b993d2186b2f7963fb8fa233790b56fc52dfcd8",
+      "predictions": "ae4f26ce6a6b6708c7ebe74f5cd2a3b4710f0e0a1a1a6d5f279669a5beb71da1"
+    }
+  ]
+}

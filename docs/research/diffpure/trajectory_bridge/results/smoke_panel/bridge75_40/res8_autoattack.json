@@ -1,0 +1,129 @@
+{
+  "model": "bridge75_40",
+  "input": "5ae1ca14e3f2d239f873557d152fd45dbe8bef601ab917cbd6fbdff6e65be6ab",
+  "reference": "f62db1602d2eba21fc7ed75ee7f7317a0a5ac4d885d44a58021cdceafcffca8a",
+  "weights": "b9d1e1da75f9f56d88266fcd93990be850be8c0731e04d4f6dda28e3b22beba3",
+  "rows": [
+    {
+      "model": "bridge75_40",
+      "route": "res8_autoattack",
+      "reader": "res",
+      "part": "test",
+      "method": "raw",
+      "n": 100,
+      "correct": 0,
+      "outputs": "5ae1ca14e3f2d239f873557d152fd45dbe8bef601ab917cbd6fbdff6e65be6ab",
+      "predictions": "bf6c4998af079d3a7c44fb540e2d6d4e775cd172e8009396dd75e4f85ddd9e4f"
+    },
+    {
+      "model": "bridge75_40",
+      "route": "res8_autoattack",
+      "reader": "res",
+      "part": "test",
+      "method": "plain",
+      "n": 100,
+      "correct": 0,
+      "outputs": "b12920e0e7a38de948da341b836e52484702fca6bf27d931d61f6785f37ff285",
+      "predictions": "bf6c4998af079d3a7c44fb540e2d6d4e775cd172e8009396dd75e4f85ddd9e4f"
+    },
+    {
+      "model": "bridge75_40",
+      "route": "res8_autoattack",
+      "reader": "res",
+      "part": "test",
+      "method": "fit",
+      "n": 100,
+      "correct": 75,
+      "outputs": "2a792c1a2684c41e7e343636c1a74bff12ae0cb430fdaa1c7aa414d514f9cffa",
+      "predictions": "ff2cb470e19ed1a8dfe8ff09e95f181e4073b4f5a0fceaf3cae0bcd34ea8f8c7"
+    },
+    {
+      "model": "bridge75_40",
+      "route": "res8_autoattack",
+      "reader": "res",
+      "part": "test",
+      "method": "zero",
+      "n": 100,
+      "correct": 83,
+      "outputs": "7a39c349b29045bc9d90662b466385c929335a8affda25b57fef17392c913cff",
+      "predictions": "0deb8592cc39e3e0f0fe3679869578c311486b6cb51f12a4bc8390dd18f5131e"
+    },
+    {
+      "model": "bridge75_40",
+      "route": "res8_autoattack",
+      "reader": "res",
+      "part": "test",
+      "method": "q50",
+      "n": 100,
+      "correct": 83,
+      "outputs": "1fcc7a43a09dfedbfd1dd6d2c697f7ce95cd4d10731aedbb533b856b64977856",
+      "predictions": "589139c9dfa78f76cfd7f616acefee019b345892709b47ff52a5850587daf521"
+    },
+    {
+      "model": "bridge75_40",
+      "route": "res8_autoattack",
+      "reader": "res",
+      "part": "test",
+      "method": "q90",
+      "n": 100,
+      "correct": 81,
+      "outputs": "0d26e0f9e42301536a88a57d4a3a5f46f427aee70a6df91a2b5ee6a20745695f",
+      "predictions": "206c1bc6e9e0e9b14afa081a8e2de80e8a37f919c9f11801e020365206c1f892"
+    },
+    {
+      "model": "bridge75_40",
+      "route": "res8_autoattack",
+      "reader": "res",
+      "part": "test",
+      "method": "fit15",
+      "n": 100,
+      "correct": 89,
+      "outputs": "6a1e90f64fafb21d6beb2a7d6a8b4bdc30326ae5fd13937e9de3d932e4cd1d70",
+      "predictions": "0013c9052e7cc830f303a6f61ef9bdf526bdd1cad2dbecf2e15430ce59637095"
+    },
+    {
+      "model": "bridge75_40",
+      "route": "res8_autoattack",
+      "reader": "res",
+      "part": "test",
+      "method": "zero_15",
+      "n": 100,
+      "correct": 90,
+      "outputs": "d23035c9e7c751dd11c3cb8c4c8cc0d1a8479c7b45425db15a79e61be0c1e74b",
+      "predictions": "a229a0b15d17eaaf18e7dd539ea849975af5952398d64db59ace9c745006e05b"
+    },
+    {
+      "model": "bridge75_40",
+      "route": "res8_autoattack",
+      "reader": "res",
+      "part": "test",
+      "method": "q50_15",
+      "n": 100,
+      "correct": 88,
+      "outputs": "072d0d4e54297e49dd21af547db47e7c09b0c38ca824de87631702b778c25b0d",
+      "predictions": "7d2b655e0e7d72ebedc169be5d167b472000ac898107f2a7864979f6c5022af9"
+    },
+    {
+      "model": "bridge75_40",
+      "route": "res8_autoattack",
+      "reader": "res",
+      "part": "test",
+      "method": "q90_15",
+      "n": 100,
+      "correct": 90,
+      "outputs": "7583c28affac7babdcfc839977d0376f3533937605bc15bc42ef528fbaea275a",
+      "predictions": "ff927fb8f3d26dd6f880c7569d9f3d5e470ea1b2ac008443a88c5e5f4627bb54"
+    },
+    {
+      "model": "bridge75_40",
+      "route": "res8_autoattack",
+      "reader": "res",
+      "part": "test",
+      "method": "late",
+      "n": 100,
+      "correct": 3,
+      "outputs": "44b5bede31d9f759eb85d5a3dfc65982fc5170d4fc93841814f4462cbc227686",
+      "predictions": "bad53c9868696bd6edc45a4a7090e62d17893b72f655f6ccdc255e9c8306d583"
+    }
+  ]
+}

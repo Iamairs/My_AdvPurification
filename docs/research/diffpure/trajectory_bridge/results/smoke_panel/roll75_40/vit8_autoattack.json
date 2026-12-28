@@ -1,0 +1,63 @@
+{
+  "model": "roll75_40",
+  "input": "acee6a8d3836269da017319480b7fe3f56afa78eaaff09651ef9e2f1ffbfc4ca",
+  "reference": "485775c546c58e549dc272f7ce9a5ba68f334e87ecaffb54ac3a100ec60d4be1",
+  "weights": "8850729b38fc194041434e5c02337c956d9e9defd04d3d6b60de24e9909e6f43",
+  "rows": [
+    {
+      "model": "roll75_40",
+      "route": "vit8_autoattack",
+      "reader": "vit",
+      "part": "test",
+      "method": "raw",
+      "n": 100,
+      "correct": 0,
+      "outputs": "acee6a8d3836269da017319480b7fe3f56afa78eaaff09651ef9e2f1ffbfc4ca",
+      "predictions": "281d7a783b431550cb4ab594b1d587a8acac2c1617d10310807d4c80b1512d75"
+    },
+    {
+      "model": "roll75_40",
+      "route": "vit8_autoattack",
+      "reader": "vit",
+      "part": "test",
+      "method": "plain",
+      "n": 100,
+      "correct": 6,
+      "outputs": "dd0b76b175e32479413ad20e5cdb527a191cb641f5854ff0ffee5edb91c1057e",
+      "predictions": "d961900ecc6892b1f6b9960e7d0000965a38af69d49c6ae3c84e69eed02beb7f"
+    },
+    {
+      "model": "roll75_40",
+      "route": "vit8_autoattack",
+      "reader": "vit",
+      "part": "test",
+      "method": "fit",
+      "n": 100,
+      "correct": 7,
+      "outputs": "6ab3e3733af7ecf8f0ad924ad489f81a16378e4c13fe40dfb2b13e835f6e7c79",
+      "predictions": "3b2ac08326421952f696e1817f2b27b036b18eeafeba8022bb953fa7fa843fab"
+    },
+    {
+      "model": "roll75_40",
+      "route": "vit8_autoattack",
+      "reader": "vit",
+      "part": "test",
+      "method": "q90",
+      "n": 100,
+      "correct": 7,
+      "outputs": "8618a08c7d6ddfef1f4a01c2124fbfeec37d2e4c55790cf1ebd7a3ad7e500108",
+      "predictions": "473fdb54400b922d1f74dbb625ed14a488d18de73b6dbf48fed3b3bfe3527b53"
+    },
+    {
+      "model": "roll75_40",
+      "route": "vit8_autoattack",
+      "reader": "vit",
+      "part": "test",
+      "method": "q50_15",
+      "n": 100,
+      "correct": 8,
+      "outputs": "98c40051ccbff55b8f0872aaf085bfd49686adfdd8772387da7ba1bb60b287e5",
+      "predictions": "613e1569c58d2af638ed078c0aa54d8827c96a3ed6f548a629ba33d22d94df75"
+    }
+  ]
+}

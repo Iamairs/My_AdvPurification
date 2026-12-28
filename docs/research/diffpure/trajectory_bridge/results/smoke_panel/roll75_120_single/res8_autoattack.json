@@ -1,0 +1,118 @@
+{
+  "model": "roll75_120_single",
+  "input": "5ae1ca14e3f2d239f873557d152fd45dbe8bef601ab917cbd6fbdff6e65be6ab",
+  "reference": "256fd5277d6a9673ac6c5927be94b77dcc1c6022d635fa6a43c3850bbd9d1220",
+  "weights": "cdb63601cbeeb7c29ce3824fd8ad0917b7cc2f94dbe880d5b963046c904cfd89",
+  "rows": [
+    {
+      "model": "roll75_120_single",
+      "route": "res8_autoattack",
+      "reader": "res",
+      "part": "single_test",
+      "method": "raw",
+      "n": 100,
+      "correct": 0,
+      "outputs": "5ae1ca14e3f2d239f873557d152fd45dbe8bef601ab917cbd6fbdff6e65be6ab",
+      "predictions": "bf6c4998af079d3a7c44fb540e2d6d4e775cd172e8009396dd75e4f85ddd9e4f"
+    },
+    {
+      "model": "roll75_120_single",
+      "route": "res8_autoattack",
+      "reader": "res",
+      "part": "single_test",
+      "method": "plain",
+      "n": 100,
+      "correct": 45,
+      "outputs": "4e63b53de45d314391f54375d930c2d50d87168efe5d88c3af3298c57a8eb67b",
+      "predictions": "ba9e3160d9c025a64b925e598a105bc99857541fd8ec6d30862b454fccdf2157"
+    },
+    {
+      "model": "roll75_120_single",
+      "route": "res8_autoattack",
+      "reader": "res",
+      "part": "single_test",
+      "method": "fit",
+      "n": 100,
+      "correct": 92,
+      "outputs": "b909c32bb1646ab1c22c5c8fcc255c5f2b2fea9225a67920dc1c0f0034003cd9",
+      "predictions": "ee8623f1cc6c6010f6cccaee337539a70feab560c050b1582af897baae3959e1"
+    },
+    {
+      "model": "roll75_120_single",
+      "route": "res8_autoattack",
+      "reader": "res",
+      "part": "single_test",
+      "method": "zero",
+      "n": 100,
+      "correct": 93,
+      "outputs": "8d7e2e39da6ad3ced47aca051f9c7e404a0b5f86b0f5c09d0a977306bebb8874",
+      "predictions": "111ef2abbd65ec942bf1a4627ce8f53ab244a1eb37884a907da99c06ddb0ff6a"
+    },
+    {
+      "model": "roll75_120_single",
+      "route": "res8_autoattack",
+      "reader": "res",
+      "part": "single_test",
+      "method": "q50",
+      "n": 100,
+      "correct": 93,
+      "outputs": "4c316699ffe1da5fb90daef16aef89d2621c9421049c5d431e1181d80c637154",
+      "predictions": "111ef2abbd65ec942bf1a4627ce8f53ab244a1eb37884a907da99c06ddb0ff6a"
+    },
+    {
+      "model": "roll75_120_single",
+      "route": "res8_autoattack",
+      "reader": "res",
+      "part": "single_test",
+      "method": "q90",
+      "n": 100,
+      "correct": 82,
+      "outputs": "2da66868dfe53065e6a37cc998d91dc92ba40e7c39d25e09c675e634fdaaf32d",
+      "predictions": "9e59f0fd128eb31ff36742deed3c284ec142f0d6525915256fdb5c9f175e75c3"
+    },
+    {
+      "model": "roll75_120_single",
+      "route": "res8_autoattack",
+      "reader": "res",
+      "part": "single_test",
+      "method": "fit15",
+      "n": 100,
+      "correct": 93,
+      "outputs": "ee858821420a9e002160fba418d59d9382e3b1119d78f99b491aa653ea86aff9",
+      "predictions": "eb41e1983c1adf5ebed293b9a1be86f0d755eac5eb801e8999917bcbf745ac45"
+    },
+    {
+      "model": "roll75_120_single",
+      "route": "res8_autoattack",
+      "reader": "res",
+      "part": "single_test",
+      "method": "zero_15",
+      "n": 100,
+      "correct": 93,
+      "outputs": "4f94ba4c70bf2d0c2c272027e6971377a60993a0f738f4895fe1b82cd305248c",
+      "predictions": "eb41e1983c1adf5ebed293b9a1be86f0d755eac5eb801e8999917bcbf745ac45"
+    },
+    {
+      "model": "roll75_120_single",
+      "route": "res8_autoattack",
+      "reader": "res",
+      "part": "single_test",
+      "method": "q50_15",
+      "n": 100,
+      "correct": 91,
+      "outputs": "4e2c290569647fab34d495727ef8a9d4cf5d7f0070eb15216f8d5bd2e0e6c3f6",
+      "predictions": "5bb6bf93e3f3cbafde552ebf48f468778139c38269b66205ec8e5b9806de9919"
+    },
+    {
+      "model": "roll75_120_single",
+      "route": "res8_autoattack",
+      "reader": "res",
+      "part": "single_test",
+      "method": "q90_15",
+      "n": 100,
+      "correct": 87,
+      "outputs": "c0c941114ff5b623648fbbeb986cc69bccf33556e739140434cba65e5a8d25ca",
+      "predictions": "e207a5c1a8146e0c5953aa39042881af2dbdd17562869ba617cc4462b16528a9"
+    }
+  ]
+}

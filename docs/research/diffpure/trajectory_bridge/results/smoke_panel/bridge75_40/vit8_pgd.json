@@ -1,0 +1,63 @@
+{
+  "model": "bridge75_40",
+  "input": "ed479702f431505345f02a3a0bef6e4cf869f4118cdacf774981b52498fb1b74",
+  "reference": "87d3e3adc0176e208be38883b41ff0c31ba862032cda21bc9adedd4ed8e3e00f",
+  "weights": "b9d1e1da75f9f56d88266fcd93990be850be8c0731e04d4f6dda28e3b22beba3",
+  "rows": [
+    {
+      "model": "bridge75_40",
+      "route": "vit8_pgd",
+      "reader": "vit",
+      "part": "test",
+      "method": "raw",
+      "n": 100,
+      "correct": 0,
+      "outputs": "ed479702f431505345f02a3a0bef6e4cf869f4118cdacf774981b52498fb1b74",
+      "predictions": "077bfedd22a896d123d60e1719bc067e9483b85ee4bab294902b547a442b5ed5"
+    },
+    {
+      "model": "bridge75_40",
+      "route": "vit8_pgd",
+      "reader": "vit",
+      "part": "test",
+      "method": "plain",
+      "n": 100,
+      "correct": 0,
+      "outputs": "bbd0c64cff60970f5f8aadce95d8ce442172b2a26c358a267989b1cddcc98fe2",
+      "predictions": "54a3cc64b9d8f75e2f603f3cd2799f96dbae5dc3795caf8515d0b3c2824d7362"
+    },
+    {
+      "model": "bridge75_40",
+      "route": "vit8_pgd",
+      "reader": "vit",
+      "part": "test",
+      "method": "fit",
+      "n": 100,
+      "correct": 0,
+      "outputs": "91d928eb05564bf74ec1c5046a36f4ecb591c1b888b0b7036b3db009516522a1",
+      "predictions": "d9a785111aed15d3a9098e43e42aaf2f1db5ad4c5309bea806979905ba5a4cf0"
+    },
+    {
+      "model": "bridge75_40",
+      "route": "vit8_pgd",
+      "reader": "vit",
+      "part": "test",
+      "method": "q90",
+      "n": 100,
+      "correct": 0,
+      "outputs": "377ea5656b7ea95124922ba086defa5107fc8d2becd90f982802aebf1813529e",
+      "predictions": "d88bf8d6f7e87c90a2f8c4bddd86e75c341f4240f7d4254bc0f18b5e40347032"
+    },
+    {
+      "model": "bridge75_40",
+      "route": "vit8_pgd",
+      "reader": "vit",
+      "part": "test",
+      "method": "q50_15",
+      "n": 100,
+      "correct": 0,
+      "outputs": "6c20b88a84fb47ddd416ad1ac7bc47d0492c2672c9e02fcee692bce5c7fc6a37",
+      "predictions": "d88bf8d6f7e87c90a2f8c4bddd86e75c341f4240f7d4254bc0f18b5e40347032"
+    }
+  ]
+}

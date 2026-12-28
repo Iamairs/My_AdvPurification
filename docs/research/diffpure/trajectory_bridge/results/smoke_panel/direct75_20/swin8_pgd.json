@@ -1,0 +1,129 @@
+{
+  "model": "direct75_20",
+  "input": "c4d8c4c8ecaed65f8f7e850054d407d3132fd465f3be633f7dd3cc0f80f50281",
+  "reference": "751c2a813347ababefdc8dd6877bf6c8a8a62e828a5dd9e95291e0c793b01b99",
+  "weights": "597b1d9e5c8e1caf0bab6415db573557f97d5a6a8460fc57340e9ec0adf5ea13",
+  "rows": [
+    {
+      "model": "direct75_20",
+      "route": "swin8_pgd",
+      "reader": "swin",
+      "part": "detail",
+      "method": "raw",
+      "n": 100,
+      "correct": 0,
+      "outputs": "c4d8c4c8ecaed65f8f7e850054d407d3132fd465f3be633f7dd3cc0f80f50281",
+      "predictions": "a7794826b007172c8dc47e627319dbe4457d553a97b66a106c26458114a3c3de"
+    },
+    {
+      "model": "direct75_20",
+      "route": "swin8_pgd",
+      "reader": "swin",
+      "part": "detail",
+      "method": "plain",
+      "n": 100,
+      "correct": 0,
+      "outputs": "9dd679e110ccf3f664e6f20735e9376043eaf30e5bfe481ee69dd9c8fde75cc2",
+      "predictions": "179070f5db05458152f9f60aa168bbc13e325ed96af3fca592d08576f8aa7123"
+    },
+    {
+      "model": "direct75_20",
+      "route": "swin8_pgd",
+      "reader": "swin",
+      "part": "detail",
+      "method": "fit",
+      "n": 100,
+      "correct": 0,
+      "outputs": "b221c7bd2968d7d155d9fb472156d367b10d44eb736d48410cddf853fc18638a",
+      "predictions": "53ebbd2cf11897b74a2b489095577cc728fb61ff0a4468ca17b3b4ef1b61a502"
+    },
+    {
+      "model": "direct75_20",
+      "route": "swin8_pgd",
+      "reader": "swin",
+      "part": "detail",
+      "method": "zero",
+      "n": 100,
+      "correct": 0,
+      "outputs": "22d0b3543584c236d5cd4edc77e0fd5cbd628473bf0d927b58328a2eb3846dd7",
+      "predictions": "837e26c76eebeebc1806a386c8f9929d3827412941edb18d9e35719b15f46bc8"
+    },
+    {
+      "model": "direct75_20",
+      "route": "swin8_pgd",
+      "reader": "swin",
+      "part": "detail",
+      "method": "q50",
+      "n": 100,
+      "correct": 0,
+      "outputs": "58ecf2f9b36d3a97bcd77d6613db197d70ab0c17d6e528272da705ff36bbb388",
+      "predictions": "837e26c76eebeebc1806a386c8f9929d3827412941edb18d9e35719b15f46bc8"
+    },
+    {
+      "model": "direct75_20",
+      "route": "swin8_pgd",
+      "reader": "swin",
+      "part": "detail",
+      "method": "q90",
+      "n": 100,
+      "correct": 0,
+      "outputs": "fb9beef3f43c0cde38ae68d5665009d2da9c00035303e0a00fe2e079f2abb61e",
+      "predictions": "ea55f3c00e138df381807f244936c3d04fb4742b582fe0d3ab6217c65693718f"
+    },
+    {
+      "model": "direct75_20",
+      "route": "swin8_pgd",
+      "reader": "swin",
+      "part": "detail",
+      "method": "q50_15",
+      "n": 100,
+      "correct": 0,
+      "outputs": "a22f298cabd28f74d5bd1f784a6904bde22313da61ff510f1dd951f1acd87721",
+      "predictions": "837e26c76eebeebc1806a386c8f9929d3827412941edb18d9e35719b15f46bc8"
+    },
+    {
+      "model": "direct75_20",
+      "route": "swin8_pgd",
+      "reader": "swin",
+      "part": "detail",
+      "method": "input_fit",
+      "n": 100,
+      "correct": 0,
+      "outputs": "0ebdb7f2fbb127be0a4eada83ca666be7d283ac000498aa851636cdd0b95d11b",
+      "predictions": "b891c52640982719fffae66640ef3ab052f34d0290e32ae98aeb9996e6c9aa71"
+    },
+    {
+      "model": "direct75_20",
+      "route": "swin8_pgd",
+      "reader": "swin",
+      "part": "detail",
+      "method": "input_zero",
+      "n": 100,
+      "correct": 0,
+      "outputs": "c85119a3374992a689769ba68956acd377a212194fdc6fbca20878cb7f5d6d5d",
+      "predictions": "013482481437058029f357d8aed842453e19e921445da7e929904c29933008fb"
+    },
+    {
+      "model": "direct75_20",
+      "route": "swin8_pgd",
+      "reader": "swin",
+      "part": "detail",
+      "method": "input_q50",
+      "n": 100,
+      "correct": 0,
+      "outputs": "f88d10e0281ef3c7449e9f2859c1d4b587f5e1e006c11546ee31b9fae1098e35",
+      "predictions": "b891c52640982719fffae66640ef3ab052f34d0290e32ae98aeb9996e6c9aa71"
+    },
+    {
+      "model": "direct75_20",
+      "route": "swin8_pgd",
+      "reader": "swin",
+      "part": "detail",
+      "method": "input_q50_15",
+      "n": 100,
+      "correct": 0,
+      "outputs": "0bdd315deb341072f3f600fc7d54cb3aaaaa76069de1c027d390731255cbb417",
+      "predictions": "013482481437058029f357d8aed842453e19e921445da7e929904c29933008fb"
+    }
+  ]
+}

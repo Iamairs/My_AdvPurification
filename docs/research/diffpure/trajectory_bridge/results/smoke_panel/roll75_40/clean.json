@@ -1,0 +1,129 @@
+{
+  "model": "roll75_40",
+  "input": "e3d62faee27445e88573673f4024fd384dbbb7fcf26afed2383bc572e94fde23",
+  "reference": "89ac70a98b04d872da3a9216533c66abf337fc3d37a38f5f31810c0df993c966",
+  "weights": "8850729b38fc194041434e5c02337c956d9e9defd04d3d6b60de24e9909e6f43",
+  "rows": [
+    {
+      "model": "roll75_40",
+      "route": "clean",
+      "reader": "res",
+      "part": "test",
+      "method": "raw",
+      "n": 100,
+      "correct": 99,
+      "outputs": "e3d62faee27445e88573673f4024fd384dbbb7fcf26afed2383bc572e94fde23",
+      "predictions": "ae1008e85d7bb87e7ef5b001e949ead26efe86930418b7c81fb547424318d747"
+    },
+    {
+      "model": "roll75_40",
+      "route": "clean",
+      "reader": "res",
+      "part": "test",
+      "method": "plain",
+      "n": 100,
+      "correct": 85,
+      "outputs": "e775356f6a93d0f9ed28bb6b63a5a7c3b76a69bdb9516603e5d53072c7814612",
+      "predictions": "4094c5cea88bfc31f3ff43200792b956c2051135ee8883157938839daf2eeb64"
+    },
+    {
+      "model": "roll75_40",
+      "route": "clean",
+      "reader": "res",
+      "part": "test",
+      "method": "fit",
+      "n": 100,
+      "correct": 92,
+      "outputs": "11a79b3e2f815f8f2a6f9539977a850721d719ce8bce62a49c671d964f1a9a03",
+      "predictions": "6787f848d2daaa29388d80a5087fd77ccb36c69510cb79fb830e5899412c7479"
+    },
+    {
+      "model": "roll75_40",
+      "route": "clean",
+      "reader": "res",
+      "part": "test",
+      "method": "zero",
+      "n": 100,
+      "correct": 92,
+      "outputs": "f110643a2d12db39304392bde8417793ba5c455d569fee2ef7ebfb1b6d7c4a2c",
+      "predictions": "60b51572ad3a4c3c36798b6f89cea229d4e4c6fb6d93f42099f6c9681f778d69"
+    },
+    {
+      "model": "roll75_40",
+      "route": "clean",
+      "reader": "res",
+      "part": "test",
+      "method": "q50",
+      "n": 100,
+      "correct": 93,
+      "outputs": "4009df3ff9f2b549ad66276a7f5df2310f6adb1b32e23e53d349a7ef41eb8a4d",
+      "predictions": "346c90e7a2b129ef80828db22b7f72bba734c1b0b48994fc0b18fd6a26bc5f59"
+    },
+    {
+      "model": "roll75_40",
+      "route": "clean",
+      "reader": "res",
+      "part": "test",
+      "method": "q90",
+      "n": 100,
+      "correct": 92,
+      "outputs": "8bd28ad165eb96a1d552b114c5a6069ac39eda66bad97f81d81cff719dfc5b67",
+      "predictions": "05cba133cbfcd60a2f1151f79409f8d7c9cfceb58be57f38969c158dc277f440"
+    },
+    {
+      "model": "roll75_40",
+      "route": "clean",
+      "reader": "res",
+      "part": "test",
+      "method": "fit15",
+      "n": 100,
+      "correct": 93,
+      "outputs": "ebddc77bafbdf217372c447aec2ceb44d56071ba55bf950e54a372fe4afe3aec",
+      "predictions": "9acd1f15e1c1aee321cebb296a83655a4146fc192037ec72a674f03fee4d1f46"
+    },
+    {
+      "model": "roll75_40",
+      "route": "clean",
+      "reader": "res",
+      "part": "test",
+      "method": "zero_15",
+      "n": 100,
+      "correct": 94,
+      "outputs": "ea08a63a17ee98e643c558f662c01cd2c110ba3922e16f5ed1c67d1d9a876dda",
+      "predictions": "df8bb305eee78894843f393c48c88e9276261811327fd72e0533c57f75573d08"
+    },
+    {
+      "model": "roll75_40",
+      "route": "clean",
+      "reader": "res",
+      "part": "test",
+      "method": "q50_15",
+      "n": 100,
+      "correct": 92,
+      "outputs": "b79f177434f79e947942da578625302c4dcbb3f73e762c4815a86317229a9d54",
+      "predictions": "60b51572ad3a4c3c36798b6f89cea229d4e4c6fb6d93f42099f6c9681f778d69"
+    },
+    {
+      "model": "roll75_40",
+      "route": "clean",
+      "reader": "res",
+      "part": "test",
+      "method": "q90_15",
+      "n": 100,
+      "correct": 91,
+      "outputs": "3bc0629a04c456fd7f4f917e88db4d2eff622df8b6e453b5b00ebb42dd71dfff",
+      "predictions": "f39ddffd5792502e039677272ff683f4f4068e995576191253df97bf3dfaf77a"
+    },
+    {
+      "model": "roll75_40",
+      "route": "clean",
+      "reader": "res",
+      "part": "test",
+      "method": "late",
+      "n": 100,
+      "correct": 90,
+      "outputs": "899380ea33d1c56525cc60f8ff8625e3fbc230ed88b6363a39ffd70a92ffe466",
+      "predictions": "4fc16044c6ad7597e816032c004fda2ea51d91dc10907b57c806e0179ee69de9"
+    }
+  ]
+}

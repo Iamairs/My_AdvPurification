@@ -1,0 +1,129 @@
+{
+  "model": "roll75_20",
+  "input": "5a7489543e2575f9296d3c3ba514098215d6e80a6e0641744d6118075b849c32",
+  "reference": "c7c3aeae075e47959a773389b93b39cd0950e45e9971449187b199e64b101cea",
+  "weights": "a4cc8d323a51ede01235bd36fde8e8f7bbfddbdd5bebc6cfec86c8d92e5c3308",
+  "rows": [
+    {
+      "model": "roll75_20",
+      "route": "vgg8_autoattack",
+      "reader": "vgg",
+      "part": "detail",
+      "method": "raw",
+      "n": 100,
+      "correct": 0,
+      "outputs": "5a7489543e2575f9296d3c3ba514098215d6e80a6e0641744d6118075b849c32",
+      "predictions": "29876a09ff0c0a080fa2c41d6b474163c33c7874ebb510033bc303e730c93a6d"
+    },
+    {
+      "model": "roll75_20",
+      "route": "vgg8_autoattack",
+      "reader": "vgg",
+      "part": "detail",
+      "method": "plain",
+      "n": 100,
+      "correct": 2,
+      "outputs": "5ac73329e395b3fe137519bd6d399fb2b270623b8e4ab5a0bb56549f87d43f68",
+      "predictions": "5597aee0a314e9157e84e2a9a4af76dfe9a21eaffed13f6efb72f6f1a7aef9e8"
+    },
+    {
+      "model": "roll75_20",
+      "route": "vgg8_autoattack",
+      "reader": "vgg",
+      "part": "detail",
+      "method": "fit",
+      "n": 100,
+      "correct": 2,
+      "outputs": "46b0293496e71cdb4950f44678ea443ba77493d19dce0a9699f561e45978638d",
+      "predictions": "b16715821147e979bcdb8a88903f48ad7c637c37c3bcc473ea576b374718cbb5"
+    },
+    {
+      "model": "roll75_20",
+      "route": "vgg8_autoattack",
+      "reader": "vgg",
+      "part": "detail",
+      "method": "zero",
+      "n": 100,
+      "correct": 2,
+      "outputs": "d20f2a4444baea47ce9f40e33dc3397f2425ef71896715cc4e2aeeae6c25da0d",
+      "predictions": "b16715821147e979bcdb8a88903f48ad7c637c37c3bcc473ea576b374718cbb5"
+    },
+    {
+      "model": "roll75_20",
+      "route": "vgg8_autoattack",
+      "reader": "vgg",
+      "part": "detail",
+      "method": "q50",
+      "n": 100,
+      "correct": 2,
+      "outputs": "0980af8d5bf5909d6ca5f0b0a95072dbb259ea8ba05058e1c3626aeff9c6f131",
+      "predictions": "b16715821147e979bcdb8a88903f48ad7c637c37c3bcc473ea576b374718cbb5"
+    },
+    {
+      "model": "roll75_20",
+      "route": "vgg8_autoattack",
+      "reader": "vgg",
+      "part": "detail",
+      "method": "q90",
+      "n": 100,
+      "correct": 2,
+      "outputs": "7ca76360e9117b2f809f426014281a0e488f61e854754b53d0ac3b8d29327808",
+      "predictions": "b16715821147e979bcdb8a88903f48ad7c637c37c3bcc473ea576b374718cbb5"
+    },
+    {
+      "model": "roll75_20",
+      "route": "vgg8_autoattack",
+      "reader": "vgg",
+      "part": "detail",
+      "method": "q50_15",
+      "n": 100,
+      "correct": 2,
+      "outputs": "a6986b9cc1c01f776c170ca759de7a36bc0c4b711063a9ba24d98244d92eff4b",
+      "predictions": "b16715821147e979bcdb8a88903f48ad7c637c37c3bcc473ea576b374718cbb5"
+    },
+    {
+      "model": "roll75_20",
+      "route": "vgg8_autoattack",
+      "reader": "vgg",
+      "part": "detail",
+      "method": "input_fit",
+      "n": 100,
+      "correct": 2,
+      "outputs": "316a0f226bd8f3d7e295cb25f2288d3253215428c7ba0e65e1785c1117357bb8",
+      "predictions": "66a785eff69707e7700ac35b02c32d8463505dbd8036895ca0677ffb0cfc00dc"
+    },
+    {
+      "model": "roll75_20",
+      "route": "vgg8_autoattack",
+      "reader": "vgg",
+      "part": "detail",
+      "method": "input_zero",
+      "n": 100,
+      "correct": 1,
+      "outputs": "715bdacd56299139658b1bb2a4082e2581f6cb79cdd09930dd4cf8b1a0552ebf",
+      "predictions": "8159e8bd6e1ed7f294dbb5322702f4e00f6526c6328a9bb0ac7078c69ab83dd5"
+    },
+    {
+      "model": "roll75_20",
+      "route": "vgg8_autoattack",
+      "reader": "vgg",
+      "part": "detail",
+      "method": "input_q50",
+      "n": 100,
+      "correct": 1,
+      "outputs": "7e5951c590543209f41644f2981216d28f65834f01e16317405f6ebcdd5ac629",
+      "predictions": "8159e8bd6e1ed7f294dbb5322702f4e00f6526c6328a9bb0ac7078c69ab83dd5"
+    },
+    {
+      "model": "roll75_20",
+      "route": "vgg8_autoattack",
+      "reader": "vgg",
+      "part": "detail",
+      "method": "input_q50_15",
+      "n": 100,
+      "correct": 2,
+      "outputs": "443de22ebe8e45281bd20258aa9eb929a8ef2fc3e8b69a7172524e0708bdc92c",
+      "predictions": "66a785eff69707e7700ac35b02c32d8463505dbd8036895ca0677ffb0cfc00dc"
+    }
+  ]
+}

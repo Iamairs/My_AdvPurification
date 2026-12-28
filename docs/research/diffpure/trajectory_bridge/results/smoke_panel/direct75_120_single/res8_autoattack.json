@@ -1,0 +1,118 @@
+{
+  "model": "direct75_120_single",
+  "input": "5ae1ca14e3f2d239f873557d152fd45dbe8bef601ab917cbd6fbdff6e65be6ab",
+  "reference": "d62c17f6c1b5955f76a555f74c22668751972f817dc4dff05b25b49aa33bdd01",
+  "weights": "d59d9220b4525eab47d0ef5a1b4ce87962e97864359c6e2037403be3bfc4aca0",
+  "rows": [
+    {
+      "model": "direct75_120_single",
+      "route": "res8_autoattack",
+      "reader": "res",
+      "part": "single_test",
+      "method": "raw",
+      "n": 100,
+      "correct": 0,
+      "outputs": "5ae1ca14e3f2d239f873557d152fd45dbe8bef601ab917cbd6fbdff6e65be6ab",
+      "predictions": "bf6c4998af079d3a7c44fb540e2d6d4e775cd172e8009396dd75e4f85ddd9e4f"
+    },
+    {
+      "model": "direct75_120_single",
+      "route": "res8_autoattack",
+      "reader": "res",
+      "part": "single_test",
+      "method": "plain",
+      "n": 100,
+      "correct": 80,
+      "outputs": "380d636ea538a579b08bead43a01b0faf0c54b1f04276219615fe25c88049745",
+      "predictions": "79afb9fc9c84d917ba5bda92dbb4b16d2b72c5d38d0494bf25a3db3aa8d542d7"
+    },
+    {
+      "model": "direct75_120_single",
+      "route": "res8_autoattack",
+      "reader": "res",
+      "part": "single_test",
+      "method": "fit",
+      "n": 100,
+      "correct": 94,
+      "outputs": "4e0442fd2756149ddb944dfba644266bfd6f3534a5487cb6954956e72b2d954b",
+      "predictions": "9df1ece840b12aa0668a4d8d369a24d8be6bfcbbe98284ef44ca3f4a85c4fdac"
+    },
+    {
+      "model": "direct75_120_single",
+      "route": "res8_autoattack",
+      "reader": "res",
+      "part": "single_test",
+      "method": "zero",
+      "n": 100,
+      "correct": 95,
+      "outputs": "7c1ad84eb3ff81588bd335f68ba41cc1a067c442ff826a9d16423bc812a03a9a",
+      "predictions": "b03f4fef508a73491663fe0334cafbc4f7094768a255ea745507735a5bbfd1d0"
+    },
+    {
+      "model": "direct75_120_single",
+      "route": "res8_autoattack",
+      "reader": "res",
+      "part": "single_test",
+      "method": "q50",
+      "n": 100,
+      "correct": 94,
+      "outputs": "0f03b5c82eb60aa6b01e1c591c92d27d94cb7d5c6e5abd9a4e601c075d7e5b4d",
+      "predictions": "d74982c85d6d35dae08e84e333984425cff6be9e332cfa53238d8a11af3b8ab3"
+    },
+    {
+      "model": "direct75_120_single",
+      "route": "res8_autoattack",
+      "reader": "res",
+      "part": "single_test",
+      "method": "q90",
+      "n": 100,
+      "correct": 91,
+      "outputs": "63d2f9826bf50d8939b777fabca83e9ebcf1a397afdc5db9ccdfe95fe4d11bbd",
+      "predictions": "cd57cd2269fcafddabb4ecc910ce603930a97854e7c7599e891f9346f0cd8ec9"
+    },
+    {
+      "model": "direct75_120_single",
+      "route": "res8_autoattack",
+      "reader": "res",
+      "part": "single_test",
+      "method": "fit15",
+      "n": 100,
+      "correct": 94,
+      "outputs": "3cd69e78448fe0e63f9401060957ea2a59e0d325b81fe1d152cc2300ca8938ae",
+      "predictions": "c7e01f6632d19d8ab54e27f2448a8da08e86666880faa3ed1ddb5f57c917b4ce"
+    },
+    {
+      "model": "direct75_120_single",
+      "route": "res8_autoattack",
+      "reader": "res",
+      "part": "single_test",
+      "method": "zero_15",
+      "n": 100,
+      "correct": 94,
+      "outputs": "36ceaeb4b7e21b444347a972da9476efcc0d8091a8b42d7fe5eb5867a1b6a72f",
+      "predictions": "c7e01f6632d19d8ab54e27f2448a8da08e86666880faa3ed1ddb5f57c917b4ce"
+    },
+    {
+      "model": "direct75_120_single",
+      "route": "res8_autoattack",
+      "reader": "res",
+      "part": "single_test",
+      "method": "q50_15",
+      "n": 100,
+      "correct": 95,
+      "outputs": "843887a6ca0052b6887e71e93524da3bba95822d23e5dd711df7e878ffc5d5ec",
+      "predictions": "13fc011f6c218eeac573d9c1b277208d4560baba774590a9319f9c7cb3827edb"
+    },
+    {
+      "model": "direct75_120_single",
+      "route": "res8_autoattack",
+      "reader": "res",
+      "part": "single_test",
+      "method": "q90_15",
+      "n": 100,
+      "correct": 92,
+      "outputs": "8ad73f52c7853504aa2fa9051943050c3071dc0c9bc20037fc047cd825ea7014",
+      "predictions": "182dab9b19567a3034f8164af2a0e7fade405b08a847281991937ff1744b88f7"
+    }
+  ]
+}

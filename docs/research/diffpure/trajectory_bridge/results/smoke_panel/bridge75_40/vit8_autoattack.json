@@ -1,0 +1,63 @@
+{
+  "model": "bridge75_40",
+  "input": "acee6a8d3836269da017319480b7fe3f56afa78eaaff09651ef9e2f1ffbfc4ca",
+  "reference": "2e6551b26b2dda9ddaedae7270e0a3c6d035d1be59fe38825362ea4b2fc1b294",
+  "weights": "b9d1e1da75f9f56d88266fcd93990be850be8c0731e04d4f6dda28e3b22beba3",
+  "rows": [
+    {
+      "model": "bridge75_40",
+      "route": "vit8_autoattack",
+      "reader": "vit",
+      "part": "test",
+      "method": "raw",
+      "n": 100,
+      "correct": 0,
+      "outputs": "acee6a8d3836269da017319480b7fe3f56afa78eaaff09651ef9e2f1ffbfc4ca",
+      "predictions": "281d7a783b431550cb4ab594b1d587a8acac2c1617d10310807d4c80b1512d75"
+    },
+    {
+      "model": "bridge75_40",
+      "route": "vit8_autoattack",
+      "reader": "vit",
+      "part": "test",
+      "method": "plain",
+      "n": 100,
+      "correct": 5,
+      "outputs": "b55f91e0073b01dae1b3773f559bb1afb20efcc0d9ffde0961e9c4d167053b28",
+      "predictions": "2c3bbf35b5fa926c71f6be46be5376864ada08535e6564dd422092400fdaa123"
+    },
+    {
+      "model": "bridge75_40",
+      "route": "vit8_autoattack",
+      "reader": "vit",
+      "part": "test",
+      "method": "fit",
+      "n": 100,
+      "correct": 8,
+      "outputs": "80ffcd8c4060b9409550d532ea578103fbcb09895482e7b649d8bdada164e67e",
+      "predictions": "c2b9d60a4d542dc72c46d62115ffac26169ff132a20de52bc9c0526a07de25bd"
+    },
+    {
+      "model": "bridge75_40",
+      "route": "vit8_autoattack",
+      "reader": "vit",
+      "part": "test",
+      "method": "q90",
+      "n": 100,
+      "correct": 7,
+      "outputs": "c847c9c6ee3f2fff4d1aca6e2c84cbe2002a7fe40e38777aaba349ed7cbdecc8",
+      "predictions": "eaf97977f3e2658c8af8428465a61a4451a4b9468780fcd7d813a371d5ad5a91"
+    },
+    {
+      "model": "bridge75_40",
+      "route": "vit8_autoattack",
+      "reader": "vit",
+      "part": "test",
+      "method": "q50_15",
+      "n": 100,
+      "correct": 7,
+      "outputs": "cc71bd682a0e33fe34493eefd620af0798d03b36b83d6dcff2d8798dbca77b3a",
+      "predictions": "700eeebf67df7e283e26751ebd9b2740d3a715f5f375c0b6de021b47e93b0ec4"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "model": "prior_120_single",
+  "input": "ed479702f431505345f02a3a0bef6e4cf869f4118cdacf774981b52498fb1b74",
+  "reference": "1a13ead5f978fb8f77dadbe24756a1bdeb01277554fc55d43ced0a9f3e59bb11",
+  "weights": "6fd83708668e4673e06a6e5b0da1e92862c5f344e84d9ff47fa6694a514dfefb",
+  "rows": [
+    {
+      "model": "prior_120_single",
+      "route": "vit8_pgd",
+      "reader": "vit",
+      "part": "matched_single",
+      "method": "raw",
+      "n": 100,
+      "correct": 0,
+      "outputs": "ed479702f431505345f02a3a0bef6e4cf869f4118cdacf774981b52498fb1b74",
+      "predictions": "077bfedd22a896d123d60e1719bc067e9483b85ee4bab294902b547a442b5ed5"
+    },
+    {
+      "model": "prior_120_single",
+      "route": "vit8_pgd",
+      "reader": "vit",
+      "part": "matched_single",
+      "method": "plain",
+      "n": 100,
+      "correct": 10,
+      "outputs": "860b9d697cef6121bb0a6446babe4cefc373f1e2c6a030ed7415c28382c61243",
+      "predictions": "171f108309cfa3e99d53e20f80387ce45daa86f58989c95599936241e89b3b69"
+    },
+    {
+      "model": "prior_120_single",
+      "route": "vit8_pgd",
+      "reader": "vit",
+      "part": "matched_single",
+      "method": "fit",
+      "n": 100,
+      "correct": 14,
+      "outputs": "387181aa61d41ea12b37af337754c887991f761c0b932e2b32c760e9df1a21b1",
+      "predictions": "e786b4e0b28e8144d3f2dec8c23a46afde94d32272c31154103522652e7df936"
+    },
+    {
+      "model": "prior_120_single",
+      "route": "vit8_pgd",
+      "reader": "vit",
+      "part": "matched_single",
+      "method": "q90",
+      "n": 100,
+      "correct": 12,
+      "outputs": "a39c3de055f36ae02f9cc97f64aeb6c6d3ac444457bdbd171b95fa88e9a0f63f",
+      "predictions": "ae612983046a3a3c974eed401b4adc78e1f6d81cbaca39351eef94837d4597bc"
+    }
+  ]
+}

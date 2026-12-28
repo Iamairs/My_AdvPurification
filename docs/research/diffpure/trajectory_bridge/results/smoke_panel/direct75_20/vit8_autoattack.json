@@ -1,0 +1,129 @@
+{
+  "model": "direct75_20",
+  "input": "acee6a8d3836269da017319480b7fe3f56afa78eaaff09651ef9e2f1ffbfc4ca",
+  "reference": "50a11eee89129c38424504d5a3cdd913db2a808cc87cd0a37453f730e8b94f29",
+  "weights": "597b1d9e5c8e1caf0bab6415db573557f97d5a6a8460fc57340e9ec0adf5ea13",
+  "rows": [
+    {
+      "model": "direct75_20",
+      "route": "vit8_autoattack",
+      "reader": "vit",
+      "part": "detail",
+      "method": "raw",
+      "n": 100,
+      "correct": 0,
+      "outputs": "acee6a8d3836269da017319480b7fe3f56afa78eaaff09651ef9e2f1ffbfc4ca",
+      "predictions": "281d7a783b431550cb4ab594b1d587a8acac2c1617d10310807d4c80b1512d75"
+    },
+    {
+      "model": "direct75_20",
+      "route": "vit8_autoattack",
+      "reader": "vit",
+      "part": "detail",
+      "method": "plain",
+      "n": 100,
+      "correct": 4,
+      "outputs": "e1db100e0bfe66230daa32d927eb53f0a66ea00c5db05a19608678132449677d",
+      "predictions": "fbbff8d4582bc8e1349d0b958bd9b5a6e940ca87d5fb06fcb7b83a4c82888e11"
+    },
+    {
+      "model": "direct75_20",
+      "route": "vit8_autoattack",
+      "reader": "vit",
+      "part": "detail",
+      "method": "fit",
+      "n": 100,
+      "correct": 3,
+      "outputs": "cc97f17f6aeec486979bd8a03734f99cd17f017d36387efd73547fc0066d60ce",
+      "predictions": "4ecae83a62863c4a8cebedeacc617fa70d5c00d09cd047676d9e1b5910a513ae"
+    },
+    {
+      "model": "direct75_20",
+      "route": "vit8_autoattack",
+      "reader": "vit",
+      "part": "detail",
+      "method": "zero",
+      "n": 100,
+      "correct": 3,
+      "outputs": "16a1c1dac5ca981ceb558921247228a0bed7de07bebff567ac4e92091bbdec0e",
+      "predictions": "af6fa95825f257efc2561edbb6dff7639fc2c4751f25fc8e8fb43fd3d2a6754d"
+    },
+    {
+      "model": "direct75_20",
+      "route": "vit8_autoattack",
+      "reader": "vit",
+      "part": "detail",
+      "method": "q50",
+      "n": 100,
+      "correct": 3,
+      "outputs": "6f50f3f19ddc0f21282baea5b537fb1f39bacb8b40aa9cad5739187443622979",
+      "predictions": "af6fa95825f257efc2561edbb6dff7639fc2c4751f25fc8e8fb43fd3d2a6754d"
+    },
+    {
+      "model": "direct75_20",
+      "route": "vit8_autoattack",
+      "reader": "vit",
+      "part": "detail",
+      "method": "q90",
+      "n": 100,
+      "correct": 3,
+      "outputs": "3ac247b6d8d010af04725f2f96dcb731da88ac7e058ffc36f7a5344b0e36f420",
+      "predictions": "af6fa95825f257efc2561edbb6dff7639fc2c4751f25fc8e8fb43fd3d2a6754d"
+    },
+    {
+      "model": "direct75_20",
+      "route": "vit8_autoattack",
+      "reader": "vit",
+      "part": "detail",
+      "method": "q50_15",
+      "n": 100,
+      "correct": 3,
+      "outputs": "9e30eceed1c9ae6076783c123c59edeb719f0f59f6d79adf1e3033d76876359f",
+      "predictions": "af6fa95825f257efc2561edbb6dff7639fc2c4751f25fc8e8fb43fd3d2a6754d"
+    },
+    {
+      "model": "direct75_20",
+      "route": "vit8_autoattack",
+      "reader": "vit",
+      "part": "detail",
+      "method": "input_fit",
+      "n": 100,
+      "correct": 3,
+      "outputs": "fd15042994eaf23e7e6a71643e711dc11845735a02e2e79378fd188e0433e02f",
+      "predictions": "e24a66a2b89c76a9ad4f23212eb49163398c7d3c897f654ac09995b2a7a595d6"
+    },
+    {
+      "model": "direct75_20",
+      "route": "vit8_autoattack",
+      "reader": "vit",
+      "part": "detail",
+      "method": "input_zero",
+      "n": 100,
+      "correct": 3,
+      "outputs": "8cc1496f2f459c3120bdb1823b4d0c04c1b3fe5a53db592f200825f844513cf0",
+      "predictions": "e24a66a2b89c76a9ad4f23212eb49163398c7d3c897f654ac09995b2a7a595d6"
+    },
+    {
+      "model": "direct75_20",
+      "route": "vit8_autoattack",
+      "reader": "vit",
+      "part": "detail",
+      "method": "input_q50",
+      "n": 100,
+      "correct": 3,
+      "outputs": "e91c6be3e20fa8074a20e987bd0362e6939a0c2ccf4c6bea395e66172352f4b1",
+      "predictions": "e24a66a2b89c76a9ad4f23212eb49163398c7d3c897f654ac09995b2a7a595d6"
+    },
+    {
+      "model": "direct75_20",
+      "route": "vit8_autoattack",
+      "reader": "vit",
+      "part": "detail",
+      "method": "input_q50_15",
+      "n": 100,
+      "correct": 4,
+      "outputs": "3b0d572de19bceabb6ab16bfa118a67e70f93ce2bd827227724665dc00ccd02d",
+      "predictions": "bd52bd4aaa829afc7d9e11f380416533b9f4c44e9620bab6476d580baf83386d"
+    }
+  ]
+}

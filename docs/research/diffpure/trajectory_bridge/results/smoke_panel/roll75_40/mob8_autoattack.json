@@ -1,0 +1,63 @@
+{
+  "model": "roll75_40",
+  "input": "d8658c199c99ec5358140621f025a4e9113171e45d2dedc852f9e6eae3395094",
+  "reference": "66dd2cd9c06ed6a37c2e0f7a43fdc968810c69325e96b54edd08aa528129aeaf",
+  "weights": "8850729b38fc194041434e5c02337c956d9e9defd04d3d6b60de24e9909e6f43",
+  "rows": [
+    {
+      "model": "roll75_40",
+      "route": "mob8_autoattack",
+      "reader": "mob",
+      "part": "test",
+      "method": "raw",
+      "n": 100,
+      "correct": 0,
+      "outputs": "d8658c199c99ec5358140621f025a4e9113171e45d2dedc852f9e6eae3395094",
+      "predictions": "bb5829ab1cf48b3baa568ee2d24c274d3c6b97e90249272fa7cfe6f4d439c26e"
+    },
+    {
+      "model": "roll75_40",
+      "route": "mob8_autoattack",
+      "reader": "mob",
+      "part": "test",
+      "method": "plain",
+      "n": 100,
+      "correct": 19,
+      "outputs": "a32232199d320c5f08ebee7c37005042ea9f105025a22678d88b94b50c1c8ef2",
+      "predictions": "02a18de6d8f0ab9441d3250386f5417fdbec4aaa59dd5fff287f7b6cdf6cc2e9"
+    },
+    {
+      "model": "roll75_40",
+      "route": "mob8_autoattack",
+      "reader": "mob",
+      "part": "test",
+      "method": "fit",
+      "n": 100,
+      "correct": 28,
+      "outputs": "1c657d30a12536ec2c1552cc5e7df2c45ee0885f6c258da67ed081e1859f10b9",
+      "predictions": "cf9b36e00a3b78920aea496a4ba8a958015e1249b22f8cc52185c3e8fa0f81a2"
+    },
+    {
+      "model": "roll75_40",
+      "route": "mob8_autoattack",
+      "reader": "mob",
+      "part": "test",
+      "method": "q90",
+      "n": 100,
+      "correct": 23,
+      "outputs": "4e8c9a508e9c0a5bd1eb496f15bfbe5ad5c4fc52451f9cef5f1b2b3f7b78eda1",
+      "predictions": "97e70cd4a1773dab3b3fdf4d9391bcbec8b1f0e3cb54b0e2122d2a7de6d0a744"
+    },
+    {
+      "model": "roll75_40",
+      "route": "mob8_autoattack",
+      "reader": "mob",
+      "part": "test",
+      "method": "q50_15",
+      "n": 100,
+      "correct": 29,
+      "outputs": "c8206c4e97bfda02a05471f31e1da21cfd1753e6db64f1e46a6fbd268703f154",
+      "predictions": "b8178cb6e450d2cefb92c40cd1d1e89f93134593eb6008abcee59f8495ee7390"
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "model": "roll75_40",
+  "input": "ed479702f431505345f02a3a0bef6e4cf869f4118cdacf774981b52498fb1b74",
+  "reference": "ef0877ec14fca7190ba2d63af20ad2f12460229ad9528d8bd953d4b92cc9afa7",
+  "weights": "8850729b38fc194041434e5c02337c956d9e9defd04d3d6b60de24e9909e6f43",
+  "rows": [
+    {
+      "model": "roll75_40",
+      "route": "vit8_pgd",
+      "reader": "vit",
+      "part": "test",
+      "method": "raw",
+      "n": 100,
+      "correct": 0,
+      "outputs": "ed479702f431505345f02a3a0bef6e4cf869f4118cdacf774981b52498fb1b74",
+      "predictions": "077bfedd22a896d123d60e1719bc067e9483b85ee4bab294902b547a442b5ed5"
+    },
+    {
+      "model": "roll75_40",
+      "route": "vit8_pgd",
+      "reader": "vit",
+      "part": "test",
+      "method": "plain",
+      "n": 100,
+      "correct": 0,
+      "outputs": "5dd1a803ee8a16ccb365506faa82f505d2c5383c09f95af36b67b79941acb4ac",
+      "predictions": "bad69096799ea60b6a05655db6e5307a86105201d80e524d2f361dcce9af028e"
+    },
+    {
+      "model": "roll75_40",
+      "route": "vit8_pgd",
+      "reader": "vit",
+      "part": "test",
+      "method": "fit",
+      "n": 100,
+      "correct": 1,
+      "outputs": "52f910ee8963bde50e46758627965ed73cb2ba79ba77e1a97399f526f1876c61",
+      "predictions": "14d2e0099f060455ab971d0418e9e4ade561701ff40046f976ee0657346c7567"
+    },
+    {
+      "model": "roll75_40",
+      "route": "vit8_pgd",
+      "reader": "vit",
+      "part": "test",
+      "method": "q90",
+      "n": 100,
+      "correct": 1,
+      "outputs": "1cac16115a4ff3f637a868fef10e87575284cece9da34b33ee621725553c7104",
+      "predictions": "ff044a195fe597ad9b4c922bd458f1bd50e6141c812afeaa0ff24d17c2313a9f"
+    },
+    {
+      "model": "roll75_40",
+      "route": "vit8_pgd",
+      "reader": "vit",
+      "part": "test",
+      "method": "q50_15",
+      "n": 100,
+      "correct": 1,
+      "outputs": "e0841cb70e638e70bb8689163515b23a0f4b51667930d82d592f6ce4f02fcef7",
+      "predictions": "f9a14e628b2116a398fec52f7a7d39de7ff27cdbf20ddce13f6e09cc772c099e"
+    }
+  ]
+}
