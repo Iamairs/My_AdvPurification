@@ -5,6 +5,7 @@ import argparse
 import hashlib
 import json
 import math
+from pathlib import Path
 
 import numpy as np
 
@@ -81,6 +82,65 @@ def check_mlp(partial=False):
         raise ValueError("Missing regressions")
 
 
+def check_normalization():
+    """Independently recompute all development readout counts from the released rows."""
+    manifest = pt.read(pt.DOC/"splits/dev.json")
+    ids = manifest["samples"]
+    counts = pt.csv_rows(pt.DOC/"tables/dev/normalization.csv")
+    expected = {(f"{group}_{level}", route) for group in ("direct75", "bridge75", "roll75")
+                for level in (20, 40, 120) for route in ("clean", "pgd", "old")}
+    if len(counts) != len(expected) or {(r["model"], r["route"]) for r in counts} != expected:
+        raise ValueError("Incomplete triplets of standardized and original estimates")
+    script = pt.sha(Path(__file__).with_name("isolations.py"))
+    for row in counts:
+        tag, rt = row["model"], row["route"]
+        origin = pt.DOC/"measurements"/tag/"dev"/rt
+        folder = pt.DOC/"normalization"/tag/rt
+        main = pt.read(origin/"protocol.json")
+        refs = pt.read(pt.DOC/"references"/tag/"dev"/(rt+".json"))
+        cfg, done = pt.read(folder/"protocol.json"), pt.read(folder/"complete.json")
+        if (cfg["script"] != script or cfg["name"] != tag or cfg["route"] != rt
+                or cfg["input"] != hash_object(main) or cfg["classifier"] != main["readers"]["res"]
+                or cfg["n"] != len(ids) or int(row["n"]) != len(ids)
+                or cfg["field"] != manifest["independent"] or cfg["field"] != refs["field"]
+                or cfg["old"] != refs["original"] or cfg["new"] != refs["reader"]
+                or cfg["checkpoint"] != refs["weights"] or done["protocol"] != hash_object(cfg)
+                or done["data"] != pt.sha(folder/"items.csv.gz")):
+            raise ValueError(f"Normalization provenance differs at {tag}/{rt}")
+        items = pt.csv_rows(folder/"items.csv.gz")
+        labels = [int(r["label"]) for r in items]
+        if [r["sample"] for r in items] != ids or hash_object(labels) != manifest["labels"]:
+            raise ValueError("Original chips or labels differ")
+        source = pt.records(origin, ids)
+        for field, key in (("old", "b2"), ("new", "fit"), ("standardized", None)):
+            values = np.asarray([int(r[field]) for r in items])
+            if (not np.isin(values, range(10)).all() or int(row[field]) != pt.yes(values == labels)
+                    or (key and not np.array_equal(values, source[key]["ref"]))):
+                raise ValueError(f"Wrong {field} prediction or count at {tag}/{rt}")
+    print("verified normalization", len(counts), "triplets on", len(ids), "chips", flush=True)
+
+
+def check_registered(split, summaries):
+    """A partial main experiment cannot pass the release audit even with consistent local files."""
+    import choose
+    import contrasts as ct
+    plan, _ = choose.plan()
+    if plan != pt.read(pt.DOC/"test_plan.json"):
+        raise ValueError("Frozen selection differs from the development-only rule")
+    if split == "test":
+        expected = set()
+        other = [name+"8_"+attack for name in ct.EXTERNAL for attack in ("pgd", "autoattack")]
+        for name, group in plan["groups"].items():
+            tag = "prior_180_single" if name == "prior_180" else name
+            for key, routes in (("main", ct.PRIMARY), ("transfer", other)):
+                cfg = group[key]
+                if cfg:
+                    methods = [*cfg["methods"], "raw"]+(["late"] if cfg["late"] else [])
+                    expected.update((tag, rt, m) for rt in routes for m in methods)
+        if set(summaries) != expected:
+            raise ValueError("Missing or unregistered main test condition")
+
+
 def check_split(split, local):
     inventory = pt.read(pt.DOC/"splits"/(split+".json"))
     ids, cal = inventory["samples"], inventory["calibration"]
@@ -98,6 +158,8 @@ def check_split(split, local):
     summaries = {(r["model"], r["route"], r["method"]): r for r in items}
     if len(summaries) != len(items):
         raise ValueError("Duplicate output")
+    if split in ("dev", "test") and (pt.DOC/"test_plan.json").exists():
+        check_registered(split, summaries)
     if "tasks" in inventory:
         expected = set()
         for task in inventory["tasks"]:
@@ -197,10 +259,13 @@ def main():
     parser.add_argument("--partial", action="store_true")
     parser.add_argument("--local", action="store_true")
     parser.add_argument("--bands", action="store_true")
+    parser.add_argument("--normalization", action="store_true")
     parser.add_argument("--splits", nargs="*", default=[], choices=tuple(SIZES))
     args = parser.parse_args()
     train_ledgers(args.partial)
     check_mlp(args.partial)
+    if args.normalization:
+        check_normalization()
     for split in args.splits:
         check_split(split, args.local)
         if args.bands and not split.endswith("_single"):

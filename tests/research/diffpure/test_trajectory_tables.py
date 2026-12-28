@@ -27,12 +27,52 @@ pt = module("pair_tables")
 with patch.dict(sys.modules, {"pair_tables": pt, "score": SimpleNamespace(),
                              "experiment": SimpleNamespace(s=None, DOC=None, TEMP=None, semantic=semantic)}):
     choose = module("choose")
+    audit = module("audit")
     margin = module("margin_check")
     ct = module("contrasts")
     with patch.dict(sys.modules, {"contrasts": ct}):
         extra = module("secondary")
         mech = module("mechanism")
         restoration = module("restoration")
+
+
+def test_registered_main_requires_every_model_route_and_method():
+    plan = {"groups": {
+        "prior_180": {"main": dict(methods=["plain", "fit"], late=False), "transfer": None},
+        "roll75_40": {"main": dict(methods=["plain"], late=True),
+                      "transfer": dict(methods=["plain"], late=False)},
+    }}
+    rows = {(name, rt, method) for rt in ct.PRIMARY
+            for name, extra in (("prior_180_single", "fit"), ("roll75_40", "late"))
+            for method in ("raw", "plain", extra)}
+    rows.update(("roll75_40", reader+"8_"+attack, m) for reader in ct.EXTERNAL
+                for attack in ("pgd", "autoattack") for m in ("raw", "plain"))
+    with (patch.dict(sys.modules, {"contrasts": ct, "choose": choose}),
+          patch.object(choose, "plan", return_value=(plan, [])), patch.object(pt, "read", return_value=plan)):
+        audit.check_registered("test", rows)
+        for missing in (("roll75_40", "clean", "late"), ("roll75_40", "swin8_pgd", "raw")):
+            with pytest.raises(ValueError, match="Missing or unregistered"):
+                audit.check_registered("test", rows-{missing})
+
+
+def test_small_panel_is_stratified_and_retains_original_batch_layout():
+    ex = SimpleNamespace(s=None, DOC=Path("."), TEMP=None, DEVICE="cpu", BATCH=10,
+                         panels=SimpleNamespace(VIEWS=()), PRIMARY=())
+    with patch.dict(sys.modules, {"experiment": ex, "evaluate": SimpleNamespace(), "pair_tables": pt,
+                                  "contrasts": ct, "structure_control": SimpleNamespace(),
+                                  "single_path": SimpleNamespace()}):
+        pilot = module("pilot_panel")
+    y = np.repeat(np.arange(10), 30).tolist()
+    ids = [f"class{label}/sample{i}" for i, label in enumerate(y)]
+    selected = pilot.select_batches(ids, y)
+    assert len(set(selected)) == len(selected) == 100
+    assert selected == pilot.select_batches(ids, y)
+    for label in range(10):
+        group = selected[label*10:(label+1)*10]
+        assert group[0] % 10 == 0 and group == list(range(group[0], group[0]+10))
+        assert {y[i] for i in group} == {label}
+    with pytest.raises(ValueError, match="aligned"):
+        pilot.select_batches(ids[:-25], y[:-25])
 
 
 def test_image_projection_separates_orthogonal_edits_and_skips_identical_inputs():
