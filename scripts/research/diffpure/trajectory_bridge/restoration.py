@@ -51,10 +51,40 @@ def breakdown(item, raw, reader):
                 **{"passes_"+str(i): pt.yes(gate & (count == i)) for i in range(6)})
 
 
+def same_image(now, clean, reference, weights):
+    """Measure shared benefits and collateral errors on one fixed ResNet-origin image per chip."""
+    source = now["res"]
+    def external(kind):
+        return np.stack([now[r][kind] for r in ct.EXTERNAL])
+    gained, lost, hit = (external(k) for k in ("gained", "lost", "hit"))
+    before = (hit & ~gained) | lost
+    if not np.array_equal(hit.sum(0)-before.sum(0), gained.sum(0)-lost.sum(0)):
+        raise ValueError("Inconsistent changes for external readers")
+    comparable = source["damaged"] & now["ext2_damaged"]
+    repaired = source["repaired"] & now["ext2_repaired"]
+    shared = source["strict"] & now["ext2_strict"]
+    if np.any((shared & ~repaired) | (repaired & ~comparable)):
+        raise ValueError("Invalid simultaneous repair")
+    safe = shared & ~lost.any(0)
+    clean_loss = np.logical_or.reduce([clean[r]["lost"] for r in ("res", *ct.EXTERNAL)])
+    first = np.column_stack([source["hit"], hit.mean(0)])
+    control = np.column_stack([reference, before.mean(0)])
+    intervals = ct.paired(100*first, 100*control, weights, ("image_vs_ref", "external_vs_input"))
+    return dict(n=len(reference), reference=pt.yes(reference), res_hit=pt.yes(source["hit"]),
+                image_only=pt.yes(source["hit"] & ~reference), reference_only=pt.yes(reference & ~source["hit"]),
+                ext_exposures=hit.size, ext_before=pt.yes(before), ext_after=pt.yes(hit),
+                ext_gained=pt.yes(gained), ext_lost=pt.yes(lost), joint_damaged=pt.yes(comparable),
+                joint_repaired=pt.yes(repaired), joint_strict=pt.yes(shared),
+                joint_without_new_error=pt.yes(safe), also_preserves_clean=pt.yes(safe & ~clean_loss),
+                **{row["metric"]+"_"+key+"_pp": row[key] for row in intervals for key in ("delta", "low", "high")})
+
+
 def summarize(split):
     manifest = pt.read(pt.DOC/"splits"/(split+".json"))
     ids = manifest["samples"]
     results, gates, events = [], [], {}
+    shared, weights = {}, None
+    paired = split in ("test", "detail", "single_test")
     for folder in sorted((pt.DOC/"measurements").glob(f"*/{split}/*")):
         tag, route = folder.parents[1].name, folder.name
         reader = ct.reader_for(route)
@@ -69,15 +99,20 @@ def summarize(split):
             # The edit column measures distance to plain for all stored images, including direct controls.
             if method not in ("raw", "plain", "late") and not method.startswith("input_"):
                 results.append(dict(**entry, origin="plain", **geometry(base["rmse"], d["rmse"], d["edit"])))
-            if route in ct.PRIMARY:
+            if paired and route in ct.PRIMARY:
                 stats = pt.measures(d, raw)
                 events[tag, method, route] = (stats["res"], stats["ext2_damaged"], stats["ext2_strict"])
+                if weights is None:
+                    labels = raw["label"]
+                    weights = ct.boot_counts(labels)
+                np.testing.assert_array_equal(d["label"], labels)
+                shared[tag, method, route] = (stats, d["ref"] == labels)
         print("verified image geometry", split, tag, route, flush=True)
     table = pt.DOC/"tables"/split
     pt.write(table/"geometry.csv", results)
     pt.write(table/"strict_gates.csv", gates)
-    if events and split in ("test", "detail", "single_test"):
-        joint = []
+    if events and paired:
+        joint, common = [], []
         for tag, method in sorted({(m, k) for m, k, _ in events}):
             clean, p, a = [events[tag, method, rt] for rt in ct.PRIMARY]
             c, g, h = clean[0], p[0], a[0]
@@ -85,6 +120,10 @@ def summarize(split):
             damaged = g["damaged"] & h["damaged"]
             repaired = g["repaired"] & h["repaired"]
             strict = g["strict"] & h["strict"]
+            for rt in ct.PRIMARY:
+                stats, ref = shared[tag, method, rt]
+                common.append(dict(model=tag, method=method, route=rt,
+                                   **same_image(stats, shared[tag, method, "clean"][0], ref, weights)))
             joint.append(dict(model=tag, method=method, n=len(ids), clean_hit=pt.yes(c["hit"]),
                               clean_lost=pt.yes(c["lost"]), clean_kept=pt.yes(kept),
                               clean_gained=pt.yes(c["gained"]),
@@ -94,6 +133,7 @@ def summarize(split):
                               kept_and_strict=pt.yes(strict & kept),
                               both_ext_damaged=pt.yes(p[1] & a[1]), both_ext_strict=pt.yes(p[2] & a[2])))
         pt.write(table/"joint.csv", joint)
+        pt.write(table/"same_image.csv", common)
 
 
 def fixed_input_audit():

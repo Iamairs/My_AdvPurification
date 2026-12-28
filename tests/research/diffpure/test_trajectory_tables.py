@@ -86,6 +86,32 @@ def test_image_projection_separates_orthogonal_edits_and_skips_identical_inputs(
         restoration.geometry([1.], [5.], [1.])
 
 
+def test_same_image_requires_joint_recovery_without_other_or_clean_losses():
+    labels = np.zeros(4)
+    raw = dict(label=labels, **{k: np.ones(4) for k in pt.KEYS})
+    for name in pt.READERS:
+        raw[name+"_orig"] = labels
+        raw[name+"_cos"] = labels
+        raw[name] = np.ones(4) if name in ("res", "mob", "vit") else labels
+    raw["vit"][-1] = 0
+    out = {k: v.copy() for k, v in raw.items()}
+    for k in pt.KEYS:
+        out[k] += .2 if k == "ssim" else -.2
+    for name in pt.READERS:
+        out[name] *= 0
+        out[name+"_cos"] += .5
+    out["swin"][0] = 1
+    now = pt.measures(out, raw)
+    clean = {name: dict(lost=np.zeros(4, dtype=bool)) for name in pt.READERS}
+    clean["mob"]["lost"][1] = True
+    w = ct.boot_counts(labels, reps=50)
+    row = restoration.same_image(now, clean, np.array([True, False, True, False]), w)
+    assert row["joint_damaged"] == row["joint_strict"] == 3
+    assert row["joint_without_new_error"] == 2 and row["also_preserves_clean"] == 1
+    assert row["ext_exposures"] == 16 and row["ext_gained"] == 7 and row["ext_lost"] == 1
+    assert row["image_vs_ref_delta_pp"] == 50 and row["external_vs_input_delta_pp"] == 37.5
+
+
 def test_distinct_image_error_and_perturbation_response_include_interaction():
     # The common clean estimate and residual can partially cancel.
     a = np.array([[3., 4.], [1., -2.]])
