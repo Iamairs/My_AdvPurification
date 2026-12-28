@@ -55,3 +55,17 @@ B0 和 D1 保留原噪声与学习方差联合目标、两个独立样本的 0.7
 验证集 413 张，干净与固定受扰图共用初始噪声，同一 VP-SDE 批也共用布朗路径。VP-SDE 沿用 dt=0.001，分类前将输出显式裁回 [0,1]。独立的 MobileNet-v1 仅用于读取与 ResNet-18 相同的图像。只保存每张的分类和成像指标、汇总以及事先按 ID 哈希选出的每类一张示例。每张图只抽一次随机路径。结果反映固定输入上的开发表现，无法代替自适应白盒、跨源攻击或独立测试。
 
 训练和验证全部完成后，用相同的原生运行目录执行 `python scripts/research/diffpure/mstar_linear/audit.py --native-run <原生运行目录>`。该脚本在 CPU 严格加载六份 EMA 和三份特征预测器，按逐图记录复算正确数、判回、误改、同图两路都正确的交集与成像均值。通过后写入本目录 `results/training.json`、`results/trace.csv` 和 `results/validation.csv`。原始权重、图像与中间缓存留在本机。
+
+## 加载训练完成的模型
+
+有本机权重和核验记录后，可直接读取 `native`、`shared`、`b0`、`d1`、`direct75_120` 或 `direct75_20`。加载函数验证文件摘要，无需训练图、标签或配对缓存。以下示例的 `images` 为 [0,1] 单通道浮点张量，形状为 B×1×128×128。带末图校正的模型内部需要局部梯度，常规推理使用 `torch.no_grad()`。完整链梯度验证需移除该上下文，并对随机性做 EOT。
+
+```python
+import torch
+from advpur.research.diffpure.mstar_linear.inference import load_trained
+
+purifier, classifier = load_trained("shared", "cuda:0")
+with torch.no_grad():
+    restored = purifier(images.to("cuda:0"))
+    logits = classifier(restored)
+```

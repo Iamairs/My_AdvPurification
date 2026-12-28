@@ -104,8 +104,8 @@ def load_readout(folder, identity, device):
     return reader.eval().requires_grad_(False).to(device)
 
 
-def reader_identity(cfg, clean, checkpoint):
-    return dict(profile=cfg["profile"], train=clean.fingerprint, classifier=READER, diffusion=file_hash(checkpoint),
+def reader_identity(cfg, train_fingerprint, checkpoint):
+    return dict(profile=cfg["profile"], train=train_fingerprint, classifier=READER, diffusion=file_hash(checkpoint),
                 settings=cfg["linear_retraining"]["readout"], torch=str(torch.__version__),
                 code=[file_hash(m) for m in (__file__, tr.__file__, ablation.__file__, conditioned.__file__,
                                              embedding.__file__, regression.__file__)])
@@ -116,7 +116,7 @@ def fit(cfg, purifier, classifier, clean, checkpoint, folder, device):
         raise ValueError("Only the clean train split may fit a readout")
     if any(p.requires_grad for model in (classifier, purifier) for p in model.parameters()):
         raise ValueError("Freeze the U-Net and the classifier before fitting the readout")
-    identity = reader_identity(cfg, clean, checkpoint)
+    identity = reader_identity(cfg, clean.fingerprint, checkpoint)
     if not (folder/"reader.json").exists():
         obs, targets, field = descriptors(purifier, classifier, clean.clean, identity["settings"], device)
         reader, trace = regress(obs, targets, identity["settings"])

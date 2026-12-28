@@ -32,7 +32,8 @@ def assemble(cfg, data, classifier, name, checkpoint, folder, device, *, fit=Fal
     if fit:
         reader = readout.fit(cfg, purifier, classifier, data["train"], checkpoint, folder, device)
     else:
-        identity = readout.reader_identity(cfg, data["train"], checkpoint)
+        identity = readout.reader_identity(cfg, data["train"].fingerprint if data else read_json(
+            folder/"reader.json")["identity"]["train"], checkpoint)
         reader = readout.load_readout(folder, identity, device)
     model = readout.LinearRestore(purifier, classifier, reader, params["actual"], params["condition"])
     return model.eval().requires_grad_(False)

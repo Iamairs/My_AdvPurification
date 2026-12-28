@@ -11,7 +11,7 @@ import numpy as np
 import torch
 from torch import nn
 
-from advpur.research.diffpure.mstar_linear import native, readout, resources, training, validation
+from advpur.research.diffpure.mstar_linear import inference, native, readout, resources, training, validation
 from advpur.research.diffpure.mstar_linear.resources import Chips, configuration, tensor_digest
 from scripts.research.diffpure.mstar_linear import audit
 
@@ -43,6 +43,19 @@ def make_data():
 
 
 class RetrainingTests(unittest.TestCase):
+    def test_loader_rejects_unregistered_or_changed_weights(self):
+        with self.assertRaisesRegex(ValueError, "Unknown"):
+            inference.load_trained("historical")
+        with tempfile.TemporaryDirectory() as tmp, patch.object(inference, "RECORDS", Path(tmp)):
+            source = Path(tmp)/"example.pt"
+            source.write_bytes(b"wrong content")
+            report = dict(version=resources.VERSION, manifest=resources.MANIFEST,
+                          classifiers={"resnet18": resources.READER},
+                          stages={"native": {"path": str(source), "sha256": "expected"}})
+            resources.atomic_json(Path(tmp)/"training.json", report)
+            with self.assertRaisesRegex(ValueError, "audited checkpoint"):
+                inference.load_trained("native")
+
     def test_defaults_and_separate_smoke(self):
         full, small = configuration(), configuration(True)
         stages = training.stages(full)

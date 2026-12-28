@@ -135,7 +135,7 @@ def audit(runs):
             report["stages"].setdefault(name, {}).update(path=relative(path), sha256=weights, ema=ema)
         if name == "shared" or name.startswith("direct75"):
             reader = read_json(folder/"reader.json")
-            identity = readout.reader_identity(cfg, data["train"], path)
+            identity = readout.reader_identity(cfg, data["train"].fingerprint, path)
             readout.load_readout(folder, identity, "cpu")
             readers[name] = dict(path=relative(folder/"reader.pt"), sha256=reader["sha256"], field=reader["field"],
                                  targets=reader["targets"], observations=reader["observations"], trace=reader["trace"])
