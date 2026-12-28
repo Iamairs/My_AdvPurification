@@ -6,6 +6,14 @@ from advpur.methods.sar_adp.references import map_domain,build_teacher
 
 
 class ReferenceTests(unittest.TestCase):
+    def test_linear_display_already_represents_relative_amplitude(self):
+        x = torch.tensor([0., .25, .5, .75, 1.]).reshape(1, 1, 1, 5)
+        manifest = {"gray_representation": "linear_amplitude"}
+        for domain, expected in (("display", x), ("amplitude", x), ("intensity", x.square())):
+            value = map_domain(x, {"input_space": domain}, manifest)
+            torch.testing.assert_close(value, expected)
+            torch.testing.assert_close(map_domain(value, {"input_space": domain}, manifest, inverse=True), x)
+
     def test_v3_sqrt_display_uses_relative_amplitude_and_intensity(self):
         x=torch.tensor([0.,.25,.5,.75,1.]).reshape(1,1,1,5)
         manifest={'gray_representation':'sqrt_amplitude','display_clip_amplitude':[0.,.3312064740061753]}

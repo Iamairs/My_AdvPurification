@@ -92,7 +92,7 @@ def map_domain(x, settings, source_manifest, inverse=False):
         if inverse:
             return x.clamp(0, 1).pow(.25 if domain == "intensity" else .5)
         return x.clamp(0, 1).pow(4 if domain == "intensity" else 2)
-    if representation == "amplitude":
+    if representation in {"amplitude", "linear_amplitude"}:
         return x.clamp(0, 1).sqrt() if inverse and domain == "intensity" else x.square() if domain == "intensity" else x
     if "display_clip_db" not in source_manifest:
         raise ValueError("Unknown display mapping; refusing to assume legacy log-amplitude conversion")
