@@ -1,0 +1,13 @@
+{
+  "script": "1f20abba050c33f2a1918ac8ef0aa31d04b34698d393549b698fededade13dfd",
+  "input": "64fc750dbe24cbe9f56802c12f561dfdd9c8e6bef2ebf6036cc354d1d074bec1",
+  "name": "direct75_20",
+  "route": "old",
+  "field": "3bd09a1017dd4d41a189f8ec46f90734222432153aee91763def1086cd46326a",
+  "n": 253,
+  "classifier": "5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3",
+  "old": "239db8e8330fabeabbc996fef1cf04722610c297077c109ef7a17c9466f6c2e0",
+  "standardized": "12390c6bad8350d88430f4e3ed7429ea414338eed9c0105617c48f914e418763",
+  "new": "b2504dffa3c7708cab3c97eb8cc4aa8264d79efd59c4ef6db7f4b0a1c319c567",
+  "checkpoint": "597b1d9e5c8e1caf0bab6415db573557f97d5a6a8460fc57340e9ec0adf5ea13"
+}

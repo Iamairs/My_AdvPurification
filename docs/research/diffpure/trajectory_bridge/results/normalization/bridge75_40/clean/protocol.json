@@ -1,0 +1,13 @@
+{
+  "script": "1f20abba050c33f2a1918ac8ef0aa31d04b34698d393549b698fededade13dfd",
+  "input": "c98eb424fb6aeac62f85540f98acf4b20e8d5d6ce3a910ea7f9beff7c4d6bd2c",
+  "name": "bridge75_40",
+  "route": "clean",
+  "field": "3bd09a1017dd4d41a189f8ec46f90734222432153aee91763def1086cd46326a",
+  "n": 253,
+  "classifier": "5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3",
+  "old": "239db8e8330fabeabbc996fef1cf04722610c297077c109ef7a17c9466f6c2e0",
+  "standardized": "517a9a459680c2e766abd7c8c4f37ba8f30c7a7e162261c2b81a0aebf21a7c29",
+  "new": "836ce15fb5c4e0cf9a5552b865f388eb34615da16991d6dc80a04050e3b82a6e",
+  "checkpoint": "b9d1e1da75f9f56d88266fcd93990be850be8c0731e04d4f6dda28e3b22beba3"
+}

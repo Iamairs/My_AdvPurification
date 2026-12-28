@@ -1,0 +1,13 @@
+{
+  "script": "1f20abba050c33f2a1918ac8ef0aa31d04b34698d393549b698fededade13dfd",
+  "input": "c27f79bdafdc462fb8ce2c331ae8796d3665d702750294e88cc6bc9b268c602d",
+  "name": "direct75_40",
+  "route": "pgd",
+  "field": "3bd09a1017dd4d41a189f8ec46f90734222432153aee91763def1086cd46326a",
+  "n": 253,
+  "classifier": "5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3",
+  "old": "239db8e8330fabeabbc996fef1cf04722610c297077c109ef7a17c9466f6c2e0",
+  "standardized": "3e4edcfaa18cd31599cfd6dd239fceeb54ee9128867b2e2f02ece65797831a9f",
+  "new": "6ce4d3733ff35e180a0ed134607ebcafa629fa894ea64e332856e57b3c89fbbf",
+  "checkpoint": "bfb27a7742c89585461e80ab3e81924be4e5227b5a1e47b0229879be7e9f25da"
+}

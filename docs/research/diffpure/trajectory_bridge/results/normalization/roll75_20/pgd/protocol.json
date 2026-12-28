@@ -1,0 +1,13 @@
+{
+  "script": "1f20abba050c33f2a1918ac8ef0aa31d04b34698d393549b698fededade13dfd",
+  "input": "d9a34be9e4599736aa4fdc2bb8cbac47c2ce58cb8987b578a3b9a7790eef199b",
+  "name": "roll75_20",
+  "route": "pgd",
+  "field": "3bd09a1017dd4d41a189f8ec46f90734222432153aee91763def1086cd46326a",
+  "n": 253,
+  "classifier": "5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3",
+  "old": "239db8e8330fabeabbc996fef1cf04722610c297077c109ef7a17c9466f6c2e0",
+  "standardized": "fc568f7a41e94db0d44181c672aceff14d305907eda3426c36ff77cd2a4bdc48",
+  "new": "4cbd68f81575759837b1d35769a6753b177f7626d5f5cbad327389761f7c3bc2",
+  "checkpoint": "a4cc8d323a51ede01235bd36fde8e8f7bbfddbdd5bebc6cfec86c8d92e5c3308"
+}

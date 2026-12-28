@@ -1,0 +1,13 @@
+{
+  "script": "1f20abba050c33f2a1918ac8ef0aa31d04b34698d393549b698fededade13dfd",
+  "input": "52a9464eb842f00edccd4b7beac838da92b35f279d716a4077841e574d95de1b",
+  "name": "bridge75_120",
+  "route": "pgd",
+  "field": "3bd09a1017dd4d41a189f8ec46f90734222432153aee91763def1086cd46326a",
+  "n": 253,
+  "classifier": "5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3",
+  "old": "239db8e8330fabeabbc996fef1cf04722610c297077c109ef7a17c9466f6c2e0",
+  "standardized": "0711544d9bc616e22240d47dce030245d3cc98a6900ce3f3baf07fadfe8a835d",
+  "new": "895f20e001dad78b67638f810aaa83474556afe67953e51a50c7cdad52eda5ea",
+  "checkpoint": "1a6ccf6e2465db7df1dac22a17938fd0d6572ac919a09ece162a3c1c76cd0594"
+}

@@ -1,0 +1,13 @@
+{
+  "script": "1f20abba050c33f2a1918ac8ef0aa31d04b34698d393549b698fededade13dfd",
+  "input": "84eadaab19e9ab05f4645a7f0d2e9bf7f92079f95efffeda8b4e665afcb4cdd5",
+  "name": "roll75_120",
+  "route": "old",
+  "field": "3bd09a1017dd4d41a189f8ec46f90734222432153aee91763def1086cd46326a",
+  "n": 253,
+  "classifier": "5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3",
+  "old": "239db8e8330fabeabbc996fef1cf04722610c297077c109ef7a17c9466f6c2e0",
+  "standardized": "d984030dd6f377701479a72e417af6d08b2215a2323e580b5ed74876bcb4f8fe",
+  "new": "0181f6f37f371a52a7c069f1932516022649c1b06f95ace08a9678a608af3d2a",
+  "checkpoint": "cdb63601cbeeb7c29ce3824fd8ad0917b7cc2f94dbe880d5b963046c904cfd89"
+}
