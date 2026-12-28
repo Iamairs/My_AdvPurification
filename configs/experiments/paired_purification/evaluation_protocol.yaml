@@ -1,6 +1,6 @@
 experiment_mode: purification_module
 paths:
-  base_classifier: null
+  base_classifier: ${paths.classifier_v3_aug}
   base_metrics: null
 classifier:
   sha256: 5a563920cb294a632334848f804affdbdd29161c846bcfd5385be295856a12f3

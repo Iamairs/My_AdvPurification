@@ -1,0 +1,13 @@
+paths:
+  mstar: ${paths.mstar_linear}
+  base_metrics: null
+dataset:
+  type: mstar
+  name: mstar_soc_linear_v1
+  root: ${paths.mstar}
+  version: mstar_soc_linear_v1_20261214
+  channels: 1
+  image_size: 128
+  baseline_metrics: null
+resources:
+  manifest_sha256: 034cf965aac1d4fc45b21fc4c1e77961ba59d47664b94a53298a36fc6fc07e7e

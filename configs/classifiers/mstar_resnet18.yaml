@@ -1,3 +1,5 @@
+paths:
+  base_classifier: ${paths.classifier_v3}
 classifier:
   name: resnet18
   architecture: torchvision_resnet18_gray_mstar

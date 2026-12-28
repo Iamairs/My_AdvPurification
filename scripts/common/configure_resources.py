@@ -9,7 +9,29 @@ import yaml
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'src'))
 from advpur.common.artifacts import file_hash
-from advpur.common.config import load_config
+from advpur.common.config import load_config,resolve_path,version_local_paths
+
+
+def install_config(bundle, manifest, existing):
+    """Keep paths for other datasets and the separately trained December v3 reader."""
+    bindings = {}
+    for version in ('linear', 'v3'):
+        cfg=load_config('configs/common/verify_existing.yaml', overlays=[f'configs/common/mstar_{version}.yaml'])
+        bindings[cfg['dataset']['version']] = (version, cfg['resources'])
+    if manifest.get('dataset_version') not in bindings:
+        raise ValueError('Unknown MSTAR bundle version')
+    version, expected = bindings[manifest['dataset_version']]
+    for key,path in [('manifest_sha256',bundle/'mstar/conversion_manifest.json'),('classifier_sha256',bundle/'classifier.pt')]:
+        if file_hash(path)!=expected[key] or manifest.get(key)!=expected[key]:
+            raise ValueError('Bundle differs from pinned '+key)
+    config = version_local_paths(existing)
+    paths = config.setdefault('paths', {})
+    paths['mstar_'+version]=str(bundle/'mstar')
+    paths['classifier_'+version]=str(bundle/'classifier.pt')
+    if version=='v3':
+        metrics=bundle/'baseline_metrics.json'
+        paths['metrics_v3']=str(metrics) if metrics.is_file() else None
+    return config
 
 
 def main():
@@ -18,7 +40,7 @@ def main():
     parser.add_argument('--install-pretrained',action='store_true')
     parser.add_argument('--force-config',action='store_true')
     args=parser.parse_args()
-    bundle=Path(args.bundle).expanduser().resolve()
+    bundle=resolve_path(args.bundle)
     manifest=json.loads((bundle/'export_manifest.json').read_text(encoding='utf-8'))
     if manifest.get('format')!='advpur_resource_bundle_v1' or not manifest.get('images_included'):
         raise ValueError('A complete image resource bundle is required')
@@ -26,14 +48,11 @@ def main():
         path=(bundle/record['output']).resolve()
         if not path.is_relative_to(bundle) or not path.is_file() or file_hash(path)!=record['sha256']:
             raise ValueError(f"Bundle file missing/changed: {record['output']}")
-    cfg=load_config('configs/common/verify_existing.yaml')
-    for key,path in [('manifest_sha256',bundle/'mstar/conversion_manifest.json'),('classifier_sha256',bundle/'classifier.pt')]:
-        if file_hash(path)!=cfg['resources'][key]:raise ValueError('Bundle differs from pinned '+key)
     local=ROOT/'configs/paths.local.yaml'
-    paths={'mstar':str(bundle/'mstar'),'base_classifier':str(bundle/'classifier.pt'),
-           'base_metrics':str(bundle/'baseline_metrics.json')}
-    content=yaml.safe_dump({'paths':paths},allow_unicode=True,sort_keys=False)
-    if local.exists() and local.read_text(encoding='utf-8')!=content and not args.force_config:
+    existing=(yaml.safe_load(local.read_text(encoding='utf-8')) or {}) if local.exists() else {}
+    config=install_config(bundle,manifest,existing)
+    content=yaml.safe_dump(config,allow_unicode=True,sort_keys=False)
+    if local.exists() and existing!=config and not args.force_config:
         raise FileExistsError('Existing paths.local.yaml differs; inspect or use --force-config')
     assets=json.loads((ROOT/'third_party/assets.json').read_text(encoding='utf-8'))
     if args.install_pretrained:

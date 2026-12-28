@@ -1,0 +1,8 @@
+extends:
+- configs/classifiers/mstar_linear_resnet18.yaml
+paths:
+  base_classifier: ${paths.mstar_linear_bundle}/mstar_linear/weights/mobilenet_v1.pt
+classifier:
+  name: mobilenet_v1
+  architecture: mobilenet_v1_gray_mstar
+  sha256: d9f8a94779128473c07cfec16a8e11a8797f308bb65f7c75084c460fa7b1d315

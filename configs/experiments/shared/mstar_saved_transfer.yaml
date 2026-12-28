@@ -1,5 +1,6 @@
 extends:
 - configs/common/base.yaml
+- configs/common/mstar_v3.yaml
 method: shared
 profile: benchmark
 seed: 20261115

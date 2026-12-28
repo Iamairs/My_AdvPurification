@@ -1,4 +1,6 @@
-extends: configs/experiments/shared/linf8.yaml
+extends:
+- configs/experiments/shared/linf8.yaml
+- configs/common/mstar_v3.yaml
 reproduction:
   variant: undefended_mstar_v3_reference_for_sgcif_suite
   inference: fixed_running_statistics_deterministic_classifier

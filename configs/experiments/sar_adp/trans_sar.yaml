@@ -1,5 +1,6 @@
 extends:
 - configs/experiments/sar_adp/paper.yaml
+- configs/common/mstar_v3.yaml
 - configs/common/attacks/linf8_pgd_aa.yaml
 profile: benchmark
 sar_adp:

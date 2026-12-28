@@ -1,3 +1,6 @@
+paths:
+  mstar: ${paths.mstar_v3}
+  base_metrics: ${paths.metrics_v3}
 dataset:
   type: mstar
   name: mstar_soc

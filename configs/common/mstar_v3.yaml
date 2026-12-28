@@ -1,0 +1,4 @@
+# Historical MSTAR sqrt experiments only.
+extends:
+- configs/datasets/mstar_v3.yaml
+- configs/classifiers/mstar_resnet18.yaml

@@ -1,0 +1,8 @@
+extends:
+- configs/classifiers/mstar_linear_resnet18.yaml
+paths:
+  base_classifier: ${paths.mstar_linear_bundle}/mstar_linear/weights/vit_tiny_patch16.pt
+classifier:
+  name: vit_tiny_patch16
+  architecture: vit_tiny_patch16_gray_mstar
+  sha256: 14c4f364c3e50864cf61cf3df31df7e4252b9748b062a3a8bf4aaea6db2a35e1

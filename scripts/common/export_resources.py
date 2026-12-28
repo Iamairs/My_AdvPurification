@@ -34,8 +34,8 @@ def main():
     if file_hash(classifier)!=cfg['resources']['classifier_sha256']:
         raise ValueError('Classifier differs from pinned resource')
     files=[(resolve_path(cfg['paths']['base_classifier']),'classifier.pt'),(data/'conversion_manifest.json','mstar/conversion_manifest.json'),(data/'dataset_summary.json','mstar/dataset_summary.json')]
-    metrics=resolve_path(cfg['paths']['base_metrics'])
-    if metrics.is_file():files.append((metrics,'baseline_metrics.json'))
+    metrics=cfg['paths'].get('base_metrics')
+    if metrics and resolve_path(metrics).is_file():files.append((resolve_path(metrics),'baseline_metrics.json'))
     if args.with_images:
         files += [(data/r['output'],'mstar/'+r['output']) for dataset in datasets for r in dataset.records]
     assets={}

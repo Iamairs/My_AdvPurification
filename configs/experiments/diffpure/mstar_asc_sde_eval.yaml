@@ -2,7 +2,7 @@ extends:
 - configs/experiments/diffpure/mstar_native_sde_eval.yaml
 
 paths:
-  base_classifier: checkpoints/classifiers/mstar/mstar_resnet18_20261201_173015_best.pt
+  base_classifier: ${paths.classifier_v3_aug}
 purification:
   noise_steps: 120
   sampling_steps: 120

@@ -13,8 +13,10 @@ from torchvision import models
 
 from ..artifacts import file_hash, json_hash
 from ..config import resolve_path
+from . import mstar
 
 LEGACY = "torchvision_resnet18_gray_mstar"
+MSTAR_ARCHITECTURES = mstar.ARCHITECTURES | {LEGACY}
 
 
 def base_classifier_path(config):
@@ -53,8 +55,12 @@ class Normalize(nn.Module):
 
 def build_backbone(spec, classes):
     architecture = spec.get("architecture", LEGACY)
-    channels = int(spec.get("in_channels", 1 if architecture == LEGACY else 3))
+    channels = int(spec.get("in_channels", 1 if architecture in MSTAR_ARCHITECTURES else 3))
     kwargs = copy.deepcopy(spec.get("model_kwargs", {}))
+    if architecture in mstar.ARCHITECTURES:
+        if channels != 1 or kwargs:
+            raise ValueError("Packaged MSTAR classifiers require one channel and fixed architecture")
+        return mstar.build_backbone(architecture, classes, spec.get("image_size", 128))
     if architecture == "python":
         target = spec["factory"]
         module_name, symbol = target.rsplit(":", 1)
@@ -93,7 +99,7 @@ class ImageClassifier(nn.Module):
         super().__init__()
         self.model_spec = copy.deepcopy(spec)
         self.num_classes = classes
-        self.channels = int(spec.get('in_channels', 1 if spec.get('architecture') == LEGACY else 3))
+        self.channels = int(spec.get('in_channels', 1 if spec.get('architecture') in MSTAR_ARCHITECTURES else 3))
         self.image_size = spec.get('image_size')
         self.normalize = Normalize(mean, std)
         if self.normalize.mean.numel() != self.channels:
@@ -123,7 +129,7 @@ def classifier_spec(settings):
     keys = ('architecture', 'in_channels', 'image_size', 'resize_input', 'stem', 'model_kwargs', 'factory', 'normalization_location')
     spec = {key: copy.deepcopy(settings[key]) for key in keys if key in settings}
     spec.setdefault('architecture', LEGACY)
-    spec.setdefault('in_channels', 1 if spec['architecture'] == LEGACY else 3)
+    spec.setdefault('in_channels', 1 if spec['architecture'] in MSTAR_ARCHITECTURES else 3)
     return spec
 
 
@@ -165,7 +171,8 @@ def load_classifier(path, device="cpu", expected_classes=None, trainable=False, 
     if settings.get('sha256') and settings['sha256'] != digest:
         raise ValueError('Classifier checkpoint SHA256 differs')
     payload = torch.load(path, map_location='cpu', weights_only=True)
-    native = isinstance(payload, dict) and (payload.get('architecture') == LEGACY or payload.get('format') in {'advpur_classifier_v1', 'advpur_classifier_v2'})
+    native = isinstance(payload, dict) and (payload.get('architecture') in MSTAR_ARCHITECTURES
+                                          or payload.get('format') in {'advpur_classifier_v1', 'advpur_classifier_v2'})
     if native:
         if expected_data:
             if expected_data.get('manifest_sha256') and payload.get('dataset_manifest_sha256') != expected_data['manifest_sha256']:
@@ -175,10 +182,11 @@ def load_classifier(path, device="cpu", expected_classes=None, trainable=False, 
         classes = payload['class_names']
         if payload.get('class_to_index') != {c: i for i, c in enumerate(classes)}:
             raise ValueError('Checkpoint class index mapping is inconsistent')
-        spec = payload.get('model_spec', {'architecture': LEGACY, 'in_channels': 1, 'image_size': payload['image_size']})
+        spec = payload.get('model_spec', {'architecture': payload.get('architecture', LEGACY),
+                                          'in_channels': 1, 'image_size': payload['image_size']})
         if settings.get('architecture') and settings['architecture'] != spec['architecture']:
             raise ValueError('Configured classifier architecture differs from native checkpoint')
-        defaults = {'in_channels': 1 if spec['architecture'] == LEGACY else 3, 'image_size': None,
+        defaults = {'in_channels': 1 if spec['architecture'] in MSTAR_ARCHITECTURES else 3, 'image_size': None,
                     'resize_input': False, 'stem': 'cifar' if spec['architecture'] == 'cifar_resnet18' else 'standard', 'model_kwargs': {}}
         for key in ('in_channels', 'image_size', 'resize_input', 'stem', 'model_kwargs', 'factory'):
             if key in settings and settings[key] != spec.get(key, defaults.get(key)):

@@ -1,7 +1,6 @@
 extends:
 - configs/paths.example.yaml
-- configs/datasets/mstar_v3.yaml
-- configs/classifiers/mstar_resnet18.yaml
+- configs/common/mstar_linear.yaml
 method: shared
 profile: benchmark
 seed: 20261103
