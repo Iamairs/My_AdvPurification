@@ -1,0 +1,65 @@
+extends: configs/experiments/diffpure/mstar_linear_train.yaml
+# Keep the native training section unchanged for validating the source checkpoint.
+linear_retraining:
+  output: ${paths.outputs}/diffpure/${dataset.name}/${classifier.name}/research/retrain_v1
+  pairs: ${paths.data}/derived/diffpure/${dataset.name}/pgd10_resnet18_v1
+  pair_seed: 20261114
+  pair_batch: 64
+  attack:
+    name: pgd_ce_trainval
+    algorithm: pgd
+    target: classifier
+    gradient: exact
+    norm: linf
+    epsilon: 0.03137254901960784
+    step_size: 0.00784313725490196
+    steps: 10
+    eot: 1
+    restarts: 1
+    random_start: true
+    loss: ce
+  shared:
+    seed: 42026
+    steps: 25000
+    batch: 16
+    lr: 0.0001
+    # Match the exponential decay after eight native batch-2 updates.
+    ema: 0.9992002799440071
+    save_every: 2500
+    log_every: 250
+    level: 180
+  paired_sde:
+    seed: 20261114
+    steps: 10000
+    batch: 2
+    lr: 0.00001
+    ema: 0.9999
+    save_every: 1000
+    log_every: 100
+    level: 120
+  direct75:
+    seed: 28172
+    steps: 4000
+    batch: 8
+    lr: 0.00001
+    ema: 0.997
+    save_every: 500
+    log_every: 100
+    levels: [120, 20]
+  readout:
+    seed: 2501
+    epochs: 60
+    batch: 128
+    feature_batch: 10
+    noise_batch: 48
+    noise_seed: 80000
+    actual: 100
+    condition: 180
+    lr: 0.001
+    eta_min: 0.00005
+    weight_decay: 0.01
+  validation:
+    split: val
+    seed: 90000
+    batch: 10
+    independent_classifier: configs/classifiers/mstar_linear_mobilenet_v1.yaml
