@@ -2,6 +2,8 @@ from pathlib import Path
 import tempfile
 import unittest
 import copy
+import json
+import os
 from unittest.mock import patch
 import torch
 
@@ -14,6 +16,34 @@ from tests.helpers import make_mstar
 
 
 class ResumeTests(unittest.TestCase):
+    def test_checkpoint_flushes_data_before_replacing_model_and_registry(self):
+        from advpur.common.artifacts import Run, file_hash
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            run = Run.__new__(Run)
+            run.config = {"paths": {"checkpoints": temp}, "method": "diffpure", "profile": "smoke"}
+            run.path, run.id = root, "resume"
+            (root/"checkpoints").mkdir()
+            events = []
+            replace = os.replace
+
+            def rename(source, target):
+                events.append(Path(target).suffix)
+                replace(source, target)
+
+            with patch("advpur.common.artifacts.run.os.fsync", side_effect=lambda fd: events.append("sync")), \
+                    patch("advpur.common.artifacts.run.os.replace", side_effect=rename):
+                path = run.checkpoint("last", {"format": "smoke", "step": 4, "w": torch.ones(3)})
+            self.assertEqual(events, ["sync", ".pt", "sync", ".json"])
+            index = root/"registry/diffpure/resume__last.json"
+            self.assertEqual(json.loads(index.read_text(encoding="utf-8"))["sha256"], file_hash(path))
+            self.assertEqual(torch.load(path, weights_only=True)["step"], 4)
+            with patch("advpur.common.artifacts.run.os.fsync", side_effect=OSError("disk unavailable")):
+                with self.assertRaises(OSError):
+                    run.checkpoint("last", {"step": 5})
+            self.assertEqual(torch.load(path, weights_only=True)["step"], 4)
+            self.assertEqual(json.loads(index.read_text(encoding="utf-8"))["sha256"], file_hash(path))
+
     def test_mid_epoch_batch_sequence_matches(self):
         with tempfile.TemporaryDirectory() as temp:
             root=Path(temp);make_mstar(root)
