@@ -1,6 +1,6 @@
 # MSTAR 线性幅度版的资源与净化重训
 
-[200 张抽样结果与各分类器的独立 MLP 对照](抽样结果.md) · [十类净化实例](figures/pgd200.png) · [更换引导网络后的交叉读图](figures/guides.png)
+[200 张抽样结果与各分类器的独立 MLP 对照](抽样结果.md) · [VGG-19 与 ViT 的 PGD 来源对照](VGG与ViT抽查.md) · [十类净化实例](figures/pgd200.png) · [更换引导网络后的交叉读图](figures/guides.png)
 
 新实验使用 `mstar_soc_linear_v1_20261214`。同一批原始切片在灰度映射后全部改变，旧版干净图、攻击缓存、特征预测器和扩散权重不能与线性版混用。研究进度见[实验记录](实验记录.md)，原始校验信息见[四个分类器与划分指纹](results/classifiers.json)。
 
@@ -92,7 +92,7 @@ python scripts/research/diffpure/mstar_linear/describe.py
 
 ## 各分类器单独拟合的 MLP
 
-只在 shared 上做补充对照。保持同一份 U-Net、相同的 2334 张干净训练原片、高斯场、首步设置、60 轮拟合预算和末图校正步长。每个 MLP 仅接收其对应分类器的描述，回归该分类器在未受扰原片上送入最后一个线性层的向量。中间宽度均为 512、256。各自估计输入标准化和目标中心、标量尺度。训练不使用类别标签、跨模型损失或测试攻击。
+首轮只在 shared 上做补充对照。保持同一份 U-Net、相同的 2334 张干净训练原片、高斯场、首步设置、60 轮拟合预算和末图校正步长。每个 MLP 仅接收其对应分类器的描述，回归该分类器在未受扰原片上送入最后一个线性层的向量。中间宽度均为 512、256。各自估计输入标准化和目标中心、标量尺度。训练不使用类别标签、跨模型损失或测试攻击。
 
 | 冻结分类器 | 首步描述 | 输入维度 | 干净目标 | 目标维度 |
 |---|---|---:|---|---:|
@@ -106,6 +106,23 @@ python scripts/research/diffpure/mstar_linear/describe.py
 `results/specialists.json` 记录三个 MLP 的训练轨迹、目标和模型摘要。本地 `shared/specialists_v1/<分类器>/` 各保留一份训练权重。`results/specialist_metrics.csv` 中 `reference_correct` 对应本分类头直接判别特征，`resnet_guided_correct` 和 `matched_correct` 分别对应 ResNet-18 与自身引导的末图，`matched_by_resnet_correct` 为原 ResNet-18 读取自身以外模型引导的末图。此表 `change_rmse` 比较末图与校正前 DDIM 输出，主表相同列比较输出与输入。所有 RMSE 使用 0 到 255 的灰度单位。
 
 `describe.py` 同时输出 `figures/guides.png` 和 `results/guide_transitions.csv`。后者按类别和输入条件拆分未校正图、预测特征和最终图的判别。重点比较未校正图正确而参考错误时的误改数，以及未校正图错误而参考正确时的救回数。各类 20 张，`all` 行 200 张。预测特征和末图同类的计数包括两者同时判错的情况。
+
+## VGG-19 与 ViT-Tiny/16 的三种 PGD 来源对照
+
+本次复用上一节的 shared 和原表的 200 个测试编号。两档 direct75 各增加两个独立的预测器。使用同一个训练集及同一随机场，固定分类器和扩散权重，只拟合预测器。每个分类器在三种 U-Net 下的干净目标必须完全一致。先完成上一轮的训练与抽样核验，再用一张可见 GPU 串行运行前四条命令，第五条只需 CPU。
+
+```bash
+python -u scripts/research/diffpure/mstar_linear/fit_specialists.py --model direct75_120
+python -u scripts/research/diffpure/mstar_linear/fit_specialists.py --model direct75_20
+python -u scripts/research/diffpure/mstar_linear/check_chain.py --direct75
+python -u scripts/research/diffpure/mstar_linear/sample_vgg_vit.py
+python scripts/research/diffpure/mstar_linear/describe_vgg_vit.py
+```
+
+- 分别读取干净图和针对 ResNet-18、VGG-19、ViT-Tiny/16 的 `pgd_8_255`。逐组核对权重、原图、标签、预算和原始编号。原生 DiffPure、B0、D1 均不使用 MLP。每个 DDIM 方案的正负首步图与未校正图分别只生成一次，再独立做三种末端校正。每张输出交给全部四个分类器，不将预测特征冒充净化图。
+- 在 `retrain_v1/vgg_vit200_v1/` 下只保存逐图决策、指标和核验信息。沿用主表的初始高斯场及 VP-SDE 布朗路径，复跑时逐图核对重叠的原表预测和图像指标。单个方法与输入组合完成后单独落盘，重启时拒绝不同的输入或配置。
+- [图像读图表](results/vgg_vit_images.csv)中 `pgd_source` 标明攻击针对的分类器，`clean` 表示干净图。`image` 是未处理输入、无校正末图或引导用的分类器。各分类器的 `gained` 与 `lost` 相对同一路未净化输入计算。[校正前后表](results/vgg_vit_guides.csv)将自身引导与未校正、ResNet 引导逐一配对，并单列预测特征直接分类。[方法配对表](results/vgg_vit_paired.csv)用相同分类器比较同批输入上的两种方法，`first_only`、`second_only` 表示仅各自判对的数量。
+- [逐图判别与摘要](results/vgg_vit200.json)使用既定的十类交错顺序，每个数字代表一张图的类别编号。按净化模型、攻击来源、图像阶段和读图分类器索引。`reference` 仅由各自分类头直接读取特征。
 
 ## 加载训练完成的模型
 
@@ -122,3 +139,5 @@ with torch.no_grad():
 ```
 
 使用对应分类器的独立 MLP 时，从同一模块导入 `load_specialist`，以 `load_specialist("mobilenet_v1", "cuda:0")`、`load_specialist("vgg19", "cuda:0")` 或 `load_specialist("vit_tiny_patch16", "cuda:0")` 替换加载语句。返回匹配的净化器与冻结分类器。
+
+对于 VGG-19 和 ViT，另可传入 `name="direct75_120"` 或 `name="direct75_20"`。加载器会核对该档位 U-Net 的 EMA、预测器和分类器。默认仍为 `shared`。

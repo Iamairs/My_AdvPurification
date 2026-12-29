@@ -1,0 +1,82 @@
+{
+  "scope": "smoke",
+  "split": "val",
+  "n": 1,
+  "torch": "2.10.0+cu128",
+  "sample_id": "val/2S1/HB19379.png",
+  "seed": 524811,
+  "brownian_entropy": 92027,
+  "logit": 0,
+  "models": {
+    "direct75_120/vgg19": {
+      "max_edit": 0.512560248374939,
+      "input_gradient_norm": 4.887564659118652,
+      "shape": [
+        1,
+        1,
+        128,
+        128
+      ],
+      "frozen": true,
+      "solver": "ddim",
+      "max_diff_vs_scoring": 0.0
+    },
+    "direct75_120/vit_tiny_patch16": {
+      "max_edit": 0.5162746906280518,
+      "input_gradient_norm": 0.45166704058647156,
+      "shape": [
+        1,
+        1,
+        128,
+        128
+      ],
+      "frozen": true,
+      "solver": "ddim",
+      "max_diff_vs_scoring": 0.0
+    },
+    "direct75_20/vgg19": {
+      "max_edit": 0.13983353972434998,
+      "input_gradient_norm": 22.700469970703125,
+      "shape": [
+        1,
+        1,
+        128,
+        128
+      ],
+      "frozen": true,
+      "solver": "ddim",
+      "max_diff_vs_scoring": 0.0
+    },
+    "direct75_20/vit_tiny_patch16": {
+      "max_edit": 0.14057600498199463,
+      "input_gradient_norm": 8.256832122802734,
+      "shape": [
+        1,
+        1,
+        128,
+        128
+      ],
+      "frozen": true,
+      "solver": "ddim",
+      "max_diff_vs_scoring": 0.0
+    }
+  },
+  "code": "7c917c5e9132a3f612971e33d390b3d18026191cd8034f701a85401c70e5fbae",
+  "records": {
+    "training.json": "8374ecc082219968c39702c7f97bdc5c89f98bb0a0e014bc9d612c3b93f3f5d1",
+    "specialists_direct75_120.json": "ef010ea1a9927db798fac62512c926049a9267fc57afe3b4e9c3304986ade926",
+    "specialists_direct75_20.json": "a7cd0d76dfda3894823f13f58552ae7f044cc28ab04c56d17b14766bbfb45405"
+  },
+  "arithmetic": {
+    "policy": "strict_fp32",
+    "cudnn_allow_tf32": false,
+    "matmul_allow_tf32": false,
+    "cudnn_deterministic": true,
+    "cudnn_benchmark": false,
+    "deterministic_algorithms": true,
+    "deterministic_warn_only": false,
+    "float32_matmul_precision": "highest",
+    "cublas_workspace": ":4096:8",
+    "attention": "math"
+  }
+}

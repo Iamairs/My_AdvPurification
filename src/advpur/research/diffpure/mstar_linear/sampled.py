@@ -43,8 +43,8 @@ def select_ids(archive):
     return ids
 
 
-def inputs(cfg):
-    """Return 200 clean chips and five cached views of exactly those chips."""
+def cohort(cfg):
+    """Select the same 200 clean chips for all attack sources, before reading predictions."""
     data = make_dataset(cfg, "test", full=True)
     archive = LinearArchive(cfg["paths"]["mstar_linear_adv"], data)
     ids = select_ids(archive)
@@ -58,26 +58,37 @@ def inputs(cfg):
     fp.update(count=len(ids), sample_ids_sha256=json_hash(ids),
               content_sha256=json_hash([dict(id=sid, sha256=data.records[index[sid]]["png_sha256"]) for sid in ids]),
               archive_sha256=SUMS, evaluation_pool=len(archive.evaluation), salt=SALT,
-              per_class=PER_CLASS, source_classifier=resources.READER, attacks={})
+              per_class=PER_CLASS)
     if fp["manifest_sha256"] != resources.MANIFEST or fp["dataset_version"] != resources.VERSION:
         raise ValueError("Unexpected test dataset")
-    sources = {"clean": clean}
+    return resources.Chips(clean, labels, ids, fp), archive
+
+
+def fetch(archive, chips, source, sha256, route):
+    key = f"{source}/{route}"
+    group = archive.group(key, sha256)
+    original, adv, scores = group.fetch(chips.ids)
+    if (not torch.equal(torch.from_numpy(original), chips.clean)
+            or not torch.equal(torch.from_numpy(scores["labels"]), chips.labels)
+            or [archive.ids[i] for i in scores["sample_ids"]] != chips.ids):
+        raise ValueError(f"Unpaired attack group {key}")
+    meta = group.metadata
+    record = dict(group=key, attack=meta["attack"], sha256=meta["adv_sha256"], scores=meta["scores_sha256"])
+    return torch.from_numpy(adv), torch.from_numpy(scores["adv_predictions"]), record
+
+
+def inputs(cfg):
+    """Return 200 clean chips and five cached ResNet views of exactly those chips."""
+    chips, archive = cohort(cfg)
+    fp = chips.fingerprint
+    fp.update(source_classifier=resources.READER, attacks={})
+    sources = {"clean": chips.clean}
     archived = {}
     for route in ATTACKS:
-        key = "resnet18/"+route
-        group = archive.group(key, resources.READER)
-        original, adv, scores = group.fetch(ids)
-        if (not torch.equal(torch.from_numpy(original), clean)
-                or not torch.equal(torch.from_numpy(scores["labels"]), labels)
-                or [archive.ids[i] for i in scores["sample_ids"]] != ids):
-            raise ValueError(f"Unpaired attack group {key}")
-        sources[route] = torch.from_numpy(adv)
-        archived[route] = torch.from_numpy(scores["adv_predictions"])
-        meta = group.metadata
-        fp["attacks"][route] = dict(group=key, attack=meta["attack"], sha256=meta["adv_sha256"],
-                                    scores=meta["scores_sha256"])
+        sources[route], archived[route], fp["attacks"][route] = fetch(
+            archive, chips, "resnet18", resources.READER, route)
     fp["tensors"] = {key: resources.tensor_digest([v]) for key, v in sources.items()}
-    return resources.Chips(clean, labels, ids, fp), sources, archived
+    return chips, sources, archived
 
 
 def settings(cfg):

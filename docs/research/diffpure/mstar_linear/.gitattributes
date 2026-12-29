@@ -2,3 +2,5 @@
 # Preserve the Windows writer's working-tree bytes checked by the gradient and paired reports.
 results/training.json text eol=crlf
 results/specialists.json text eol=crlf
+results/specialists_direct75_*.json text eol=crlf
+results/sample200.json text eol=crlf

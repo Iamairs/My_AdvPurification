@@ -10,6 +10,14 @@ from . import readout, resources, specialist, training, validation
 from .resources import read_json
 
 RECORDS = ROOT/"docs/research/diffpure/mstar_linear/results"
+EXTRA_READERS = ("vgg19", "vit_tiny_patch16")
+SPECIALISTS = {"shared": tuple(specialist.DIMS), "direct75_120": EXTRA_READERS, "direct75_20": EXTRA_READERS}
+
+
+def specialist_record(name):
+    if name not in SPECIALISTS:
+        raise ValueError("Only DDIM purifiers have specialist readouts")
+    return RECORDS/("specialists.json" if name == "shared" else f"specialists_{name}.json")
 
 
 class _NativeVGGPool(nn.Module):
@@ -47,23 +55,28 @@ def load_trained(name: str, device="cpu"):
     return validation.assemble(cfg, None, classifier, name, path, directory, device), classifier
 
 
-def load_specialist(key, device="cpu", *, shared=None):
-    """Return a matched clean-feature regressor and classifier using the one shared EMA."""
+def load_specialist(key, device="cpu", *, shared=None, name="shared"):
+    """Use the matched regressor and frozen classifier for one audited DDIM U-Net."""
     cfg = resources.configuration()
     if key not in specialist.DIMS:
         raise ValueError("Use load_trained for the original ResNet-18 route")
+    path = specialist_record(name)
+    if key not in SPECIALISTS[name]:
+        raise ValueError(f"No {key} readout for {name}")
     if shared is None:
-        shared, _ = load_trained("shared", device)
+        shared, _ = load_trained(name, device)
     train = read_json(RECORDS/"classifiers.json")["splits"]["train"]
     report = read_json(RECORDS/"training.json")
-    record = read_json(RECORDS/"specialists.json")["readouts"][key]
-    checkpoint = resolve_path(report["stages"]["shared"]["path"])
+    record = read_json(path)["readouts"][key]
+    stage = report["stages"][name]
+    checkpoint = resolve_path(stage["path"])
     directory = checkpoint.parent/specialist.FOLDER/key
     identity = specialist.identity(cfg, key, train, checkpoint)
-    if (identity != record["identity"] or identity["diffusion"] != report["stages"]["shared"]["sha256"]
-            or record["field"] != report["readouts"]["shared"]["field"]
+    if (identity != record["identity"] or identity["diffusion"] != stage["sha256"]
+            or record["field"] != report["readouts"][name]["field"]
             or record["sha256"] != file_hash(directory/"reader.pt")
-            or resources.tensor_digest(shared.purifier.model.state_dict().values()) != report["stages"]["shared"]["ema"]):
+            or shared.purifier.noise_steps != training.stages(cfg)[name]["level"]
+            or resources.tensor_digest(shared.purifier.model.state_dict().values()) != stage["ema"]):
         raise ValueError("Unverified specialist classifier, features or U-Net")
     classifier, _ = specialist.classifier_for(key, train, device)
     if key == "vgg19":
