@@ -19,6 +19,18 @@ python -X utf8 run.py verify_resources --config configs/common/verify_existing.y
 - 复查旧实验使用其原有具名配置，或显式加 `--overlay configs/common/mstar_v3.yaml`。11 月的基础分类器和 12 月的增强分类器分别使用 `paths.classifier_v3` 和 `paths.classifier_v3_aug`。旧版数据使用 `paths.mstar_v3`，历史归档路径可能已随本地清理失效。
 - `scripts/common/export_resources.py` 打包当前配置的一套数据与基础 ResNet-18。导入此类精简包时 `configure_resources.py` 只改相应版本的键，另三套分类器和原实现仍需完整线性包。项目根目录下的 `configs/paths.local.yaml` 仅供本机使用。
 
+## 既有测试攻击样本
+
+测试阶段直接读取外部 `MSTAR_Linear_Adv` 目录。在本机的 `configs/paths.local.yaml` 中配置 `paths.mstar_linear_adv` 指向解压根目录。包内全部为测试图，不加入训练、拟合和开发验证。不要将其中的 float32 数组再次除以 255，或先转 PNG 再读回。
+
+```bash
+python scripts/common/verify_mstar_linear_adv.py
+python run.py evaluate --config configs/experiments/shared/mstar_linear_cached.yaml --print-config
+python run.py evaluate --config configs/experiments/shared/mstar_linear_cached_l2.yaml --overlay configs/classifiers/mstar_linear_mobilenet_v1.yaml --print-config
+```
+
+两条评估示例只检查配置，移除 `--print-config` 后会复核冻结分类器。前者从缓存读取 PGD-20 和标准 AutoAttack 的 8/255 组。后者显式指定 CW 和 DeepFool 共同的 1925 个评价编号。其余组可用 `LinearArchive.group("模型目录/条件", 来源权重摘要)`，再以 `group.fetch(样本路径列表)` 按需读取。无论攻击是否成功，分母保持对应的完整原片集合。比较不同来源时按原图路径对齐，并在相同设备和精度下重算输入和输出预测。
+
 ## 原生 DiffPure
 
 选好一张物理卡并将其设为唯一可见 GPU，再执行训练。逻辑索引为 `cuda:0`。

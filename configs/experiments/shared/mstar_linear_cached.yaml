@@ -1,0 +1,25 @@
+extends: configs/common/verify_existing.yaml
+evaluation:
+  split: test
+  linear_mstar_attack_run: ${paths.mstar_linear_adv}
+  linear_evaluation_ids: false
+  save_adversarial_tensors: false
+  save_samples: 0
+attacks:
+- name: pgd_8_255
+  algorithm: pgd
+  norm: linf
+  epsilon: 0.03137254901960784
+  step_size: 0.00784313725490196
+  steps: 20
+  random_start: true
+  target: classifier
+  cache_group: ${classifier.name}/pgd_8_255
+- name: autoattack_8_255
+  algorithm: autoattack
+  norm: linf
+  epsilon: 0.03137254901960784
+  version: standard
+  steps: 100
+  target: classifier
+  cache_group: ${classifier.name}/autoattack_8_255

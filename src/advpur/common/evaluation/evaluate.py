@@ -80,11 +80,24 @@ def evaluate(config, run, device):
 def _evaluate(config, run, device):
     split = config["evaluation"].get("split", "test")
     data = make_dataset(config, split)
+    settings = config["evaluation"]
+    linear_source = settings.get("linear_mstar_attack_run")
+    if sum(bool(settings.get(k)) for k in ("attack_source_run", "standard_mstar_attack_run", "linear_mstar_attack_run")) > 1:
+        raise ValueError("Select a single saved attack source")
+    if settings.get("linear_evaluation_ids") and not linear_source:
+        raise ValueError("The 1925-sample cohort requires a linear attack archive")
+    if linear_source:
+        from .mstar_linear_cache import LinearArchive, LinearTransferInputs
+
+        if config["dataset"].get("type") != "mstar" or settings.get("save_adversarial_tensors"):
+            raise ValueError("Read linear MSTAR test inputs in place without resaving tensors")
+        archive = LinearArchive(linear_source, data)
+        if settings.get("linear_evaluation_ids"):
+            data = archive.subset(data)
     fingerprint = dataset_fingerprint(data)
     run.record("data", fingerprint)
     system, info = make_system(config, device, data.classes, fingerprint)
     run.record("models", info)
-    settings = config["evaluation"]
     repeats = int(settings.get("prediction_repeats", 1))
     measure_response = settings.get("measure_response", False)
     measure_reconstruction = settings.get("measure_reconstruction", False)
@@ -109,9 +122,12 @@ def _evaluate(config, run, device):
         run.record("blind_attack_classifier", blind_info)
     saved_inputs = None
     standard_source = settings.get("standard_mstar_attack_run")
-    if standard_source and settings.get("attack_source_run"):
-        raise ValueError("Select a single saved attack source")
-    if standard_source:
+    if linear_source:
+        if blind is None or getattr(system, "batch_coupled", False):
+            raise ValueError("Linear transfer requires an independent classifier and fixed inputs")
+        saved_inputs = LinearTransferInputs(archive, data, cases, blind_info)
+        run.record("saved_transfer_source", saved_inputs.provenance)
+    elif standard_source:
         from .mstar_standard_cache import MstarStandardAttackInputs
 
         if config["dataset"].get("type") != "mstar" or getattr(system, "batch_coupled", False):
@@ -124,7 +140,7 @@ def _evaluate(config, run, device):
                                           blind_info if blind is not None else {})
         run.record('saved_transfer_source', saved_inputs.provenance)
     elif any(case.get("cache_group") for case in cases):
-        raise ValueError("Cached attack cases need evaluation.standard_mstar_attack_run")
+        raise ValueError("Cached attack cases need a standard or linear MSTAR attack archive")
     signature_config = copy.deepcopy(config)
     signature_config["evaluation"].pop("resume_from", None)
     signature_config.pop("config_source", None)

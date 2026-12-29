@@ -1,0 +1,16 @@
+extends: configs/experiments/shared/mstar_linear_cached.yaml
+evaluation:
+  linear_evaluation_ids: true
+attacks:
+- name: cw
+  algorithm: cw
+  norm: l2
+  steps: 1000
+  target: classifier
+  cache_group: ${classifier.name}/cw
+- name: deepfool
+  algorithm: deepfool
+  norm: l2
+  steps: 50
+  target: classifier
+  cache_group: ${classifier.name}/deepfool
