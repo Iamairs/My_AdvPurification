@@ -1,0 +1,4 @@
+*.csv text eol=lf
+# Preserve the Windows writer's working-tree bytes checked by the gradient and paired reports.
+results/training.json text eol=crlf
+results/specialists.json text eol=crlf
