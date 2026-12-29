@@ -1,0 +1,47 @@
+{
+  "scope": "gradient_smoke_only",
+  "id": "val/2S1/HB19790.png",
+  "arithmetic": {
+    "policy": "strict_fp32",
+    "cudnn_allow_tf32": false,
+    "matmul_allow_tf32": false,
+    "cudnn_deterministic": true,
+    "cudnn_benchmark": false,
+    "deterministic_algorithms": true,
+    "deterministic_warn_only": false,
+    "float32_matmul_precision": "highest",
+    "cublas_workspace": ":4096:8",
+    "attention": "math"
+  },
+  "comparisons": {
+    "paired": {
+      "input_grad_norm": 16.06650733947754,
+      "max_change": 0.04488057270646095,
+      "max_vs_reference": 0.0,
+      "max_vs_old": 0.13051769137382507,
+      "max_gradient_path_diff": 0.0
+    },
+    "local": {
+      "input_grad_norm": 17.848705291748047,
+      "max_change": 0.05296626687049866,
+      "max_vs_reference": 0.0,
+      "max_vs_old": 0.1337977647781372,
+      "max_gradient_path_diff": 0.0
+    },
+    "direction": {
+      "input_grad_norm": 28.063249588012695,
+      "max_change": 0.11413654685020447,
+      "max_vs_reference": 0.0,
+      "max_vs_old": 0.15853309631347656,
+      "max_gradient_path_diff": 0.0
+    },
+    "joint": {
+      "input_grad_norm": 40.131324768066406,
+      "max_change": 0.12591123580932617,
+      "max_vs_reference": 0.0,
+      "max_vs_old": 0.17615263164043427,
+      "max_gradient_path_diff": 0.0
+    }
+  },
+  "seed": 35012
+}
