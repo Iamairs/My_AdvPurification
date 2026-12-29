@@ -1,11 +1,18 @@
 """Synthetic checks for the linear MSTAR spatial and paired-direction pilot."""
 from types import SimpleNamespace
 import unittest
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+from pathlib import Path
+import numpy as np
 
 import torch
 
 from advpur.research.diffpure.mstar_linear.spatial import evidence as ev, fit, gate, protocol as proto
+from advpur.research.diffpure.mstar_linear.spatial import audit, evaluation, summary
 from advpur.research.diffpure.mstar_linear.spatial import reverse as rev
+from advpur.research.diffpure.mstar_linear import resources
+from advpur.common.artifacts import atomic_json, file_hash
 
 
 def fixture():
@@ -139,3 +146,98 @@ class SpatialDirectionTests(unittest.TestCase):
         torch.testing.assert_close(start, board().start(x, z))
         with self.assertRaisesRegex(ValueError, "prefix"):
             rev.trajectory(fake, model, board(), x, z, rev.empty_context(x), stop=20)
+
+
+class SpatialEvaluationTests(unittest.TestCase):
+    def test_recount_synthetic_registered_images_checks_source_and_weights(self):
+        n = 20
+        y = torch.arange(n)%10
+        methods = ["input", "joint"]
+        sources = ["clean", "resnet18"]
+        order = dict(methods=methods, sources=sources, count=n, script=file_hash(evaluation.__file__))
+        records = {}
+        with TemporaryDirectory() as tmp, patch.object(proto, "RESULTS", Path(tmp)), patch.object(
+                proto, "root", return_value=Path(tmp)):
+            for name in methods:
+                metrics, paths = {}, {}
+                for source in sources:
+                    attacked = source != "clean"
+                    correct = name == "joint" or not attacked
+                    row = {reader: y if correct else (y+1)%10 for reader in evaluation.cr.READERS}
+                    row["change"] = torch.full((n,), float(attacked and correct))
+                    for metric in evaluation.QUALITY:
+                        score = .98 if correct else .82
+                        row[metric] = torch.full((n,), 1-score if metric == "rmse" else score)
+                    metrics[source] = row
+                    path = dict(rmse=row["rmse"], predicted=row["resnet18"])
+                    if attacked:
+                        for key in ("gain", "bias_gain", "error_gain", "orthogonal", "paired_rms",
+                                    "cosine", "residual_rms"):
+                            path[key] = torch.zeros(n)
+                    paths[source, 20] = path
+                records[name] = dict(metrics=metrics, paths=paths)
+                path = Path(tmp)/"dev"/(name+".pt")
+                stamp = resources.save_tensor(path, dict(values=records[name], order=order, name=name))
+                atomic_json(path.with_suffix(".json"), dict(order=order, name=name, sha256=stamp))
+            rows = summary.write("dev", order, records, y)
+            self.assertEqual(rows[-1]["strict"], n)
+            self.assertEqual(set(audit.run({}, "dev")), set(methods))
+            (Path(tmp)/"dev.csv").write_text("modified", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "mismatch"):
+                summary.verify("dev")
+
+    def test_bootstrap_preserves_classes_and_paired_constant_effects(self):
+        ids = audit.indices(20)
+        self.assertTrue(((ids%10) == np.arange(20)%10).all())
+        self.assertEqual(audit.interval(np.ones(20)*3, ids), dict(delta=3., low=3., high=3.))
+        with self.assertRaisesRegex(ValueError, "ten-class"):
+            audit.indices(19)
+
+    def test_shift_moves_fields_and_inverts_exactly(self):
+        x = torch.arange(128*128).reshape(1, 1, 128, 128)
+        moved = evaluation.shift(x, 1)
+        self.assertFalse(torch.equal(x, moved))
+        torch.testing.assert_close(x, evaluation.shift(moved, -1))
+
+    def test_direction_fields_decompose_signed_perturbation(self):
+        x, field = fixture()
+        delta = .03*field
+        result = evaluation.direction(x, x-.3*delta, delta)
+        torch.testing.assert_close(result["gain"], torch.full((len(x),), -.3))
+        torch.testing.assert_close(result["cosine"], -torch.ones(len(x)))
+        self.assertTrue((result["orthogonal"] < 1.e-5).all())
+
+    def test_clean_path_motion_can_hide_unremoved_attack(self):
+        x, z = fixture()
+        delta = z*.01
+        result = evaluation.direction(x+.7*delta, x+.9*delta, delta, x)
+        self.assertTrue((result["decomposition"] < 1.e-5).all())
+        for name, value in (("gain", .2), ("bias_gain", .7), ("error_gain", .9)):
+            torch.testing.assert_close(result[name], torch.full((len(x),), value))
+
+    def test_strict_recovery_needs_all_four_metrics_and_original_correctness(self):
+        labels = torch.tensor([1, 1, 1, 1])
+        normal = {k: labels.clone() for k in evaluation.cr.READERS}
+        normal["vgg19"][1] = 0
+        original = {k: torch.tensor([0, 0, 1, 0]) for k in evaluation.cr.READERS}
+        after = {k: labels.clone() for k in evaluation.cr.READERS}
+        after["resnet18"][0] = 0
+        for name in evaluation.QUALITY:
+            original[name] = torch.ones(4)
+            after[name] = torch.full((4,), .8 if name == "rmse" else 1.1)
+        after["bright_iou"][3] = 1.
+        masks = summary.masks(after, original, normal, "vgg19", labels)
+        self.assertEqual(masks["eligible"].tolist(), [True, False, False, True])
+        self.assertEqual(masks["strict"].tolist(), [True, False, False, False])
+        self.assertEqual(masks["all_strict"].tolist(), [False]*4)
+
+    def test_paired_changes_count_the_same_images(self):
+        y = torch.arange(4)
+        a = torch.tensor([True, False, True, False])
+        b = torch.tensor([True, True, False, True])
+        records = {s: ({m: v for m in ("resnet18", "strict", "improved", "all_correct")},
+                       {m: y.float()+k for m in evaluation.QUALITY})
+                   for k, (s, v) in enumerate((("paired", a), ("joint", b)))}
+        row, = list(summary.comparisons(records, "resnet18", y))
+        self.assertEqual((row["strict_first_only"], row["strict_second_only"]), (1, 2))
+        self.assertEqual((row["better_rmse"], row["better_ssim"]), (0, 4))
