@@ -231,3 +231,46 @@ class SupplementTests(unittest.TestCase):
             self.assertEqual(float(length[0]),0.)
             torch.testing.assert_close(length,lengths[0],atol=1.e-6,rtol=3.e-6)
         self.assertTrue(all(v.min()>=0 and v.max()<=1 for v in out.values()))
+
+class AuditTests(unittest.TestCase):
+    def test_source_paired_exact_tail_and_single_direction(self):
+        from advpur.research.diffpure.mstar_linear.cross_attack import checks
+        self.assertEqual(checks.mcnemar(0,0),1.)
+        self.assertEqual(checks.mcnemar(0,5),.0625)
+        self.assertEqual(checks.mcnemar(1,4),checks.mcnemar(4,1))
+        self.assertEqual(checks.mcnemar(4,4),1.)
+        with self.assertRaises(ValueError):
+            checks.mcnemar(-1,5)
+
+    def test_per_chip_transfer_ignores_correct_cases_in_recovery_denominator(self):
+        from advpur.research.diffpure.mstar_linear.cross_attack import checks
+        from unittest.mock import patch
+        route=("resnet18","pgd_8_255")
+        class Stub:
+            items={"first":{route:{"stages":{"first":{}}}}}
+            def hit(self,pair,stage,key=None,head=None,phase=None):
+                if pair==(None,None):
+                    return torch.tensor([True,True,False,True])
+                if stage=="raw":
+                    return torch.tensor([False,True,False,False])
+                return torch.tensor([True,False,True,False])
+        with patch.object(checks.a,"groups",return_value=[route]):
+            rows=list(checks.transfer(Stub()))
+        self.assertEqual(len(rows),6)
+        row=rows[0]
+        self.assertEqual((row["gained"],row["recovered"],row["lost"],row["eligible"]),(2,1,1,2))
+        self.assertEqual((row["both_eligible"],row["both_recovered"]),(2,1))
+
+    def test_scaling_preserves_baseline_but_exposes_unstable_channels(self):
+        from advpur.research.diffpure.mstar_linear.cross_attack import diagnostics as d
+        y=torch.arange(10).repeat(3)
+        x=torch.randn((30,60),generator=torch.Generator().manual_seed(264))
+        x[:,0]=0
+        x[0,0]=1.e-4
+        variants=d.scale_models(x,y)
+        self.assertEqual(variants["rare"],1)
+        torch.testing.assert_close(variants["heads"]["channel"],pr.ridge(x,y))
+        w,_=variants["heads"]["suppress_rare"]
+        self.assertEqual(float(w[0].norm()),0.)
+        self.assertTrue(all(abs(float(fg.scores(h,x).mean(0).sum())-1.)<1.e-7
+                            for h in variants["heads"].values()))

@@ -108,6 +108,24 @@ def classify(key,data,clean,bank,y,previous=None):
     return tables,decision
 
 
+def scale_check(key,attack,data,clean,bank,y,observed):
+    for tag in (*r.PRIMARY,"ddim01"):
+        pair=(tag,key)
+        if pair not in data["features"]:
+            continue
+        calibration=bank[pair]
+        for name,head in calibration["heads"].items():
+            a=fg.scores(head,clean["features"][pair])
+            b=fg.scores(head,data["features"][pair])
+            if name=="channel" and pr.encode(b.argmax(1))!=observed[tag]:
+                raise ValueError("Alternate dual implementation disagrees")
+            gap=pr.margins(b,y).amin(1).abs()
+            yield dict(source=key,attack=attack,stage=tag,scaling=name,n=len(y),
+                       width=calibration["width"],rare=calibration["rare"],typical=calibration["typical"],
+                       clean=fg.count(a,y),probe=fg.count(b,y),gap_max=float(gap.max()),
+                       gap_median=float(gap.median()),gap_p95=float(gap.quantile(.95)))
+
+
 def projection(delta,normal,data):
     good=r.norm(delta)>0
     rows,bands=[],[]
@@ -161,6 +179,8 @@ def run(bundle,device,policy):
     filt=d.Approximation.fit(train_data["aux"]["y"],train_data["aux"]["first"])
     train_error=approximate(readers,train_data,filt,device)
     bank=e.models(train_data,train.labels)
+    scales={pair:d.scale_models(v,train.labels) for pair,v in train_data["features"].items()
+            if pair[0] in (*r.PRIMARY,"ddim01")}
     del train_data
     clean=e.collect(readers,test.clean,z["test"],render(obs),device)
     clean_error=approximate(readers,clean,filt,device)
@@ -191,6 +211,7 @@ def run(bundle,device,policy):
                 if attack not in LOWER:
                     approximate({key:reader},data,filt,device)
                 part,decisions=classify(key,data,clean,bank,y,prior.get(route))
+                local["scales"].extend(scale_check(key,attack,data,clean,scales,y,decisions))
                 for row in part:
                     local["supplement"].append(dict(source=key,attack=attack,**row))
                 predictions[attack]=dict(read=decisions,archive=pr.encode(display))

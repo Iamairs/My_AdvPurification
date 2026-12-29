@@ -9,6 +9,35 @@ from .. import first_geometry as fg
 from . import response as r
 
 
+def scale_models(train,labels):
+    """Three matched ridge heads. Limit the influence of nearly inactive coordinates."""
+    x=train.double()
+    if x.ndim!=2 or x.shape[0]!=len(labels) or not x.isfinite().all():
+        raise ValueError("Invalid training matrix")
+    mean=x.mean(0)
+    sigma=x.std(0,unbiased=False)
+    pooled=sigma.square().mean().sqrt()
+    if pooled<=0:
+        raise ValueError("Constant features")
+    unit=sigma.clamp_min(1.e-5)
+    floored=unit.clamp_min(.05*pooled)
+    y=torch.nn.functional.one_hot(labels,10).double()
+    y0=y-y.mean(0)
+    heads={}
+    for name,scale in (("channel",unit),("floor5",floored),("isotropic",pooled.expand_as(unit))):
+        divisor=scale*x.size(1)**.5
+        z=(x-mean)/divisor
+        gram=z@z.T
+        gram.diagonal().add_(fg.PENALTY)
+        w=(z.T@torch.linalg.solve(gram,y0))/divisor[:,None]
+        heads[name]=(w,y.mean(0)-mean@w)
+    w,b=heads["channel"]
+    rare=unit<floored
+    retained=w.masked_fill(rare[:,None],0.)
+    heads["suppress_rare"]=(retained,b+mean@(w-retained))
+    return dict(heads=heads,rare=int(rare.sum()),width=x.size(1),typical=float(pooled))
+
+
 def class_contrast(a,b,labels):
     """Mean cross-inner-product of distinct same-class IDs minus that for different classes.
 
