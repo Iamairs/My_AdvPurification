@@ -1,0 +1,20 @@
+{
+  "scope": "post_hoc_decomposition_and_interaction",
+  "code": "97f943b268dfb1244df58e8f0829d5b0f6184740e8e2e03930b86b19d3d4797c",
+  "parents": {
+    "main": {
+      "dev_repeat": "ca53015ca67358201104a6c51d837fc7273137e775caaab83ab379dbf2221587",
+      "dev_repeat_paths": "bc1314f9c9644fab4247c1a7a66f104d01a55531bc6dfc398f3cc06453050648",
+      "dev_repeat_paired": "a92f6131ce8cf045a618b55b972c1865aeb20f587b86c2b8da0f1482d4f97db3"
+    }
+  },
+  "tables": {
+    "errors_dev_repeat.csv": "a6e350f259fcddefdca37a2f2a8e6446ba769b973c826b619da29600dad93b8d",
+    "energy_dev_repeat.csv": "6f9d573287ba57090ec3d2b6f29efb5b021c78c8920685455c74a8ae92c2fc64",
+    "classes_dev_repeat.csv": "e76291c8e511f4199993225225f20e9fb82d5df824e282a8b055c863e73c3c9e",
+    "interaction_dev_repeat.csv": "13b9375a13144722b9f4a51c46cace6f1fd6266f47d11b8b748ca1424305160e"
+  },
+  "count": 11,
+  "draws": 5000,
+  "seed": 76092
+}

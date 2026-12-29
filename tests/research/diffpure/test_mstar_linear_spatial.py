@@ -9,7 +9,7 @@ import numpy as np
 import torch
 
 from advpur.research.diffpure.mstar_linear.spatial import evidence as ev, fit, gate, protocol as proto
-from advpur.research.diffpure.mstar_linear.spatial import audit, bands, evaluation, feasible, summary
+from advpur.research.diffpure.mstar_linear.spatial import audit, bands, errors, evaluation, feasible, summary, symmetry
 from advpur.research.diffpure.mstar_linear.spatial import reverse as rev
 from advpur.research.diffpure.mstar_linear import resources
 from advpur.common.artifacts import atomic_json, file_hash
@@ -148,7 +148,78 @@ class SpatialDirectionTests(unittest.TestCase):
             rev.trajectory(fake, model, board(), x, z, rev.empty_context(x), stop=20)
 
 
+class SpatialSymmetryTests(unittest.TestCase):
+    def test_orientation_members_are_distinct_and_round_trip_exactly(self):
+        x = torch.arange(25).reshape(1, 1, 5, 5)
+        views = [symmetry.transform(x, i) for i in range(8)]
+        self.assertEqual(len({tuple(v.flatten().tolist()) for v in views}), 8)
+        self.assertTrue(torch.equal(views[6], x.flip(-2)))
+        for i, view in enumerate(views):
+            self.assertTrue(torch.equal(symmetry.transform(view, i, inverse=True), x))
+        with self.assertRaisesRegex(ValueError, "square"):
+            symmetry.transform(x[..., 1:], 0)
+
+    def test_average_transforms_all_fields_and_retains_input_gradients(self):
+        x, z = fixture()
+        x.requires_grad_()
+        refs = (z.roll(1, -1), z.roll(-2, -2))
+        def render(v, w, fields):
+            return v+.04*w-.02*fields[0]+.03*fields[1]
+        views = symmetry.aligned(render, x, z, refs)
+        expected = render(x, z, refs)
+        torch.testing.assert_close(views, expected.expand_as(views))
+        mean = symmetry.reduce_views(x, views)["d4"]
+        torch.testing.assert_close(mean, expected)
+        mean.sum().backward()
+        torch.testing.assert_close(x.grad, torch.ones_like(x))
+        with self.assertRaisesRegex(ValueError, "random fields"):
+            symmetry.aligned(render, x, z, refs[:1])
+
+    def test_common_and_cancellable_error_per_image(self):
+        x, z = fixture()
+        x, z = x.double(), z.double()
+        views = torch.stack([x+.01+.02*z, x+.01-.02*z])
+        values = symmetry.decompose(views, x)
+        torch.testing.assert_close(values["mean_mse"], x.new_full((len(x),), 2.55**2))
+        torch.testing.assert_close(values["cancelled_mse"], (z*5.1).square().mean((1, 2, 3)))
+        torch.testing.assert_close(values["member_mse"], values["mean_mse"]+values["cancelled_mse"])
+
+    def test_gate_requires_strict_gains_and_lower_rmse_in_full_average(self):
+        rows = [dict(method=k, source="resnet18", strict=v, rmse=e) for k, v, e in
+                (("joint", 1, 7.), ("axes", 4, 4.), ("d4", 1, 5.))]
+        self.assertFalse(symmetry.passed(rows))
+        rows[-1]["strict"] = 2
+        self.assertTrue(symmetry.passed(rows))
+        rows[-1]["rmse"] = 7.
+        self.assertFalse(symmetry.passed(rows))
+
+
 class SpatialEvaluationTests(unittest.TestCase):
+    def test_error_split_is_per_image_and_uses_actual_residual_not_paired_gain(self):
+        before = torch.tensor([3., 2.])
+        after = torch.tensor([5., 3.])
+        gain = torch.tensor([-1., 0.])
+        orthogonal = torch.tensor([4., 3.])
+        parallel, perp = errors.split_error(before, after, gain, orthogonal)
+        self.assertEqual(parallel.tolist(), [9., 0.])
+        self.assertEqual(perp.tolist(), [16., 9.])
+        with self.assertRaises(AssertionError):
+            errors.split_error(before, after, gain+.1, orthogonal)
+
+    def test_cross_term_detects_cancellation_between_clean_and_pair_response(self):
+        before = dict(metrics={"resnet18": dict(rmse=torch.tensor([1.]))})
+        track = dict(rmse=torch.tensor([1.]), error_gain=torch.tensor([0.]), residual_rms=torch.tensor([1.]),
+                     orthogonal=torch.tensor([2.]), bias_gain=torch.tensor([0.]), predicted=torch.tensor([0]))
+        clean = dict(rmse=torch.tensor([3.]))
+        group = dict(paths={("clean", 1): clean, ("resnet18", 1): track})
+        row = errors.path_energy(group, before, "resnet18", 1, "joint")
+        self.assertEqual(row["twice_inner_product"], -12.)
+        self.assertEqual(row["clean_perpendicular_mse"]+row["pair_perpendicular_mse"], 13.)
+        self.assertEqual(row["perpendicular_mse"], 1.)
+        track["orthogonal"] = torch.tensor([.01])
+        with self.assertRaisesRegex(ValueError, "perpendicular"):
+            errors.path_energy(group, before, "resnet18", 1, "joint")
+
     def test_bands_are_orthogonal_and_recover_the_original_edit(self):
         x, z = fixture()
         change = z*.02

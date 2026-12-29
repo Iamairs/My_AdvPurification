@@ -1,0 +1,20 @@
+{
+  "scope": "post_hoc_decomposition_and_interaction",
+  "code": "97f943b268dfb1244df58e8f0829d5b0f6184740e8e2e03930b86b19d3d4797c",
+  "parents": {
+    "main": {
+      "test": "4fb567e61ec0747cef9332d896adae6da78d161e0bd5c9a265d841a74ee4056b",
+      "test_paths": "3ffe850b43448d3a795278fe012cbdbbffe742b60da1511ca877adbd4f70ffd3",
+      "test_paired": "d2a8126afde3b7b42f059337791b7e038ac2dcc676e63915136bfbbc049d5f68"
+    }
+  },
+  "tables": {
+    "errors_test.csv": "7200b83ca1df9ce2453c7384765d3ea3b7d53aabb2f6b605408a15d22ad01fb3",
+    "energy_test.csv": "e53d7b8380cc2567855bb06adcbae6ea791220c72d19a00122944f698c5e19a0",
+    "classes_test.csv": "ba6a550e7d72560042465249fc9c7d1746f50ebe339226a96b42b9b920990e2f",
+    "interaction_test.csv": "d3d70ed89c90374c14bcb3239dee3eae02087190e22cf66edd784746d61c6d7e"
+  },
+  "count": 34,
+  "draws": 5000,
+  "seed": 76092
+}
