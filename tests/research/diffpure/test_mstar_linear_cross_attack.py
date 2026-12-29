@@ -150,3 +150,29 @@ class RestoreTests(unittest.TestCase):
         self.assertEqual(details["bias"].tolist(),[0.,.25])
         self.assertEqual(details["gain"].tolist(),[0.,.5])
         self.assertEqual(details["error"].tolist(),[0.,.75])
+
+class AnalysisTests(unittest.TestCase):
+    def test_paired_repeated_views_average_before_resampling(self):
+        from advpur.research.diffpure.mstar_linear.cross_attack import analysis as an
+        from advpur.research.diffpure.mstar_linear.spatial import audit
+        st=an.Study.__new__(an.Study)
+        st.labels=torch.arange(10).repeat(2)
+        st.draws=audit.indices(len(st.labels))
+        a,b=st.labels<4,st.labels<6
+        val=an.paired(a,b)
+        self.assertEqual(val,dict(first_only=0,second_only=4,both=8,neither=8))
+        entry=next(st.compare("check",{("A","one"):(a,b),("B","two"):(b,a)}))
+        self.assertEqual(entry["routes"],2)
+        self.assertEqual(entry["n"],20)
+        self.assertEqual((entry["delta"],entry["low"],entry["high"]),(0.,0.,0.))
+
+    def test_digest_normalizes_checkout_endings_and_separates_readers(self):
+        from advpur.research.diffpure.mstar_linear.cross_attack import analysis as an
+        with TemporaryDirectory() as folder:
+            path=Path(folder)/"table"
+            path.write_bytes(b"x\r\ny\r\n")
+            before=an.normalized_hash(path)
+            path.write_bytes(b"x\ny\n")
+            self.assertEqual(before,an.normalized_hash(path))
+        self.assertEqual(an.view("direct75_120__vgg19"),"direct75_120_guided")
+        self.assertEqual(an.view("joint"),"joint")
