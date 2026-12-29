@@ -2,6 +2,8 @@
 
 [200 张抽样结果与各分类器的独立 MLP 对照](抽样结果.md) · [VGG-19 与 ViT 的 PGD 来源对照](VGG与ViT抽查.md) · [十类净化实例](figures/pgd200.png) · [更换引导网络后的交叉读图](figures/guides.png)
 
+[首步为何使类别更容易线性读取，以及图像恢复还缺什么](首步机制.md) · [方向、分类与图像偏差对照图](figures/first_geometry.png)
+
 新实验使用 `mstar_soc_linear_v1_20261214`。同一批原始切片在灰度映射后全部改变，旧版干净图、攻击缓存、特征预测器和扩散权重不能与线性版混用。研究进度见[实验记录](实验记录.md)，原始校验信息见[四个分类器与划分指纹](results/classifiers.json)。
 
 ## 安装与核对
@@ -123,6 +125,22 @@ python scripts/research/diffpure/mstar_linear/describe_vgg_vit.py
 - 在 `retrain_v1/vgg_vit200_v1/` 下只保存逐图决策、指标和核验信息。沿用主表的初始高斯场及 VP-SDE 布朗路径，复跑时逐图核对重叠的原表预测和图像指标。单个方法与输入组合完成后单独落盘，重启时拒绝不同的输入或配置。
 - [图像读图表](results/vgg_vit_images.csv)中 `pgd_source` 标明攻击针对的分类器，`clean` 表示干净图。`image` 是未处理输入、无校正末图或引导用的分类器。各分类器的 `gained` 与 `lost` 相对同一路未净化输入计算。[校正前后表](results/vgg_vit_guides.csv)将自身引导与未校正、ResNet 引导逐一配对，并单列预测特征直接分类。[方法配对表](results/vgg_vit_paired.csv)用相同分类器比较同批输入上的两种方法，`first_only`、`second_only` 表示仅各自判对的数量。
 - [逐图判别与摘要](results/vgg_vit200.json)使用既定的十类交错顺序，每个数字代表一张图的类别编号。按净化模型、攻击来源、图像阶段和读图分类器索引。`reference` 仅由各自分类头直接读取特征。
+
+## 首步机制与图像恢复的小型诊断
+
+复用上述训练、抽样和三种来源的核验记录。若只复核已归档的 CSV 摘要和逐图判别，运行最后一条命令即可，绘图需要中文字体。复现特征提取时，请使用同一张可见 GPU 串行执行首条和第三至第六条命令，第二条和末条只需 CPU。
+
+```bash
+python -u scripts/research/diffpure/mstar_linear/probe_first.py
+python scripts/research/diffpure/mstar_linear/describe_first.py
+python -u scripts/research/diffpure/mstar_linear/response_first.py
+python -u scripts/research/diffpure/mstar_linear/controls_first.py
+python -u scripts/research/diffpure/mstar_linear/bias_first.py
+python -u scripts/research/diffpure/mstar_linear/sweep_first.py
+python scripts/research/diffpure/mstar_linear/plot_first.py
+```
+
+本地只保留 `retrain_v1/first_geometry_v1/probe.pt` 和配套摘要。脚本在重跑时会更新本地特征与对应统计，特征文件不进 Git。[结果目录](results/first_geometry/)的判别字符串按原有 200 张的类别交错顺序排列，类别序号为 0 至 9。带 `oracle`、方向移植和同类检索的项目依赖已知原片或标签，仅用于事后解释。线性探针的判别与实际输出图分类分别报告。
 
 ## 加载训练完成的模型
 
