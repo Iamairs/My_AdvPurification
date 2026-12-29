@@ -1,0 +1,152 @@
+"""Small CPU checks of pairing, linear probes, offline interventions and cache identity."""
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+
+import torch
+from torch import nn
+
+from advpur.research.diffpure.mstar_linear import first_geometry as fg
+from advpur.research.diffpure.mstar_linear.cross_attack import engine as e, probes as pr, protocol as p
+from advpur.research.diffpure.mstar_linear.cross_attack import response as r
+
+
+class Reader(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.backbone = nn.Module()
+        self.backbone.fc = nn.Linear(16,10)
+
+    def forward(self,x):
+        return self.backbone.fc((2*x-1).flatten(1))
+
+
+class PairedProbeTests(unittest.TestCase):
+    def setUp(self):
+        self.rng = torch.Generator().manual_seed(322)
+        self.labels = torch.arange(10).repeat(3)
+
+    def test_fixed_ids_do_not_depend_on_order_or_scores(self):
+        ids = [f"chip-{i}" for i in range(30)]
+        args = (ids, self.labels.tolist())
+        out = p.select(*args, range(30), ids[:10], 2)
+        self.assertEqual(out,p.select(*args, range(29,-1,-1), ids[:10], 2))
+        self.assertEqual(set(out),set(ids[10:]))
+        self.assertEqual([ids.index(k)%10 for k in out], list(range(10))*2)
+        with self.assertRaises(ValueError):
+            p.select(*args, range(30), ids[:11], 2)
+        with self.assertRaises(ValueError):
+            p.select(*args, [1,1], [], 1)
+
+    def test_ridge_matches_native_primal_high_and_low_rank(self):
+        for width in (7,80):
+            x = torch.randn((30,width),generator=self.rng)
+            x[:,0] = 1
+            baseline = fg.fit(x, self.labels)
+            z = pr.ridge(x,self.labels)
+            torch.testing.assert_close(z,baseline,rtol=1.e-9,atol=1.e-9)
+        with self.assertRaises(ValueError):
+            pr.ridge(x[1:9],self.labels[1:9])
+
+    def test_margins_ignore_clean_errors_and_include_ties(self):
+        x = torch.eye(10,dtype=torch.double)
+        model = dict(heads=dict(probe=(x,torch.zeros(10))),separation=2.)
+        y = torch.arange(10)
+        a = x.clone()
+        a[0] = x[1]
+        b = a.clone()
+        b[1] = x[2]
+        b[2] = (x[2]+x[3])/2
+        b[3] = .75*x[3]+.25*x[4]
+        g = pr.movement(a,b,model,y)
+        self.assertEqual(int(g["ok"].sum()),9)
+        self.assertEqual(g["crossed"].nonzero().flatten().tolist(),[1,2])
+        self.assertEqual(g["pressure"][:4].tolist(),[0.,2.,1.,.5])
+        self.assertAlmostEqual(float(g["harmful_cos"][1]),1.)
+        self.assertTrue(all(torch.isfinite(v).all() for v in g.values()))
+
+    def test_feature_intervention_and_class_roll(self):
+        x = torch.eye(10).repeat(3,1)
+        model = pr.fit(x,self.labels)
+        actual = x.roll(1,0)
+        part = pr.paired_features(x,actual,model,self.labels)
+        self.assertTrue(torch.equal(part["same_class"].argmax(1),self.labels.roll(1)))
+        with self.assertRaises(ValueError):
+            pr.paired_features(x,actual,model,self.labels.roll(1))
+        matches = pr.direction_controls(x,actual,2*actual-x,model)
+        torch.testing.assert_close(matches["short_actual"],matches["short_frozen"])
+        self.assertTrue(torch.equal(self.labels,pr.decode(pr.encode(self.labels))))
+
+    def test_tap_includes_native_normalization_only_once(self):
+        net = Reader().eval()
+        x = torch.rand((30,1,4,4), generator=self.rng)
+        obs = e.collect({"resnet18":net}, x, x, e.raw, "cpu")
+        tap = obs["features"]["raw","resnet18"]
+        torch.testing.assert_close(tap,(2*x-1).flatten(1))
+        self.assertFalse(net.backbone.fc._forward_pre_hooks)
+        heads = e.models(obs,self.labels,diagnostics=("raw",))
+        result = e.evaluate({"resnet18":net},obs,obs,heads,self.labels)
+        obj = result["stages"]["raw"]["readers"]["resnet18"]
+        self.assertTrue(obj["geom"]["same"].all())
+        self.assertEqual(int(obj["geom"]["crossed"].sum()),0)
+        self.assertTrue(torch.equal(obj["pred"]["probe"],obj["pred"]["raw_probe"]))
+
+    def test_interventions_match_norms_despite_clipping(self):
+        x = torch.randn((4,1,8,8),generator=self.rng)
+        delta = .04*torch.randn(x.shape,generator=self.rng)
+        delta[0] = 0
+        alt = x-.5*delta
+        g, ratio = r.projection(delta,alt-x)
+        self.assertEqual(g[0],0)
+        torch.testing.assert_close(g[1:],torch.full_like(g[1:],-.5),atol=1.e-6,rtol=0)
+        torch.testing.assert_close(g,-ratio,atol=1.e-6,rtol=0)
+        tests = r.counterfactual(delta,x,alt)
+        base = x.clamp(0,1)
+        torch.testing.assert_close(tests["orthogonal"],base)
+        torch.testing.assert_close(tests["reflected"],(x+.5*delta).clamp(0,1))
+        torch.testing.assert_close(r.norm(tests["matched_frozen"]-base),r.norm(tests["matched_real"]-base))
+        self.assertTrue(all(torch.equal(t[0],base[0]) for t in tests.values()))
+
+    def test_stationary_denoising_uses_clean_training_spectrum(self):
+        train = torch.ones(5,1,6,6)*.125
+        x = torch.randn(train.shape,generator=self.rng)
+        filt = r.linear_filter(train,.1)
+        torch.testing.assert_close(r.filter_image(filt,x),train)
+
+    def test_results_bind_both_stamp_and_file(self):
+        with TemporaryDirectory() as tmp:
+            path = e.filename(Path(tmp),"a","attack")
+            obj = {"labels":self.labels}
+            result = e.persist(path,{"sample":"A"},obj)
+            torch.testing.assert_close(result,obj)
+            with self.assertRaises(ValueError):
+                e.restore(path,{"sample":"B"})
+            path.write_bytes(b"partial")
+            with self.assertRaises(ValueError):
+                e.restore(path,{"sample":"A"})
+
+class RestoreTests(unittest.TestCase):
+    def test_guidance_partners_exist_only_on_training_routes(self):
+        from advpur.research.diffpure.mstar_linear.cross_attack import restore as m
+        for phase in m.PHASES:
+            for key in p.READERS:
+                self.assertTrue(set(m.stages(phase,key)) <= set(m.stages(phase)))
+                self.assertLessEqual(len(m.targets(phase,key)),1)
+        self.assertEqual(m.targets("direct75_20","mobilenet_v1"),())
+        self.assertEqual(m.stages("spatial","vgg19"),["local","joint"])
+        self.assertEqual(m.stages("shared","mobilenet_v1"),["ddim01","ddim10","ddim20","shared__mobilenet_v1"])
+        with self.assertRaises(ValueError):
+            m.stages("unknown")
+
+    def test_bias_and_paired_decomposition_with_unmodified_examples(self):
+        from advpur.research.diffpure.mstar_linear.cross_attack import restore as m
+        x = torch.zeros((2,1,3,3))
+        d = torch.ones_like(x)*.125
+        d[0] = 0
+        normal = dict(images={"v":x+.25*d})
+        observed = dict(images={"v":x+.75*d})
+        details = m.quality(observed,normal,x+d,x)["v"]
+        self.assertEqual(details["nonzero"].tolist(),[False,True])
+        self.assertEqual(details["bias"].tolist(),[0.,.25])
+        self.assertEqual(details["gain"].tolist(),[0.,.5])
+        self.assertEqual(details["error"].tolist(),[0.,.75])
