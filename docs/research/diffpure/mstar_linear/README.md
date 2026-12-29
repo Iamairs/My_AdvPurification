@@ -101,6 +101,8 @@ python scripts/research/diffpure/mstar_linear/describe.py
 
 `results/specialists.json` 记录三个 MLP 的训练轨迹、目标和模型摘要。本地 `shared/specialists_v1/<分类器>/` 各保留一份训练权重。`results/specialist_metrics.csv` 中 `reference_correct` 对应本分类头直接判别特征，`resnet_guided_correct` 和 `matched_correct` 分别对应 ResNet-18 与自身引导的末图，`matched_by_resnet_correct` 为原 ResNet-18 读取自身以外模型引导的末图。此表 `change_rmse` 比较末图与校正前 DDIM 输出，主表相同列比较输出与输入。所有 RMSE 使用 0 到 255 的灰度单位。
 
+`describe.py` 同时输出 `figures/guides.png` 和 `results/guide_transitions.csv`。后者按类别和输入条件拆分未校正图、预测特征和最终图的判别。重点比较未校正图正确而参考错误时的误改数，以及未校正图错误而参考正确时的救回数。各类 20 张，`all` 行 200 张。预测特征和末图同类的计数包括两者同时判错的情况。
+
 ## 加载训练完成的模型
 
 有本机权重和核验记录后，可直接读取 `native`、`shared`、`b0`、`d1`、`direct75_120` 或 `direct75_20`。加载函数验证文件摘要，无需训练图、标签或配对缓存。以下示例的 `images` 为 [0,1] 单通道浮点张量，形状为 B×1×128×128。带末图校正的模型内部需要局部梯度，常规推理使用 `torch.no_grad()`。完整链梯度验证需移除该上下文，并对随机性做 EOT。

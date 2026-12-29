@@ -9,7 +9,7 @@ from torch.nn.attention import sdpa_kernel, SDPBackend
 
 from advpur.common.models.classifier import ImageClassifier
 from advpur.research.diffpure.mstar_linear import comparison, inference, readout, resources, sampled, specialist
-from scripts.research.diffpure.mstar_linear import check_chain
+from scripts.research.diffpure.mstar_linear import check_chain, describe
 
 
 class SpecialistTests(unittest.TestCase):
@@ -123,16 +123,23 @@ class SpecialistTests(unittest.TestCase):
         decisions = dict(input=[0, 0, 1, 1], unguided=[0, 1, 1, 1], resnet_guided=[0, 1, 0, 1],
                          reference=[0, 1, 0, 0], matched=[1, 0, 0, 0], matched_by_resnet=[1, 1, 0, 0])
         items = dict(**decisions, **{k: [1.]*4 for k in comparison.METRICS})
-        raw = {route: {key: items["input"]} for route in comparison.ROUTES}
+        raw = {route: {key: items["input"], "resnet18": [0, 1, 1, 1]} for route in comparison.ROUTES}
         final = {route: {key: items["resnet_guided"], "resnet18": [0, 0, 0, 1]} for route in comparison.ROUTES}
-        base = {route: {key: items["unguided"]} for route in comparison.ROUTES}
-        shared = dict(final=final, unguided=base)
+        base = {route: {key: items["unguided"], "resnet18": [0, 0, 1, 1]} for route in comparison.ROUTES}
+        reference = {route: {"resnet18": [0, 1, 0, 0]} for route in comparison.ROUTES}
+        shared = dict(final=final, unguided=base, reference=reference)
         views = {route: items for route in comparison.ROUTES}
         rows = comparison.paired_rows({key: views}, labels, raw, shared)
         self.assertEqual([row["input"] for row in rows], ["clean", sampled.PGD])
         self.assertEqual(rows[1]["gain_vs_resnet_guided"], 2)
         self.assertEqual(rows[1]["loss_vs_resnet_guided"], 1)
         self.assertEqual(rows[1]["both_matched"], 2)
+        transitions = describe.guide_transitions({key: views}, raw, shared, labels.numpy(), ["class0"])
+        self.assertEqual(len(transitions), 8)
+        self.assertEqual(transitions[-1]["same_label_count"], 2)
+        self.assertEqual(transitions[-1]["recovered_with_correct_ref_count"], 2)
+        self.assertEqual(transitions[-1]["base_right_ref_wrong_count"], 0)
+        self.assertEqual(transitions[1]["base_right_ref_wrong_count"], 1)
         with self.assertRaisesRegex(ValueError, "routes"):
             comparison.paired_rows({key: dict(**views, cw=items)}, labels, raw, shared)
         raw["clean"][key] = [1]*4
