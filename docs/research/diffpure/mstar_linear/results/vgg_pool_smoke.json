@@ -1,0 +1,21 @@
+{
+  "scope": "smoke",
+  "sample_ids": [
+    "val/2S1/HB19379.png",
+    "val/BTR60/HB03935.png"
+  ],
+  "device": "NVIDIA GeForce RTX 4090",
+  "torch": "2.10.0+cu128",
+  "control_backward": "FP32 without deterministic enforcement for stock VGG-19 pooling backward",
+  "native_map": [
+    2,
+    512,
+    4,
+    4
+  ],
+  "max_pool_error": 0.0,
+  "max_logit_error": 0.0,
+  "max_input_gradient_error": 0.0,
+  "max_head_logit_error": 0.0,
+  "max_head_gradient_error": 0.0
+}

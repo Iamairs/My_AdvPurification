@@ -1,6 +1,8 @@
 """Load an audited purifier without fetching any training, validation or attack images."""
 from __future__ import annotations
 
+from torch import nn
+
 from ....common.artifacts import file_hash
 from ....common.config import ROOT, resolve_path
 from ....common.models.classifier import load_classifier
@@ -8,6 +10,16 @@ from . import readout, resources, specialist, training, validation
 from .resources import read_json
 
 RECORDS = ROOT/"docs/research/diffpure/mstar_linear/results"
+
+
+class _NativeVGGPool(nn.Module):
+    """Exact 4x4 to 4x4 average pooling, with a deterministic CUDA backward."""
+    output_size = (4, 4)
+
+    def forward(self, x):
+        if x.shape[1:] != (512, 4, 4):
+            raise ValueError("The linear VGG-19 adapter requires its native 4x4 feature map")
+        return x
 
 
 def load_trained(name: str, device="cpu"):
@@ -54,6 +66,11 @@ def load_specialist(key, device="cpu", *, shared=None):
             or resources.tensor_digest(shared.purifier.model.state_dict().values()) != report["stages"]["shared"]["ema"]):
         raise ValueError("Unverified specialist classifier, features or U-Net")
     classifier, _ = specialist.classifier_for(key, train, device)
+    if key == "vgg19":
+        pool = classifier.backbone.avgpool
+        if not isinstance(pool, nn.AdaptiveAvgPool2d) or pool.output_size != (4, 4):
+            raise ValueError("Unexpected VGG-19 pooling operation")
+        classifier.backbone.avgpool = _NativeVGGPool()
     reader = readout.load_readout(directory, identity, device)
     settings = identity["settings"]
     model = specialist.SpecialistRestore(shared.purifier, classifier, reader, key,

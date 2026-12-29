@@ -13,6 +13,17 @@ from scripts.research.diffpure.mstar_linear import check_chain
 
 
 class SpecialistTests(unittest.TestCase):
+    def test_vgg_native_pool_is_identical_in_values_and_backward(self):
+        original = torch.nn.AdaptiveAvgPool2d((4, 4))
+        adapter = inference._NativeVGGPool()
+        x = torch.randn(2, 512, 4, 4, requires_grad=True)
+        v = torch.randn_like(x)
+        self.assertTrue(torch.equal(adapter(x), original(x)))
+        self.assertTrue(torch.equal(torch.autograd.grad(adapter(x), x, v)[0],
+                                    torch.autograd.grad(original(x), x, v)[0]))
+        with self.assertRaisesRegex(ValueError, "native 4x4"):
+            adapter(x[:, :, :3])
+
     def test_chain_smoke_rejects_changed_inference_or_zero_gradients(self):
         class Probe(torch.nn.Module):
             gradient_mode = "direct"
