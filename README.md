@@ -1,5 +1,7 @@
 # SAR 对抗净化实验工程
 
+线性 MSTAR 的数据、配套分类器和净化基线在 [codex/mstar-linear-base](https://github.com/Iamairs/My_AdvPurification/tree/codex/mstar-linear-base/docs/research/diffpure/mstar_linear)。[首步机制与局部结构实验](https://github.com/Iamairs/My_AdvPurification/tree/codex/mstar-linear-spatial/docs/research/diffpure/mstar_linear/spatial)单独维护。较早的实验可在[原始记录](https://github.com/Iamairs/My_AdvPurification/tree/222927e512dc0eef31b4d3b3128f1e6c972fd901/docs/research/diffpure)中查看。
+
 实现 `diffpure`、`rrpd`、`sar_adp`、`sgcif_vae` 的训练、净化、完整链攻击、结果记录与比较。公共实现与各方法的源码、配置、脚本、测试及产物分别组织。SGCIF-VAE 完整系统保留原配套分类器从头联合训练。
 
 **2026-12-28 起，新 MSTAR 实验默认使用线性幅度版及包内匹配分类器。** [安装、版本选择和净化重训](docs/research/diffpure/mstar_linear/README.md)及[实验记录](docs/research/diffpure/mstar_linear/实验记录.md)。新版 ResNet-18 在干净测试集判对 2370/2425 张（97.73%）。旧实验保留各自的 sqrt v3 和历史分类器配置。旧图像缓存和权重不能跨版本复用。
