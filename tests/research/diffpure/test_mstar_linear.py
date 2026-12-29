@@ -14,7 +14,7 @@ from torch import nn
 
 from advpur.research.diffpure.mstar_linear import inference, native, readout, resources, sampled, training, validation
 from advpur.research.diffpure.mstar_linear.resources import Chips, configuration, tensor_digest
-from scripts.research.diffpure.mstar_linear import audit, retrain
+from scripts.research.diffpure.mstar_linear import audit, describe, retrain
 
 
 class MiniProcess:
@@ -310,6 +310,23 @@ class RetrainingTests(unittest.TestCase):
             (root/"shared/sample_metrics.json").write_text("{}", encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "Inconsistent"):
                 run("shared", model, checkpoint)
+
+    def test_joint_recovery_requires_two_clean_hits_two_attack_misses_and_two_final_hits(self):
+        labels = np.array([0, 0, 0, 0])
+        raw = dict(clean=dict(resnet18=[0, 0, 0, 1], mobilenet_v1=[0, 0, 0, 0]),
+                   cw=dict(resnet18=[1, 1, 1, 1], mobilenet_v1=[1, 1, 0, 1],
+                           rmse=[1.]*4, ssim=[.4]*4, bright_iou=[.2]*4, edge_cos=[.7]*4))
+        results = dict(final=dict(cw=dict(resnet18=[0, 0, 0, 0], mobilenet_v1=[0, 1, 0, 0],
+                                          rmse=[.9]*4, ssim=[.5]*4, bright_iou=[.3]*4, edge_cos=[.8, .8, .6, .8])),
+                       unguided=dict(cw=dict(resnet18=[1, 0, 0, 1], mobilenet_v1=[0, 0, 0, 0])),
+                       reference=dict(cw=dict(resnet18=[0, 1, 1, 1])))
+        row = describe.paired("shared", "cw", results, raw, labels)
+        self.assertEqual([row[k] for k in ("clean_both", "joint_failure", "joint_recovery")], [3, 2, 1])
+        self.assertEqual(row["improved_all"], 3)
+        self.assertEqual(row["recovered_and_improved_all"], 1)
+        self.assertEqual(row["resnet18_correction_gain"], 2)
+        self.assertEqual(row["mobilenet_v1_correction_loss"], 1)
+        self.assertEqual((row["reference_only"], row["final_only"]), (0, 3))
 
     def test_full_ddim_starting_times_and_input_gradients(self):
         class Purifier(nn.Module):

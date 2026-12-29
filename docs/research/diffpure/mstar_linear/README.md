@@ -72,6 +72,7 @@ B0 和 D1 保留原噪声与学习方差联合目标、两个独立样本的 0.7
 python scripts/research/diffpure/mstar_linear/audit.py --native-run <原生运行目录>
 python -u scripts/research/diffpure/mstar_linear/sample.py
 python scripts/research/diffpure/mstar_linear/audit.py --native-run <原生运行目录> --sample
+python scripts/research/diffpure/mstar_linear/describe.py
 ```
 
 - [抽样规则](../../../../src/advpur/research/diffpure/mstar_linear/sampled.py)固定使用归档的 1925 个 evaluation 编号，排除 500 个 calibration 编号。每个类别内按 `sha256("mstar-linear/sample200/v1/" + PNG相对路径)` 升序取前 20 张，轮流取各类第 1 到第 20 张。五种攻击共用同一批 200 张原片。保留误分类和攻击失败样本。
@@ -79,6 +80,8 @@ python scripts/research/diffpure/mstar_linear/audit.py --native-run <原生运�
 - 所有方法同图共用初始噪声，VP-SDE 同一批也共用布朗路径，dt=0.001。每张只抽一条恢复路径，分类前裁至 [0,1]。统一用严格 FP32 重算输入与输出决策。MobileNet-v1 读取同一份图像，不参与引导。首步参考特征仅可用 ResNet-18 分类头判别。
 - 训练核验严格加载六份 EMA 和三个 MLP，生成 `results/training.json` 和 `results/trace.csv`。抽查核验按原图编号重算正确、救回、误改、干净和该路同时正确数及图像指标，写入 `results/sample200.json` 与 `results/validation.csv`。训练目录下的 `sample200_v1/<方法>/` 仅保存逐图统计、汇总和每类一张的示例拼图，列序同该方法的输入顺序。
 - 此项是均衡子集上的固定分类器攻击迁移检查。不可将 200 张的结果视作完整测试集准确率、跨攻击来源泛化或针对整条随机防御链的自适应白盒结果。
+
+最后一条命令只读取已核验的决策、成像指标和示例缩略图。它输出 `results/paired.csv` 和 `figures/pgd200.png`。共同失误的分母限定为两个分类器原本都正确、受扰后都判错的图。共同救回要求两个分类器在同一张净化图上都判对。另计相对未净化输入，RMSE 下降且 SSIM、最亮 1% 像素交并比、边缘余弦均上升的张数。各项为图像相似度指标，无法由此断定物理散射结构恢复。首步预测和末图独对数、校正前后救回和误改数按同一原片计算。图下标签来自量化前的浮点图。
 
 ## 加载训练完成的模型
 
