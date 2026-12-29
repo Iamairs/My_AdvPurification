@@ -1,0 +1,25 @@
+{
+  "scope": "post_hoc_decomposition_and_interaction",
+  "code": "97f943b268dfb1244df58e8f0829d5b0f6184740e8e2e03930b86b19d3d4797c",
+  "parents": {
+    "main": {
+      "dev": "24d4467a8c97442fe158588ce0a69d3d15d28a4ee2df29ac2ba9ec3e8e9ae053",
+      "dev_paths": "567113ec4a7f8a22b041ff5202b44437879558dcc17c54b2f1ea18b57e22687a",
+      "dev_paired": "51d4dff9865dfdcff7a7c5361886ded09a0c016c9a101adedf520ecacbe0fc05"
+    },
+    "symmetry": {
+      "symmetry_dev.csv": "2b3eb004eb3aee3e897725429ee8a55d971bd11feb96c8ca8f336c6c369e38fb",
+      "symmetry_dev_members.csv": "082a9501e67fc5effb602eebd724d710b2fe12becfae5e282baeb4599f1eb0f8",
+      "symmetry_dev_paired.csv": "9f4ac729477626462697de1c9484d9a272c519cf3c2362c7463e2eccddabc856"
+    }
+  },
+  "tables": {
+    "errors_dev.csv": "5383ad52f9f8c452e8d61e2a4ed3b574ed40e4a36b88e1fc0f0e264976f0636f",
+    "energy_dev.csv": "3ba2297d22ba9838f62911c48f9a31c6980304998691fbb28494c03fbf33f51c",
+    "classes_dev.csv": "c793485db16ec8b3a3045485303dea22537b501562f71a0889c6102dc7afc108",
+    "interaction_dev.csv": "73fd5a549b126d360db1ef875947c7121b00d18e19511b6e26f021934b2b140c"
+  },
+  "count": 14,
+  "draws": 5000,
+  "seed": 76092
+}

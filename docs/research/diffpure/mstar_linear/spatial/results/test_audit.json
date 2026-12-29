@@ -1,0 +1,14 @@
+{
+  "scope": "matched_class_stratified_chip_resampling",
+  "rows": 20,
+  "comparisons": 312,
+  "draws": 5000,
+  "seed": 76092,
+  "code": "810209e8723a0863eca2bc3f010976443df2a287da34ce991c06af9cebc4f0b7",
+  "intervals": "6bb09a774d8626c9b242d590db481a1c0f9bd8ce1b6665bfc5634735554fda72",
+  "tables": {
+    "test": "4fb567e61ec0747cef9332d896adae6da78d161e0bd5c9a265d841a74ee4056b",
+    "test_paths": "3ffe850b43448d3a795278fe012cbdbbffe742b60da1511ca877adbd4f70ffd3",
+    "test_paired": "d2a8126afde3b7b42f059337791b7e038ac2dcc676e63915136bfbbc049d5f68"
+  }
+}
