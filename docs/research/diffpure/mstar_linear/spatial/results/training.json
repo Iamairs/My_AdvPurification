@@ -1,0 +1,193 @@
+{
+  "groups": {
+    "paired": {
+      "sha256": "454940aa0be3797da12b7c8e47b905b09d63511d281ee74bbdab0121308347ff",
+      "final": "41eea6611bc10b19e738a3001deb2ece2629a7a5175f3361ded8448a89fc8302",
+      "stamp": {
+        "initial": "869a453c1ebfe201e2dcb6300f3f511cc3aee438880e7b19ad654aa9640300a0",
+        "draws": "f46cfcb518f70e074114026c063dc73a248a0097e1745f86a0331fb6b6a25e94"
+      },
+      "steps": 1200,
+      "parameters": 78049,
+      "last": {
+        "step": 1200,
+        "loss": 0.4036618769168854,
+        "pixels": 0.290721595287323,
+        "edges": 0.12496143579483032,
+        "noise": 0.20183828473091125,
+        "projection_squared": 0.7017540335655212,
+        "projection": 0.8369666337966919,
+        "gradient": 0.47569653391838074,
+        "seconds": 127.59,
+        "peak_mib": 1118
+      }
+    },
+    "local": {
+      "sha256": "7e2cd68ee892627ca2ab77c5126340e19aa203bbd67a09b98c104c0d1919e2eb",
+      "final": "bdb0761ab5a14aab70c74fc3d4fab728bcb016f8d1284d25bb078362a036cf52",
+      "stamp": {
+        "initial": "869a453c1ebfe201e2dcb6300f3f511cc3aee438880e7b19ad654aa9640300a0",
+        "draws": "f46cfcb518f70e074114026c063dc73a248a0097e1745f86a0331fb6b6a25e94"
+      },
+      "steps": 1200,
+      "parameters": 78049,
+      "last": {
+        "step": 1200,
+        "loss": 0.3591252863407135,
+        "pixels": 0.25842976570129395,
+        "edges": 0.11202148348093033,
+        "noise": 0.1787390410900116,
+        "projection_squared": 0.5674698948860168,
+        "projection": 0.7449061274528503,
+        "gradient": 0.8124440312385559,
+        "seconds": 127.64,
+        "peak_mib": 1118
+      }
+    },
+    "direction": {
+      "sha256": "4f19eff9f4e14f907a3eb71f9ccf0059b8762a13b99cd6a67836e7d422b87706",
+      "final": "0564c5e6c9770f23f02fc7178611c68fc24d4b7d2c6d252e2023b0153e49edcf",
+      "stamp": {
+        "initial": "869a453c1ebfe201e2dcb6300f3f511cc3aee438880e7b19ad654aa9640300a0",
+        "draws": "f46cfcb518f70e074114026c063dc73a248a0097e1745f86a0331fb6b6a25e94"
+      },
+      "steps": 1200,
+      "parameters": 78049,
+      "last": {
+        "step": 1200,
+        "loss": 1.031694769859314,
+        "pixels": 0.49113041162490845,
+        "edges": 0.17197303473949432,
+        "noise": 0.33940646052360535,
+        "projection_squared": 0.18486307561397552,
+        "projection": 0.4007488787174225,
+        "gradient": 4.8353705406188965,
+        "seconds": 128.77,
+        "peak_mib": 1118
+      }
+    },
+    "joint": {
+      "sha256": "6447244f372b14f19785471637ef78531e1010c3f5e373ee5d784d76b865414e",
+      "final": "b97dbcd2b2d905af114bcf74e1b3e8707fc2d766597471537c60848e7283cc51",
+      "stamp": {
+        "initial": "869a453c1ebfe201e2dcb6300f3f511cc3aee438880e7b19ad654aa9640300a0",
+        "draws": "f46cfcb518f70e074114026c063dc73a248a0097e1745f86a0331fb6b6a25e94"
+      },
+      "steps": 1200,
+      "parameters": 78049,
+      "last": {
+        "step": 1200,
+        "loss": 0.8430177569389343,
+        "pixels": 0.4432709217071533,
+        "edges": 0.15672007203102112,
+        "noise": 0.3033648431301117,
+        "projection_squared": 0.12277279049158096,
+        "projection": 0.3230738043785095,
+        "gradient": 2.7609140872955322,
+        "seconds": 131.78,
+        "peak_mib": 1118
+      }
+    }
+  },
+  "settings": {
+    "scope": "development_only",
+    "identity": {
+      "dataset": "mstar_soc_linear_v1_20261214",
+      "manifest": "034cf965aac1d4fc45b21fc4c1e77961ba59d47664b94a53298a36fc6fc07e7e",
+      "model": "58ed5e0ea0f5ff2d2aae50e7023835cb255ed948188a14af5b97fb4be1b55ec5",
+      "reader": "75ded973368d3042dab08e7bd4ac5d0d68e37cdfd6624d24ac0b136a7f58d894",
+      "pairs": "0991f95957a6f822b87959e6e1a26c7265c5342c0c66e1145b046c66deadfe4b",
+      "training_gain": -0.324098074874106,
+      "splits": {
+        "train": {
+          "count": 500,
+          "ids": "896cb61c83acd1bb65d869f94d3366042f497f20d28ba41d5372e50ac8a1b444",
+          "tensors": "5ddc93e58f882d3aa8b1ab7fccc9a68eecb3f0a3603a59edb1aeeba2ad35a75e"
+        },
+        "cal": {
+          "count": 100,
+          "ids": "2aae42443258f39bfb698f67371b9cbf33c5edcaaf402632d96dc5409b8d246e",
+          "tensors": "5acbf9d1dfbd5b194b52068e6833a65350e451aa69531432e3888e2fec4e5142"
+        },
+        "dev": {
+          "count": 100,
+          "ids": "fef6c18ba9cccab3f89c294d5fd137fa1ce8cc2ef14999c49e092ac89ef24cc5",
+          "tensors": "95ed349c71932e0312c49efdaabb918f713fc478bc3af3f99093908202508c0b"
+        }
+      },
+      "seed": 28131,
+      "split_seed": 30120,
+      "field_seeds": {
+        "train": 30500,
+        "cal": 31500,
+        "dev": 32500,
+        "test": 33500
+      },
+      "batch": 10,
+      "independent_offset": 18000,
+      "torch": "2.10.0+cu128"
+    },
+    "local_sha256": "3b4d184d5828d3acea8430fd702f3d0133735c135a7a82e7856c18267f23a6e9",
+    "arithmetic": {
+      "policy": "strict_fp32",
+      "cudnn_allow_tf32": false,
+      "matmul_allow_tf32": false,
+      "cudnn_deterministic": true,
+      "cudnn_benchmark": false,
+      "deterministic_algorithms": true,
+      "deterministic_warn_only": false,
+      "float32_matmul_precision": "highest",
+      "cublas_workspace": ":4096:8",
+      "attention": "math"
+    },
+    "order_seed": 37740,
+    "steps": 1200,
+    "pairs": 4,
+    "log": 40,
+    "interval": 200,
+    "peak_lr": 0.001,
+    "ema": 0.985,
+    "direction_weight": 2.0,
+    "edge_weight": 0.5,
+    "noise_weight": 0.25,
+    "grid": [
+      19,
+      18,
+      17,
+      16,
+      15,
+      14,
+      13,
+      12,
+      11,
+      10,
+      9,
+      8,
+      7,
+      6,
+      5,
+      4,
+      3,
+      2,
+      1,
+      0
+    ],
+    "clean_slots": 4,
+    "controls": [
+      "paired",
+      "local",
+      "direction",
+      "joint"
+    ],
+    "code": {
+      "fit.py": "7feca071cef0733ef014200b9c0ade0d18bcbbec2ffb3faddfa37ad87a8903d0",
+      "evidence.py": "bee2b6c54f4bc88531e3f09ae446026416b5d96038f89f28456d07876ab37ebd",
+      "reverse.py": "0e9318cb66dbcdefa6f6ee296e61dcc0b897f05d18fcdb0cafa7a259c99c6a02",
+      "protocol.py": "e0fac9b1e8b67564701765b30bb30017e12bf204fc21dbf3a2052c92df10337b",
+      "training.py": "1d478579daf619be266749e25d37b79deebd3e71430f920d12674e404c05fe77",
+      "paired_path.py": "1e50764df89abf25e89e96e3eb0b93f1a4194550429176524b750873e36bc0f0"
+    }
+  },
+  "spatial_training_fields": "ce196df56db9df7b4e3b3578ccdf3496e4ed6b43037844ace5aa61e438d90ab0",
+  "table": "38dd28b01455ea034b536b60d15a405198734bb69d22f07afad058d0bff194ed"
+}

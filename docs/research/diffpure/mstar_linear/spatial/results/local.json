@@ -1,0 +1,81 @@
+{
+  "scope": "paired_spatial_development",
+  "identity": {
+    "dataset": "mstar_soc_linear_v1_20261214",
+    "manifest": "034cf965aac1d4fc45b21fc4c1e77961ba59d47664b94a53298a36fc6fc07e7e",
+    "model": "58ed5e0ea0f5ff2d2aae50e7023835cb255ed948188a14af5b97fb4be1b55ec5",
+    "reader": "75ded973368d3042dab08e7bd4ac5d0d68e37cdfd6624d24ac0b136a7f58d894",
+    "pairs": "0991f95957a6f822b87959e6e1a26c7265c5342c0c66e1145b046c66deadfe4b",
+    "training_gain": -0.324098074874106,
+    "splits": {
+      "train": {
+        "count": 500,
+        "ids": "896cb61c83acd1bb65d869f94d3366042f497f20d28ba41d5372e50ac8a1b444",
+        "tensors": "5ddc93e58f882d3aa8b1ab7fccc9a68eecb3f0a3603a59edb1aeeba2ad35a75e"
+      },
+      "cal": {
+        "count": 100,
+        "ids": "2aae42443258f39bfb698f67371b9cbf33c5edcaaf402632d96dc5409b8d246e",
+        "tensors": "5acbf9d1dfbd5b194b52068e6833a65350e451aa69531432e3888e2fec4e5142"
+      },
+      "dev": {
+        "count": 100,
+        "ids": "fef6c18ba9cccab3f89c294d5fd137fa1ce8cc2ef14999c49e092ac89ef24cc5",
+        "tensors": "95ed349c71932e0312c49efdaabb918f713fc478bc3af3f99093908202508c0b"
+      }
+    },
+    "seed": 28131,
+    "split_seed": 30120,
+    "field_seeds": {
+      "train": 30500,
+      "cal": 31500,
+      "dev": 32500,
+      "test": 33500
+    },
+    "batch": 10,
+    "independent_offset": 18000,
+    "torch": "2.10.0+cu128"
+  },
+  "arithmetic": {
+    "policy": "strict_fp32",
+    "cudnn_allow_tf32": false,
+    "matmul_allow_tf32": false,
+    "cudnn_deterministic": true,
+    "cudnn_benchmark": false,
+    "deterministic_algorithms": true,
+    "deterministic_warn_only": false,
+    "float32_matmul_precision": "highest",
+    "cublas_workspace": ":4096:8",
+    "attention": "math"
+  },
+  "code": {
+    "local.py": "d5e629c81f2b30a53105ffdcb6502e7c9b48a04de9a50d6a8c2e2ad4b2587a4e",
+    "evidence.py": "bee2b6c54f4bc88531e3f09ae446026416b5d96038f89f28456d07876ab37ebd",
+    "gate.py": "536b3fe761de3545b6658847274effe3715881becfdf18cf333328669894d1fd",
+    "protocol.py": "e0fac9b1e8b67564701765b30bb30017e12bf204fc21dbf3a2052c92df10337b"
+  },
+  "scales": [
+    1,
+    5,
+    13
+  ],
+  "location_seed": 30214,
+  "pixels_per_chip": 256,
+  "ridge": 0.0001,
+  "coefficient": 0.24001653983958285,
+  "passed": true,
+  "model": "3b4d184d5828d3acea8430fd702f3d0133735c135a7a82e7856c18267f23a6e9",
+  "table": "b2ee250f5db1f297a89d83f68245ba144def498003edac33c96b75841a080238",
+  "variance": [
+    0.004521093796938658,
+    0.00037493996205739677,
+    6.392705836333334e-05,
+    0.002566627925261855,
+    6.806878081988543e-05,
+    4.310973508836469e-06,
+    0.0025348628405481577,
+    6.757172377547249e-05,
+    4.197512680548243e-06
+  ],
+  "peak_mib": 495
+}
