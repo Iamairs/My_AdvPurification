@@ -1,6 +1,7 @@
-"""Fit three separate frozen-classifier readouts on clean training chips only."""
+"""Fit frozen-classifier readouts for a selected DDIM U-Net on clean training chips only."""
 from __future__ import annotations
 
+import argparse
 import os
 from pathlib import Path
 import sys
@@ -45,22 +46,24 @@ def descriptors(shared, classifiers, train, field, settings, device):
     return {key: (torch.cat(obs), torch.cat(target), checks[key]) for key, (obs, target) in pairs.items()}
 
 
-def fit(device):
+def fit(device, name="shared"):
+    record_path = inference.specialist_record(name)
+    keys = inference.SPECIALISTS[name]
     cfg = resources.configuration()
     seed_everything(cfg["seed"])
     plan = cfg["linear_retraining"]
     source = read_json(inference.RECORDS/"training.json")
-    checkpoint = resolve_path(source["stages"]["shared"]["path"])
-    shared, _ = inference.load_trained("shared", device)
+    checkpoint = resolve_path(source["stages"][name]["path"])
+    shared, _ = inference.load_trained(name, device)
     train = resources.read_chips(cfg)["train"]
-    root = resolve_path(plan["output"])/"shared"/specialist.FOLDER
+    root = resolve_path(plan["output"])/name/specialist.FOLDER
     settings = plan["readout"]
     field = readout.fields(train.clean, settings["noise_seed"], settings["noise_batch"], device)
     field_digest = tensor_digest([field])
-    if field_digest != source["readouts"]["shared"]["field"]:
+    if field_digest != source["readouts"][name]["field"]:
         raise ValueError("Expected the same training draw as the ResNet-18 readout")
     identities, classifiers = {}, {}
-    for key in specialist.DIMS:
+    for key in keys:
         identity = specialist.identity(cfg, key, train.fingerprint, checkpoint)
         identities[key] = identity
         if (root/key/"reader.json").is_file():
@@ -88,16 +91,26 @@ def fit(device):
                 or [r["epoch"] for r in record["trace"]] != list(range(1, settings["epochs"]+1))):
             raise ValueError("Unverified specialist")
         report[key] = dict(path=(root/key/"reader.pt").relative_to(ROOT).as_posix(), **record)
-    if (len({item["sha256"] for item in report.values()}) != len(specialist.DIMS)
-            or len({item["identity"]["classifier"] for item in report.values()}) != len(specialist.DIMS)):
+    if (len({item["sha256"] for item in report.values()}) != len(keys)
+            or len({item["identity"]["classifier"] for item in report.values()}) != len(keys)):
         raise ValueError("Repeated classifier or readout")
-    atomic_json(inference.RECORDS/"specialists.json", dict(readouts=report, fit_code=file_hash(__file__)))
-    print("checked three independent MLPs", flush=True)
+    if name != "shared":
+        original = read_json(inference.specialist_record("shared"))["readouts"]
+        for key, item in report.items():
+            if item["targets"] != original[key]["targets"] or item["observations"] == original[key]["observations"]:
+                raise ValueError("Expected identical clean targets and distinct first estimates")
+    # Keep the original fit provenance when merely verifying existing weights.
+    if not record_path.exists() or read_json(record_path)["readouts"] != report:
+        atomic_json(record_path, dict(readouts=report, fit_code=file_hash(__file__)))
+    print("checked", name, list(keys), flush=True)
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--model", choices=inference.SPECIALISTS, default="shared")
+    args = parser.parse_args()
     torch.set_num_threads(3)
     torch.use_deterministic_algorithms(True)
     if torch.cuda.device_count() != 1:
         raise SystemExit("Expose one GPU via CUDA_VISIBLE_DEVICES")
-    fit(torch.device("cuda:0"))
+    fit(torch.device("cuda:0"), args.model)

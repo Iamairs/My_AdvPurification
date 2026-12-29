@@ -13,6 +13,26 @@ from scripts.research.diffpure.mstar_linear import check_chain, check_precision,
 
 
 class SpecialistTests(unittest.TestCase):
+    def test_direct75_specialists_cannot_use_a_different_unet_or_the_shared_record(self):
+        paths = {name: inference.specialist_record(name) for name in inference.SPECIALISTS}
+        self.assertEqual(len(set(paths.values())), 3)
+        self.assertEqual(paths["shared"].name, "specialists.json")
+        with self.assertRaisesRegex(ValueError, "DDIM"):
+            inference.load_specialist("vgg19", name="b0")
+        with self.assertRaisesRegex(ValueError, "No mobilenet"):
+            inference.load_specialist("mobilenet_v1", name="direct75_20")
+        with tempfile.TemporaryDirectory() as tmp:
+            train = dict(split="train", count=2334, manifest_sha256=resources.MANIFEST)
+            cfg = resources.configuration()
+            for key in inference.EXTRA_READERS:
+                bindings = []
+                for name in paths:
+                    path = Path(tmp)/name
+                    path.write_text(name, encoding="utf-8")
+                    bindings.append(specialist.identity(cfg, key, train, path))
+                self.assertEqual(len({item["classifier"] for item in bindings}), 1)
+                self.assertEqual(len({item["diffusion"] for item in bindings}), 3)
+
     def test_detection_batch_slots_keep_shape_order_and_only_the_selected_images(self):
         positions = [16, 32, 68, 3, 35, 66, 64, 0]
         batches = check_precision.assigned_batches(positions, 69)

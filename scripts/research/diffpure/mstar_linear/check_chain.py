@@ -1,6 +1,7 @@
 """One validation image for a gradient and inference consistency smoke test. No attack or scoring."""
 from __future__ import annotations
 
+import argparse
 import gc
 import os
 from pathlib import Path
@@ -51,29 +52,46 @@ def check(model, classifier, images, field):
     return row
 
 
-def run(device):
+def run(device, direct75=False):
     dataset = make_dataset(resources.configuration(), "val")
     image, _, sid = dataset[0]
     x = image[None].to(device)
     field = torch.randn(x.shape, device=device, generator=torch.Generator(device=device).manual_seed(SEED))
+    records = [inference.RECORDS/"training.json"]
+    if direct75:
+        variants = [k for k in inference.SPECIALISTS if k.startswith("direct75_")]
+        records.extend(inference.specialist_record(k) for k in variants)
+        routes = [(k, key) for k in variants for key in inference.SPECIALISTS[k]]
+        filename = "gradient_direct75_specialists_smoke.json"
+    else:
+        records.append(inference.specialist_record("shared"))
+        routes = [(name, None) for name in sampled.MODELS[1:]] + [("shared", key) for key in specialist.DIMS]
+        filename = "gradient_smoke.json"
     out = dict(scope="smoke", split="val", n=1, torch=str(torch.__version__), sample_id=sid, seed=SEED,
                brownian_entropy=ENTROPY, logit=0, models={}, code=file_hash(__file__),
-               records={k: file_hash(inference.RECORDS/k) for k in ("training.json", "specialists.json")})
+               records={p.name: file_hash(p) for p in records})
     with evaluation_arithmetic("strict_fp32") as policy, sdpa_kernel(SDPBackend.MATH):
         out["arithmetic"] = dict(**policy, attention="math")
-        for name in (*sampled.MODELS[1:], *specialist.DIMS):
-            load = inference.load_specialist if name in specialist.DIMS else inference.load_trained
-            model, classifier = load(name, device)
-            out["models"][name] = check(model, classifier, x, field)
-            print(name, out["models"][name], flush=True)
+        for name, key in routes:
+            if key is None:
+                tag = name
+                model, classifier = inference.load_trained(name, device)
+            else:
+                tag = f"{name}/{key}" if direct75 else key
+                model, classifier = inference.load_specialist(key, device, name=name)
+            out["models"][tag] = check(model, classifier, x, field)
+            print(tag, out["models"][tag], flush=True)
             del model, classifier
             gc.collect()
             torch.cuda.empty_cache()
-    atomic_json(inference.RECORDS/"gradient_smoke.json", out)
+    atomic_json(inference.RECORDS/filename, out)
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--direct75", action="store_true", help="Only check the four VGG/ViT direct75 guides")
+    args = parser.parse_args()
     if torch.cuda.device_count() != 1:
         raise SystemExit("Expose one GPU via CUDA_VISIBLE_DEVICES")
     torch.set_num_threads(3)
-    run(torch.device("cuda:0"))
+    run(torch.device("cuda:0"), args.direct75)
