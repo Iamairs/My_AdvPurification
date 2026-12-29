@@ -9,7 +9,7 @@ import numpy as np
 import torch
 
 from advpur.research.diffpure.mstar_linear.spatial import evidence as ev, fit, gate, protocol as proto
-from advpur.research.diffpure.mstar_linear.spatial import audit, evaluation, summary
+from advpur.research.diffpure.mstar_linear.spatial import audit, bands, evaluation, feasible, summary
 from advpur.research.diffpure.mstar_linear.spatial import reverse as rev
 from advpur.research.diffpure.mstar_linear import resources
 from advpur.common.artifacts import atomic_json, file_hash
@@ -149,6 +149,49 @@ class SpatialDirectionTests(unittest.TestCase):
 
 
 class SpatialEvaluationTests(unittest.TestCase):
+    def test_bands_are_orthogonal_and_recover_the_original_edit(self):
+        x, z = fixture()
+        change = z*.02
+        parts = bands.split(change)
+        torch.testing.assert_close(parts.sum(1, keepdim=True), change, rtol=1.e-5, atol=1.e-7)
+        torch.testing.assert_close(parts.square().sum(), change.square().sum())
+        torch.testing.assert_close(bands.combine(x, parts, [1.]*4), (x+change).clamp(0, 1))
+        self.assertEqual(len(bands.energies("small", change, -change, x-x)), 4)
+        with self.assertRaisesRegex(ValueError, "weights"):
+            bands.combine(x, parts, [1.]*2)
+
+    def test_frequency_coefficients_use_the_sign_and_magnitude_of_the_edit(self):
+        _, z = fixture()
+        before = bands.split(z)
+        change = -before*torch.tensor([.5, 1., 3., -.5])[None, :, None, None]
+        coefs = bands.calibrate(before, change)
+        self.assertEqual(coefs["lower_error"], [1., 1., 0., 0.])
+        np.testing.assert_allclose(coefs["least_squares"], [2., 1., 1/3, -2.], atol=1.e-6)
+        self.assertEqual(len(set(coefs["uniform"])), 1)
+
+    def test_bounded_projection_never_increases_error_if_truth_is_feasible(self):
+        x, z = fixture()
+        observed = (x+rev.BUDGET*z.sign()).clamp(0, 1)
+        estimate = (observed+.07*z).clamp(0, 1).requires_grad_()
+        restored = feasible.project(estimate, observed)
+        self.assertTrue(((restored-x).abs() <= (estimate-x).abs()+1.e-6).all())
+        self.assertLessEqual(float((restored-observed).detach().abs().max()), rev.BUDGET+1.e-6)
+        restored.sum().backward()
+        self.assertTrue(estimate.grad.isfinite().all() and estimate.grad.norm() > 0)
+        other = feasible.matched(estimate, restored, observed)
+        torch.testing.assert_close((restored-observed).flatten(1).norm(dim=1),
+                                   (other-observed).flatten(1).norm(dim=1))
+
+    def test_boundary_counterfactual_uses_equal_area_and_preserves_complement(self):
+        frame = torch.zeros(2, 1, 128, 128)
+        moved = frame+1.
+        mask = feasible.boundary(frame)
+        self.assertEqual(int(mask.sum()), 2*(128**2-96**2))
+        self.assertEqual(mask.sum(), mask.roll((64, 64), (-2, -1)).sum())
+        a = feasible.hybrid(frame, moved, mask)
+        b = feasible.hybrid(frame, moved, ~mask)
+        torch.testing.assert_close(a+b, frame+moved)
+
     def test_recount_synthetic_registered_images_checks_source_and_weights(self):
         n = 20
         y = torch.arange(n)%10
