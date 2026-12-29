@@ -157,7 +157,8 @@ def audit_sample(report):
     if (complete["dataset"] != chips.fingerprint or complete["settings"] != plan
             or complete["torch"] != report["torch"] or list(complete["results"]) != list(sampled.MODELS)
             or arithmetic["policy"] != plan["arithmetic"] or arithmetic["cudnn_allow_tf32"]
-            or arithmetic["matmul_allow_tf32"] or not arithmetic["deterministic_algorithms"]):
+            or arithmetic["matmul_allow_tf32"] or not arithmetic["deterministic_algorithms"]
+            or arithmetic.get("attention") != "math"):
         raise ValueError("Invalid sample, methods or arithmetic")
     raw = read_json(root/"input/sample_metrics.json")["results"]["input"]
     rows = []

@@ -71,6 +71,7 @@ B0 和 D1 保留原噪声与学习方差联合目标、两个独立样本的 0.7
 ```bash
 python scripts/research/diffpure/mstar_linear/audit.py --native-run <原生运行目录>
 python -u scripts/research/diffpure/mstar_linear/fit_specialists.py
+python -u scripts/research/diffpure/mstar_linear/check_chain.py
 python -u scripts/research/diffpure/mstar_linear/sample.py
 python scripts/research/diffpure/mstar_linear/audit.py --native-run <原生运行目录> --sample
 python scripts/research/diffpure/mstar_linear/describe.py
@@ -78,7 +79,8 @@ python scripts/research/diffpure/mstar_linear/describe.py
 
 - [抽样规则](../../../../src/advpur/research/diffpure/mstar_linear/sampled.py)固定使用归档的 1925 个 evaluation 编号，排除 500 个 calibration 编号。每个类别内按 `sha256("mstar-linear/sample200/v1/" + PNG相对路径)` 升序取前 20 张，轮流取各类第 1 到第 20 张。五种攻击共用同一批 200 张原片。保留误分类和攻击失败样本。
 - 攻击来源只有新版 ResNet-18。输入与 shared 使用干净、PGD-20、FGSM、标准 AutoAttack、CW、DeepFool 六路。前三个攻击使用 L∞ 8/255，后两个使用归档的 L2 设置。原生 DiffPure、B0、D1 和两组 direct75 仅看干净与 PGD-20。全程从 `MSTAR_Linear_Adv` 读取 float32 攻击图。
-- 所有方法同图共用初始噪声，VP-SDE 同一批也共用布朗路径，dt=0.001。每张只抽一条恢复路径，分类前裁至 [0,1]。统一用严格 FP32 重算输入与输出决策。主表中 MobileNet-v1 读取同一份图像，不参与引导。主表首步参考特征只接 ResNet-18 分类头。
+- 所有方法同图共用初始噪声，VP-SDE 同一批也共用布朗路径，dt=0.001。每张只抽一条恢复路径，分类前裁至 [0,1]。统一用严格 FP32 重算输入与输出决策，ViT 的特征提取与直接读图均使用数学注意力实现。主表中 MobileNet-v1 读取同一份图像，不参与引导。主表首步参考特征只接 ResNet-18 分类头。
+- `check_chain.py` 仅用第 1 张验证原图做 smoke。检查九条推理路径会改图、得分对输入的梯度有限且非零，并用同一噪声核对计分路径和带梯度路径的输出。VP-SDE 采用 torchsde 的伴随梯度，检查不证明该近似与离散求解器的精确梯度相等。此项不计入 200 张结果。
 - 训练核验严格加载六份 EMA 和三个 MLP，生成 `results/training.json` 和 `results/trace.csv`。抽查核验按原图编号重算正确、救回、误改、干净和该路同时正确数及图像指标，写入 `results/sample200.json` 与 `results/validation.csv`。训练目录下的 `sample200_v1/<方法>/` 仅保存逐图统计、汇总和每类一张的示例拼图，列序同该方法的输入顺序。
 - 此项是均衡子集上的固定分类器攻击迁移检查。不可将 200 张的结果视作完整测试集准确率、跨攻击来源泛化或针对整条随机防御链的自适应白盒结果。
 

@@ -9,9 +9,37 @@ from torch.nn.attention import sdpa_kernel, SDPBackend
 
 from advpur.common.models.classifier import ImageClassifier
 from advpur.research.diffpure.mstar_linear import comparison, inference, readout, resources, sampled, specialist
+from scripts.research.diffpure.mstar_linear import check_chain
 
 
 class SpecialistTests(unittest.TestCase):
+    def test_chain_smoke_rejects_changed_inference_or_zero_gradients(self):
+        class Probe(torch.nn.Module):
+            gradient_mode = "direct"
+
+            def forward(self, x, *, noise, brownian_entropy):
+                return .8*x+noise*.01
+
+        x = torch.full((1, 1, 4, 4), .4)
+        reader = torch.nn.Flatten()
+        field = torch.ones_like(x)
+        report = check_chain.check(Probe(), reader, x, field)
+        self.assertEqual(report["max_diff_vs_scoring"], 0.)
+        self.assertAlmostEqual(report["input_gradient_norm"], .8)
+        class Zero(torch.nn.Module):
+            def forward(self, y):
+                return 0*reader(y)
+
+        with self.assertRaisesRegex(ValueError, "Invalid gradient"):
+            check_chain.check(Probe(), Zero(), x, field)
+
+        class Inconsistent(Probe):
+            def forward(self, x, **kwargs):
+                return x*(.8 if torch.is_grad_enabled() else .9)
+
+        with self.assertRaises(AssertionError):
+            check_chain.check(Inconsistent(), reader, x, field)
+
     def test_feature_interface_matches_frozen_logits_and_input_gradient(self):
         for key in specialist.DIMS:
             with self.subTest(key=key):

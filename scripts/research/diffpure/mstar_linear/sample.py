@@ -9,6 +9,7 @@ import sys
 os.environ["CUBLAS_WORKSPACE_CONFIG"] = ":4096:8"
 
 import torch
+from torch.nn.attention import sdpa_kernel, SDPBackend
 
 ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(ROOT/"src"))
@@ -62,5 +63,5 @@ if __name__ == "__main__":
     torch.set_num_threads(3)
     cfg = resources.configuration()
     seed_everything(cfg["seed"])
-    with evaluation_arithmetic(sampled.settings(cfg)["arithmetic"]) as policy:
-        run(cfg, torch.device("cuda:0"), policy)
+    with evaluation_arithmetic(sampled.settings(cfg)["arithmetic"]) as policy, sdpa_kernel(SDPBackend.MATH):
+        run(cfg, torch.device("cuda:0"), dict(**policy, attention="math"))
