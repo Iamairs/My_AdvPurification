@@ -62,11 +62,23 @@ B0 和 D1 保留原噪声与学习方差联合目标、两个独立样本的 0.7
 
 仅 shared 和两组 direct75 各拟合一个对应的 MLP。对 2334 张训练原片实际加噪到 100 档，以 180 档为模型条件，取一次预测图在冻结 ResNet-18 第四层的空间均值与标准差。MLP 将 1024 维描述回归到该张未加噪原片的 512 维池化特征。训练统计量只来自训练集，种子 2501，60 轮，批量 128。推理时在首步平均正负噪声的两个预测特征，再复用同一 U-Net 走一条完整 DDIM-20 路径。末图做 10 次深层单位向量匹配，每次灰度位移不超过 0.6/255。首步参考、未校正、最终图分别计数。
 
-训练和验证使用新版冻结 ResNet-18 单独生成的固定 PGD-10，L∞ 8/255、步长 2/255、随机起点、单次启动、交叉熵。训练与验证样本严格分开。只保存一份 float32 配对张量和清单，位于 `data/derived/diffpure/mstar_soc_linear_v1/pgd10_resnet18_v1/`。训练目录为 `outputs/diffpure/mstar_soc_linear_v1/resnet18/research/retrain_v1/`。每组仅覆盖一份 `last.pt`，其中含优化器、EMA、进度与所需随机状态。重启同一命令会复核身份和进度，已完成的组不会重复训练。
+训练配对使用新版冻结 ResNet-18 单独生成的固定 PGD-10，L∞ 8/255、步长 2/255、随机起点、单次启动、交叉熵。只保存一份包含独立 train 和 val 两段的 float32 配对张量和清单，位于 `data/derived/diffpure/mstar_soc_linear_v1/pgd10_resnet18_v1/`。仅 train 段用于更新网络。训练目录为 `outputs/diffpure/mstar_soc_linear_v1/resnet18/research/retrain_v1/`。每组仅覆盖一份 `last.pt`，其中含优化器、EMA、进度与所需随机状态。重启同一命令会复核身份和进度，已完成的组不会重复训练。
 
-验证集 413 张，干净与固定受扰图共用初始噪声，同一 VP-SDE 批也共用布朗路径。VP-SDE 沿用 dt=0.001，分类前将输出显式裁回 [0,1]。独立的 MobileNet-v1 仅用于读取与 ResNet-18 相同的图像。只保存每张的分类和成像指标、汇总以及事先按 ID 哈希选出的每类一张示例。每张图只抽一次随机路径。结果反映固定输入上的开发表现，无法代替自适应白盒、跨源攻击或独立测试。
+## 每种攻击 200 张的抽样检查
 
-训练和验证全部完成后，用相同的原生运行目录执行 `python scripts/research/diffpure/mstar_linear/audit.py --native-run <原生运行目录>`。该脚本在 CPU 严格加载六份 EMA 和三份特征预测器，按逐图记录复算正确数、判回、误改、同图两路都正确的交集与成像均值。通过后写入本目录 `results/training.json`、`results/trace.csv` 和 `results/validation.csv`。原始权重、图像与中间缓存留在本机。
+正式训练入口完成五个扩散网络和三个 MLP 后退出。先在 CPU 上核验训练结果，再在单张 GPU 上显式运行抽查，最后在 CPU 复算逐图统计。续训时两条核验命令都要按时间顺序传入每一个 `--native-run`。评估入口没有生成攻击或拟合权重的步骤。
+
+```bash
+python scripts/research/diffpure/mstar_linear/audit.py --native-run <原生运行目录>
+python -u scripts/research/diffpure/mstar_linear/sample.py
+python scripts/research/diffpure/mstar_linear/audit.py --native-run <原生运行目录> --sample
+```
+
+- [抽样规则](../../../../src/advpur/research/diffpure/mstar_linear/sampled.py)固定使用归档的 1925 个 evaluation 编号，排除 500 个 calibration 编号。每个类别内按 `sha256("mstar-linear/sample200/v1/" + PNG相对路径)` 升序取前 20 张，轮流取各类第 1 到第 20 张。五种攻击共用同一批 200 张原片。保留误分类和攻击失败样本。
+- 攻击来源只有新版 ResNet-18。输入与 shared 使用干净、PGD-20、FGSM、标准 AutoAttack、CW、DeepFool 六路。前三个攻击使用 L∞ 8/255，后两个使用归档的 L2 设置。原生 DiffPure、B0、D1 和两组 direct75 仅看干净与 PGD-20。全程从 `MSTAR_Linear_Adv` 读取 float32 攻击图。
+- 所有方法同图共用初始噪声，VP-SDE 同一批也共用布朗路径，dt=0.001。每张只抽一条恢复路径，分类前裁至 [0,1]。统一用严格 FP32 重算输入与输出决策。MobileNet-v1 读取同一份图像，不参与引导。首步参考特征仅可用 ResNet-18 分类头判别。
+- 训练核验严格加载六份 EMA 和三个 MLP，生成 `results/training.json` 和 `results/trace.csv`。抽查核验按原图编号重算正确、救回、误改、干净和该路同时正确数及图像指标，写入 `results/sample200.json` 与 `results/validation.csv`。训练目录下的 `sample200_v1/<方法>/` 仅保存逐图统计、汇总和每类一张的示例拼图，列序同该方法的输入顺序。
+- 此项是均衡子集上的固定分类器攻击迁移检查。不可将 200 张的结果视作完整测试集准确率、跨攻击来源泛化或针对整条随机防御链的自适应白盒结果。
 
 ## 加载训练完成的模型
 

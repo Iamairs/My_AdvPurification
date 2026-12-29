@@ -5,15 +5,16 @@ import copy
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import numpy as np
 import torch
 from torch import nn
 
-from advpur.research.diffpure.mstar_linear import inference, native, readout, resources, training, validation
+from advpur.research.diffpure.mstar_linear import inference, native, readout, resources, sampled, training, validation
 from advpur.research.diffpure.mstar_linear.resources import Chips, configuration, tensor_digest
-from scripts.research.diffpure.mstar_linear import audit
+from scripts.research.diffpure.mstar_linear import audit, retrain
 
 
 class MiniProcess:
@@ -180,25 +181,135 @@ class RetrainingTests(unittest.TestCase):
         y = {"resnet18": result, "rmse": torch.tensor([1., 2., 3., 4.])}
         summary = validation.summarize({"reference": {"clean": x, "pgd10": y}},
                                        {"clean": x, "pgd10": x}, labels)
-        self.assertEqual(summary["reference"]["both_correct"], {"resnet18": 1})
+        self.assertEqual(summary["reference"]["pgd10"]["resnet18"]["both_correct"], 1)
         self.assertEqual(summary["reference"]["pgd10"]["rmse"], 2.5)
 
     def test_audit_recounts_from_aligned_predictions(self):
         chips = make_data()["val"]
         raw = {"clean": {"resnet18": [0, 1]}, "pgd10": {"resnet18": [1, 1]}}
         record = {"ids": chips.ids, "labels": chips.labels.tolist(), "results": {"reference": raw}}
-        exact = {"correct": 2, "input_correct": 2, "recovered": 0, "lost": 0}
-        expected = {"reference": {"clean": {"resnet18": exact}, "both_correct": {"resnet18": 1},
-                                  "pgd10": {"resnet18": {**exact, "correct": 1, "input_correct": 1}}}}
-        audit.check_records(record, chips, raw, expected)
+        exact = {"correct": 2, "input_correct": 2, "recovered": 0, "lost": 0, "both_correct": 2}
+        expected = {"reference": {"clean": {"resnet18": exact},
+                                  "pgd10": {"resnet18": {**exact, "correct": 1, "input_correct": 1, "both_correct": 1}}}}
+        audit.check_records(record, chips, raw, expected, raw)
         with self.assertRaisesRegex(ValueError, "Samples"):
-            audit.check_records({**record, "ids": chips.ids[::-1]}, chips, raw, expected)
-        expected["reference"]["both_correct"]["resnet18"] = 2
+            audit.check_records({**record, "ids": chips.ids[::-1]}, chips, raw, expected, raw)
+        with self.assertRaisesRegex(ValueError, "Incomplete routes"):
+            audit.check_records(record, chips, raw, expected, (*raw, "cw"))
+        expected["reference"]["pgd10"]["resnet18"]["both_correct"] = 2
         with self.assertRaisesRegex(ValueError, "intersection"):
-            audit.check_records(record, chips, raw, expected)
+            audit.check_records(record, chips, raw, expected, raw)
+        expected["reference"]["pgd10"]["resnet18"]["both_correct"] = 1
         expected["reference"]["pgd10"]["resnet18"]["recovered"] = 1
         with self.assertRaisesRegex(ValueError, "counts"):
-            audit.check_records(record, chips, raw, expected)
+            audit.check_records(record, chips, raw, expected, raw)
+
+    def test_sample_is_balanced_deterministic_and_excludes_calibration(self):
+        archive = SimpleNamespace(evaluation=list(range(10, 250)), labels=np.arange(250) % 10,
+                                  ids=[f"test/{i}.png" for i in range(250)])
+        ids = sampled.select_ids(archive)
+        self.assertEqual(len(set(ids)), 200)
+        self.assertTrue(set(ids).isdisjoint(archive.ids[:10]))
+        self.assertEqual([archive.ids.index(sid) % 10 for sid in ids], list(range(10))*20)
+        archive.evaluation.reverse()
+        self.assertEqual(sampled.select_ids(archive), ids)
+        for invalid in (list(range(199)), [0]+list(range(240))):
+            archive.evaluation = invalid
+            with self.assertRaisesRegex(ValueError, "distinct"):
+                sampled.select_ids(archive)
+
+    def test_sample_limits_secondary_models_and_checks_input_digests(self):
+        cfg = configuration()
+        ids = [f"test/{i}.png" for i in range(200)]
+        base = torch.arange(200, dtype=torch.float32).reshape(-1, 1, 1, 1)/210
+        sources = {k: base+i/255 for i, k in enumerate(sampled.routes("input"))}
+        fp = dict(split="test", sample_ids_sha256=resources.json_hash(ids),
+                  tensors={k: tensor_digest([v]) for k, v in sources.items()})
+        chips = Chips(base, torch.arange(10).repeat(20), ids, fp)
+        for name in sampled.MODELS:
+            plan, selected = validation.sources_for(cfg, chips, name, sources)
+            self.assertEqual(plan["split"], "test")
+            expected = ({"clean", "fgsm_8_255", "pgd_8_255", "autoattack_8_255", "cw", "deepfool"}
+                        if name in ("input", "shared") else {"clean", "pgd_8_255"})
+            self.assertEqual(set(selected), expected)
+        with self.assertRaisesRegex(ValueError, "Unknown"):
+            sampled.routes("extra")
+        with self.assertRaisesRegex(ValueError, "fixed test"):
+            validation.sources_for(cfg, chips, "input", None)
+        with self.assertRaisesRegex(ValueError, "reordered"):
+            validation.sources_for(cfg, chips, "shared", {**sources, "cw": sources["cw"].flip(0)})
+        with self.assertRaisesRegex(ValueError, "Smoke"):
+            validation.sources_for(configuration(True), chips, "input", sources)
+
+    def test_formal_training_fits_three_readouts_without_evaluation(self):
+        cfg = configuration()
+        with (tempfile.TemporaryDirectory() as tmp,
+              patch.object(resources, "read_chips", return_value=make_data()),
+              patch.object(native, "select_native", return_value=(Path("best.pt"), {"best": {}})),
+              patch.object(resources, "frozen_reader", return_value=(None, {})),
+              patch.object(resources, "pairs", return_value={}), patch.object(retrain, "release"),
+              patch.object(training, "train", return_value=Path("last.pt")) as train,
+              patch.object(validation, "assemble") as fit, patch.object(validation, "validate") as validate,
+              patch.object(sampled, "inputs") as inputs):
+            retrain.execute(cfg, torch.device("cpu"), Path(tmp), Path(tmp), ["example"])
+            self.assertEqual(train.call_count, 5)
+            self.assertEqual([call.args[3] for call in fit.call_args_list], ["shared", "direct75_120", "direct75_20"])
+            self.assertTrue(all(call.kwargs["fit"] for call in fit.call_args_list))
+            validate.assert_not_called()
+            inputs.assert_not_called()
+
+    def test_sample_pipeline_reuses_raw_predictions_and_counts_shared_views(self):
+        class Reader(nn.Module):
+            def __init__(self):
+                super().__init__()
+                self.backbone = nn.Module()
+                self.backbone.fc = nn.Identity()
+
+            def forward(self, x):
+                return x[:, 0, 0, :10]
+
+        class Shared(readout.LinearRestore):
+            def reference(self, x, noise):
+                return self.classifier(x+noise)
+
+            def generate(self, x, noise):
+                return x*.9
+
+            def correct(self, base, target):
+                return base+.01
+
+        cfg = configuration()
+        ids = [f"test/{i}.png" for i in range(200)]
+        base = torch.rand(200, 1, 12, 12, generator=torch.Generator().manual_seed(4))*.8
+        sources = {k: base+i/255 for i, k in enumerate(sampled.routes("input"))}
+        fp = dict(split="test", classes=list(range(10)), sample_ids_sha256=resources.json_hash(ids),
+                  tensors={k: tensor_digest([v]) for k, v in sources.items()})
+        chips = Chips(base, torch.arange(10).repeat(20), ids, fp)
+        readers = {key: (Reader(), {"sha256": key}) for key in audit.READERS}
+        model = Shared(SimpleNamespace(noise_steps=180), readers["resnet18"][0], None)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            checkpoint = root/"last.pt"
+            checkpoint.write_bytes(b"sample fixture")
+            (root/"reader.pt").write_bytes(b"reader fixture")
+
+            def run(name, purifier, source):
+                return validation.validate(cfg, chips, purifier, readers, name, source, {"sha256": "train"},
+                                           root/name, "cpu", sources=sources, arithmetic={"policy": "strict_fp32"})
+
+            original = run("input", None, None)
+            result = run("shared", model, checkpoint)
+            self.assertEqual(result, run("shared", model, checkpoint))
+            self.assertEqual(original["protocol"]["field"], result["protocol"]["field"])
+            self.assertEqual(set(result["summary"]), {"reference", "unguided", "final"})
+            raw = resources.read_json(root/"input/sample_metrics.json")["results"]["input"]
+            record = resources.read_json(root/"shared/sample_metrics.json")
+            audit.check_records(record, chips, raw, result["summary"], sampled.routes("shared"))
+            self.assertEqual(result["summary"]["final"]["cw"]["resnet18"]["lost"], 0)
+            self.assertGreater(result["summary"]["final"]["deepfool"]["change_rmse"], 0)
+            (root/"shared/sample_metrics.json").write_text("{}", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Inconsistent"):
+                run("shared", model, checkpoint)
 
     def test_full_ddim_starting_times_and_input_gradients(self):
         class Purifier(nn.Module):

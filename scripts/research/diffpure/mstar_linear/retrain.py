@@ -1,4 +1,4 @@
-"""Train the linear MSTAR purifiers serially, then validate one draw on val only."""
+"""Train the linear MSTAR purifiers and their readouts. Test images never enter this script."""
 from __future__ import annotations
 
 import argparse
@@ -41,6 +41,14 @@ def execute(cfg, device, root, pair_folder, runs):
         release(device)
         source = None if name == "shared" else selected if name in ("b0", "d1") else checkpoints["shared"]
         checkpoints[name] = training.train(cfg, data, pair_info, device, name, source, root)
+    for name in ("shared", "direct75_120", "direct75_20"):
+        release(device)
+        model = validation.assemble(cfg, data, classifier, name, checkpoints[name], root/name, device, fit=True)
+        del model
+    if cfg["profile"] != "smoke":
+        print("finished training", list(checkpoints), "and three clean-only readouts", flush=True)
+        return
+    # End-to-end smoke is confined to a temporary folder and two validation chips.
     release(device)
     readers = {"resnet18": (classifier, info),
                "mobilenet_v1": resources.frozen_reader(cfg, data, device, plan["validation"]["independent_classifier"])}
@@ -49,7 +57,7 @@ def execute(cfg, device, root, pair_folder, runs):
         release(device)
         folder = root/name
         model = None if checkpoint is None else validation.assemble(
-            cfg, data, classifier, name, checkpoint, folder, device, fit=True)
+            cfg, data, classifier, name, checkpoint, folder, device)
         result = validation.validate(cfg, data["val"], model, readers, name, checkpoint, pair_info, folder, device)
         results[name] = dict(sha256=file_hash(folder/"validation.json"), summary=result["summary"])
         print("verified", name, result["summary"].get("final", result["summary"].get("input")), flush=True)
