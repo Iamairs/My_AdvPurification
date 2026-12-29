@@ -1,0 +1,19 @@
+{
+  "sample": "65545025802078d02a5a17fa3cd74996e7577a03451ca2ee7c02a77e7317153d",
+  "code": {
+    "scripts/research/diffpure/mstar_linear/cross_attack/precision.py": "9c862b2e7d92fa3c9060f94525b31b3f16c91958adb481932a6ee81565bff69f",
+    "scripts/research/diffpure/mstar_linear/check_precision.py": "e0956b1aa71cd5f8e1d0e15d71348d2a87417be30cc860ffaa4199c832b5d720"
+  },
+  "arithmetic": {
+    "cudnn_allow_tf32": true,
+    "matmul_allow_tf32": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "deterministic_algorithms": false,
+    "deterministic_warn_only": false,
+    "float32_matmul_precision": "highest",
+    "cublas_workspace": ":4096:8"
+  },
+  "table": "3cc08ae58700b078d028048d6d35a62f4814eea8fb9e5ee6a42f189c81fa2405",
+  "torch": "2.10.0+cu128"
+}

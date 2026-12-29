@@ -176,3 +176,58 @@ class AnalysisTests(unittest.TestCase):
             self.assertEqual(before,an.normalized_hash(path))
         self.assertEqual(an.view("direct75_120__vgg19"),"direct75_120_guided")
         self.assertEqual(an.view("joint"),"joint")
+
+class SupplementTests(unittest.TestCase):
+    def setUp(self):
+        self.rng=torch.Generator().manual_seed(861)
+        self.y=torch.arange(10).repeat(3)
+
+    def test_no_self_products_or_bias_in_class_contrast(self):
+        from advpur.research.diffpure.mstar_linear.cross_attack import diagnostics as d
+        u,v=[torch.randn((30,11),generator=self.rng,dtype=torch.double) for _ in range(2)]
+        same=self.y[:,None]==self.y[None,:]
+        inner=u@v.T
+        expected=inner[same & ~torch.eye(30,dtype=torch.bool)].mean()-inner[~same].mean()
+        self.assertAlmostEqual(d.class_contrast(u,v,self.y),float(expected))
+        self.assertAlmostEqual(d.class_contrast(u+28,v-9,self.y),float(expected))
+        self.assertAlmostEqual(d.class_contrast(v,u,self.y),float(expected))
+        with self.assertRaises(ValueError):
+            d.class_contrast(u[:-1],v[:-1],self.y[:-1])
+        known=torch.eye(10).repeat(3,1)
+        rows=list(d.alignment({"clean":known,"flipped":-known},self.y))
+        self.assertAlmostEqual(rows[1]["relative"],-1.)
+        self.assertAlmostEqual(rows[2]["relative"],1.)
+
+    def test_stationary_affine_surrogate_recovers_translated_inputs(self):
+        from advpur.research.diffpure.mstar_linear.cross_attack import diagnostics as d
+        x=torch.randn((6,1,16,16),generator=self.rng,dtype=torch.double)
+        y=torch.randn((3,1,16,16),generator=self.rng,dtype=torch.double)
+        filt=d.Approximation.fit(x,2*x.roll(1,-1)+1)
+        torch.testing.assert_close(filt.predict(y)["stationary"],2*y.roll(1,-1)+1)
+        torch.testing.assert_close(filt.change(y),2*y.roll(1,-1))
+        filt=d.Approximation.fit(x,3.-x)
+        torch.testing.assert_close(filt.predict(y)["affine"],3.-y)
+        with self.assertRaises(ValueError):
+            d.Approximation.fit(x*0,x)
+
+    def test_fourier_energy_and_projection_partition(self):
+        from advpur.research.diffpure.mstar_linear.cross_attack import diagnostics as d
+        x,y=[torch.randn((12,1,32,32),generator=self.rng,dtype=torch.double) for _ in range(2)]
+        result=list(d.spectral(x,y))
+        self.assertEqual(len(result),4)
+        self.assertAlmostEqual(sum(v["share"] for v in result),1.)
+        signed=sum(v["share"]*v["gain"] for v in result)
+        self.assertAlmostEqual(signed,float((x*y).sum()/x.square().sum()))
+        power=sum(v["share"]*v["length_ratio"]**2 for v in result)
+        self.assertAlmostEqual(power,float(y.square().sum()/x.square().sum()))
+
+    def test_all_equal_directions_respect_box_and_zero_examples(self):
+        from advpur.research.diffpure.mstar_linear.cross_attack import diagnostics as d
+        x,t,z=[torch.randn((30,1,32,32),generator=self.rng) for _ in range(3)]
+        t[0]=0
+        out=d.substitute(t,x,x+.5*t,z)
+        lengths=[r.norm(v-x.clamp(0,1)) for k,v in out.items() if k.startswith("equal_")]
+        for length in lengths:
+            self.assertEqual(float(length[0]),0.)
+            torch.testing.assert_close(length,lengths[0],atol=1.e-6,rtol=3.e-6)
+        self.assertTrue(all(v.min()>=0 and v.max()<=1 for v in out.values()))
