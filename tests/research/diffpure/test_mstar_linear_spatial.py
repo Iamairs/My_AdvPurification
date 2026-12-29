@@ -11,6 +11,7 @@ import torch
 from advpur.research.diffpure.mstar_linear.spatial import evidence as ev, fit, gate, protocol as proto
 from advpur.research.diffpure.mstar_linear.spatial import audit, bands, errors, evaluation, feasible, summary, symmetry
 from advpur.research.diffpure.mstar_linear.spatial import reverse as rev
+from advpur.research.diffpure.mstar_linear.spatial import highlights
 from advpur.research.diffpure.mstar_linear import resources
 from advpur.common.artifacts import atomic_json, file_hash
 
@@ -195,6 +196,28 @@ class SpatialSymmetryTests(unittest.TestCase):
 
 
 class SpatialEvaluationTests(unittest.TestCase):
+    def test_bright_region_does_not_select_ties_by_position(self):
+        x = torch.tensor([[[[0., 1., 1., 2.]]]])
+        weights = highlights.bright_weights(x, 50)
+        self.assertEqual(weights.flatten().tolist(), [0., .5, .5, 1.])
+        self.assertTrue(torch.equal(highlights.bright_weights(x.flip(-1), 50), weights.flip(-1)))
+        self.assertTrue((highlights.bright_weights(x, 100) == 1.).all())
+        with self.assertRaisesRegex(ValueError, "region"):
+            highlights.bright_weights(x, 0)
+
+    def test_bright_rmse_interval_contains_unrounded_gray_and_endpoints(self):
+        clean, z = fixture()
+        y = (clean+.8*z).clamp(0, 1)
+        q = (255*y).round().byte()
+        for percent in (1, 5, 10, 100):
+            weight = highlights.bright_weights(clean, percent)
+            low, high = highlights.bounds(q, clean, weight)
+            actual = highlights.rms((y.double()-clean.double())*255, weight)
+            self.assertTrue(((low <= actual) & (actual <= high)).all())
+            self.assertTrue((high-low < 1.001).all())
+        with self.assertRaisesRegex(ValueError, "rounded"):
+            highlights.bounds(q.float(), clean, weight)
+
     def test_error_split_is_per_image_and_uses_actual_residual_not_paired_gain(self):
         before = torch.tensor([3., 2.])
         after = torch.tensor([5., 3.])

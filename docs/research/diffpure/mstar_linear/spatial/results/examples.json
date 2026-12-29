@@ -1,0 +1,35 @@
+{
+  "scope": "fixed_hash_selection",
+  "indices": [
+    6,
+    24,
+    63,
+    80,
+    91,
+    107,
+    138,
+    165,
+    182,
+    199
+  ],
+  "code": "15824644aefb0908975bd444193f1b8afbd49883c07355b76e2ef207b3cb30d6",
+  "table": "1b713c64796bbecf986d024142fc12e15e3247ed14c6993d6e663adbd75daf80",
+  "baseline": {
+    "test": "4fb567e61ec0747cef9332d896adae6da78d161e0bd5c9a265d841a74ee4056b",
+    "test_paths": "3ffe850b43448d3a795278fe012cbdbbffe742b60da1511ca877adbd4f70ffd3",
+    "test_paired": "d2a8126afde3b7b42f059337791b7e038ac2dcc676e63915136bfbbc049d5f68"
+  },
+  "diagnostics": {
+    "errors_test.csv": "7200b83ca1df9ce2453c7384765d3ea3b7d53aabb2f6b605408a15d22ad01fb3",
+    "energy_test.csv": "e53d7b8380cc2567855bb06adcbae6ea791220c72d19a00122944f698c5e19a0",
+    "classes_test.csv": "ba6a550e7d72560042465249fc9c7d1746f50ebe339226a96b42b9b920990e2f",
+    "interaction_test.csv": "d3d70ed89c90374c14bcb3239dee3eae02087190e22cf66edd784746d61c6d7e"
+  },
+  "figures": {
+    "examples.png": "86841fc84240b479c665085a3a28559cdb756332e326609768abe9b73fb81787",
+    "diagnosis.png": "37d0c6e663dfcd74a4122b8cca7765226f66adb9afd25bc15bc2dd063ff792f1",
+    "resnet18.png": "7f74acda45d0272aca35af0bfcb0adf42355c766507d7119f220e02afa11dbc9",
+    "vgg19.png": "0422789cd66e86c2668bceacadead233e8fde311ba8534f62bc3e6144b924476",
+    "vit_tiny_patch16.png": "d58217b33d509e9373a86f2ac874d9050ce88bda3759a447646375c9edda310c"
+  }
+}
