@@ -379,6 +379,10 @@ def contrasts(study):
     if "shared" in study.items:
         primary += [("ddim01","ddim10"),("ddim10","ddim20"),("ddim01","ddim20"),("first","ddim20"),
                     ("train_zero","ddim20"),("local","joint"),("local_original","joint_original")]
+        # Only compare guided outputs on reader/attack pairs having both audited regressors.
+        for left,right in (("shared","direct75_120"),("direct75_20","direct75_120")):
+            for suffix in ("_guided","_guided_original"):
+                primary.append((left+suffix,right+suffix))
         for phase in restore.PHASES[:3]:
             base = "ddim20" if phase=="shared" else phase
             guided = phase+"_guided"
