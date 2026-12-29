@@ -1,0 +1,146 @@
+{
+  "scope": "smoke",
+  "split": "val",
+  "n": 1,
+  "torch": "2.10.0+cu128",
+  "sample_id": "val/2S1/HB19379.png",
+  "seed": 524811,
+  "brownian_entropy": 92027,
+  "logit": 0,
+  "models": {
+    "shared": {
+      "max_edit": 0.6318222284317017,
+      "input_gradient_norm": 3.273496627807617,
+      "shape": [
+        1,
+        1,
+        128,
+        128
+      ],
+      "frozen": true,
+      "solver": "ddim",
+      "max_diff_vs_scoring": 0.0
+    },
+    "native": {
+      "max_edit": 0.594192624092102,
+      "input_gradient_norm": 6.923056602478027,
+      "shape": [
+        1,
+        1,
+        128,
+        128
+      ],
+      "frozen": true,
+      "solver": "adjoint",
+      "max_diff_vs_scoring": 0.0
+    },
+    "b0": {
+      "max_edit": 0.6002833843231201,
+      "input_gradient_norm": 6.5610198974609375,
+      "shape": [
+        1,
+        1,
+        128,
+        128
+      ],
+      "frozen": true,
+      "solver": "adjoint",
+      "max_diff_vs_scoring": 0.0
+    },
+    "d1": {
+      "max_edit": 0.5983167886734009,
+      "input_gradient_norm": 5.536547660827637,
+      "shape": [
+        1,
+        1,
+        128,
+        128
+      ],
+      "frozen": true,
+      "solver": "adjoint",
+      "max_diff_vs_scoring": 0.0
+    },
+    "direct75_120": {
+      "max_edit": 0.5125445127487183,
+      "input_gradient_norm": 127.24716186523438,
+      "shape": [
+        1,
+        1,
+        128,
+        128
+      ],
+      "frozen": true,
+      "solver": "ddim",
+      "max_diff_vs_scoring": 0.0
+    },
+    "direct75_20": {
+      "max_edit": 0.1339956820011139,
+      "input_gradient_norm": 7.482428550720215,
+      "shape": [
+        1,
+        1,
+        128,
+        128
+      ],
+      "frozen": true,
+      "solver": "ddim",
+      "max_diff_vs_scoring": 0.0
+    },
+    "mobilenet_v1": {
+      "max_edit": 0.6269059181213379,
+      "input_gradient_norm": 18.941707611083984,
+      "shape": [
+        1,
+        1,
+        128,
+        128
+      ],
+      "frozen": true,
+      "solver": "ddim",
+      "max_diff_vs_scoring": 0.0
+    },
+    "vgg19": {
+      "max_edit": 0.6230409145355225,
+      "input_gradient_norm": 4.379483699798584,
+      "shape": [
+        1,
+        1,
+        128,
+        128
+      ],
+      "frozen": true,
+      "solver": "ddim",
+      "max_diff_vs_scoring": 0.0
+    },
+    "vit_tiny_patch16": {
+      "max_edit": 0.6268309354782104,
+      "input_gradient_norm": 1.0053935050964355,
+      "shape": [
+        1,
+        1,
+        128,
+        128
+      ],
+      "frozen": true,
+      "solver": "ddim",
+      "max_diff_vs_scoring": 0.0
+    }
+  },
+  "code": "e7462b26cdb7536bef4f136c97f73e83928cc1d89689a1f37979eae11ab8f116",
+  "records": {
+    "training.json": "8374ecc082219968c39702c7f97bdc5c89f98bb0a0e014bc9d612c3b93f3f5d1",
+    "specialists.json": "6f7eda9f54fd9b29739af57dae8864efb849d0afc0c842965417a231aa17a4be"
+  },
+  "arithmetic": {
+    "policy": "strict_fp32",
+    "cudnn_allow_tf32": false,
+    "matmul_allow_tf32": false,
+    "cudnn_deterministic": true,
+    "cudnn_benchmark": false,
+    "deterministic_algorithms": true,
+    "deterministic_warn_only": false,
+    "float32_matmul_precision": "highest",
+    "cublas_workspace": ":4096:8",
+    "attention": "math"
+  }
+}

@@ -1,4 +1,4 @@
-"""One paired validation draw per image, streamed without saving full image trajectories."""
+"""One paired draw per original image for a tiny smoke fixture or the fixed test sample."""
 from __future__ import annotations
 
 from collections import defaultdict
@@ -13,7 +13,7 @@ from ....common.artifacts import atomic_json, file_hash, json_hash
 from ....common.models.diffusion import load_diffusion
 from ....methods.diffpure.sde import SDEPurifier
 from ..reference_mechanism.image_measures import measures
-from . import readout, training
+from . import readout, sampled, training
 from .resources import read_json, tensor_digest
 
 
@@ -58,13 +58,10 @@ def summarize(items, raw, labels):
                     raise ValueError("Incomplete or non-finite validation record")
                 if key in ("resnet18", "mobilenet_v1"):
                     metrics[key] = compare(values, raw[route][key], labels)
+                    metrics[key]["both_correct"] = int(((routes["clean"][key] == labels) & (values == labels)).sum())
                 else:
                     metrics[key] = float(values.double().mean())
             total[route] = metrics
-        total["both_correct"] = {
-            k: int(((routes["clean"][k] == labels) & (routes["pgd10"][k] == labels)).sum())
-            for k in ("resnet18", "mobilenet_v1") if k in routes["clean"]
-        }
         result[name] = total
     return result
 
@@ -83,11 +80,28 @@ def predictions(reader, x):
     return logits.argmax(1)
 
 
+def sources_for(cfg, chips, name, sources):
+    if cfg["profile"] == "smoke":
+        if chips.fingerprint["split"] != "val" or sources is not None or len(chips) != 2:
+            raise ValueError("Smoke requires two validation images")
+        return cfg["linear_retraining"]["validation"], {"clean": chips.clean, "pgd10": chips.observed}
+    if (cfg["profile"] != "benchmark" or chips.fingerprint["split"] != "test"
+            or len(chips) != 10*sampled.PER_CLASS or json_hash(chips.ids) != chips.fingerprint["sample_ids_sha256"]
+            or sources is None or set(sources) != set(sampled.routes("input"))):
+        raise ValueError("Expected the fixed test sample and all five archived inputs")
+    subset = {route: sources[route] for route in sampled.routes(name)}
+    if (not torch.equal(chips.clean, subset["clean"]) or
+            any(tensor_digest([x]) != chips.fingerprint["tensors"][key] for key, x in subset.items())):
+        raise ValueError("Changed or reordered sampled inputs")
+    return sampled.settings(cfg), subset
+
+
 @torch.no_grad()
-def validate(cfg, chips, model, readers, name, checkpoint, pairs, folder, device):
-    if chips.fingerprint["split"] != "val":
-        raise ValueError("This check is restricted to validation images")
-    plan = cfg["linear_retraining"]["validation"]
+def validate(cfg, chips, model, readers, name, checkpoint, pairs, folder, device, *, sources=None, arithmetic=None,
+             comparison=None):
+    plan, sources = sources_for(cfg, chips, name, sources)
+    if plan.get("arithmetic") and (arithmetic or {}).get("policy") != plan["arithmetic"]:
+        raise ValueError("Mismatched evaluation arithmetic")
     batch = plan["batch"]
     field = readout.fields(chips.clean, plan["seed"], 48, device)
     target = folder/"validation.json"
@@ -99,35 +113,51 @@ def validate(cfg, chips, model, readers, name, checkpoint, pairs, folder, device
     protocol = dict(profile=cfg["profile"], method=name, dataset=chips.fingerprint,
                     classes=chips.fingerprint["classes"], pairs=pairs["sha256"], validation=plan,
                     source=file_hash(checkpoint) if checkpoint else None,
-                    readout=file_hash(folder/"reader.pt") if is_shared else None,
+                    readout=file_hash(checkpoint.parent/"reader.pt") if is_shared else None,
                     classifiers={k: info["sha256"] for k, (_, info) in readers.items()},
+                    routes=list(sources), arithmetic=arithmetic,
                     field=tensor_digest([field]), code=file_hash(__file__),
                     initial_level=model.purifier.noise_steps if is_shared else (model.noise_steps if model else 0),
                     reverse_steps=20 if is_shared else (model.nfe if model else 0),
                     correction_steps=10 if is_shared else 0, correction_step_gray=.6 if is_shared else 0.,
                     clip_output=True, examples=[chips.ids[i] for i in selected])
+    if comparison is not None:
+        if name != "shared" or not is_shared or plan["split"] != "test":
+            raise ValueError("Specialists can only use the shared test path")
+        protocol["specialists"] = comparison.binding()
     if target.exists():
         result = read_json(target)
         if (result["protocol"] != protocol or result["records"] != file_hash(sample_file)
+                or (comparison is not None and result["specialists"] != file_hash(folder/"specialists.json"))
                 or result["preview"] != file_hash(image_file)):
             raise ValueError("Inconsistent validation artifacts")
         return result
+    controls = comparison.Comparison(model, device) if comparison is not None else None
     started = time.monotonic()
     measures_by_route = defaultdict(dict)
-    raw = {}
-    for route, source in (("clean", chips.clean), ("pgd10", chips.observed)):
+    if name != "input":
+        record = read_json(folder.parent/"input/sample_metrics.json")
+        if record["ids"] != chips.ids or record["labels"] != chips.labels.tolist():
+            raise ValueError("Mismatched unpurified samples")
+        raw = {route: {key: torch.tensor(values[key]) for key in readers}
+               for route, values in record["results"]["input"].items()}
+    for route, source in sources.items():
         tracks = defaultdict(lambda: defaultdict(list))
-        raw[route] = defaultdict(list)
         for start in range(0, len(chips), batch):
             part = slice(start, start+batch)
             clean, x, z = (a[part].to(device) for a in (chips.clean, source, field))
-            for key, (reader, _) in readers.items():
-                raw[route][key].append(predictions(reader, x).cpu())
             if is_shared:
-                reference = .5*(model.reference(x, z)+model.reference(x, -z))
+                if controls is None:
+                    reference = .5*(model.reference(x, z)+model.reference(x, -z))
+                else:
+                    positive, one = model.observe(x, z)
+                    negative, two = model.observe(x, -z)
+                    reference = .5*(one+two)
                 tracks["reference"]["resnet18"].append(predictions(model.classifier.backbone.fc, reference).cpu())
                 base = model.generate(x, z)
                 final = model.correct(base, reference)
+                if controls is not None:
+                    controls.observe(route, clean, x, positive, negative, base, final)
                 outputs = {"unguided": base, "final": final}
             elif model is not None:
                 final = model(x, noise=z, brownian_entropy=plan["seed"]+start)
@@ -148,20 +178,23 @@ def validate(cfg, chips, model, readers, name, checkpoint, pairs, folder, device
             for index in selected:
                 if start <= index < start+len(x):
                     examples[route, index] = final[index-start, 0].cpu()
-        raw[route] = {k: torch.cat(v) for k, v in raw[route].items()}
         for variant, records in tracks.items():
             measures_by_route[variant][route] = {key: torch.cat(v) for key, v in records.items()}
         print("validation", name, route, len(chips), round(time.monotonic()-started, 1), "s", flush=True)
+    if name == "input":
+        raw = measures_by_route["input"]
     totals = summarize(measures_by_route, raw, chips.labels)
-    if cfg["profile"] != "smoke" and totals.get("final", {}).get("pgd10", {}).get("change_rmse") == 0:
+    if cfg["profile"] != "smoke" and any(r["change_rmse"] == 0 for r in totals.get("final", {}).values()):
         raise ValueError("Purification did not edit the image")
     compact = {tag: {route: {k: v.tolist() for k, v in records.items()} for route, records in routes.items()}
                for tag, routes in measures_by_route.items()}
     atomic_json(sample_file, dict(ids=chips.ids, labels=chips.labels.tolist(), results=compact))
-    panel = torch.cat([torch.cat([examples[route, i] for route in ("clean", "pgd10")], 1) for i in selected])
+    panel = torch.cat([torch.cat([examples[route, i] for route in sources], 1) for i in selected])
     Image.fromarray((panel*255).round().byte().numpy()).save(image_file)
     result = dict(protocol=protocol, n=len(chips), labels_sha256=json_hash(chips.labels.tolist()),
                   records=file_hash(sample_file), preview=file_hash(image_file), summary=totals,
                   seconds=round(time.monotonic()-started, 2))
+    if controls is not None:
+        result["specialists"] = controls.save(folder/"specialists.json", chips)
     atomic_json(target, result)
     return result

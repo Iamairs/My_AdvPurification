@@ -1,6 +1,7 @@
 paths:
   advdetect: ../My_AdvDetect
   mstar_linear_bundle: data/raw/MSTAR_Linear_Bundle
+  mstar_linear_adv: data/derived/shared/mstar_soc_linear_v1/MSTAR_Linear_Adv
   mstar_linear: ${paths.mstar_linear_bundle}/data/mstar_soc
   classifier_linear: ${paths.mstar_linear_bundle}/mstar_linear/weights/resnet18.pt
   mstar_v3: ${paths.advdetect}/data/mstar_soc_sqrt_v3
