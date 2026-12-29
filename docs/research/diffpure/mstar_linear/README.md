@@ -1,5 +1,7 @@
 # MSTAR 线性幅度版的资源与净化重训
 
+[首步局部结构与配对方向约束实验](spatial/README.md) · [判回与图像误差分解](spatial/figures/diagnosis.png) · [三种来源的同一原片实例](spatial/figures/examples.png)
+
 [200 张抽样结果与各分类器的独立 MLP 对照](抽样结果.md) · [VGG-19 与 ViT 的 PGD 来源对照](VGG与ViT抽查.md) · [十类净化实例](figures/pgd200.png) · [更换引导网络后的交叉读图](figures/guides.png)
 
 [首步为何使类别更容易线性读取，以及图像恢复还缺什么](首步机制.md) · [方向、分类与图像偏差对照图](figures/first_geometry.png)
