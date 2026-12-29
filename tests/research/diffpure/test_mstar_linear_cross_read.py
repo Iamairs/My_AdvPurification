@@ -8,6 +8,7 @@ import torch
 from torch import nn
 
 from advpur.research.diffpure.mstar_linear import cross_read as cr, inference, readout, resources, sampled
+from scripts.research.diffpure.mstar_linear import describe_vgg_vit as report
 
 
 class CrossReadTests(unittest.TestCase):
@@ -91,3 +92,45 @@ class CrossReadTests(unittest.TestCase):
             self.assertEqual(set(result), {tag})
             self.assertEqual(result[tag]["vgg19"], Reader()(x).argmax(1).tolist())
         self.assertEqual(calls, [21, 23, 25])
+
+    def test_report_distinguishes_attack_source_guide_and_image_reader(self):
+        def image(vgg, vit):
+            values = {key: [0]*4 for key in cr.READERS}
+            values.update(vgg19=vgg, vit_tiny_patch16=vit)
+            return {**values, **{k: [1.]*4 for k in report.METRICS}}
+
+        yes, no = [0]*4, [1]*4
+        source = "vgg19"
+        results = dict(unguided=image([0, 0, 1, 1], no), resnet18=image([1, 0, 0, 1], no),
+                       vgg19=image([1, 0, 0, 0], [1, 1, 1, 0]), vit_tiny_patch16=image(no, yes),
+                       reference=dict(resnet18=no, vgg19=[1, 0, 0, 1], vit_tiny_patch16=yes))
+        data = dict(input={source: {"input": image(no, yes)}}, direct75_120={source: results})
+        images, guides = report.recount(data, np.zeros(4, dtype=int))
+        self.assertEqual((len(images), len(guides)), (5, 2))
+        row = next(r for r in images if r["image"] == "vgg19")
+        self.assertEqual([row["vgg19_gained"], row["vit_tiny_patch16_lost"], row["vgg_vit_both_correct"]], [3, 3, 1])
+        self.assertEqual(guides[0]["classifier"], source)
+        self.assertEqual(guides[1]["pgd_source"], source)
+        self.assertEqual(guides[0]["gained_vs_unguided"], 2)
+        self.assertEqual(guides[0]["lost_with_wrong_reference"], 1)
+        self.assertEqual(guides[0]["reference_agreement"], 3)
+        self.assertEqual(guides[1]["matched"], 4)
+        results["reference"]["vgg19"] = [0]*3
+        with self.assertRaisesRegex(ValueError, "Incomplete"):
+            report.recount(data, np.zeros(4, dtype=int))
+        results["reference"]["vgg19"] = [0, 0, 0, 10]
+        with self.assertRaisesRegex(ValueError, "decision"):
+            report.recount(data, np.zeros(4, dtype=int))
+
+    def test_method_comparison_counts_both_directions_and_keeps_sources_distinct(self):
+        data = {}
+        for name in cr.MODELS[1:]:
+            stages = ("unguided", *cr.GUIDES) if name in inference.SPECIALISTS else ("final",)
+            hit = [0, 1, 1, 0, 0] if name == "d1" else [1, 1, 0, 0, 1]
+            data[name] = {s: {tag: {key: hit for key in inference.EXTRA_READERS} for tag in stages} for s in cr.SOURCES}
+        rows = report.paired(data, np.zeros(5, dtype=int))
+        self.assertEqual(len(rows), 48)
+        self.assertTrue(all(r["pgd_source"] in ("clean", "resnet18", r["classifier"]) for r in rows))
+        for row in rows:
+            if row["second"] == "d1":
+                self.assertEqual([row[k] for k in ("first_only", "second_only", "both", "neither")], [1, 2, 1, 1])
