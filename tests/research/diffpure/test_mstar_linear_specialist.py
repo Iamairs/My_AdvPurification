@@ -9,10 +9,26 @@ from torch.nn.attention import sdpa_kernel, SDPBackend
 
 from advpur.common.models.classifier import ImageClassifier
 from advpur.research.diffpure.mstar_linear import comparison, inference, readout, resources, sampled, specialist
-from scripts.research.diffpure.mstar_linear import check_chain, describe
+from scripts.research.diffpure.mstar_linear import check_chain, check_precision, describe
 
 
 class SpecialistTests(unittest.TestCase):
+    def test_detection_batch_slots_keep_shape_order_and_only_the_selected_images(self):
+        positions = [16, 32, 68, 3, 35, 66, 64, 0]
+        batches = check_precision.assigned_batches(positions, 69)
+        seen = []
+        for n, pairs in batches:
+            for slot, i in pairs.items():
+                seen.append(i)
+                self.assertEqual(positions[i] % 32, slot)
+                self.assertEqual(n, 5 if positions[i] >= 64 else 32)
+        self.assertEqual(sorted(seen), list(range(len(positions))))
+        values = torch.rand(len(positions), 1, 2, 5)
+        scores = check_precision.replay(torch.nn.Flatten(), values, "default", "cpu", batches=batches)
+        self.assertTrue(torch.equal(values.flatten(1), scores))
+        with self.assertRaisesRegex(ValueError, "Invalid archive position"):
+            check_precision.assigned_batches([69], 69)
+
     def test_vgg_native_pool_is_identical_in_values_and_backward(self):
         original = torch.nn.AdaptiveAvgPool2d((4, 4))
         adapter = inference._NativeVGGPool()

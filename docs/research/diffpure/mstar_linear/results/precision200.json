@@ -1,0 +1,123 @@
+{
+  "scope": "numerical replay only",
+  "n": 200,
+  "ids": "cbdf9ba2e0572bc01fef8d053825a216614309b1c12eb33143aece428041bb94",
+  "source": "75ded973368d3042dab08e7bd4ac5d0d68e37cdfd6624d24ac0b136a7f58d894",
+  "torch": "2.10.0+cu128",
+  "device": "NVIDIA GeForce RTX 4090",
+  "batch": 10,
+  "code": "e0956b1aa71cd5f8e1d0e15d71348d2a87417be30cc860ffaa4199c832b5d720",
+  "groups": {
+    "cw": {
+      "archive_correct": 5,
+      "strict_vs_archive_gap_range": [
+        0.0003542900085449219,
+        0.004409313201904297
+      ],
+      "cpu": {
+        "correct": 1,
+        "agreed_archive": 194,
+        "agreed_score": 200,
+        "max_abs_diff_vs_cpu": 0.0
+      },
+      "cuda_strict_fp32": {
+        "correct": 1,
+        "agreed_archive": 194,
+        "agreed_score": 200,
+        "max_abs_diff_vs_cpu": 1.1444091796875e-05
+      },
+      "cuda_default": {
+        "correct": 1,
+        "agreed_archive": 194,
+        "agreed_score": 198,
+        "max_abs_diff_vs_cpu": 0.003650665283203125
+      },
+      "cuda_default_cudnn_tf32_off": {
+        "correct": 1,
+        "agreed_archive": 194,
+        "agreed_score": 200,
+        "max_abs_diff_vs_cpu": 1.1444091796875e-05
+      },
+      "cuda_default_batch16": {
+        "correct": 1,
+        "agreed_archive": 194,
+        "agreed_score": 198,
+        "max_abs_diff_vs_cpu": 0.003650665283203125
+      },
+      "cuda_default_batch32": {
+        "correct": 5,
+        "agreed_archive": 200,
+        "agreed_score": 194,
+        "max_abs_diff_vs_cpu": 0.007069587707519531
+      },
+      "cuda_strict_fp32_batch32": {
+        "correct": 1,
+        "agreed_archive": 194,
+        "agreed_score": 200,
+        "max_abs_diff_vs_cpu": 1.9073486328125e-05
+      },
+      "cuda_default_original_slot32": {
+        "correct": 5,
+        "agreed_archive": 200,
+        "agreed_score": 194,
+        "max_abs_diff_vs_cpu": 0.007069587707519531
+      }
+    },
+    "deepfool": {
+      "archive_correct": 30,
+      "strict_vs_archive_gap_range": [
+        8.58306884765625e-05,
+        0.008248329162597656
+      ],
+      "cpu": {
+        "correct": 6,
+        "agreed_archive": 164,
+        "agreed_score": 200,
+        "max_abs_diff_vs_cpu": 0.0
+      },
+      "cuda_strict_fp32": {
+        "correct": 6,
+        "agreed_archive": 164,
+        "agreed_score": 200,
+        "max_abs_diff_vs_cpu": 1.33514404296875e-05
+      },
+      "cuda_default": {
+        "correct": 7,
+        "agreed_archive": 165,
+        "agreed_score": 197,
+        "max_abs_diff_vs_cpu": 0.0034351348876953125
+      },
+      "cuda_default_cudnn_tf32_off": {
+        "correct": 6,
+        "agreed_archive": 164,
+        "agreed_score": 200,
+        "max_abs_diff_vs_cpu": 1.33514404296875e-05
+      },
+      "cuda_default_batch16": {
+        "correct": 7,
+        "agreed_archive": 165,
+        "agreed_score": 197,
+        "max_abs_diff_vs_cpu": 0.0034351348876953125
+      },
+      "cuda_default_batch32": {
+        "correct": 27,
+        "agreed_archive": 191,
+        "agreed_score": 171,
+        "max_abs_diff_vs_cpu": 0.008170127868652344
+      },
+      "cuda_strict_fp32_batch32": {
+        "correct": 6,
+        "agreed_archive": 164,
+        "agreed_score": 200,
+        "max_abs_diff_vs_cpu": 1.9073486328125e-05
+      },
+      "cuda_default_original_slot32": {
+        "correct": 28,
+        "agreed_archive": 192,
+        "agreed_score": 168,
+        "max_abs_diff_vs_cpu": 0.008170127868652344
+      }
+    }
+  },
+  "replay_notes": "Fixed sample order, partial last batch. Slot replay pads unused positions with zeros."
+}
