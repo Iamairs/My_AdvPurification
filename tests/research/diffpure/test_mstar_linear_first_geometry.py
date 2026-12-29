@@ -6,9 +6,28 @@ import torch
 from advpur.research.diffpure.mstar_linear import first_bias as fb, first_controls as ctl
 from advpur.research.diffpure.mstar_linear import first_geometry as fg, first_local as local
 from scripts.research.diffpure.mstar_linear import response_first as response
+from scripts.research.diffpure.mstar_linear import sweep_first as sweep
 
 
 class FirstGeometryTests(unittest.TestCase):
+    def test_average_zero_crossing_is_calibrated_on_the_supplied_gain(self):
+        levels = sweep.strengths(.1, .2, -.25)
+        self.assertAlmostEqual(levels["train_zero"], .16)
+        self.assertAlmostEqual(1+levels["train_zero"]/.2*(-.25-1), 0)
+        with self.assertRaisesRegex(ValueError, "outside"):
+            sweep.strengths(.18, .20, -.25)
+        with self.assertRaisesRegex(ValueError, "negative"):
+            sweep.strengths(.1, .2, .01)
+
+    def test_feature_recalibration_uses_training_means_and_scales_only(self):
+        x = torch.tensor([[1., 2.], [2., 4.], [3., 8.]])
+        reference = x*torch.tensor([3., 4.])+6
+        queries = torch.tensor([[.5, 10.]])
+        views = sweep.align(x, reference, queries)
+        torch.testing.assert_close(views["scaled"], torch.tensor([[7.5, 46.]]))
+        torch.testing.assert_close(views["centered"], queries+reference.mean(0)-x.mean(0))
+        torch.testing.assert_close(views["fc"], queries)
+
     def test_bias_transport_identity_and_proxy_error_before_clipping(self):
         original = torch.full((3, 1, 2, 2), .45)
         contaminated = original+.03
