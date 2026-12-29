@@ -1,0 +1,32 @@
+{
+  "scope": "post_hoc_preselected_ten_only",
+  "samples": [
+    6,
+    24,
+    63,
+    80,
+    91,
+    107,
+    138,
+    165,
+    182,
+    199
+  ],
+  "clean_percent": [
+    1,
+    5,
+    10,
+    100
+  ],
+  "rounding_margin": 0.5001,
+  "parent": {
+    "test": "4fb567e61ec0747cef9332d896adae6da78d161e0bd5c9a265d841a74ee4056b",
+    "test_paths": "3ffe850b43448d3a795278fe012cbdbbffe742b60da1511ca877adbd4f70ffd3",
+    "test_paired": "d2a8126afde3b7b42f059337791b7e038ac2dcc676e63915136bfbbc049d5f68"
+  },
+  "code": "e1e9cc38349f1b40ec0e832d653f55debcfdb13b482f446c147dec7047d1a59d",
+  "tables": {
+    "bright.csv": "116595ca52314b25391b40d5bf871b81a030a468b64db4fba222325432e8a40b",
+    "bright_examples.csv": "a297a413e1e2996600b79a82b7603a6afc84075db4131b625d7e7d4e59e22577"
+  }
+}
