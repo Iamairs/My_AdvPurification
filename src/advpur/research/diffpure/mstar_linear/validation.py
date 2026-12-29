@@ -97,7 +97,8 @@ def sources_for(cfg, chips, name, sources):
 
 
 @torch.no_grad()
-def validate(cfg, chips, model, readers, name, checkpoint, pairs, folder, device, *, sources=None, arithmetic=None):
+def validate(cfg, chips, model, readers, name, checkpoint, pairs, folder, device, *, sources=None, arithmetic=None,
+             comparison=None):
     plan, sources = sources_for(cfg, chips, name, sources)
     if plan.get("arithmetic") and (arithmetic or {}).get("policy") != plan["arithmetic"]:
         raise ValueError("Mismatched evaluation arithmetic")
@@ -120,12 +121,18 @@ def validate(cfg, chips, model, readers, name, checkpoint, pairs, folder, device
                     reverse_steps=20 if is_shared else (model.nfe if model else 0),
                     correction_steps=10 if is_shared else 0, correction_step_gray=.6 if is_shared else 0.,
                     clip_output=True, examples=[chips.ids[i] for i in selected])
+    if comparison is not None:
+        if name != "shared" or not is_shared or plan["split"] != "test":
+            raise ValueError("Specialists can only use the shared test path")
+        protocol["specialists"] = comparison.binding()
     if target.exists():
         result = read_json(target)
         if (result["protocol"] != protocol or result["records"] != file_hash(sample_file)
+                or (comparison is not None and result["specialists"] != file_hash(folder/"specialists.json"))
                 or result["preview"] != file_hash(image_file)):
             raise ValueError("Inconsistent validation artifacts")
         return result
+    controls = comparison.Comparison(model, device) if comparison is not None else None
     started = time.monotonic()
     measures_by_route = defaultdict(dict)
     if name != "input":
@@ -140,10 +147,17 @@ def validate(cfg, chips, model, readers, name, checkpoint, pairs, folder, device
             part = slice(start, start+batch)
             clean, x, z = (a[part].to(device) for a in (chips.clean, source, field))
             if is_shared:
-                reference = .5*(model.reference(x, z)+model.reference(x, -z))
+                if controls is None:
+                    reference = .5*(model.reference(x, z)+model.reference(x, -z))
+                else:
+                    positive, one = model.observe(x, z)
+                    negative, two = model.observe(x, -z)
+                    reference = .5*(one+two)
                 tracks["reference"]["resnet18"].append(predictions(model.classifier.backbone.fc, reference).cpu())
                 base = model.generate(x, z)
                 final = model.correct(base, reference)
+                if controls is not None:
+                    controls.observe(route, clean, x, positive, negative, base, final)
                 outputs = {"unguided": base, "final": final}
             elif model is not None:
                 final = model(x, noise=z, brownian_entropy=plan["seed"]+start)
@@ -180,5 +194,7 @@ def validate(cfg, chips, model, readers, name, checkpoint, pairs, folder, device
     result = dict(protocol=protocol, n=len(chips), labels_sha256=json_hash(chips.labels.tolist()),
                   records=file_hash(sample_file), preview=file_hash(image_file), summary=totals,
                   seconds=round(time.monotonic()-started, 2))
+    if controls is not None:
+        result["specialists"] = controls.save(folder/"specialists.json", chips)
     atomic_json(target, result)
     return result

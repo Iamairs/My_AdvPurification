@@ -54,8 +54,16 @@ def descriptors(purifier, reader, clean, settings, device):
     return torch.cat(observed), torch.cat(targets), tensor_digest([field])
 
 
-def regress(obs, targets, settings):
-    if (obs.shape != (len(targets), 1024) or targets.shape != (len(obs), 512)
+class DescriptorReadout(conditioned.OrdinaryReadout):
+    """Architecture-specific observations are already reduced to one descriptor per chip."""
+
+    def forward(self, stats):
+        return self.head(self.encoder((stats-self.mean)/self.scale))*self.output_scale+self.output_center
+
+
+def regress(obs, targets, settings, *, descriptor_dims=None):
+    width, output = descriptor_dims or (1024, 512)
+    if (obs.shape != (len(targets), width) or targets.shape != (len(obs), output)
             or not obs.isfinite().all() or not targets.isfinite().all()):
         raise ValueError("Invalid deep features")
     mu = obs.mean(0)
@@ -66,7 +74,7 @@ def regress(obs, targets, settings):
         raise ValueError("Degenerate training features")
     x, y = (obs-mu)/sd, (targets-center)/scale
     torch.manual_seed(settings["seed"])
-    net = embedding.Regression(1024, 512)
+    net = embedding.Regression(width, output)
     rng = torch.Generator().manual_seed(settings["seed"]+100)
     opt = torch.optim.AdamW(net.parameters(), lr=settings["lr"], weight_decay=settings["weight_decay"])
     schedule = torch.optim.lr_scheduler.CosineAnnealingLR(opt, settings["epochs"], eta_min=settings["eta_min"])
@@ -83,7 +91,8 @@ def regress(obs, targets, settings):
             total += float(loss.detach())*len(ids)
         trace.append(dict(epoch=epoch, loss=total/len(x), lr=schedule.get_last_lr()[0]))
         schedule.step()
-    reader = conditioned.OrdinaryReadout(net.encoder, net.head, mu, sd, center, scale)
+    factory = DescriptorReadout if descriptor_dims else conditioned.OrdinaryReadout
+    reader = factory(net.encoder, net.head, mu, sd, center, scale)
     return reader.eval().requires_grad_(False), trace
 
 
@@ -97,9 +106,12 @@ def load_readout(folder, identity, device):
             or state["trace"][-1]["epoch"] != identity["settings"]["epochs"]
             or not all(w.isfinite().all() for w in state["reader"].values())):
         raise ValueError("Invalid or incomplete readout")
-    network = embedding.Regression(1024, 512)
-    reader = conditioned.OrdinaryReadout(network.encoder, network.head, torch.zeros(1024),
-                                         torch.ones(1024), torch.zeros(512), torch.ones(()))
+    dims = identity.get("descriptor_dims")
+    width, output = dims or (1024, 512)
+    network = embedding.Regression(width, output)
+    factory = DescriptorReadout if dims else conditioned.OrdinaryReadout
+    reader = factory(network.encoder, network.head, torch.zeros(width), torch.ones(width),
+                     torch.zeros(output), torch.ones(()))
     reader.load_state_dict(state["reader"], strict=True)
     return reader.eval().requires_grad_(False).to(device)
 

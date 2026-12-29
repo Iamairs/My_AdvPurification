@@ -16,7 +16,7 @@ from advpur.common.artifacts import atomic_json, file_hash, seed_everything
 from advpur.common.config import load_config, resolve_path
 from advpur.common.evaluation.arithmetic import evaluation_arithmetic
 from advpur.common.models.classifier import load_classifier
-from advpur.research.diffpure.mstar_linear import inference, resources, sampled, validation
+from advpur.research.diffpure.mstar_linear import comparison, inference, resources, sampled, validation
 
 
 def run(cfg, device, arithmetic):
@@ -44,7 +44,8 @@ def run(cfg, device, arithmetic):
             model, classifier = inference.load_trained(name, device)
             del classifier
         result = validation.validate(cfg, chips, model, readers, name, checkpoint, {"sha256": report["pairs"]},
-                                     root/name, device, sources=sources, arithmetic=arithmetic)
+                                     root/name, device, sources=sources, arithmetic=arithmetic,
+                                     comparison=comparison if name == "shared" else None)
         results[name] = file_hash(root/name/"validation.json")
         totals = result["summary"]["input" if model is None else "final"]
         print(name, {k: v["resnet18"]["correct"] for k, v in totals.items()}, "/", len(chips), flush=True)

@@ -14,7 +14,7 @@ sys.path.insert(0, str(ROOT/"src"))
 from advpur.common.artifacts import atomic_json, file_hash, json_hash
 from advpur.common.config import load_config, resolve_path
 from advpur.common.models.diffusion import load_diffusion
-from advpur.research.diffpure.mstar_linear import native, readout, resources, sampled, training, validation
+from advpur.research.diffpure.mstar_linear import comparison, native, readout, resources, sampled, training, validation
 from advpur.research.diffpure.mstar_linear.resources import read_json
 
 DOC = ROOT/"docs/research/diffpure/mstar_linear/results"
@@ -187,6 +187,8 @@ def audit_sample(report):
             raise ValueError(f"Inconsistent sampled results for {name}")
         record = read_json(folder/"sample_metrics.json")
         check_records(record, chips, raw, summary["summary"], routes)
+        if name == "shared":
+            controls = comparison.recount(folder, chips, raw, record["results"])
         checked[name] = dict(seconds=summary["seconds"], field=p["field"], n=len(chips), routes=list(routes),
                              records=summary["records"], sha256=digest, level=level, steps=p["reverse_steps"],
                              correction_steps=p["correction_steps"], correction_step_gray=p["correction_step_gray"])
@@ -208,8 +210,10 @@ def audit_sample(report):
         agreement[route] = dict(agreed=int((local == pred).sum()), archived_correct=int((pred == chips.labels).sum()),
                                 local_correct=int((local == chips.labels).sum()))
     write_rows(DOC/"validation.csv", rows)
+    write_rows(DOC/"specialist_metrics.csv", controls)
     atomic_json(DOC/"sample200.json", dict(**complete, checked=checked, agreement=agreement,
                                           output=relative(root), examples=p["examples"],
+                                          specialists=comparison.binding(), specialist_csv=file_hash(DOC/"specialist_metrics.csv"),
                                           csv=file_hash(DOC/"validation.csv")))
     print("audited", len(rows), "sampled metric rows")
 

@@ -66,10 +66,11 @@ B0 和 D1 保留原噪声与学习方差联合目标、两个独立样本的 0.7
 
 ## 每种攻击 200 张的抽样检查
 
-正式训练入口完成五个扩散网络和三个 MLP 后退出。先在 CPU 上核验训练结果，再在单张 GPU 上显式运行抽查，最后在 CPU 复算逐图统计。续训时两条核验命令都要按时间顺序传入每一个 `--native-run`。评估入口没有生成攻击或拟合权重的步骤。
+正式训练入口完成五个扩散网络和三个 ResNet-18 MLP 后退出。先在 CPU 上核验训练结果，再在单张 GPU 上依次拟合另外三个分类器各自的 MLP 并运行抽查，最后在 CPU 复算逐图统计。续训时两条核验命令都要按时间顺序传入每一个 `--native-run`。评估入口没有生成攻击或拟合权重的步骤。
 
 ```bash
 python scripts/research/diffpure/mstar_linear/audit.py --native-run <原生运行目录>
+python -u scripts/research/diffpure/mstar_linear/fit_specialists.py
 python -u scripts/research/diffpure/mstar_linear/sample.py
 python scripts/research/diffpure/mstar_linear/audit.py --native-run <原生运行目录> --sample
 python scripts/research/diffpure/mstar_linear/describe.py
@@ -77,11 +78,26 @@ python scripts/research/diffpure/mstar_linear/describe.py
 
 - [抽样规则](../../../../src/advpur/research/diffpure/mstar_linear/sampled.py)固定使用归档的 1925 个 evaluation 编号，排除 500 个 calibration 编号。每个类别内按 `sha256("mstar-linear/sample200/v1/" + PNG相对路径)` 升序取前 20 张，轮流取各类第 1 到第 20 张。五种攻击共用同一批 200 张原片。保留误分类和攻击失败样本。
 - 攻击来源只有新版 ResNet-18。输入与 shared 使用干净、PGD-20、FGSM、标准 AutoAttack、CW、DeepFool 六路。前三个攻击使用 L∞ 8/255，后两个使用归档的 L2 设置。原生 DiffPure、B0、D1 和两组 direct75 仅看干净与 PGD-20。全程从 `MSTAR_Linear_Adv` 读取 float32 攻击图。
-- 所有方法同图共用初始噪声，VP-SDE 同一批也共用布朗路径，dt=0.001。每张只抽一条恢复路径，分类前裁至 [0,1]。统一用严格 FP32 重算输入与输出决策。MobileNet-v1 读取同一份图像，不参与引导。首步参考特征仅可用 ResNet-18 分类头判别。
+- 所有方法同图共用初始噪声，VP-SDE 同一批也共用布朗路径，dt=0.001。每张只抽一条恢复路径，分类前裁至 [0,1]。统一用严格 FP32 重算输入与输出决策。主表中 MobileNet-v1 读取同一份图像，不参与引导。主表首步参考特征只接 ResNet-18 分类头。
 - 训练核验严格加载六份 EMA 和三个 MLP，生成 `results/training.json` 和 `results/trace.csv`。抽查核验按原图编号重算正确、救回、误改、干净和该路同时正确数及图像指标，写入 `results/sample200.json` 与 `results/validation.csv`。训练目录下的 `sample200_v1/<方法>/` 仅保存逐图统计、汇总和每类一张的示例拼图，列序同该方法的输入顺序。
 - 此项是均衡子集上的固定分类器攻击迁移检查。不可将 200 张的结果视作完整测试集准确率、跨攻击来源泛化或针对整条随机防御链的自适应白盒结果。
 
 最后一条命令只读取已核验的决策、成像指标和示例缩略图。它输出 `results/paired.csv` 和 `figures/pgd200.png`。共同失误的分母限定为两个分类器原本都正确、受扰后都判错的图。共同救回要求两个分类器在同一张净化图上都判对。另计相对未净化输入，RMSE 下降且 SSIM、最亮 1% 像素交并比、边缘余弦均上升的张数。各项为图像相似度指标，无法由此断定物理散射结构恢复。首步预测和末图独对数、校正前后救回和误改数按同一原片计算。图下标签来自量化前的浮点图。
+
+## 各分类器单独拟合的 MLP
+
+只在 shared 上做补充对照。保持同一份 U-Net、相同的 2334 张干净训练原片、高斯场、首步设置、60 轮拟合预算和末图校正步长。每个 MLP 仅接收其对应分类器的描述，回归该分类器在未受扰原片上送入最后一个线性层的向量。中间宽度均为 512、256。各自估计输入标准化和目标中心、标量尺度。训练不使用类别标签、跨模型损失或测试攻击。
+
+| 冻结分类器 | 首步描述 | 输入维度 | 干净目标 | 目标维度 |
+|---|---|---:|---|---:|
+| ResNet-18 | 第四阶段特征图均值和标准差 | 1024 | 全局平均池化结果 | 512 |
+| MobileNet-v1 | 最后卷积特征图均值和标准差 | 2048 | 全局平均池化结果 | 1024 |
+| VGG-19 | 池化后 4×4 特征图均值和标准差 | 1024 | 末层线性分类前的激活 | 4096 |
+| ViT-Tiny/16 | 类别 token 与 64 个图块 token 的均值和标准差 | 576 | 送入分类头的类别 token | 192 |
+
+补充对照只复用主表 shared 的干净与 PGD-20 两路。每批首步正负估计和未校正 DDIM-20 末图各生成一次。三个独立 MLP 在同一对首步估计上预测，分别从同一末图出发对齐各自的目标，保留输入梯度。ViT 使用支持高阶导数的注意力计算。主表仍按 ResNet-18 引导，补表将对应分类器读取这张图的结果与读取自己引导的图逐张配对。再用 ResNet-18 读各自校正后的图。不能把引导所用分类器的成绩当作独立读图成绩。
+
+`results/specialists.json` 记录三个 MLP 的训练轨迹、目标和模型摘要。本地 `shared/specialists_v1/<分类器>/` 各保留一份训练权重。`results/specialist_metrics.csv` 中 `reference_correct` 对应本分类头直接判别特征，`resnet_guided_correct` 和 `matched_correct` 分别对应 ResNet-18 与自身引导的末图，`matched_by_resnet_correct` 为原 ResNet-18 读取自身以外模型引导的末图。此表 `change_rmse` 比较末图与校正前 DDIM 输出，主表相同列比较输出与输入。所有 RMSE 使用 0 到 255 的灰度单位。
 
 ## 加载训练完成的模型
 
@@ -96,3 +112,5 @@ with torch.no_grad():
     restored = purifier(images.to("cuda:0"))
     logits = classifier(restored)
 ```
+
+使用对应分类器的独立 MLP 时，从同一模块导入 `load_specialist`，以 `load_specialist("mobilenet_v1", "cuda:0")`、`load_specialist("vgg19", "cuda:0")` 或 `load_specialist("vit_tiny_patch16", "cuda:0")` 替换加载语句。返回匹配的净化器与冻结分类器。
