@@ -1,0 +1,8 @@
+extends:
+- configs/classifiers/mstar_linear_resnet18.yaml
+paths:
+  base_classifier: ${paths.mstar_linear_bundle}/mstar_linear/weights/vgg19.pt
+classifier:
+  name: vgg19
+  architecture: torchvision_vgg19_gray_mstar
+  sha256: 35cd927b77107238e0e73d916ea4e552247c1b672549667af62a08b571306cc1

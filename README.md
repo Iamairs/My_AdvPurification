@@ -1,10 +1,12 @@
 # SAR 对抗净化实验工程
 
-实现 `diffpure`、`rrpd`、`sar_adp`、`sgcif_vae` 的训练、净化、完整链攻击、结果记录与比较。公共实现与各方法的源码、配置、脚本、测试及产物分别组织。复用 My_AdvDetect 的 MSTAR 与基础分类器，原项目只读。SGCIF-VAE完整系统保留原配套分类器从头联合训练。
+实现 `diffpure`、`rrpd`、`sar_adp`、`sgcif_vae` 的训练、净化、完整链攻击、结果记录与比较。公共实现与各方法的源码、配置、脚本、测试及产物分别组织。SGCIF-VAE 完整系统保留原配套分类器从头联合训练。
+
+**2026-12-28 起，新 MSTAR 实验默认使用线性幅度版及包内匹配分类器。** [安装、版本选择和净化重训](docs/research/diffpure/mstar_linear/README.md)及[实验记录](docs/research/diffpure/mstar_linear/实验记录.md)。新版 ResNet-18 在干净测试集判对 2370/2425 张（97.73%）。旧实验保留各自的 sqrt v3 和历史分类器配置。旧图像缓存和权重不能跨版本复用。
 
 **2026-11-14：新增[SGCIF-VAE复现与服务器指南](docs/methods/sgcif_vae/README.md)。** 按用户确认，优先batch64发布实现对齐，保留原BN；batch1单列补充。AT/TR、train16/train8、发布损失/论文目标分别命名；已取得并核验作者AT/TR权重。本机RTX3050 Laptop 4GB已完成当前v3数据上的AT原尺寸100轮训练，完整测试集干净准确率batch64=98.14%、batch1=97.40%；详见[本机训练记录](docs/methods/sgcif_vae/本机训练记录_2026-11-14.md)。TR完整训练及测试集强攻击尚未完成，不能称已完成论文数值复现。
 
-**2026-11-09 已迁移至修正解码后的 MSTAR v3 sqrt 显示数据和新版 ResNet-18。** 当前完整测试集复核为 **2152/2425 = 88.7423%**。旧 v1 数据的 91.8351% 已撤回，旧缓存、参考图和训练权重不得混用。详见[资源更新与清理记录](docs/common/资源迁移与清理_2026-11-09.md)。
+**2026-11-09 历史版本**使用修正解码后的 MSTAR v3 sqrt 显示数据和当时的 ResNet-18。该版完整测试集复核为 **2152/2425 = 88.7423%**。解码修正前的 91.8351% 已撤回。详见[资源更新与清理记录](docs/common/资源迁移与清理_2026-11-09.md)。
 
 ## 按配置切换数据和分类器
 
@@ -29,7 +31,7 @@ CIFAR 正式实验需另备数据、分类器和官方 score 权重；SAR-ADP �
 python -m pip install -r envs/common/requirements.txt
 python -m pip install -e . --no-deps
 python -X utf8 scripts/common/fetch_sources.py
-python -X utf8 scripts/common/configure_resources.py --bundle /data/advpur_resources --install-pretrained
+python -X utf8 scripts/common/import_mstar_linear.py ../MSTAR_Linear.zip
 python -X utf8 run.py doctor
 python -X utf8 -m tests
 python -X utf8 scripts/common/verify_resources.py --config configs/common/verify_existing.yaml
@@ -41,6 +43,7 @@ python -X utf8 scripts/common/verify_resources.py --config configs/common/verify
 
 | 方法 | 当前主入口 | 还需要什么 |
 |---|---|---|
+| 线性 MSTAR 原生 DiffPure | `configs/experiments/diffpure/mstar_linear_train.yaml` | 原始线性包和固定版本的 guided-diffusion 源码 |
 | DiffPure | `configs/experiments/diffpure/sde_guided.yaml` | 下载官方 guided 256 扩散权重；原 VP-SDE/adjoint 已保留 |
 | DiffPure score | `configs/experiments/diffpure/sde_score.yaml` | 单独准备官方 NCSN++ checkpoint 与 EMA |
 | RRPD | `configs/experiments/rrpd/released_staged.yaml` | 官方扩散先验、生成离线对抗/净化数据、分别训练专家 |

@@ -1,0 +1,12 @@
+extends:
+- configs/experiments/diffpure/mstar_native_sde_train.yaml
+- configs/common/mstar_linear.yaml
+training:
+  log_every: 100
+reproduction:
+  status: mstar_linear_target_domain_training
+  variant: diffpure_native_mstar_linear_128_gray_vpsde
+  notes:
+  - Train the prior from scratch on the 2334 linear-amplitude training chips only.
+  - Select EMA by loss on 413 validation chips. Keep best and last only.
+  - Use the matched linear-amplitude classifier; never reuse sqrt-v3 inputs or checkpoints.

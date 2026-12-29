@@ -179,6 +179,16 @@ def validate_config(config: dict) -> None:
             raise ValueError(f'{section}.name must be a safe directory name')
 
 
+def version_local_paths(local: dict) -> dict:
+    """Interpret unversioned keys from the original v3 installer only as v3 resources."""
+    local = copy.deepcopy(local)
+    paths = local.get('paths', {})
+    for old, new in (('mstar', 'mstar_v3'), ('base_classifier', 'classifier_v3'), ('base_metrics', 'metrics_v3')):
+        if old in paths:
+            paths.setdefault(new, paths.pop(old))
+    return local
+
+
 def load_config(path: str | Path, overrides: list[str] | None = None, overlays: list[str] | None = None) -> dict:
     source = resolve_path(path)
     config = _read(source)
@@ -186,7 +196,7 @@ def load_config(path: str | Path, overrides: list[str] | None = None, overlays: 
         config = merge(config, _read(resolve_path(overlay)))
     local = ROOT / "configs/paths.local.yaml"
     if local.is_file():
-        config = merge(config, _read(local))
+        config = merge(config, version_local_paths(_read(local)))
     for expression in overrides or []:
         set_value(config, expression)
     config = _interpolate(config)

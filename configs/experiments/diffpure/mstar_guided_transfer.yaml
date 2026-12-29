@@ -1,5 +1,6 @@
 extends:
 - configs/experiments/diffpure/sde_guided.yaml
+- configs/common/mstar_v3.yaml
 profile: benchmark
 device: cuda:0
 seed: 20261114

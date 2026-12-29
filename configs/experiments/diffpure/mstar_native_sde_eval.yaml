@@ -3,7 +3,7 @@ extends:
 
 experiment_mode: full_system
 paths:
-  base_classifier: ${paths.advdetect}/checkpoints/classifiers/mstar/mstar_resnet18_20261201_173015_best.pt
+  base_classifier: ${paths.classifier_v3_aug}
   base_metrics: null
 classifier:
   name: resnet18_aug_20261201

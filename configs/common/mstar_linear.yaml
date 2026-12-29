@@ -1,0 +1,4 @@
+# Matched resources for all new MSTAR experiments.
+extends:
+- configs/datasets/mstar_linear.yaml
+- configs/classifiers/mstar_linear_resnet18.yaml

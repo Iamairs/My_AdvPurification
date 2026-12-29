@@ -37,7 +37,11 @@ def json_hash(value) -> str:
 def atomic_json(path: Path, value) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     temp = path.with_name(path.name + f".{uuid.uuid4().hex}.tmp")
-    temp.write_text(json.dumps(value, ensure_ascii=False, indent=2, default=str, allow_nan=False), encoding="utf-8")
+    text = json.dumps(value, ensure_ascii=False, indent=2, default=str, allow_nan=False)
+    with temp.open("w", encoding="utf-8") as stream:
+        stream.write(text)
+        stream.flush()
+        os.fsync(stream.fileno())
     for delay in (0.05, 0.1, 0.2, 0.4, 0.8, 1.6, 0):
         try:
             os.replace(temp, path)
@@ -136,7 +140,11 @@ class Run:
     def checkpoint(self, name: str, payload: dict) -> Path:
         path = self.path / "checkpoints" / f"{name}.pt"
         temp = path.with_suffix(".tmp")
-        torch.save(payload, temp)
+        # Commit the checkpoint bytes before making the new slot visible to a resumed run.
+        with temp.open("wb") as stream:
+            torch.save(payload, stream)
+            stream.flush()
+            os.fsync(stream.fileno())
         os.replace(temp, path)
         registry = resolve_path(self.config["paths"]["checkpoints"]) / "registry" / self.config["method"] / f"{self.id}__{name}.json"
         atomic_json(registry, {"path": str(path), "sha256": file_hash(path), "run_id": self.id, "method": self.config["method"], "format": payload.get("format"), "profile": self.config["profile"]})

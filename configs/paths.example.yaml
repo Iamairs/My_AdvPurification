@@ -1,8 +1,15 @@
 paths:
   advdetect: ../My_AdvDetect
-  mstar: ${paths.advdetect}/data/mstar_soc_sqrt_v3
-  base_classifier: ${paths.advdetect}/checkpoints/classifiers/mstar/mstar_resnet18_20261109_130403_best.pt
-  base_metrics: ${paths.advdetect}/outputs/mstar_training/20261109_130403/final_metrics.json
+  mstar_linear_bundle: data/raw/MSTAR_Linear_Bundle
+  mstar_linear: ${paths.mstar_linear_bundle}/data/mstar_soc
+  classifier_linear: ${paths.mstar_linear_bundle}/mstar_linear/weights/resnet18.pt
+  mstar_v3: ${paths.advdetect}/data/mstar_soc_sqrt_v3
+  classifier_v3: ${paths.advdetect}/checkpoints/classifiers/mstar/mstar_resnet18_20261109_130403_best.pt
+  classifier_v3_aug: ${paths.advdetect}/checkpoints/classifiers/mstar/mstar_resnet18_20261201_173015_best.pt
+  metrics_v3: ${paths.advdetect}/outputs/mstar_training/20261109_130403/final_metrics.json
+  mstar: ${paths.mstar_linear}
+  base_classifier: ${paths.classifier_linear}
+  base_metrics: null
   outputs: outputs
   data: data
   checkpoints: checkpoints

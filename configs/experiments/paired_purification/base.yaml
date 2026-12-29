@@ -1,5 +1,6 @@
 extends:
 - configs/common/base.yaml
+- configs/common/mstar_v3.yaml
 - configs/experiments/paired_purification/evaluation_protocol.yaml
 profile: benchmark
 seed: 20261114
