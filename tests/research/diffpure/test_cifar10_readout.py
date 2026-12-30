@@ -259,3 +259,55 @@ class ComparisonTests(unittest.TestCase):
         self.assertEqual(row["all_three"], 0)
         self.assertEqual(row["clean_to_wrong"], 400)
         self.assertAlmostEqual(row["avg_pct"], 100/3, places=5)
+
+
+class SensitivityTests(unittest.TestCase):
+    def test_cohorts_match_and_disjoint_alternate(self):
+        from advpur.research.diffpure.cifar10_readout import sensitivity as s
+        y = torch.cat((torch.arange(2334)%10, torch.arange(500)%10))
+        f = torch.rand((2834, 8), generator=torch.Generator().manual_seed(117))
+        heads = s.train_heads(dict.fromkeys(s.STAGES, f), y)
+        expected = s.m.pr.ridge(f[:500], y[:500])
+        torch.testing.assert_close(heads["main500"]["first"], expected)
+        torch.testing.assert_close(heads["other500"]["first"], s.m.pr.ridge(f[2334:], y[2334:]))
+        torch.testing.assert_close(heads["all2334"]["first"], s.m.pr.ridge(f[:2334], y[:2334]))
+        with self.assertRaises(ValueError):
+            s.train_heads(dict.fromkeys(s.STAGES, f), torch.arange(2834)%10)
+
+    def test_reference_only_changes_condition_and_requires_replay(self):
+        from advpur.research.diffpure.cifar10_readout import matched
+        original = p.config()["cifar_readout"]["readout"]
+        new = matched.settings_of(original)
+        self.assertEqual([k for k in original if new[k] != original[k]], ["condition"])
+        self.assertEqual(new["condition"], 100)
+        with self.assertRaises(ValueError):
+            matched.settings_of(new)
+        baseline = {"ddim20": {"original":"24"}, "shared_guided": {"target":"23","single":"21","original":"72"}}
+        pred = dict(ddim20="24", strong_single="21", strong_target="23", strong_guided="72")
+        matched.verify(pred, baseline)
+        for k in pred:
+            with self.assertRaises(ValueError):
+                matched.verify({**pred, k:"00"}, baseline)
+
+    def test_supplement_counts_transitions_on_paired_ids(self):
+        from advpur.research.diffpure.cifar10_readout import followup as f
+        truth, wrong = f.r.TRUTH, "1234567890"*20
+        base = dict.fromkeys(f.r.ROUTES[:4], wrong)
+        new = dict(base, clean=truth, pgd_8_255=truth, fgsm_8_255=truth)
+        base["autoattack_8_255"] = truth
+        row = f.contrast(new, base, f.r.draws(37))
+        self.assertEqual((row["gained"], row["lost"]), (400,200))
+        self.assertAlmostEqual(row["points"], 100/3, places=5)
+        self.assertEqual(row["low"], row["high"])
+        info = f.summary(new)
+        self.assertEqual(info["clean"], 200)
+        self.assertEqual(info["all_three"], 0)
+        self.assertAlmostEqual(info["avg_pct"], 200/3, places=5)
+
+    def test_clean_composition_and_common_crossings(self):
+        from advpur.research.diffpure.cifar10_readout import followup as f
+        _, records = f.r.history()
+        row, = f.decompose({"mstar": records})
+        self.assertEqual((row["clean_points"], row["attack_points"], row["total_points"]), (0.,31.,31.))
+        self.assertEqual(row["common_decisions"], 465)
+        self.assertEqual((row["matched_crossed"], row["strong_crossed"]), (166,11))

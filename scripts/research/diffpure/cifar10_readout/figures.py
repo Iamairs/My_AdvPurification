@@ -159,6 +159,67 @@ def examples(records, manifest, images):
     return img
 
 
+def tradeoff(records):
+    """Separate the main diagnostic from the subsequent reference intervention."""
+    import csv
+    from advpur.research.diffpure.cifar10_readout import followup
+    followup.verify()
+    _, groups = r.groups_from_archive(records)
+    counts = {(v["group"],v["stage"]):v for v in r.summarized(groups) if v["head"] == "probe"}
+    with (r.OUT/"matched_reference.csv").open(encoding="utf-8") as stream:
+        reference = {(v["prior"],v["field"],v["view"]):v for v in csv.DictReader(stream)}
+    image, d = page(1620, 1220, "为什么强扣除在两类图像上出现了相反的效果？",
+                    "上图比较同域干净线性头，下图使用原分类器读图。受扰准确率均取三种固定攻击的平均值。")
+    d.rounded_rectangle((36, 143, 1584, 646), 18, fill="white", outline=RULE)
+    label(d, 62, 185, "一　同样加噪 100 档，改变网络条件与扣除量", 26, bold=True)
+    for x, color, title in ((1080,MUTED,"干净图"), (1305,GREEN,"受扰图")):
+        d.ellipse((x,175,x+17,192), fill=color)
+        label(d, x+30, 184, title, 21, color, bold=True)
+    x0, span = 475, 715
+    for value in range(0,101,20):
+        x = x0+span*value/100
+        label(d, x, 242, value, 18, MUTED, "mm")
+        d.line((x,266,x,610), fill=RULE)
+    for text,x in (("干净 %",1290),("受扰 %",1395),("净下降",1505)):
+        label(d,x,242,text,20,MUTED,"mm",True)
+    for i,key in enumerate(r.SETS):
+        cy = 320+i*115
+        if i:
+            d.line((58,cy-58,1560,cy-58),fill=RULE)
+        label(d,62,cy,NAMES[key],23,COLORS[key],bold=True)
+        for j,(stage, title) in enumerate((("matched100","匹配 100/100"),("first","强扣除 100/180"))):
+            row = counts[key,stage]
+            clean, perturbed = row["clean"]/2, row["avg_pct"]
+            y = cy-24+48*j
+            label(d,260,y,title,21)
+            a,b = x0+clean*span/100,x0+perturbed*span/100
+            d.line((a,y,b,y),fill="#ABC3CA",width=6)
+            d.ellipse((a-9,y-9,a+9,y+9),fill=MUTED)
+            d.ellipse((b-7,y-7,b+7,y+7),fill=GREEN,outline="white",width=1)
+            for val,x,color in ((clean,1290,MUTED),(perturbed,1395,GREEN),(clean-perturbed,1505,INK)):
+                label(d,x,y,f"{val:.1f}",22,color,"mm",True)
+    d.rounded_rectangle((36,671,1584,1104),18,fill="white",outline=RULE)
+    label(d,62,715,"二　只替换参考条件与配套 MLP，保留同一张 20 步末图",26,bold=True)
+    label(d,1550,715,"探索性补充",22,COLORS["mirror"],"rm",True)
+    for x,txt in ((715,"未校正末图"), (945,"原 100/180 校正"), (1190,"新 100/100 校正"),(1440,"新校正减原校正")):
+        label(d,x,784,txt,21,MUTED,"mm",True)
+    for i,prior in enumerate(r.SETS[1:]):
+        for j,field in enumerate(("predictions","repeat")):
+            y = 848+122*i+55*j
+            if not j:
+                label(d,66,y+26,NAMES[prior],23,COLORS[prior],bold=True)
+                if i:
+                    d.line((56,y-34,1560,y-34), fill=RULE)
+            label(d,340,y,("主随机场","独立复测")[j],21)
+            a,b,c = (float(reference[prior,field,k]["avg_pct"]) for k in ("ddim20","strong_guided","matched_guided"))
+            for x,v,color in ((715,a,INK),(945,b,INK),(1190,c,GREEN)):
+                label(d,x,y,f"{v:.2f}%",24,color,"mm",True)
+            label(d,1440,y,f"{c-b:+.2f}",24,GREEN,"mm",True)
+    label(d,48,1146,"差值单位为百分点。净下降为处理后的干净准确率减去受扰准确率。主随机场与复测使用相同原图，不能合并为两倍样本。",21,MUTED)
+    label(d,48,1185,"100/100 参考是观察主结果后追加的对照。纯分类收益和输入图像的结构保真需要分开验证。",21,MUTED)
+    return image
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--examples", action="store_true", help="Also verify and draw local float images")
@@ -169,6 +230,8 @@ def main():
     DEST.mkdir(parents=True, exist_ok=True)
     _, groups = r.groups_from_archive(records)
     metric_chart(r.estimates(groups)).save(DEST/"comparison.png", optimize=True)
+    if (r.OUT/"sensitivity.json").exists():
+        tradeoff(records).save(DEST/"reference.png", optimize=True)
     if args.examples:
         manifest = protocol["manifest"]
         pixels = replay(records, manifest)
