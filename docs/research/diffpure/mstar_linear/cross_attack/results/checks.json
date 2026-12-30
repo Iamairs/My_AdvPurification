@@ -1,0 +1,16 @@
+{
+  "sample": "65545025802078d02a5a17fa3cd74996e7577a03451ca2ee7c02a77e7317153d",
+  "code": {
+    "src/advpur/research/diffpure/mstar_linear/cross_attack/checks.py": "b33de53a5847eed5420a22c25cc58161fa94b902571c7a7bedd65c08eeb90226",
+    "src/advpur/research/diffpure/mstar_linear/spatial/summary.py": "0157ff8ad25bb69abc0b42f734bc88f9135cb18f09c74a03720f6e9b26dd261f"
+  },
+  "images": 370,
+  "tables": {
+    "overlap": "a28e47be74440fca76ce40d0f5d0fac5e59ef0aa0d7d42ad7793aec33f325998",
+    "sensitivity": "f91ff502fc04ffe42297921fea92e967483ecb6450db55bc7597ce1541ceed99",
+    "classes": "c96dcb2623fc17cc268b0ff42e1fc5ea7e72bdb699e56f15b201d2647f43a164",
+    "margins": "4aee93846fde4d330c172ce313bd13f03a838a1e51d42c149f43369152d4c671",
+    "macro": "6213e85cbc082f7612aa8f833171ce7a273656c22f1b5c85c1bb43f6d2958def",
+    "transfer": "3c1815500d1b086a912e6af96b01970afcfb0bc1e3771c50a30032063fddcab1"
+  }
+}

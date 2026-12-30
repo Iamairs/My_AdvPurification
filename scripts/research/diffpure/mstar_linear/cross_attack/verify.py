@@ -1,9 +1,12 @@
 """Independent recount from Git-tracked artifacts. Requires only Python's standard library."""
 from __future__ import annotations
 
+import argparse
 import csv
 import hashlib
+import io
 import json
+import math
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[5]
@@ -44,6 +47,95 @@ def verify_tables(records):
 def bits(sequence):
     check(len(sequence)==200 and set(sequence)<=set("0123456789"),"Invalid encoded predictions")
     return [int(v)==i%10 for i,v in enumerate(sequence)]
+
+
+def verify_effects(protocol, extension, info):
+    """Recount point estimates without PyTorch or access to any image."""
+    for row in table("factorial"):
+        actual, source, family = row["actual"], row["source"], row["family"]
+        stages = info["stamp"]["settings"]["factor"][actual]
+        conditions = [extension[s + "/" + a]["read"]
+                      for s in protocol["readers"] if source in ("all", s)
+                      for a in protocol["attacks"]
+                      if family == "all" or (family == "linf") == a.endswith("_8_255")]
+        check(len(conditions) == int(row["routes"]), "Incomplete factor comparison")
+        u, v, w, x = [sum(sum(bits(route[k])) for route in conditions) for k in stages]
+        quantities = dict(matched=u, coefficient=v, condition=w, both=x,
+                          coefficient_when_matched=v-u, coefficient_when_high=x-w,
+                          condition_when_matched=w-u, condition_when_high=x-v, interaction=x-w-v+u)
+        expected = 100 * quantities[row["term"]] / (len(conditions) * protocol["n"])
+        check(math.isclose(expected, float(row["value"]), abs_tol=1.e-10), "Incorrect factor mean")
+    values = {(r["source"], r["stage"], r["right"]): r for r in table("alignment")
+              if r["left"] == "clean"}
+    for row in table("signal"):
+        v = values[row["source"], row["stage"], row["attack"]]
+        raw = float(values[row["source"], "raw", "clean"]["clean_signal"])
+        a, b, c = [float(v[k]) for k in ("clean_signal", "right_signal", "alignment")]
+        for key, expected in (("clean_relative_to_raw", a/raw), ("within_attacked", b/a),
+                              ("clean_attacked", c/a), ("cross_relative_to_raw", c/raw)):
+            check(math.isclose(expected, float(row[key]), abs_tol=1.e-10), "Incorrect signal ratio")
+    print("PASS crossed-condition means and between-chip signal ratios")
+
+
+def failure_masks(clean, attacked):
+    """Only the two unprocessed heads may determine membership. Each row is one condition."""
+    heads = ("probe", "original")
+    matrices = [rows[h] for rows in (clean, attacked) for h in heads]
+    widths = {len(row) for block in matrices for row in block}
+    if (not all(matrices) or len(widths) != 1 or 0 in widths or
+            any(len(rows["probe"]) != len(rows["original"]) for rows in (clean, attacked))):
+        raise ValueError("Missing or unpaired IDs")
+    def accepted(rows, wanted):
+        return {i for i, column in enumerate(zip(*rows, strict=True)) if all(v == wanted for v in column)}
+    bad = accepted(attacked["probe"], False)
+    clean_bad = bad & accepted(clean["probe"], True)
+    both = clean_bad & accepted(clean["original"], True) & accepted(attacked["original"], False)
+    return dict(all=set(range(len(clean["probe"][0]))), probe_failed=bad,
+                clean_probe_failed=clean_bad, both_failed=both)
+
+
+def failure_rows(protocol, data):
+    readers = protocol["readers"]
+    attacks = [a for a in protocol["attacks"] if a.endswith("_8_255")]
+    clean = [data[s+"/clean"] for s in readers]
+    attacked = [data[s+"/"+a] for s in readers for a in attacks]
+    check(len(clean) == 4 and len(attacked) == 12, "Incomplete high-budget comparison")
+    def untreated(items):
+        return {h: [bits(v["raw"][h]) for v in items] for h in ("probe", "original")}
+    groups = failure_masks(untreated(clean), untreated(attacked))
+    # Work only with predictions common to all twelve scenarios. No per-attack selection.
+    columns = sorted((stage, head) for stage, values in attacked[0].items() if isinstance(values, dict)
+                     for head in values if all(head in record.get(stage, {}) for record in attacked))
+    for stage, head in columns:
+        correct = [sum(column) for column in zip(*(bits(v[stage][head]) for v in attacked), strict=True)]
+        for name, ids in groups.items():
+            check(bool(ids), "Empty failure cohort")
+            total = len(ids) * len(attacked)
+            passed = sum(correct[i] for i in ids)
+            yield dict(cohort=name, stage=stage, head=head, n_ids=len(ids), conditions=len(attacked),
+                       decisions=total, correct=passed, accuracy=round(100*passed/total, 8),
+                       all_correct=sum(correct[i] == len(attacked) for i in ids),
+                       none_correct=sum(correct[i] == 0 for i in ids))
+
+
+def verify_failures(protocol, data, *, write=False):
+    rows = list(failure_rows(protocol, data))
+    buf = io.StringIO()
+    writer = csv.DictWriter(buf, fieldnames=tuple(rows[0]), lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(rows)
+    destination = TABLES / "failure_cohorts.csv"
+    if write:
+        destination.write_bytes(buf.getvalue().encode("utf-8"))
+    check(destination.read_text(encoding="utf-8") == buf.getvalue(), "Failure cohorts changed")
+    index = {(r["cohort"], r["stage"], r["head"]): r for r in rows}
+    for row in table("all_attacks"):
+        if row["family"] == "linf":
+            counts = index["all", row["stage"], row["head"]]
+            check(counts["all_correct"] == int(row["all_joint"]) and
+                  counts["none_correct"] == int(row["none_joint"]), "Inconsistent failure totals")
+    sizes = {r["cohort"]: r["n_ids"] for r in rows}
+    print("PASS per-ID failure sets across twelve conditions", sizes)
 
 
 def verify_main():
@@ -154,6 +246,7 @@ def verify_extension(protocol,data):
             masks.append(mask)
         check(sum(all(v) for v in zip(*masks,strict=True))==int(row["all_joint"]),"Joint reader error")
     print("PASS per-chip intersections for",len(table("all_attacks")),"rows")
+    verify_effects(protocol, extension, info)
     print("PASS 12 additional low-budget groups and supplementary controls")
 
 
@@ -179,6 +272,10 @@ def verify_examples(protocol,data):
 
 
 if __name__=="__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--write-cohorts", action="store_true", help="Rebuild the post-hoc failure table")
+    options = parser.parse_args()
     inputs,decisions=verify_main()
     verify_extension(inputs,decisions)
     verify_examples(inputs,decisions)
+    verify_failures(inputs, decisions, write=options.write_cohorts)

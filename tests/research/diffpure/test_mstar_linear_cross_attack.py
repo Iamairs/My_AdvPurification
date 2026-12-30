@@ -1,5 +1,6 @@
 """Small CPU checks of pairing, linear probes, offline interventions and cache identity."""
 from pathlib import Path
+import runpy
 from tempfile import TemporaryDirectory
 import unittest
 
@@ -315,3 +316,23 @@ class ConsistencyTests(unittest.TestCase):
         self.assertEqual(row["clean_attacked"],1.)
         self.assertEqual(row["cross_relative_to_raw"],.2)
         self.assertEqual(row["difference"],0.)
+
+
+class FailureCohortTests(unittest.TestCase):
+    def setUp(self):
+        root = Path(__file__).resolve().parents[3]
+        self.masks = runpy.run_path(str(root / "scripts/research/diffpure/mstar_linear/cross_attack/verify.py"))["failure_masks"]
+
+    def test_intersection_requires_both_raw_heads_clean_correct_and_every_attack_wrong(self):
+        clean = dict(probe=[[1, 1, 0, 1, 1]], original=[[1, 1, 1, 0, 1]])
+        attacked = dict(probe=[[0]*5, [0, 1, 0, 0, 0]], original=[[0, 0, 0, 0, 1], [0]*5])
+        self.assertEqual(self.masks(clean, attacked),
+                         dict(all=set(range(5)), probe_failed={0, 2, 3, 4},
+                              clean_probe_failed={0, 3, 4}, both_failed={0}))
+
+    def test_missing_head_condition_or_chip_rejected(self):
+        rows = dict(probe=[[True, True]], original=[[True, True]])
+        with self.assertRaises(ValueError):
+            self.masks(rows, dict(probe=[[False, False]], original=[[False]]))
+        with self.assertRaises(ValueError):
+            self.masks(rows, dict(probe=[[False, False]]*2, original=[[False, False]]))

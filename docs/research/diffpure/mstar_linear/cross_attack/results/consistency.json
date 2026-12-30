@@ -1,0 +1,14 @@
+{
+  "sample": "65545025802078d02a5a17fa3cd74996e7577a03451ca2ee7c02a77e7317153d",
+  "code": {
+    "src/advpur/research/diffpure/mstar_linear/cross_attack/consistency.py": "e323c272d82912831d62b6cc9befd20d5a63276be5be23cf97cccc85955950a1"
+  },
+  "post_hoc": true,
+  "tables": {
+    "all_attacks": "8ac70b12c59f089aa0daa6e9568dd2fa06ef2c0f85d69425f18fb20986410bc6",
+    "signal": "e82a24e789ddb9c11b2fd07b3779d8463393747efaddfd076843db78348d0ecf",
+    "guidance": "3510cac869423bee9499f6e76844383b603463f3a55f3a0b78c0bcb5ace7c74f",
+    "small_differences": "cd6cb5fdd4c47df61cf7c9171ff603b6d4aa077f79c317d2650681c20b8d4414",
+    "factorial": "a61766dc8376568ca84cc34fc830326389845cbcedbed3a73327293f0adc663e"
+  }
+}
