@@ -227,14 +227,15 @@ def contrast_rows(t):
         ("single", "first"), ("pair", "first"), ("target", "single"), ("target", "first"),
         ("target", "pair"), ("ddim", "first"), ("guided", "ddim"), ("guided", "first"),
         ("guided", "target"), ("guided", "single_guided"), ("guided", "pair_guided"),
-        ("single_guided", "ddim"), ("pair_guided", "ddim"), ("inside", "ddim"), ("inside", "guided"),
+        ("single_guided", "ddim"), ("single_guided", "first"), ("single_guided", "single"),
+        ("pair_guided", "ddim"), ("inside", "ddim"), ("inside", "guided"),
         ("sde", "first"), ("sde", "ddim"), ("guided", "sde"), ("inside", "sde"),
         ("sde_guided", "sde"), ("sde_guided", "guided"), ("guided", "ref100"),
         ("guided", "gen180"), ("ref100", "ddim"),
     ]
     for left, right in here:
         yield (t, left), (t, right)
-    for k in ("first", "target", "ddim", "guided", "inside", "sde", "sde_guided"):
+    for k in ("first", "single", "target", "ddim", "single_guided", "guided", "inside", "sde", "sde_guided"):
         for anchor in (100, 180):
             if t != anchor:
                 yield (t, k), (anchor, k)
@@ -320,7 +321,7 @@ def image_intervals(quality, weights, best_sde):
         contrasts.extend([((t, "ref100"), (0, "direct")), ((t, "ref100"), (180, "ref100")),
                           ((t, "ref100"), (100, "guided")), ((t, "ref100"), (100, "sde")),
                           ((t, "ref100"), (t, "sde")), ((t, "ref100"), (LEVELS[0], "raw"))])
-        for k in ("first", "ddim", "guided", "inside", "ref100", "sde_guided"):
+        for k in ("first", "ddim", "single_guided", "guided", "inside", "ref100", "sde_guided"):
             contrasts.append(((t, k), (best_sde, "sde")))
     for a, b in dict.fromkeys(contrasts):
         for metric in MEASURES:
@@ -380,13 +381,20 @@ def held_out(pred, methods=CORE, quality=None):
 
 def intervention(meta, decisions, measurements, pred, weights):
     """Fixed anchor at t=20. Each interval is relative to the same full, guided image."""
-    if decisions["direction"]["parent"] != old.digest(meta):
+    control = decisions["direction"]
+    if (control["parent"] != old.digest(meta) or control["level"] != 20 or control["reference"] != 100):
         raise ValueError("Wrong intervention identity")
     runs = [decisions["direction_"+draw] for draw in DRAWS]
     metrics = [measurements["direction_"+draw] for draw in DRAWS]
-    if any(run[r]["max_gap"] > 3.e-5 for run in runs for r in ROUTES):
+    if any(not 0 <= run[r]["max_gap"] <= 3.e-5 for run in runs for r in ROUTES):
         raise ValueError("RMS was not matched after clipping")
     methods = ("first", "ddim", "noise", "blur", "shuffled", "scaled_first")
+    def values(k, m):
+        data = np.asarray([[x[r][k][m] for r in ROUTES[1:]] for x in metrics])
+        if data.shape != (2, 3, N) or not np.isfinite(data).all():
+            raise ValueError("Invalid per-image control measurements")
+        return data
+    ref_ssim = values("ddim_guided", "ssim")
     rows = []
     for k in (*methods, *(m+"_guided" for m in methods), "inside100", "single100", "pair100"):
         p = np.array([[code(x[r]["pred"][k]) for r in ROUTES] for x in runs])
@@ -396,11 +404,14 @@ def intervention(meta, decisions, measurements, pred, weights):
         delta = (p == Y).astype(float)-(pred[20, "ref100"] == Y)
         gap = delta[:, 1:].mean(axis=(0, 1))
         lo, hi = np.quantile(100*weights @ gap, [.025, .975])
-        q = {m: round(float(np.mean([[x[r][k][m] for r in ROUTES[1:]] for x in metrics])), 6)
-             for m in MEASURES}
+        q = {m: round(float(values(k, m).mean()), 6) for m in MEASURES}
+        delta_ssim = (values(k, "ssim")-ref_ssim).mean(axis=(0, 1))
+        sl, sh = np.quantile(weights @ delta_ssim, [.025, .975])
         change = np.mean([[x[r]["rms"][k] for r in ROUTES[1:]] for x in runs])
         rows.append(dict(method=k, **summary(p), delta_vs_guided=pct(gap), low=round(float(lo), 5),
-                         high=round(float(hi), 5), displacement=round(float(change), 6), **q))
+                         high=round(float(hi), 5), displacement=round(float(change), 6), **q,
+                         delta_ssim=round(float(delta_ssim.mean()), 6),
+                         ssim_low=round(float(sl), 6), ssim_high=round(float(sh), 6)))
     return rows
 
 
@@ -421,7 +432,8 @@ def tables(meta, decisions, measurements):
             metrics = quality_row(quality[t, method], p == Y, raw[:, 0], raw[:, 1:])
             fidelity.append(dict(level=level, method=method, **metrics, **image_error(quality[t, method])))
     for t in LEVELS:
-        baseline = [((t, k), (best_sde, "sde")) for k in ("first", "ddim", "target", "guided", "inside",
+        baseline = [((t, k), (best_sde, "sde")) for k in ("first", "ddim", "single", "target",
+                                                          "single_guided", "guided", "inside",
                                                           "ref100", "sde_guided")]
         for a, b in dict.fromkeys([*contrast_rows(t), *baseline]):
             if a == b:

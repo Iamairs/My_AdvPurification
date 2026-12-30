@@ -223,6 +223,31 @@ class ChainTests(unittest.TestCase):
 
 
 class ReportTests(unittest.TestCase):
+    def test_intervention_uses_the_same_paired_ids_for_quality_and_classification(self):
+        methods = ("first", "ddim", "noise", "blur", "shuffled", "scaled_first")
+        keys = (*methods, *(key+"_guided" for key in methods), "inside100", "single100", "pair100")
+        good, wrong = report.Y, (report.Y+1) % 10
+        predictions = {key: "".join(map(str, wrong if key == "shuffled" else good)) for key in keys}
+        group = dict(pred=predictions, rms=dict.fromkeys(keys, 2.), max_gap=0.)
+        measures = {k: {m: [0.5 if k == "shuffled" else .75]*report.N for m in report.MEASURES} for k in keys}
+        control = dict(parent=report.old.digest({}), level=20, reference=100)
+        data = {"direction_"+tag: dict.fromkeys(report.ROUTES, group) for tag in report.DRAWS}
+        data["direction"] = control
+        quality = {"direction_"+tag: dict.fromkeys(report.ROUTES, measures) for tag in report.DRAWS}
+        pred = {(20, k): np.tile(good, (2, 4, 1)) for k in ("first", "ddim", "ref100")}
+        args = ({}, data, quality, pred, report.resample(811, 32))
+        rows = {row["method"]: row for row in report.intervention(*args)}
+        self.assertEqual(rows["shuffled"]["delta_vs_guided"], -100.)
+        self.assertEqual(rows["shuffled"]["ssim_low"], -.25)
+        self.assertEqual(rows["ddim_guided"]["ssim_high"], 0.)
+        group["max_gap"] = .01
+        with self.assertRaises(ValueError):
+            report.intervention(*args)
+        group["max_gap"] = 0.
+        measures["noise"]["ssim"] = [1.]
+        with self.assertRaises(ValueError):
+            report.intervention(*args)
+
     def test_resampling_counts_images_and_balances_each_class(self):
         a = report.resample(991, 128)
         np.testing.assert_allclose(a.sum(1), 1.)
