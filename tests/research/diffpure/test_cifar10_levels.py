@@ -5,7 +5,7 @@ import unittest
 
 import torch
 
-from advpur.research.diffpure.cifar10_readout.levels import fit
+from advpur.research.diffpure.cifar10_readout.levels import chain, evaluate as ev, fit
 
 
 class FitTests(unittest.TestCase):
@@ -52,3 +52,111 @@ class FitTests(unittest.TestCase):
         c = fit.identity(cfg, {"dataset": "bar"}, 100, 100)
         self.assertNotEqual(a, b)
         self.assertNotEqual(a, c)
+
+
+class ToyScore(torch.nn.Module):
+    def forward(self, x, t):
+        return x*.05 + t[:, None, None, None]/5000.
+
+
+class ToyNet(torch.nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.normalize = torch.nn.Identity()
+        self.backbone = torch.nn.Module()
+        m = self.backbone
+        m.conv1 = torch.nn.Conv2d(3, 4, 1)
+        m.bn1, m.maxpool, m.relu = torch.nn.Identity(), torch.nn.AvgPool2d(4), torch.nn.ReLU()
+        m.layer1, m.layer2, m.layer3, m.layer4 = [torch.nn.Identity() for _ in range(4)]
+        m.avgpool, m.fc = torch.nn.AdaptiveAvgPool2d(1), torch.nn.Linear(4, 10)
+
+    def forward(self, x):
+        return self.backbone.fc(chain.tr.responses(self, x)[1])
+
+
+class ChainTests(unittest.TestCase):
+    def setUp(self):
+        torch.manual_seed(1221)
+        self.cfg = fit.config()
+        self.net = ToyNet().eval().requires_grad_(False)
+        self.reader = torch.nn.Linear(32, 4).eval().requires_grad_(False)
+        _, factory = fit.prior.guided_package()
+        process = factory.create_gaussian_diffusion(steps=1000, noise_schedule="linear", learn_sigma=False)
+        shape = dict(image_size=32, in_channels=3)
+        self.master = fit.readout.sampler(fit.prior.VPEpsilon(ToyScore(), process), process,
+                                         {"diffusion": {"model": shape}}, 180)
+        self.x = torch.rand(1, 3, 32, 32)
+        self.z = torch.randn_like(self.x)
+
+    def model(self, level):
+        ddim, sde = chain.samplers(self.cfg, self.master, level)
+        return chain.LevelRestore(ddim, sde, self.net, self.reader).eval()
+
+    def test_costs_and_identical_vp_weights(self):
+        for level in self.cfg["cifar_levels"]["levels"]:
+            model = self.model(level)
+            self.assertIs(model.purifier.model.net, model.original.rev_vpsde.model)
+            self.assertEqual(model.purifier.steps, min(level, 20))
+            self.assertEqual(model.original.nfe, level)
+            self.assertAlmostEqual(sum(chain.strengths(model.purifier.steps)), 6.)
+        with self.assertRaises(ValueError):
+            self.model(13)
+
+    @torch.no_grad()
+    def test_first_is_actual_trajectory_first_and_head_mean_is_paired(self):
+        model = self.model(30)
+        first, features = model.features(self.x, self.z)
+        negative, neg = model.observe(self.x, -self.z)
+        torch.testing.assert_close(self.net.backbone.fc(features["pair"]),
+                                   (self.net(first)+self.net(negative))*.5)
+        torch.testing.assert_close(features["target"], (features["single"]+neg)*.5)
+        model.generate(self.x, self.z, verify_first=first)
+        with self.assertRaises(AssertionError):
+            model.generate(self.x, -self.z, verify_first=first)
+        with self.assertRaises(ValueError):
+            model.generate(self.x, self.z[..., :1])
+
+    @torch.no_grad()
+    def test_brownian_replay_and_classic_classifier_boundary(self):
+        model = self.model(5)
+        a = model(self.x, self.z, mode="sde", entropy=16)
+        b = model.original(self.x, noise=self.z, brownian_entropy=16)
+        torch.testing.assert_close(a, b.clamp(0, 1), atol=0, rtol=0)
+        c = model(self.x, self.z, mode="sde", entropy=17)
+        self.assertGreater(float((a-c).abs().mean()), 0.)
+        ev.finite_images({"a": a}, self.x.shape)
+        with self.assertRaises(ValueError):
+            ev.finite_images({"bad": a+1}, self.x.shape)
+
+    @torch.no_grad()
+    def test_factored_images_match_full_chains_and_references(self):
+        nets = {(100, 100): self.reader, (100, 180): self.reader}
+        full = self.model(180)
+        images, _, anchor = ev.render_ddim(full, self.x, self.z, nets, {})
+        torch.testing.assert_close(images["ddim"], chain.tr.trajectory(full.purifier, self.x, self.z)[2])
+        new = self.model(100)
+        views, pred, _ = ev.render_ddim(new, self.x, self.z, nets, anchor)
+        torch.testing.assert_close(images["ref100"], views["gen180"], rtol=0, atol=0)
+        for mode in ("ddim", "guided", "inside", "first", "single_guided", "pair_guided"):
+            torch.testing.assert_close(views[mode], new(self.x, self.z, mode=mode), rtol=0, atol=0)
+        self.assertLessEqual(float((views["guided"]-views["ddim"]).abs().max()), 6/255 + 2e-6)
+        torch.testing.assert_close(pred["target"], anchor["target100"])
+
+    def test_nonzero_input_gradient_on_both_generators_and_inside(self):
+        checks = ev.gradient_check(self.model(5), self.x)
+        self.assertEqual(set(checks), {"first", "guided", "inside", "sde_guided"})
+        for item in checks.values():
+            self.assertGreater(item["norm"], 0.)
+            self.assertLessEqual(item["max_gap"], 1e-6)
+
+    def test_unique_brownian_paths_and_shared_per_id_metric(self):
+        plan = self.cfg["cifar_levels"]
+        seeds = {ev.entropy(plan, level, tag, i) for level in plan["levels"]
+                 for tag in ev.DRAWS for i in range(0, 200, plan["eval_batch"])}
+        self.assertEqual(len(seeds), 44)
+        with self.assertRaises(ValueError):
+            ev.entropy(plan, 5, "test", 200)
+        m = ev.score({"demo": self.x}, self.x, {"demo": self.x})["demo"]
+        self.assertEqual(m["gap"], [0.])
+        self.assertEqual(m["rmse"], [0.])
+        self.assertAlmostEqual(m["ssim"][0], 1., places=5)
