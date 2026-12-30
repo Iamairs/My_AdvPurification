@@ -14,6 +14,7 @@ from . import SHORT_STEPS, STEP_LEVELS
 DOC = old.DOC/"levels"
 OUT = DOC/"results"
 LEVELS = (5, 10, 20, 30, 40, 50, 60, 80, 100, 140, 180)
+CONTROL_LEVELS = (20, 40)
 N = old.N
 Y = np.arange(N) % 10
 ROUTES = old.ROUTES[:4]
@@ -66,18 +67,20 @@ def extract(folder):
         record = stored["values"]
         measurements[key] = {k: record["routes"][k].pop("quality") for k in ROUTES}
         decisions[key] = record
-    control = old.read(folder/"direction.json")
-    if control["identity"] != run or old.digest(control["values"]) != control["digest"]:
-        raise ValueError("Cannot pair the post-hoc directional control")
-    decisions["direction"] = control["values"]
-    for draw in DRAWS:
-        key = "direction_"+draw
-        stored = old.read(folder/(key+".json"))
-        if stored["identity"] != control["digest"] or old.digest(stored["values"]) != stored["digest"]:
-            raise ValueError("Corrupted post-hoc directional control")
-        record = stored["values"]
-        measurements[key] = {k: record[k].pop("quality") for k in ROUTES}
-        decisions[key] = record
+    for level in CONTROL_LEVELS:
+        prefix = f"direction_{level:03d}"
+        control = old.read(folder/(prefix+".json"))
+        if control["identity"] != run or old.digest(control["values"]) != control["digest"]:
+            raise ValueError("Cannot pair the post-hoc directional control")
+        decisions[prefix] = control["values"]
+        for draw in DRAWS:
+            key = name("direction", level, draw)
+            stored = old.read(folder/(key+".json"))
+            if stored["identity"] != control["digest"] or old.digest(stored["values"]) != stored["digest"]:
+                raise ValueError("Corrupted post-hoc directional control")
+            record = stored["values"]
+            measurements[key] = {k: record["routes"][k].pop("quality") for k in ROUTES}
+            decisions[key] = record
     return meta, decisions, measurements
 
 
@@ -379,13 +382,13 @@ def held_out(pred, methods=CORE, quality=None):
     return rows
 
 
-def intervention(meta, decisions, measurements, pred, weights):
-    """Fixed anchor at t=20. Each interval is relative to the same full, guided image."""
-    control = decisions["direction"]
-    if (control["parent"] != old.digest(meta) or control["level"] != 20 or control["reference"] != 100):
+def intervention(meta, decisions, measurements, pred, weights, level):
+    """Within each start, pair controls to the DDIM endpoint guided by the 100/100 reference."""
+    control = decisions[f"direction_{level:03d}"]
+    if (control["parent"] != old.digest(meta) or control["level"] != level or control["reference"] != 100):
         raise ValueError("Wrong intervention identity")
-    runs = [decisions["direction_"+draw] for draw in DRAWS]
-    metrics = [measurements["direction_"+draw] for draw in DRAWS]
+    runs = [decisions[name("direction", level, draw)]["routes"] for draw in DRAWS]
+    metrics = [measurements[name("direction", level, draw)] for draw in DRAWS]
     if any(not 0 <= run[r]["max_gap"] <= 3.e-5 for run in runs for r in ROUTES):
         raise ValueError("RMS was not matched after clipping")
     methods = ("first", "ddim", "noise", "blur", "shuffled", "scaled_first")
@@ -396,22 +399,62 @@ def intervention(meta, decisions, measurements, pred, weights):
         return data
     ref_ssim = values("ddim_guided", "ssim")
     rows = []
-    for k in (*methods, *(m+"_guided" for m in methods), "inside100", "single100", "pair100"):
+    for k in (*methods, *(m+"_guided" for m in methods), "inside100", "single100", "pair100",
+              "first_single100", "inside_single100"):
         p = np.array([[code(x[r]["pred"][k]) for r in ROUTES] for x in runs])
         other = {"first": "first", "ddim": "ddim", "ddim_guided": "ref100"}.get(k)
-        if other and not np.array_equal(p, pred[20, other]):
+        if other and not np.array_equal(p, pred[level, other]):
             raise ValueError("The paired reference condition changed")
-        delta = (p == Y).astype(float)-(pred[20, "ref100"] == Y)
+        delta = (p == Y).astype(float)-(pred[level, "ref100"] == Y)
         gap = delta[:, 1:].mean(axis=(0, 1))
         lo, hi = np.quantile(100*weights @ gap, [.025, .975])
         q = {m: round(float(values(k, m).mean()), 6) for m in MEASURES}
         delta_ssim = (values(k, "ssim")-ref_ssim).mean(axis=(0, 1))
         sl, sh = np.quantile(weights @ delta_ssim, [.025, .975])
         change = np.mean([[x[r]["rms"][k] for r in ROUTES[1:]] for x in runs])
-        rows.append(dict(method=k, **summary(p), delta_vs_guided=pct(gap), low=round(float(lo), 5),
+        rows.append(dict(level=level, method=k, **summary(p), delta_vs_guided=pct(gap), low=round(float(lo), 5),
                          high=round(float(hi), 5), displacement=round(float(change), 6), **q,
                          delta_ssim=round(float(delta_ssim.mean()), 6),
                          ssim_low=round(float(sl), 6), ssim_high=round(float(sh), 6)))
+    return rows
+
+
+def control_rows(meta, decisions, measurements, pred, weights):
+    rows = []
+    for t in CONTROL_LEVELS:
+        for draw in DRAWS:
+            key = name("direction", t, draw)
+            paired = name("ddim", t, draw)
+            target = name("ddim", 100, draw)
+            for route in ROUTES:
+                run = decisions[key]["routes"][route]
+                if run["target"] != decisions[target]["routes"][route]["target"]:
+                    raise ValueError("Wrong 100/100 target in controls")
+                for k, base in (("first", "first"), ("ddim", "ddim"), ("ddim_guided", "ref100")):
+                    if (run["images"][k] != decisions[paired]["routes"][route]["images"][base]
+                            or measurements[key][route][k] != measurements[paired][route][base]):
+                        raise ValueError("Control pixels or metrics changed")
+        rows.extend(intervention(meta, decisions, measurements, pred, weights, t))
+    return rows
+
+
+def local_transfer(schedule):
+    """At fixed current state, DDIM recomputes epsilon after the x0 edit. No later dynamics here."""
+    n = schedule["N"]
+    if (n, schedule["beta_min"], schedule["beta_max"]) != (1000, .1, 20.):
+        raise ValueError("Expected the CIFAR linear VP schedule")
+    alpha = np.r_[1., np.cumprod(1-np.linspace(schedule["beta_min"]/n, schedule["beta_max"]/n, n))]
+    rows = []
+    for level in LEVELS:
+        grid = np.rint(np.linspace(0, level-1, min(level, 20))).astype(int)[::-1]+1
+        active = grid[-10:]
+        strength = 6./len(active)
+        for t, s in zip(active, [*active[1:], 0], strict=True):
+            a, b = alpha[t], alpha[s]
+            coefficient = np.sqrt(b)-np.sqrt(a*(1-b)/(1-a))
+            rows.append(dict(level=level, current=int(t), next_level=int(s), strength255=strength,
+                             coefficient=round(float(coefficient), 10),
+                             immediate_bound255=round(float(strength*coefficient), 10)))
     return rows
 
 
@@ -478,7 +521,8 @@ def tables(meta, decisions, measurements):
     return dict(accuracy=summaries, quality=fidelity, image_contrasts=image_intervals(quality, weights, best_sde),
                 contrasts=comparisons, guidance=edits,
                 cross_fit=held_out(pred, quality=quality), training=train_rows, reverse_steps=steps,
-                intervention=intervention(meta, decisions, measurements, pred, weights))
+                intervention=control_rows(meta, decisions, measurements, pred, weights),
+                local_transfer=local_transfer(meta["sde"]["sde"]))
 
 
 def csv_text(rows):

@@ -1,4 +1,4 @@
-"""Post-hoc intervention on the DDIM-20 image update at a fixed 100/100 reference."""
+"""Post-hoc interventions at two low DDIM starts with a fixed 100/100 reference."""
 from __future__ import annotations
 
 from collections import defaultdict
@@ -6,7 +6,7 @@ from collections import defaultdict
 import torch
 
 from .....common.artifacts import file_hash, json_hash
-from ...mstar_linear.resources import tensor_digest
+from ...mstar_linear.resources import save_tensor, tensor_digest
 from ...reference_mechanism.ablation import estimate
 from .. import evaluate as previous, measure as m, observation, prior, protocol as p
 from . import chain, evaluate as ev, fit
@@ -53,7 +53,7 @@ def controls(x, first, ddim, noise, seed):
 @torch.no_grad()
 def batch(model, x, z, h, reader100, seed):
     pur = model.purifier
-    first = estimate(pur.process, pur.noise_model, x, z, 20, 20)
+    first = estimate(pur.process, pur.noise_model, x, z, model.actual, model.actual)
     base = model.generate(x, z, verify_first=first)
     images = controls(x, first, base, z, seed)
     images.update({key+"_guided": ev.corrected(model, v, h) for key, v in images.items()})
@@ -62,6 +62,8 @@ def batch(model, x, z, h, reader100, seed):
     images["inside100"] = model.generate(x, z, target=h, verify_first=first)
     images["single100"] = ev.corrected(model, base, refs["single"])
     images["pair100"] = ev.corrected(model, base, refs["pair"])
+    images["first_single100"] = ev.corrected(model, first, refs["single"])
+    images["inside_single100"] = model.generate(x, z, target=refs["single"], verify_first=first)
     ev.finite_images(images, x.shape)
     return images
 
@@ -79,28 +81,45 @@ def run(cfg, device, policy):
     fields = ev.fields(cfg, test, device)
     if records != meta["raw"] or meta["readers"] != archive or meta["code"] != ev.source():
         raise ValueError("Prior experiment changed")
-    model = chain.LevelRestore(*chain.samplers(cfg, master, 20), net, nets[20, 20]).eval()
-    identity = dict(parent=json_hash(meta), level=20, reference=100, seed=529900,
+    for level in (20, 40):
+        model = chain.LevelRestore(*chain.samplers(cfg, master, level), net, nets[level, level]).eval()
+        evaluate_level(folder, meta, model, test, fixed, fields, nets[100, 100], device)
+    print("controls completed, peak MiB", torch.cuda.max_memory_allocated(device)//2**20, flush=True)
+
+
+@torch.no_grad()
+def evaluate_level(folder, meta, model, test, fixed, fields, reader100, device):
+    level = model.actual
+    name = f"direction_{level:03d}"
+    net = model.classifier
+    identity = dict(parent=json_hash(meta), level=level, reference=100, seed=529900,
                     scope="post_hoc_matched_displacement", code=p.code(__file__, observation.controls.__file__))
-    previous.record(folder, "direction", meta, identity)
+    previous.record(folder, name, meta, identity)
     for j, draw in enumerate(ev.DRAWS):
+        key_draw = name+"_"+draw
+        if (folder/(key_draw+".json")).exists():
+            saved = previous.recover(folder, key_draw, identity)
+            for filename, digest in saved["files"].items():
+                if file_hash(folder/filename) != digest:
+                    raise ValueError("Changed intervention images")
+            continue
         prefix = previous.recover(folder, ev.token("ddim", 180, draw), meta)
-        original = previous.recover(folder, ev.token("ddim", 20, draw), meta)
+        original = previous.recover(folder, ev.token("ddim", level, draw), meta)
         matched = previous.recover(folder, ev.token("ddim", 100, draw), meta)
         path = folder/("anchors_"+draw+".pt")
         if file_hash(path) != prefix["files"][path.name]:
             raise ValueError("Wrong anchors")
         anchors = torch.load(path, map_location="cpu", weights_only=True)
-        result, clean = {}, None
+        result, clean, examples = {}, None, {}
         for route, images in fixed.items():
             h = anchors[route]["target100"]
             if tensor_digest([h]) != matched["routes"][route]["target"]:
                 raise ValueError("Wrong 100 reference")
             groups = defaultdict(list)
-            for s in observation.slices(len(images), cfg["cifar_levels"]["eval_batch"]):
+            for s in observation.slices(len(images), meta["training"]["config"]["eval_batch"]):
                 seed = identity["seed"]+j*1000+s.start
                 for key, val in batch(model, images[s].to(device), fields[draw][s].to(device),
-                                      h[s].to(device), nets[100, 100], seed).items():
+                                      h[s].to(device), reader100, seed).items():
                     groups[key].append(val.cpu())
             outputs = {k: torch.cat(v) for k, v in groups.items()}
             pred = {k: m.pr.encode(torch.cat([net(v.to(device)).argmax(1).cpu() for v in x.split(100)]))
@@ -108,14 +127,22 @@ def run(cfg, device, policy):
             for key, baseline in (("ddim", "ddim"), ("first", "first"), ("ddim_guided", "ref100")):
                 expected = original["routes"][route]
                 if tensor_digest([outputs[key]]) != expected["images"][baseline] or pred[key] != expected["pred"][baseline]:
-                    raise ValueError("The full precision 20-level anchor did not replay")
+                    raise ValueError(f"The full precision {level}-level anchor did not replay")
             length = {k: rms(v-images).flatten()*255 for k, v in outputs.items()}
             error = max(float((length[k]-length["ddim"]).abs().max())
                         for k in ("noise", "blur", "shuffled", "scaled_first"))
             result[route] = dict(pred=pred, max_gap=error, rms={k: float(v.mean()) for k, v in length.items()},
+                                 target=tensor_digest([h]), images={k: tensor_digest([v]) for k, v in outputs.items()},
                                  quality=ev.score(outputs, test.clean, clean))
             if route == "clean":
                 clean = outputs
-            print(draw, route, "RMS error", error, "correct of 200",
+            if draw == "test":
+                ids = [i for i in range(10) if route == "clean" or route == p.PRIMARY[i % 3]]
+                examples[route] = {k: v[ids].clone() for k, v in outputs.items()}
+            print(level, draw, route, "RMS error", error, "correct of 200",
                   {k: int((m.pr.decode(v) == test.labels).sum()) for k, v in pred.items()}, flush=True)
-        previous.record(folder, "direction_"+draw, identity, result)
+        files = {}
+        if examples:
+            filename = key_draw+".pt"
+            files[filename] = save_tensor(folder/filename, examples)
+        previous.record(folder, key_draw, identity, dict(routes=result, files=files))
