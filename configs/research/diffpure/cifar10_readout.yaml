@@ -1,0 +1,70 @@
+extends: configs/experiments/diffpure/cifar10_sde.yaml
+profile: benchmark
+attacks: []
+resources:
+  manifest_sha256: 1bd439ca0276729000bfcf3f842378782d2f3756e5e3e2933bede5a1f3786286
+  classifier_sha256: 09b78656b9871f515d4d783d7f8da24a4dc8ab09c599bae22c9486e6689fc44a
+classifier:
+  sha256: 09b78656b9871f515d4d783d7f8da24a4dc8ab09c599bae22c9486e6689fc44a
+cifar_readout:
+  output: ${paths.outputs}/diffpure/cifar10/cifar_resnet18/research/readout_v1
+  cached_pgd: ${paths.outputs}/shared/cifar10/cifar_resnet18/evaluate/2026-11-10/benchmark__s20261103__034027_fa33de82
+  score_sha256: 3930e969587b28edb5faf6b9ffcd0d6feaf3b55b17af177bd1ac3a3cd6b795c0
+  salt: cifar-readout/v1/
+  train_count: 2334
+  probe_count: 500
+  test_count: 200
+  fit_seed: 28132
+  test_seed: 101010
+  repeat_seed: 106010
+  attack_seed: 20261230
+  field_batch: 48
+  batch: 20
+  attack_batch: 50
+  prior:
+    seed: 42026
+    steps: 25000
+    batch: 16
+    lr: 0.0001
+    ema: 0.9992002799440071
+    save_every: 2500
+    log_every: 250
+    level: 180
+  rgb_model:
+    image_size: 32
+    in_channels: 3
+    model_channels: 64
+    num_res_blocks: 2
+    channel_mult: [1, 1, 2, 3, 4]
+    attention_resolutions: [4, 2]
+    num_heads: 1
+    num_head_channels: -1
+    dropout: 0.0
+    learn_sigma: true
+    diffusion_steps: 1000
+    noise_schedule: linear
+    use_fp16: false
+    rescale_timesteps: false
+    rescale_learned_sigmas: false
+    use_scale_shift_norm: true
+    resblock_updown: false
+    use_new_attention_order: false
+  readout:
+    seed: 2501
+    epochs: 60
+    batch: 128
+    feature_batch: 10
+    noise_batch: 48
+    noise_seed: 80000
+    actual: 100
+    condition: 180
+    lr: 0.001
+    eta_min: 0.00005
+    weight_decay: 0.01
+reproduction:
+  status: cifar10_fixed_input_diagnostic
+  variant: cifar10_resnet18_matched_rgb_ddim20_and_pretrained_vp_comparison
+  notes:
+    - One matched ResNet-18, fixed attacks on the original classifier.
+    - New shared RGB prior, plus a separate mirror NCSN++ control using the same DDIM times.
+    - Not an adaptive defence evaluation or a reproduction of the historical SDE scores.
