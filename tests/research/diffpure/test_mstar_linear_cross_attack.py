@@ -152,6 +152,14 @@ class RestoreTests(unittest.TestCase):
         self.assertEqual(details["error"].tolist(),[0.,.75])
 
 class AnalysisTests(unittest.TestCase):
+    def test_complete_contrasts_have_one_row_per_pair(self):
+        from types import SimpleNamespace
+        from advpur.research.diffpure.mstar_linear.cross_attack import analysis as an
+        pairs=an.contrasts(SimpleNamespace(items={"shared":{}}))
+        self.assertEqual(len(pairs),len(set(pairs)))
+        self.assertEqual(pairs.count(("first","ddim20")),1)
+        self.assertIn(("shared_guided_original","direct75_120_guided_original"),pairs)
+
     def test_paired_repeated_views_average_before_resampling(self):
         from advpur.research.diffpure.mstar_linear.cross_attack import analysis as an
         from advpur.research.diffpure.mstar_linear.spatial import audit
@@ -274,3 +282,36 @@ class AuditTests(unittest.TestCase):
         self.assertEqual(float(w[0].norm()),0.)
         self.assertTrue(all(abs(float(fg.scores(h,x).mean(0).sum())-1.)<1.e-7
                             for h in variants["heads"].values()))
+
+class ConsistencyTests(unittest.TestCase):
+    def test_intersections_require_the_same_original_under_all_routes(self):
+        from advpur.research.diffpure.mstar_linear.cross_attack import consistency
+        hit=torch.ones((4,5,10),dtype=torch.bool)
+        for i in range(4):
+            hit[i,i,i]=False
+        result=consistency.intersect(hit)
+        self.assertEqual(result["all_joint"],6)
+        self.assertEqual(result["all_per_reader"],90.)
+        self.assertEqual(result["none_joint"],0)
+        with self.assertRaises(ValueError):
+            consistency.intersect(hit.float())
+
+    def test_factors_share_corruption_and_prediction(self):
+        from advpur.research.diffpure.mstar_linear.cross_attack import extension as ex
+        y=torch.randn((3,1,9,9),generator=torch.Generator().manual_seed(7))
+        e=y.flip(-1)
+        a,b=ex.subtract_pair(y,e,.2,.35)
+        torch.testing.assert_close(a-b,.15*e)
+        with self.assertRaises(ValueError):
+            ex.subtract_pair(y,e,.35,.2)
+        self.assertEqual(ex.FACTOR[100],("matched100","over100","weak","first"))
+
+    def test_absolute_and_within_treatment_denominators_are_distinct(self):
+        from advpur.research.diffpure.mstar_linear.cross_attack import consistency
+        inputs=[dict(source=k,stage="raw",left="clean",right="clean",clean_signal=10) for k in p.READERS]
+        inputs.append(dict(source="resnet18",stage="first",left="clean",right="cw",
+                           clean_signal=2,right_signal=2,alignment=2))
+        row,=list(consistency.signal(inputs))
+        self.assertEqual(row["clean_attacked"],1.)
+        self.assertEqual(row["cross_relative_to_raw"],.2)
+        self.assertEqual(row["difference"],0.)

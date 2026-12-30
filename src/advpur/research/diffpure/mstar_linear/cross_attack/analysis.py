@@ -377,7 +377,7 @@ def contrasts(study):
                 ("feature_short_frozen","feature_short_actual"),("pixel_orthogonal","first"),
                 ("pixel_reflected","first"),("swap_other_class","first")]
     if "shared" in study.items:
-        primary += [("ddim01","ddim10"),("ddim10","ddim20"),("ddim01","ddim20"),("first","ddim20"),
+        primary += [("ddim01","ddim10"),("ddim10","ddim20"),("ddim01","ddim20"),
                     ("train_zero","ddim20"),("local","joint"),("local_original","joint_original")]
         # Only compare guided outputs on reader/attack pairs having both audited regressors.
         for left,right in (("shared","direct75_120"),("direct75_20","direct75_120")):
@@ -388,6 +388,8 @@ def contrasts(study):
             guided = phase+"_guided"
             primary += [(base,guided),(base+"_original",guided+"_original"),(guided+"_target",guided+"_original"),
                         ("raw",base),("first",base)]
+    if len(primary)!=len(set(primary)):
+        raise ValueError("Duplicate paired comparison")
     return primary
 
 

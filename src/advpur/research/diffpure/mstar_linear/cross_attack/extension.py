@@ -13,10 +13,44 @@ from . import analysis as an, diagnostics as d, engine as e, probes as pr, proto
 
 LOWER=tuple(a.replace("_8_","_4_") for a in p.ATTACKS[:3])
 LEVELS={"q0":0,"q60":60,"first":100,"q140":140,"ddim01":180}
-DESCRIPTORS=("raw","weak","train_zero","first","ddim01")
-SUBSTITUTES=("affine","stationary")
+DESCRIPTORS=("raw","weak","train_zero","first","ddim01","matched100","matched140","q140")
 EXTRA=tuple(k for k in LEVELS if k!="first")
-PRIMARY=(*r.PRIMARY,*EXTRA)
+FACTOR={100:("matched100","over100","weak","first"),
+        140:("matched140","over140","weak140","q140")}
+ADDED=("over100","over140","matched140","weak140")
+V1="d84167490b108f7f9a87471c1d8fc149ab617f44b266a3da0511ebaa10309193"
+
+
+def subtract_pair(y,eps,lower,upper):
+    if not 0<lower<upper or y.shape!=eps.shape:
+        raise ValueError("Expect two ordered subtraction coefficients on one observation")
+    return y-lower*eps,y-upper*eps
+
+
+def crossed_conditions(observer,x,z,q,*,matched=True):
+    """Factorial order is (e=q,s=q), (e=q,s=180), (e=180,s=q), (e=180,s=180)."""
+    if q not in FACTOR:
+        raise ValueError("Unknown actual noise")
+    proc=observer.pur.process
+    low=fg.sigma(proc,q)
+    y=x+low*z
+    level=q if matched else 180
+    sigma=fg.sigma(proc,level)
+    t=torch.full((len(x),),level-1,device=x.device,dtype=torch.long)
+    state=proc.q_sample(2*x-1,t,noise=z*(low/sigma))
+    memo={}
+    def record(*args,**kw):
+        out=observer.pur.noise_model(*args,**kw)
+        memo["eps"]=out[:,:1]
+        return out
+    def capture(pred):
+        memo["pre"]=(pred+1)*.5
+        return pred
+    proc.p_mean_variance(record,state,t,clip_denoised=True,denoised_fn=capture)
+    weak,strong=subtract_pair(y,memo["eps"],low,observer.high)
+    torch.testing.assert_close(memo["pre"],weak if matched else strong,atol=1.e-6,rtol=0)
+    # Preserve the project's native x0 calculation whenever the coefficient matches e.
+    return (memo["pre"],strong) if matched else (weak,memo["pre"])
 
 
 def lower(bundle,key,route):
@@ -40,16 +74,23 @@ def inspect(bundle):
 
 
 def render(observer,full=True):
-    base=observer.render(r.PRIMARY,save=True)
+    base=observer.render(tuple(k for k in r.PRIMARY if not full or k!="matched100"),save=True)
     def batch(s,x,z):
         images,cache=base(s,x,z)
         pre=cache["pre"]
         y=x+observer.low*z
         aux=dict(first=pre,train_zero=torch.lerp(y,pre,observer.zero/observer.high),y=y)
         if full:
-            for stage in EXTRA:
+            aux["weak"]=y-observer.low*cache["eps"]
+            for q in FACTOR:
+                a,b,c,h=FACTOR[q]
+                aux[a],aux[b]=crossed_conditions(observer,x,z,q)
+                if q==140:
+                    aux[c],aux[h]=crossed_conditions(observer,x,z,q,matched=False)
+            for stage in ("q0","q60","ddim01"):
                 aux[stage]=d.clean_estimate(observer.pur,x,z,LEVELS[stage])
-                images[stage]=aux[stage].clamp(0,1)
+            images.update({name:aux[name].clamp(0,1) for name in ("matched100",*EXTRA,*ADDED)})
+            images={name:images[name] for name in (*r.PRIMARY,*EXTRA,*ADDED)}
         return images,aux
     return batch
 
@@ -127,13 +168,18 @@ def scale_check(key,attack,data,clean,bank,y,observed):
 
 
 def projection(delta,normal,data):
-    good=r.norm(delta)>0
+    length=r.norm(delta)
+    good=length>0
+    stable=length>.001
     rows,bands=[],[]
-    for stage in [*LEVELS,"train_zero"]:
+    for stage in (*LEVELS,"train_zero","weak","matched100",*ADDED):
         change=data["aux"][stage]-normal["aux"][stage]
         gain,ratio=r.projection(delta,change)
         rows.append(dict(stage=stage,n=int(good.sum()),gain=an.mean(gain[good]),
-                         negative=int((gain[good]<0).sum()),ratio=an.mean(ratio[good])))
+                         negative=int((gain[good]<0).sum()),ratio=an.mean(ratio[good]),
+                         stable_n=int(stable.sum()),stable_gain=an.mean(gain[stable]),
+                         stable_negative=int((gain[stable]<0).sum()),
+                         stable_ratio=an.mean(ratio[stable])))
         bands.extend(dict(stage=stage,**row) for row in d.spectral(delta,change))
     return rows,bands
 
@@ -144,6 +190,15 @@ def extra_intervals(study,decisions):
         pairs={route:(pr.decode(pred["read"][tag])==study.labels,pr.decode(pred["read"]["first"])==study.labels)
                for route,pred in decisions.items() if route[1] not in LOWER}
         table.extend(study.compare(tag+"_to_first",pairs))
+    for a,b,c,h in FACTOR.values():
+        for tag,other in ((a,b),(a,c),(c,h),(b,h),(a,h)):
+            pairs={route:(pr.decode(v["read"][tag])==study.labels,pr.decode(v["read"][other])==study.labels)
+                   for route,v in decisions.items() if route[1] not in LOWER}
+            table.extend(study.compare(tag+"_to_"+other,pairs))
+    for tag in ("train_zero","first"):
+        pairs={route:(pr.decode(v["read"][tag])==study.labels,pr.decode(v["read"]["q140"])==study.labels)
+               for route,v in decisions.items() if route[1] not in LOWER}
+        table.extend(study.compare(tag+"_to_q140",pairs))
     for stage in ("first","train_zero"):
         for start,end in (("freeze","actual"),("linear","actual"),("equal_positive","equal_real"),
                           ("equal_negative","equal_real"),("swap_different","actual")):
@@ -170,7 +225,7 @@ def run(bundle,device,policy):
     obs=r.Observation(shared.purifier,bundle["identity"]["train"]["training_gain"],train.clean,device)
     z={"test":p.field(test.clean,p.TEST_SEED,device),"train":p.field(train.clean,fg.TRAIN_SEED,device)}
     stamp=e.stamp(bundle,"extension",policy,device,z,__file__,d.__file__,r.__file__,an.__file__,
-                  levels=LEVELS,lower=lower_info)
+                  levels=LEVELS,lower=lower_info,factor={str(k):list(v) for k,v in FACTOR.items()})
     for k,v in stamp["fields"].items():
         if v!=study.index["first"]["stamp"]["fields"][k]:
             raise ValueError("Unexpected noise field")
@@ -188,7 +243,7 @@ def run(bundle,device,policy):
                  mean_y=float(filt.mean_x),mean_pre=float(filt.mean_y),
                  train_error_255=train_error,clean_error_255=clean_error)
     print("stationary estimate",details,flush=True)
-    saved=p.folder(bundle["cfg"])/"extension"
+    saved=p.folder(bundle["cfg"])/"extension_factorial"
     results=defaultdict(list)
     all_predictions={}
     for key,reader in readers.items():
@@ -246,9 +301,14 @@ def run(bundle,device,policy):
             results[name].extend(rows)
         all_predictions.update({(key,a):block for a,block in cache["predictions"].items()})
     results["supplement_intervals"]=extra_intervals(study,all_predictions)
-    hashes={name:an.save(name,rows) for name,rows in results.items()}
     values={k+"/"+a:v for (k,a),v in all_predictions.items()}
+    replay={route:dict(**{k:v for k,v in entry.items() if k!="read"},
+                       read={k:v for k,v in entry["read"].items() if k not in ADDED})
+            for route,entry in values.items()}
+    if json_hash(replay)!=V1:
+        raise ValueError("Original supplemental decisions changed")
+    hashes={name:an.save(name,rows) for name,rows in results.items()}
     atomic_json(p.TABLES/"supplement_predictions.json",values)
     atomic_json(p.TABLES/"supplement.json",dict(stamp=stamp,linear=details,tables=hashes,
-                prediction_hash=json_hash(values),post_hoc=True))
+                prediction_hash=json_hash(values),prior_replay=V1,post_hoc=True))
     print("supplement completed",round(time.monotonic()-start,1),"s",flush=True)

@@ -37,6 +37,8 @@ def verify_tables(records):
     for row in records:
         for key,digest in row["tables"].items():
             check(file_sha(TABLES/(key+".csv"))==digest,"Changed table "+key)
+        for name,digest in row.get("code",row.get("evaluator",{})).items():
+            check(file_sha(ROOT/name)==digest,"Changed calculation "+name)
 
 
 def bits(sequence):
@@ -51,7 +53,12 @@ def verify_main():
     check(len(set(protocol["ids"]))==200 and sha(protocol["ids"])==protocol["test_ids"],"Changed chip order")
     check(sha(protocol)==meta["inputs"] and sha(data)==meta["predictions"],"Changed inputs or predictions")
     check(set(meta["phases"])=={"first","shared","direct75_120","direct75_20","spatial"},"Incomplete study")
-    verify_tables([meta,read("checks")])
+    checks=read("checks")
+    check(checks["sample"]==sha(protocol),"Different diagnostic cohort")
+    verify_tables([meta,checks])
+    for name,columns in (("paired",("contrast","source","attack")),("intervals",("contrast","by","key"))):
+        keys=[tuple(row[k] for k in columns) for row in table(name)]
+        check(len(set(keys))==len(keys),"Duplicate comparison in "+name)
     for label,entry in meta["protocols"].items():
         check(entry["stamp"]["phase"]==label and entry["stamp"]["protocol"]==sha(protocol),"Run mismatch")
         for name,digest in entry["stamp"]["code"].items():
@@ -102,6 +109,8 @@ def verify_main():
         report=read(name)
         check(report["sample"]==sha(protocol) and report["table"]==file_sha(TABLES/(name+".csv")),
               "Unverified precision check")
+        for path,digest in report["code"].items():
+            check(file_sha(ROOT/path)==digest,"Precision code mismatch")
     print("PASS 20 routes,",len(source_rows),"source conditions,",len(raw_tables),"reader conditions")
     return protocol,data
 
@@ -112,7 +121,16 @@ def verify_extension(protocol,data):
     check(sha(extension)==info["prediction_hash"] and info["post_hoc"],"Unexpected supplementary outputs")
     check(info["stamp"]["protocol"]==sha(protocol),"Supplement inputs changed")
     check(len(extension)==32 and len(info["stamp"]["settings"]["lower"])==12,"Incomplete dose checks")
-    verify_tables([info])
+    consistency=read("consistency")
+    check(consistency["sample"]==sha(protocol),"Supplementary comparison sample changed")
+    verify_tables([info,consistency])
+    for name,digest in info["stamp"]["code"].items():
+        check(file_sha(ROOT/name)==digest,"Changed supplement procedure "+name)
+    additions={"over100","over140","matched140","weak140"}
+    prior={route:dict(**{k:v for k,v in entry.items() if k!="read"},
+                      read={k:v for k,v in entry["read"].items() if k not in additions})
+           for route,entry in extension.items()}
+    check(sha(prior)==info["prior_replay"],"Prior supplemental controls not reproduced")
     for row in table("supplement"):
         key=row["source"]+"/"+row["attack"]
         tag=row["stage"]
@@ -124,8 +142,43 @@ def verify_extension(protocol,data):
         key=row["source"]+"/"+row["attack"]
         for name,code in extension[key]["controls"][row["stage"]].items():
             check(sum(bits(code))==int(row[name]),"Incorrect substitution totals")
+    for row in table("all_attacks"):
+        family=row["family"]
+        attacks=[attack for attack in protocol["attacks"] if family=="all"
+                 or (family=="linf")==attack.endswith("255")]
+        masks=[]
+        for reader in protocol["readers"]:
+            hits=[bits(data[reader+"/"+a][row["stage"]][row["head"]]) for a in attacks]
+            mask=[all(case) for case in zip(*hits,strict=True)]
+            check(sum(mask)==int(row[reader]),"Changed joint attack count")
+            masks.append(mask)
+        check(sum(all(v) for v in zip(*masks,strict=True))==int(row["all_joint"]),"Joint reader error")
+    print("PASS per-chip intersections for",len(table("all_attacks")),"rows")
     print("PASS 12 additional low-budget groups and supplementary controls")
 
 
+def verify_examples(protocol,data):
+    record=read("examples")
+    check(record["protocol"]==sha(protocol) and record["table"]==file_sha(TABLES/"examples.csv"),
+          "Example identities changed")
+    for path,digest in record["code"].items():
+        check(file_sha(ROOT/path)==digest,"Changed example procedure "+path)
+    check(hashlib.sha256((DOC/"figures"/"examples.png").read_bytes()).hexdigest()==record["image"],
+          "Changed example figure")
+    examples=table("examples")
+    check(len(examples)==45,"Expected nine views of five originals")
+    for row in examples:
+        i=int(row["index"])
+        check(row["id"]==protocol["ids"][i] and row["label"]==protocol["classes"][i%10],"Bad example index")
+        name=row["stage"]
+        route=row["source"]+"/"+("clean" if name=="clean" else row["attack"])
+        stage={"clean":"raw","guided":"shared_guided"}.get(name,name)
+        for head in ("original","probe"):
+            check(protocol["classes"][int(data[route][stage][head][i])]==row[head],"Wrong class label")
+    print("PASS 45 displayed images and 90 classification labels")
+
+
 if __name__=="__main__":
-    verify_extension(*verify_main())
+    inputs,decisions=verify_main()
+    verify_extension(inputs,decisions)
+    verify_examples(inputs,decisions)
