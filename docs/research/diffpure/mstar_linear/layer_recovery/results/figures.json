@@ -1,0 +1,18 @@
+{
+  "sample": "cbdf9ba2e0572bc01fef8d053825a216614309b1c12eb33143aece428041bb94",
+  "examples": [
+    "test/2S1/HB15124.png",
+    "test/BMP2/HB03347.png",
+    "test/BRDM2/HB15086.png"
+  ],
+  "rms_max": {
+    "1": 7.373832702636719,
+    "2": 5.175360679626465
+  },
+  "display": "sqrt(RMS / per-layer maximum)",
+  "sha256": {
+    "evidence.png": "45aad90a9d2f52141c359fceebfa45935e352e73fd07567022b8feb63d056f10",
+    "examples.png": "7bbf232ec502d29399c1bfac60bae8b8883af7b9454eae83719e750b4b3c6e83",
+    "overview.png": "b5d8f0b992da643ed928ad857e54f6482f170c6120dbfb11bdb05038dde9237a"
+  }
+}
