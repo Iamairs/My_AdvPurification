@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import unittest
+import warnings
 
 import numpy as np
 import torch
@@ -199,6 +200,26 @@ class ChainTests(unittest.TestCase):
         self.assertEqual(m["gap"], [0.])
         self.assertEqual(m["rmse"], [0.])
         self.assertAlmostEqual(m["ssim"][0], 1., places=5)
+
+    def test_float_start_and_explicitly_bounded_brownian_queries_match(self):
+        # Original torchsde warns for the lower FP32 neighbour of some Python t0 values.
+        for level in report.LEVELS:
+            start, end = 1-level/1000, 1-1.e-5
+            seed = ev.entropy(self.cfg["cifar_levels"], level, "test", 0)
+            def make_path():
+                return ev.torchsde.BrownianInterval(t0=start, t1=end, size=(2, 12), entropy=seed)
+            path, bounded = make_path(), make_path()
+            a, stop = torch.linspace(start, end, 2)
+            count = 0
+            with warnings.catch_warnings():
+                warnings.filterwarnings("ignore", "Should have ta>=t0 but got")
+                while a < stop:
+                    b = torch.min(a+.001, stop)
+                    reference = bounded(max(start, float(a)), min(end, float(b)))
+                    torch.testing.assert_close(path(a, b), reference, rtol=0, atol=0)
+                    a = b
+                    count += 1
+            self.assertEqual(count, level)
 
 
 class ReportTests(unittest.TestCase):

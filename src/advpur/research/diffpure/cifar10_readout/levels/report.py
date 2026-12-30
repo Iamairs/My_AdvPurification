@@ -246,6 +246,10 @@ def contrast_rows(t):
     yield (t, "guided"), (180, "legacy_guided")
     yield (t, "ref100"), (0, "direct")
     yield (t, "ref100"), (100, "target")
+    yield (t, "ref100"), (100, "sde")
+    yield (t, "ref100"), (100, "guided")
+    yield (t, "ref100"), (t, "sde")
+    yield (t, "target"), (t, "sde")
     if t in STEP_LEVELS:
         for k in ("short", "full"):
             yield (t, k), (t, "ddim")
@@ -313,12 +317,14 @@ def image_intervals(quality, weights):
         if t in STEP_LEVELS:
             for k in ("full", "short"):
                 contrasts.extend([((t, k), (t, "ddim")), ((t, k+"_guided"), (t, "guided"))])
-        contrasts.extend([((t, "ref100"), (0, "direct")), ((t, "ref100"), (180, "ref100"))])
-    for a, b in contrasts:
+        contrasts.extend([((t, "ref100"), (0, "direct")), ((t, "ref100"), (180, "ref100")),
+                          ((t, "ref100"), (100, "guided")), ((t, "ref100"), (100, "sde")),
+                          ((t, "ref100"), (t, "sde")), ((t, "ref100"), (LEVELS[0], "raw"))])
+    for a, b in dict.fromkeys(contrasts):
         for metric in MEASURES:
             diff = quality[a][metric][:, 1:]-quality[b][metric][:, 1:]
             values.append(diff.mean(axis=(0, 1)))
-            rows.append(dict(level=a[0], method=a[1], base_level=b[0], base=b[1], metric=metric,
+            rows.append(dict(level=a[0], method=a[1], base_level=0 if b[1] == "raw" else b[0], base=b[1], metric=metric,
                              change=round(float(diff.mean()), 6), positive=int((diff > 0).sum()),
                              negative=int((diff < 0).sum())))
     samples = weights @ np.stack(values).T
@@ -332,10 +338,12 @@ def correction(t, k, base, target, pred, quality):
     gained = (prev != Y) & (new == Y)
     lost = (prev == Y) & (new != Y)
     wrong = ref != Y
+    disagreement = prev != ref
     out = dict(level=t, method=k, base_level=base[0], base=base[1], ref_level=target[0], ref=target[1],
                gained=int(gained.sum()), lost=int(lost.sum()), followed_wrong=int((lost & (new == ref)).sum()),
                base_correct_ref_wrong=int(((prev == Y) & wrong).sum()),
                base_wrong_ref_correct=int(((prev != Y) & ~wrong).sum()),
+               disagreement=int(disagreement.sum()), followed_in_disagreement=int((disagreement & (new == ref)).sum()),
                agree_ref=pct(new == ref))
     joint = gained.copy()
     for metric in MEASURES[:3]:
