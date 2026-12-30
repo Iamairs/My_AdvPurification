@@ -208,3 +208,54 @@ class AssessmentTests(unittest.TestCase):
         self.assertEqual(rows[0]["nonzero"], 2)
         self.assertEqual(rows[0]["negative"], 2)
         self.assertAlmostEqual(rows[0]["pre_gain"], -.2)
+
+
+class ComparisonTests(unittest.TestCase):
+    def test_resampling_units_and_prior_pairing(self):
+        import numpy as np
+        from advpur.research.diffpure.cifar10_readout import report as r
+        a, b, c = (r.draws(r.SEEDS[k]) for k in r.SETS)
+        self.assertTrue(np.all(a % 10 == np.arange(r.N) % 10))
+        self.assertFalse(np.array_equal(a, b))
+        np.testing.assert_array_equal(b, c)
+        one = np.arange(r.N) % 7 == 0
+        same = r.interval(one, b, one, c)
+        self.assertEqual([same[k] for k in ("low", "points", "high")], [0., 0., 0.])
+        independent = r.interval(one, a, one, c)
+        self.assertLess(independent["low"], 0.)
+        self.assertGreater(independent["high"], 0.)
+
+    def test_preexisting_resnet_classifications(self):
+        from advpur.research.diffpure.cifar10_readout import report as r
+        info, rows = r.history()
+        self.assertEqual(info["dataset"], "mstar_soc_linear_v1_20261214")
+        scores = r.scores(rows)
+        self.assertAlmostEqual(scores["ddim20/original"].mean(), .68)
+        self.assertAlmostEqual(scores["gain_guidance"].mean(), .265)
+        self.assertAlmostEqual(scores["first/probe"].mean(), 508/600)
+        self.assertAlmostEqual(scores["gain_first"].mean(), .84)
+        self.assertEqual(r.stage_hits(rows, "shared_guided/original").sum(axis=1).tolist(), [192,191,184])
+        self.assertGreater(scores["response"].mean(), 0)
+        self.assertNotIn("gain_recalibration", scores)
+        self.assertTrue(all(d["eligible"] <= 600 for d in r.subset({"mstar": rows})))
+        self.assertTrue(all(d["ids"] == 200 for d in r.summarized({"mstar": rows})))
+        categories = r.classes({"mstar": rows})
+        self.assertEqual(len(categories), 90)
+        self.assertEqual(sum(v["pgd_8_255"] for v in categories if v["view"] == "shared_guided/original"), 192)
+
+    def test_interleaved_predictions_and_validation(self):
+        from advpur.research.diffpure.cifar10_readout import report as r
+        self.assertTrue(r.hit(r.TRUTH).all())
+        for bad in (r.TRUTH[:-1], r.TRUTH+"0", r.TRUTH.replace("2","?"), None):
+            with self.assertRaises(ValueError):
+                r.hit(bad)
+        with self.assertRaises(ValueError):
+            r.check_cifar({}, {})
+        fake = {"clean": {"raw": {"original": r.TRUTH, "probe": r.TRUTH}}}
+        for i, attack in enumerate(r.PRIMARY):
+            code = r.TRUTH if i == 0 else "1234567890"*20
+            fake[attack] = {"raw": {"original": code, "probe": code}}
+        row = r.summarized({"fixture": fake})[0]
+        self.assertEqual(row["all_three"], 0)
+        self.assertEqual(row["clean_to_wrong"], 400)
+        self.assertAlmostEqual(row["avg_pct"], 100/3, places=5)
