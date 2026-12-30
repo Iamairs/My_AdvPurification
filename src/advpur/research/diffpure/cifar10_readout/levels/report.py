@@ -1,0 +1,371 @@
+"""Verify per-image measurements and rebuild the paired analysis with Python and NumPy only."""
+from __future__ import annotations
+
+import csv
+import gzip
+import io
+import json
+
+import numpy as np
+
+from .. import report as old
+from . import SHORT_STEPS, STEP_LEVELS
+
+DOC = old.DOC/"levels"
+OUT = DOC/"results"
+LEVELS = (5, 10, 20, 30, 40, 50, 60, 80, 100, 140, 180)
+N = old.N
+Y = np.arange(N) % 10
+ROUTES = old.ROUTES[:4]
+DRAWS = ("test", "repeat")
+CORE = ("first", "pair", "single", "target", "ddim", "guided", "inside", "sde", "sde_guided",
+        "single_guided", "pair_guided", "ref100", "gen180")
+EXTRA = ("legacy_first", "legacy_single", "legacy_target", "legacy_guided")
+STEP_METHODS = ("short", "short_guided", "full", "full_guided")
+FEATURES = ("pair", "single", "target", "legacy_single", "legacy_target")
+MEASURES = ("rmse", "ssim", "edge_cos", "gap")
+
+
+def code(values):
+    old.hit(values)  # validate length, alphabet and type before decoding
+    return np.fromiter(map(int, values), dtype=np.int8)
+
+
+def name(phase, t, draw):
+    return f"{phase}_{t:03d}_{draw}"
+
+
+def phases(t):
+    return ("ddim", "sde", "steps") if t in STEP_LEVELS else ("ddim", "sde")
+
+
+def extract(folder):
+    meta = old.read(folder/"manifest.json")
+    run = old.digest(meta)
+    decisions, measurements = {}, {}
+    for t in LEVELS:
+        for draw in DRAWS:
+            for phase in phases(t):
+                key = name(phase, t, draw)
+                stored = old.read(folder/(key+".json"))
+                record = stored["values"]
+                if (stored["identity"] != run or stored["digest"] != old.digest(record)
+                        or (record["phase"], record["level"], record["draw"]) != (phase, t, draw)):
+                    raise ValueError("Wrong experiment or corrupted record at "+key)
+                measurements[key] = {k: record["routes"][k].pop("quality") for k in ROUTES}
+                decisions[key] = record
+    return meta, decisions, measurements
+
+
+def validate(meta):
+    train = meta["training"]
+    cfg = train["config"]
+    hist = old.read(old.OUT/"protocol.json")
+    src = hist["manifest"]
+    prior = hist["evaluation"]["mirror"]["identity"]
+    if (cfg["levels"] != list(LEVELS) or train["test"] != src["test"]
+            or meta["test_ids"] != src["test_ids"] or old.digest(meta["test_ids"]) != train["test"]["ids"]
+            or meta["labels"] != old.TRUTH or meta["classes"] != src["test_classes"]
+            or train["training"]["per_class"] != [5000]*10 or train["training"]["test_exact_overlap"] != 0
+            or train["training"]["prefix_images"] != src["training"]["images"]
+            or train["prior"]["sha256"] != src["settings"]["score_sha256"]
+            or meta["classifier"]["sha256"] != src["classifier"]["sha256"]
+            or any(src["fixed"]["records"][k] != meta["raw"][k] for k in ROUTES)
+            or any(meta["fields"][k] != prior["fields"][k] for k in DRAWS)
+            or meta["sde"]["sde"]["score_type"] != "score_sde" or meta["sde"]["sde"]["dt"] != .001):
+        raise ValueError("Inconsistent cohort, training set, classifier, diffusion prior or fields")
+    for q, e in [(t, t) for t in LEVELS]+[(100, 180)]:
+        reader = meta["readers"][f"q{q:03d}_e{e:03d}"]
+        spec = reader["identity"]["settings"]
+        if (reader["identity"]["manifest"] != old.digest(train) or (spec["actual"], spec["condition"]) != (q, e)
+                or [r["epoch"] for r in reader["trace"]] != list(range(1, 61))):
+            raise ValueError("Wrong or incomplete MLP")
+
+
+def arrays(meta, decisions, measurements):
+    """Preserve dimensions [noise draw, clean or attack, original image] until paired reduction."""
+    validate(meta)
+    pred, quality = {}, {}
+    for t in LEVELS:
+        methods = ("raw", *CORE) + (EXTRA if t == 180 else ())
+        if t in STEP_LEVELS:
+            methods += STEP_METHODS
+        for k in methods:
+            pred[t, k] = np.empty((2, 4, N), dtype=np.int8)
+            if k not in FEATURES:
+                quality[t, k] = {m: np.zeros((2, 4, N)) for m in MEASURES}
+        for j, draw in enumerate(DRAWS):
+            keys = [name(phase, t, draw) for phase in phases(t)]
+            dk, sk = keys[:2]
+            if (decisions[dk]["steps"] != min(t, 20) or decisions[sk]["steps"] != t
+                    or decisions[dk]["sigma255"] != decisions[sk]["sigma255"]):
+                raise ValueError("Wrong level or reverse-step count")
+            if t in STEP_LEVELS and decisions[keys[-1]]["steps"] != [SHORT_STEPS, t]:
+                raise ValueError("Wrong DDIM grids")
+            for r, route in enumerate(ROUTES):
+                group = [decisions[k]["routes"][route] for k in keys]
+                d, s = group[:2]
+                if (d["pred"]["raw"] != meta["raw"][route]["original"]
+                        or any(d["pred"]["target"] != v["pred"]["target"] or d["target"] != v["target"]
+                               for v in group[1:])
+                        or not 0 <= s["clip"] < 1):
+                    raise ValueError("DDIM and SDE inputs or references differ")
+                if t in (100, 180):
+                    same = "ref100" if t == 100 else "gen180"
+                    if d["images"]["guided"] != d["images"][same]:
+                        raise ValueError("Mismatched endpoints at the common anchor")
+                codes = {k: v for record in group for k, v in record["pred"].items()}
+                measured = {k: v for phase in keys for k, v in measurements[phase][route].items()}
+                if (set(codes) != set(methods) or set(measured) != set(methods)-set(FEATURES)
+                        or set(measured) != {k for record in group for k in record["images"]}):
+                    raise ValueError("Incomplete methods")
+                for k in methods:
+                    pred[t, k][j, r] = code(codes[k])
+                    if k in FEATURES:
+                        continue
+                    values = measured[k]
+                    if set(values) != set(MEASURES[:3+(r > 0)]):
+                        raise ValueError("Incomplete image metrics")
+                    for metric, v in values.items():
+                        if len(v) != N or not np.isfinite(v).all():
+                            raise ValueError("Invalid per-image metrics")
+                        quality[t, k][metric][j, r] = v
+    if not np.array_equal(pred[180, "ref100"], pred[100, "gen180"]):
+        raise ValueError("Reference 100/100 with generator 180 should be identical in both directions")
+    for draw in DRAWS:
+        for route in ROUTES:
+            def image(t, method):
+                return decisions[name("ddim", t, draw)]["routes"][route]["images"][method]
+            if image(180, "ref100") != image(100, "gen180"):
+                raise ValueError("Anchor pixels differ")
+    return pred, quality
+
+
+def history(pred):
+    saved = old.read(old.OUT/"sensitivity.json")
+    if saved["digest"] != old.digest(saved["data"]):
+        raise ValueError("Corrupted historical decisions")
+    rows = saved["data"]["replacement"]["mirror"]["records"]
+    for k, key in (("small_legacy", "strong_target"), ("small_legacy_guided", "strong_guided"),
+                   ("small_target", "matched_target"), ("small_ref100", "matched_guided"),
+                   ("old_ddim", "ddim20")):
+        pred[180, k] = np.array([[code(rows[r][field]["decisions"][key]) for r in ROUTES]
+                                 for field in ("predictions", "repeat")])
+    if not np.array_equal(pred[180, "old_ddim"], pred[180, "ddim"]):
+        raise ValueError("Old comparison does not reproduce the same DDIM classifications")
+
+
+def resample(seed, n):
+    """One bootstrap draw reuses each original ID for all attacks, paths, models and seeds."""
+    rng = np.random.default_rng(seed)
+    idx = 10*rng.integers(20, size=(n, N)) + Y
+    weights = np.zeros((n, N), dtype=np.int16)
+    np.add.at(weights, (np.arange(n)[:, None], idx), 1)
+    return weights.astype(float)/N
+
+
+def pct(x):
+    return round(100*float(np.mean(x)), 5)
+
+
+def summary(p):
+    if p.shape != (2, 4, N):
+        raise ValueError("Treat the two draws and three attacks as repeated observations")
+    hit = p == Y
+    adv = hit[:, 1:]
+    return dict(clean=pct(hit[:, 0]), pgd=pct(adv[:, 0]), fgsm=pct(adv[:, 1]), aa=pct(adv[:, 2]),
+                mean=pct(adv), draw1=pct(adv[0]), draw2=pct(adv[1]),
+                clean_draw1=pct(hit[0, 0]), clean_draw2=pct(hit[1, 0]),
+                adv_correct=int(adv.sum()), all_six=int(adv.all(axis=(0, 1)).sum()),
+                attack_drop=round(pct(hit[:, 0])-pct(adv), 5))
+
+
+def contrast_rows(t):
+    here = [
+        ("single", "first"), ("pair", "first"), ("target", "single"), ("target", "first"),
+        ("target", "pair"), ("ddim", "first"), ("guided", "ddim"), ("guided", "first"),
+        ("guided", "target"), ("guided", "single_guided"), ("guided", "pair_guided"),
+        ("single_guided", "ddim"), ("pair_guided", "ddim"), ("inside", "ddim"), ("inside", "guided"),
+        ("sde", "first"), ("sde", "ddim"), ("guided", "sde"), ("inside", "sde"),
+        ("sde_guided", "sde"), ("sde_guided", "guided"), ("guided", "ref100"),
+        ("guided", "gen180"), ("ref100", "ddim"),
+    ]
+    for left, right in here:
+        yield (t, left), (t, right)
+    for k in ("first", "target", "ddim", "guided", "inside", "sde", "sde_guided"):
+        for anchor in (100, 180):
+            if t != anchor:
+                yield (t, k), (anchor, k)
+        if k != "sde":
+            yield (t, k), (100, "sde")
+    yield (t, "gen180"), (180, "ddim")
+    yield (t, "ref100"), (180, "ref100")
+    yield (t, "gen180"), (180, "ref100")
+    yield (t, "guided"), (180, "legacy_guided")
+    if t in STEP_LEVELS:
+        for k in ("short", "full"):
+            yield (t, k), (t, "ddim")
+            yield (t, k+"_guided"), (t, "guided")
+            yield (t, k+"_guided"), (t, k)
+        yield (t, "full"), (t, "sde")
+    if t == 180:
+        for a, b in (("ref100", "small_ref100"), ("legacy_target", "small_legacy"),
+                     ("legacy_guided", "small_legacy_guided"), ("ref100", "legacy_guided")):
+            yield (180, a), (180, b)
+        yield (100, "target"), (180, "small_target")
+        yield (100, "target"), (180, "legacy_target")
+
+
+def contrast(pred, a, b):
+    left, right = pred[a] == Y, pred[b] == Y
+    gap = left.astype(float)-right
+    adv = gap[:, 1:]
+    row = dict(level=a[0], method=a[1], base_level=b[0], base=b[1], points=pct(adv),
+               gained=int((adv > 0).sum()), lost=int((adv < 0).sum()),
+               clean_points=pct(gap[:, 0]), clean_gained=int((gap[:, 0] > 0).sum()),
+               clean_lost=int((gap[:, 0] < 0).sum()), draw1=pct(adv[0]), draw2=pct(adv[1]))
+    return row, adv.mean(axis=(0, 1))
+
+
+def quality_row(q, acc, clean_hit, raw_hit):
+    adv = acc[:, 1:]
+    eligible = clean_hit[:, None] & ~raw_hit
+    clean = acc[:, 0]
+    values = dict(clean_lost=int((clean_hit & ~clean).sum()), clean_gained=int((~clean_hit & clean).sum()),
+                  eligible=int(eligible.sum()), recovered=int((eligible & adv).sum()))
+    for metric, x in q.items():
+        values[metric] = round(float(x[:, 1:].mean()), 6)
+        if metric != "gap":
+            values["clean_"+metric] = round(float(x[:, 0].mean()), 6)
+    return values
+
+
+def correction(t, k, base, target, pred, quality):
+    new, prev, ref = (pred[v][:, 1:] for v in ((t, k), base, target))
+    gained = (prev != Y) & (new == Y)
+    lost = (prev == Y) & (new != Y)
+    wrong = ref != Y
+    out = dict(level=t, method=k, base_level=base[0], base=base[1], ref_level=target[0], ref=target[1],
+               gained=int(gained.sum()), lost=int(lost.sum()), followed_wrong=int((lost & (new == ref)).sum()),
+               base_correct_ref_wrong=int(((prev == Y) & wrong).sum()),
+               base_wrong_ref_correct=int(((prev != Y) & ~wrong).sum()),
+               agree_ref=pct(new == ref))
+    joint = gained.copy()
+    for metric in MEASURES[:3]:
+        delta = quality[t, k][metric][:, 1:] - quality[base][metric][:, 1:]
+        out["delta_"+metric] = round(float(delta.mean()), 6)
+        joint &= delta < 0 if metric == "rmse" else delta > 0
+    out["gained_all_metrics"] = int(joint.sum())
+    return out
+
+
+def held_out(pred, methods=CORE):
+    """Pick a level only on the other half of each class. Keep every ID's six decisions together."""
+    folds = (np.arange(N)//10) % 2
+    rows = []
+    for key in methods:
+        result = np.empty((2, 4, N), dtype=np.int8)
+        picks = {}
+        for held in (0, 1):
+            fit_ids = folds != held
+            choice = max(LEVELS, key=lambda t: int((pred[t, key][:, 1:] == Y)[:, :, fit_ids].sum()))
+            result[:, :, ~fit_ids] = pred[choice, key][:, :, ~fit_ids]
+            picks[f"for_fold{held}"] = choice
+        rows.append(dict(method=key, **picks, **summary(result)))
+    return rows
+
+
+def tables(meta, decisions, measurements):
+    pred, quality = arrays(meta, decisions, measurements)
+    history(pred)
+    cfg = meta["training"]["config"]
+    summaries, comparisons, fidelity, edits, samples = [], [], [], [], []
+    for (t, method), p in pred.items():
+        if (method == "raw" and t != LEVELS[0]) or method == "old_ddim":
+            continue
+        level = 0 if method == "raw" else t
+        summaries.append(dict(level=level, method=method, **summary(p)))
+        samples.append((p[:, 1:] == Y).mean(axis=(0, 1)))
+        if (t, method) in quality:
+            raw = pred[t, "raw"] == Y
+            metrics = quality_row(quality[t, method], p == Y, raw[:, 0], raw[:, 1:])
+            fidelity.append(dict(level=level, method=method, **metrics))
+    for t in LEVELS:
+        for a, b in dict.fromkeys(contrast_rows(t)):
+            row, sample = contrast(pred, a, b)
+            comparisons.append(row)
+            samples.append(sample)
+        for k, base, target in (
+                ("guided", (t, "ddim"), (t, "target")), ("inside", (t, "ddim"), (t, "target")),
+                ("single_guided", (t, "ddim"), (t, "single")), ("pair_guided", (t, "ddim"), (t, "pair")),
+                ("sde_guided", (t, "sde"), (t, "target")), ("ref100", (t, "ddim"), (100, "target")),
+                ("gen180", (180, "ddim"), (t, "target"))):
+            edits.append(correction(t, k, base, target, pred, quality))
+        if t == 180:
+            edits.append(correction(t, "legacy_guided", (t, "ddim"), (t, "legacy_target"), pred, quality))
+        if t in STEP_LEVELS:
+            for k in ("short", "full"):
+                edits.append(correction(t, k+"_guided", (t, k), (t, "target"), pred, quality))
+    weights = resample(cfg["bootstrap_seed"], cfg["bootstrap_repeats"])
+    values = 100*weights @ np.stack(samples).T
+    limits = np.quantile(values, [.025, .975], axis=0).T
+    for row, (low, high) in zip(summaries+comparisons, limits, strict=True):
+        row.update(low=round(float(low), 5), high=round(float(high), 5))
+    train_rows = []
+    for key, item in meta["readers"].items():
+        spec = item["identity"]["settings"]
+        t = spec["condition"]
+        d = decisions[name("ddim", t, DRAWS[0])]
+        train_rows.append(dict(name=key, actual=spec["actual"], condition=t,
+                               sigma255=round(decisions[name("ddim", spec["actual"], DRAWS[0])]["sigma255"], 5),
+                               ddim_steps=d["steps"], sde_steps=t, loss_initial=item["trace"][0]["loss"],
+                               loss_final=item["trace"][-1]["loss"], sha256=item["sha256"]))
+    steps = []
+    for t in STEP_LEVELS:
+        for k, n in (("short", SHORT_STEPS), ("ddim", 20), ("full", t), ("sde", t)):
+            for method in (k, "guided" if k == "ddim" else k+"_guided"):
+                q = quality[t, method]
+                steps.append(dict(level=t, method=method, steps=n, **summary(pred[t, method]),
+                                  **{m: round(float(q[m][:, 1:].mean()), 6) for m in MEASURES}))
+    return dict(accuracy=summaries, quality=fidelity, contrasts=comparisons, guidance=edits,
+                cross_fit=held_out(pred), training=train_rows, reverse_steps=steps)
+
+
+def csv_text(rows):
+    stream = io.StringIO()
+    writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(rows)
+    return stream.getvalue()
+
+
+def save(data):
+    meta, decisions, measurements = data
+    generated = tables(*data)
+    OUT.mkdir(parents=True, exist_ok=True)
+    for k, payload in (("protocol", meta), ("decisions", decisions)):
+        (OUT/(k+".json")).write_text(json.dumps(payload, indent=2, ensure_ascii=False)+"\n",
+                                     encoding="utf-8", newline="\n")
+    compressed = json.dumps(measurements, separators=(",", ":"), allow_nan=False).encode()
+    (OUT/"metrics.json.gz").write_bytes(gzip.compress(compressed, compresslevel=6, mtime=0))
+    for key, rows in generated.items():
+        (OUT/(key+".csv")).write_text(csv_text(rows), encoding="utf-8", newline="\n")
+    stamps = {k: old.digest(v) for k, v in zip(("protocol", "decisions", "metrics"), data, strict=True)}
+    (OUT/"digests.json").write_text(json.dumps(stamps, indent=2)+"\n", encoding="utf-8", newline="\n")
+
+
+def load():
+    files = [old.read(OUT/(key+".json")) for key in ("protocol", "decisions")]
+    files.append(json.loads(gzip.decompress((OUT/"metrics.json.gz").read_bytes())))
+    stamps = old.read(OUT/"digests.json")
+    if any(old.digest(data) != stamps[key] for key, data in zip(("protocol", "decisions", "metrics"), files, strict=True)):
+        raise ValueError("Archive checksum mismatch")
+    return files
+
+
+def verify():
+    generated = tables(*load())
+    for key, rows in generated.items():
+        if (OUT/(key+".csv")).read_text(encoding="utf-8") != csv_text(rows):
+            raise ValueError("Table changed: "+key)
+    return generated

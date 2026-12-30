@@ -3,9 +3,10 @@ from __future__ import annotations
 
 import unittest
 
+import numpy as np
 import torch
 
-from advpur.research.diffpure.cifar10_readout.levels import chain, evaluate as ev, fit
+from advpur.research.diffpure.cifar10_readout.levels import chain, evaluate as ev, fit, report
 
 
 class FitTests(unittest.TestCase):
@@ -149,6 +150,22 @@ class ChainTests(unittest.TestCase):
             self.assertGreater(item["norm"], 0.)
             self.assertLessEqual(item["max_gap"], 1e-6)
 
+    @torch.no_grad()
+    def test_reverse_grid_does_not_change_the_reference_or_initial_state(self):
+        model = self.model(50)
+        first, ref = model.features(self.x, self.z)
+        for steps in (5, 20, 50):
+            other = model.at_steps(steps)
+            self.assertIs(other.reader, model.reader)
+            self.assertIs(other.purifier.model, model.purifier.model)
+            self.assertEqual(other.purifier.steps, steps)
+            self.assertEqual(other.purifier.noise_steps, 50)
+            other.generate(self.x, self.z, verify_first=first)
+            torch.testing.assert_close(other.features(self.x, self.z)[1], ref, atol=0, rtol=0)
+        self.assertEqual(model.purifier.steps, 20)
+        with self.assertRaises(ValueError):
+            model.at_steps(51)
+
     def test_unique_brownian_paths_and_shared_per_id_metric(self):
         plan = self.cfg["cifar_levels"]
         seeds = {ev.entropy(plan, level, tag, i) for level in plan["levels"]
@@ -160,3 +177,51 @@ class ChainTests(unittest.TestCase):
         self.assertEqual(m["gap"], [0.])
         self.assertEqual(m["rmse"], [0.])
         self.assertAlmostEqual(m["ssim"][0], 1., places=5)
+
+
+class ReportTests(unittest.TestCase):
+    def test_resampling_counts_images_and_balances_each_class(self):
+        a = report.resample(991, 128)
+        np.testing.assert_allclose(a.sum(1), 1.)
+        np.testing.assert_allclose(a.reshape(128, 20, 10).sum(1), .1)
+        self.assertGreater(float(a.std()), 0.)
+
+    def test_hold_out_does_not_select_using_the_scored_half(self):
+        pred = {}
+        for t in report.LEVELS:
+            p = np.tile((report.Y+1) % 10, (2, 4, 1))
+            if t in (10, 20):
+                keep = np.arange(report.N)//10 % 2 == int(t == 20)
+                p[:, :, keep] = report.Y[keep]
+            pred[t, "first"] = p
+        row, = report.held_out(pred, ("first",))
+        self.assertEqual((row["for_fold0"], row["for_fold1"]), (20, 10))
+        self.assertEqual(row["mean"], 0.)
+        for a in pred.values():
+            a[:] = report.Y
+        row, = report.held_out(pred, ("first",))
+        self.assertEqual((row["for_fold0"], row["for_fold1"]), (5, 5))
+        self.assertEqual(row["mean"], 100.)
+
+    def test_correlated_decisions_are_reduced_to_the_same_200_ids(self):
+        good = np.tile(report.Y, (2, 4, 1))
+        bad = good.copy()
+        bad[:, 1:, :10] = (report.Y[:10]+1) % 10
+        row, delta = report.contrast(
+            {(20, "first"): good, (20, "ddim"): bad}, (20, "first"), (20, "ddim"))
+        self.assertEqual((row["gained"], row["lost"], row["points"]), (60, 0, 5.))
+        self.assertEqual((len(delta), delta.sum()), (200, 10.))
+        self.assertEqual(report.summary(bad)["all_six"], 190)
+        with self.assertRaises(ValueError):
+            report.summary(good[:1])
+
+    def test_quality_uses_clean_correct_attack_failed_eligibility(self):
+        raw = np.ones((2, 3, 200), dtype=bool)
+        raw[0, 1, :10] = False
+        clean = np.ones((2, 200), dtype=bool)
+        clean[0, :3] = False
+        output = np.ones((2, 4, 200), dtype=bool)
+        row = report.quality_row({"ssim": output.astype(float)}, output, clean, raw)
+        self.assertEqual((row["eligible"], row["recovered"], row["clean_gained"]), (7, 7, 3))
+        with self.assertRaises(ValueError):
+            report.code("3"*201)

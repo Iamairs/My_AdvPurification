@@ -54,6 +54,12 @@ class LevelRestore(SharedRestore):
         stats, deep = tr.responses(self.classifier, first)
         return first, deep, reader(stats)
 
+    def at_steps(self, steps):
+        """Vary only the DDIM grid, leaving the noising distribution and predictor unchanged."""
+        p = self.purifier
+        sampler = DiffusionPurifier(p.model, p.process, p.model_config, dict(p.sampling, sampling_steps=steps))
+        return LevelRestore(sampler, self.original, self.classifier, self.reader).eval().requires_grad_(False)
+
     def features(self, x, noise, alternate=None):
         q, e, reader = (self.actual, self.condition, self.reader) if alternate is None else alternate
         first, deep, single = self.observe_at(x, noise, q, e, reader)

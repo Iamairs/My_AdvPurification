@@ -11,7 +11,7 @@ from .....common.artifacts import atomic_json, file_hash, json_hash
 from ...mstar_linear import readout
 from ...mstar_linear.resources import save_tensor, tensor_digest
 from .. import evaluate as previous, inputs, measure as m, observation, prior, protocol as p
-from . import chain, fit
+from . import SHORT_STEPS, STEP_LEVELS, chain, fit
 
 ROUTES = ("clean", *p.PRIMARY)
 DRAWS = ("test", "repeat")
@@ -84,6 +84,7 @@ def gradient_check(model, x):
 def source():
     return p.code(__file__, chain.__file__, chain.layer_guidance.__file__, chain.sde.__file__,
                   chain.tr.__file__, inputs.__file__, m.__file__, m.image_measures.__file__,
+                  p.ROOT/"src/advpur/research/diffpure/cifar10_readout/levels/__init__.py",
                   previous.__file__, observation.__file__, p.ROOT/"src/advpur/research/diffpure/shared_restore/shared.py",
                   p.ROOT/"src/advpur/research/diffpure/aspect_discrimination/features.py",
                   p.ROOT/"third_party/diffpure/runners/diffpure_sde.py")
@@ -97,6 +98,7 @@ def protocol(cfg, training, test, net_info, z, records, archive, checks):
                 classifier={k: net_info[k] for k in ("architecture", "sha256", "mean", "std", "model_spec")},
                 score_checkpoint=cfg["diffusion"]["checkpoint"], torchsde=torchsde.__version__,
                 fields={k: tensor_digest([v]) for k, v in z.items()}, gradient_checks=checks,
+                reverse_steps={str(t): [SHORT_STEPS, 20, t] for t in STEP_LEVELS},
                 arithmetic=training["arithmetic"], code=source())
 
 
@@ -140,8 +142,10 @@ def finite_images(images, shape):
 
 @torch.no_grad()
 def infer(model, phase, draw, images, field, nets, anchor, plan, device):
-    if field.shape != images.shape or phase not in ("ddim", "sde"):
+    if field.shape != images.shape or phase not in ("ddim", "sde", "steps"):
         raise ValueError("Unpaired inputs or unexpected sampler")
+    if phase == "steps":
+        variants = {"short": model.at_steps(SHORT_STEPS), "full": model.at_steps(model.actual)}
     outputs, preds, aux = (defaultdict(list) for _ in range(3))
     for s in observation.slices(len(images), plan["eval_batch"]):
         x, z = images[s].to(device), field[s].to(device)
@@ -152,12 +156,18 @@ def infer(model, phase, draw, images, field, nets, anchor, plan, device):
                 for key, val in ref.items():
                     aux[key].append(val.cpu())
         else:
-            _, obs = model.features(x, z)
+            first, obs = model.features(x, z)
             features = {"target": obs["target"]}
-            seed = entropy(plan, model.actual, draw, s.start)
-            classic, clip = model.classic(x, z, seed)
-            current = dict(sde=classic, sde_guided=corrected(model, classic, features["target"]))
-            aux["clip"].append(clip.cpu())
+            if phase == "sde":
+                seed = entropy(plan, model.actual, draw, s.start)
+                classic, clip = model.classic(x, z, seed)
+                current = dict(sde=classic, sde_guided=corrected(model, classic, features["target"]))
+                aux["clip"].append(clip.cpu())
+            else:
+                current = {}
+                for name, variant in variants.items():
+                    current[name] = variant.generate(x, z, verify_first=first)
+                    current[name+"_guided"] = corrected(variant, current[name], features["target"])
         finite_images(current, x.shape)
         aux["target"].append(features["target"].cpu())
         for key, val in current.items():
@@ -207,7 +217,7 @@ def evaluate_draw(folder, model, phase, draw, data, z, nets, manifest, device):
         if parent["files"][path.name] != file_hash(path):
             raise ValueError("Mismatched 180 starting images or 100 references")
         anchors = torch.load(path, map_location="cpu", weights_only=True)
-    if phase == "sde":
+    if phase != "ddim":
         paired = previous.recover(folder, token("ddim", level, draw), manifest)["routes"]
     for route in ROUTES:
         out, decisions, aux = infer(model, phase, draw, data[route], z, nets, anchors.get(route, {}), plan, device)
@@ -221,8 +231,9 @@ def evaluate_draw(folder, model, phase, draw, data, z, nets, manifest, device):
                 anchors[route] = aux
         else:
             if target != paired[route]["target"] or decisions["target"] != paired[route]["pred"]["target"]:
-                raise ValueError("The two samplers did not receive the same semantic target")
-            rec["clip"] = float(aux["clip"].mean())
+                raise ValueError("The samplers did not receive the same semantic target")
+            if phase == "sde":
+                rec["clip"] = float(aux["clip"].mean())
         if route == "clean":
             base = out
         if draw == "test":
@@ -235,9 +246,9 @@ def evaluate_draw(folder, model, phase, draw, data, z, nets, manifest, device):
     if level == 180 and phase == "ddim":
         name = "anchors_"+draw+".pt"
         files[name] = save_tensor(folder/name, anchors)
+    counts = {"ddim": model.purifier.steps, "sde": model.original.nfe, "steps": [SHORT_STEPS, level]}
     result = dict(phase=phase, draw=draw, level=level, routes=records, files=files,
-                  sigma255=255*prior.fg.sigma(model.purifier.process, level),
-                  steps=model.purifier.steps if phase == "ddim" else model.original.nfe)
+                  sigma255=255*prior.fg.sigma(model.purifier.process, level), steps=counts[phase])
     previous.record(folder, key, manifest, result)
     return result
 
@@ -268,8 +279,7 @@ def run(cfg, device, policy):
     if path.exists() and p.read(path) != manifest:
         raise ValueError("Evaluation identity changed")
     atomic_json(path, manifest)
-    for phase in ("ddim", "sde"):
-        order = [180, *plan["levels"][:-1]] if phase == "ddim" else plan["levels"]
+    for phase, order in (("ddim", [180, *plan["levels"][:-1]]), ("sde", plan["levels"]), ("steps", STEP_LEVELS)):
         for level in order:
             model = restore(level)
             for draw in DRAWS:
