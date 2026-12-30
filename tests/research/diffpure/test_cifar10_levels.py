@@ -6,7 +6,7 @@ import unittest
 import numpy as np
 import torch
 
-from advpur.research.diffpure.cifar10_readout.levels import chain, endpoint, evaluate as ev, fit, report
+from advpur.research.diffpure.cifar10_readout.levels import chain, direction, endpoint, evaluate as ev, fit, report
 
 
 class FitTests(unittest.TestCase):
@@ -175,6 +175,18 @@ class ChainTests(unittest.TestCase):
         torch.testing.assert_close(expected, actual, rtol=0, atol=0)
         self.assertLessEqual(bound, 6.001)
         self.assertGreater(mean, 0)
+
+    def test_matched_rms_even_after_clipping(self):
+        x = self.x.round()*.75
+        first = (x+.02*self.z).clamp(0, 1)
+        ddim = (x+.06*self.z).clamp(0, 1)
+        images = direction.controls(x, first, ddim, self.z, 512)
+        for key in ("blur", "noise", "shuffled", "scaled_first"):
+            torch.testing.assert_close(direction.rms(images[key]-x), direction.rms(ddim-x), rtol=0, atol=1.e-7)
+            self.assertLessEqual(float(images[key].max()), 1.)
+            self.assertGreaterEqual(float(images[key].min()), 0.)
+        with self.assertRaises(ValueError):
+            direction.equal_length(x, torch.zeros_like(x), direction.rms(ddim-x))
 
     def test_unique_brownian_paths_and_shared_per_id_metric(self):
         plan = self.cfg["cifar_levels"]

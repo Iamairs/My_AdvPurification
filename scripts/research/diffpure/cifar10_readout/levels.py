@@ -18,7 +18,7 @@ from advpur.research.diffpure.cifar10_readout.levels import fit
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("stage", choices=("fit", "evaluate"))
+    parser.add_argument("stage", choices=("fit", "evaluate", "direction"))
     args = parser.parse_args()
     torch.set_num_threads(3)
     cfg = fit.config()
@@ -28,6 +28,9 @@ if __name__ == "__main__":
         policy = dict(**arithmetic, attention="math")
         if args.stage == "fit":
             fit.run(cfg, device, policy)
+        elif args.stage == "direction":
+            from advpur.research.diffpure.cifar10_readout.levels import direction
+            direction.run(cfg, device, policy)
         else:
             from advpur.research.diffpure.cifar10_readout.levels import evaluate
             evaluate.run(cfg, device, policy)

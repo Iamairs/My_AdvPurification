@@ -66,6 +66,18 @@ def extract(folder):
         record = stored["values"]
         measurements[key] = {k: record["routes"][k].pop("quality") for k in ROUTES}
         decisions[key] = record
+    control = old.read(folder/"direction.json")
+    if control["identity"] != run or old.digest(control["values"]) != control["digest"]:
+        raise ValueError("Cannot pair the post-hoc directional control")
+    decisions["direction"] = control["values"]
+    for draw in DRAWS:
+        key = "direction_"+draw
+        stored = old.read(folder/(key+".json"))
+        if stored["identity"] != control["digest"] or old.digest(stored["values"]) != stored["digest"]:
+            raise ValueError("Corrupted post-hoc directional control")
+        record = stored["values"]
+        measurements[key] = {k: record[k].pop("quality") for k in ROUTES}
+        decisions[key] = record
     return meta, decisions, measurements
 
 
@@ -350,6 +362,32 @@ def held_out(pred, methods=CORE):
     return rows
 
 
+def intervention(meta, decisions, measurements, pred, weights):
+    """Fixed anchor at t=20. Each interval is relative to the same full, guided image."""
+    if decisions["direction"]["parent"] != old.digest(meta):
+        raise ValueError("Wrong intervention identity")
+    runs = [decisions["direction_"+draw] for draw in DRAWS]
+    metrics = [measurements["direction_"+draw] for draw in DRAWS]
+    if any(run[r]["max_gap"] > 3.e-5 for run in runs for r in ROUTES):
+        raise ValueError("RMS was not matched after clipping")
+    methods = ("first", "ddim", "noise", "blur", "shuffled", "scaled_first")
+    rows = []
+    for k in (*methods, *(m+"_guided" for m in methods), "inside100", "single100", "pair100"):
+        p = np.array([[code(x[r]["pred"][k]) for r in ROUTES] for x in runs])
+        other = {"first": "first", "ddim": "ddim", "ddim_guided": "ref100"}.get(k)
+        if other and not np.array_equal(p, pred[20, other]):
+            raise ValueError("The paired reference condition changed")
+        delta = (p == Y).astype(float)-(pred[20, "ref100"] == Y)
+        gap = delta[:, 1:].mean(axis=(0, 1))
+        lo, hi = np.quantile(100*weights @ gap, [.025, .975])
+        q = {m: round(float(np.mean([[x[r][k][m] for r in ROUTES[1:]] for x in metrics])), 6)
+             for m in MEASURES}
+        change = np.mean([[x[r]["rms"][k] for r in ROUTES[1:]] for x in runs])
+        rows.append(dict(method=k, **summary(p), delta_vs_guided=pct(gap), low=round(float(lo), 5),
+                         high=round(float(hi), 5), displacement=round(float(change), 6), **q))
+    return rows
+
+
 def tables(meta, decisions, measurements):
     pred, quality = arrays(meta, decisions, measurements)
     history(pred)
@@ -406,7 +444,8 @@ def tables(meta, decisions, measurements):
                                   **{m: round(float(q[m][:, 1:].mean()), 6) for m in MEASURES}))
     return dict(accuracy=summaries, quality=fidelity, image_contrasts=image_intervals(quality, weights),
                 contrasts=comparisons, guidance=edits,
-                cross_fit=held_out(pred), training=train_rows, reverse_steps=steps)
+                cross_fit=held_out(pred), training=train_rows, reverse_steps=steps,
+                intervention=intervention(meta, decisions, measurements, pred, weights))
 
 
 def csv_text(rows):
