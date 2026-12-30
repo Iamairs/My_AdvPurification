@@ -1,0 +1,4 @@
+group,common_ids,common_decisions,matched_crossed,strong_crossed,classes_favoring_matched,clean_points,clean_low,clean_high,attack_points,attack_low,attack_high,total_points,total_low,total_high
+mstar,155,465,166,11,1,0.0,-4.5,4.5,31.0,26.166667,35.666667,31.0,25.833333,36.166667
+shared,70,210,6,26,10,-33.5,-42.0,-25.0,3.333333,-1.166667,8.166667,-30.166667,-37.666667,-22.166667
+mirror,149,447,8,5,8,-10.0,-15.0,-5.5,1.666667,-0.166667,3.666667,-8.333333,-13.166667,-3.666667

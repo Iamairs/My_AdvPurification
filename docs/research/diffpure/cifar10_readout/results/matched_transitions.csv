@@ -1,0 +1,9 @@
+prior,field,reference,n,target_only,base_only,agree,gained,lost,lost_to_target,eligible,recovered,eligible_all,recovered_all
+shared,predictions,strong,600,88,120,514,94,123,94,533,248,157,53
+shared,predictions,matched,600,148,23,538,138,33,19,533,384,157,93
+shared,repeat,strong,600,96,138,512,99,139,108,533,256,157,52
+shared,repeat,matched,600,144,50,558,139,52,41,533,386,157,100
+mirror,predictions,strong,600,47,60,572,46,64,55,533,427,157,122
+mirror,predictions,matched,600,54,27,583,55,33,25,533,469,157,131
+mirror,repeat,strong,600,43,48,567,47,49,34,533,444,157,123
+mirror,repeat,matched,600,56,22,581,58,20,18,533,481,157,137
