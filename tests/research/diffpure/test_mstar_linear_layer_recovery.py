@@ -97,3 +97,29 @@ class LayerRecoveryTests(unittest.TestCase):
             torch.testing.assert_close(seen[f"direct{i:02}"], x+.005*i)
         with self.assertRaises(ValueError):
             c.trajectory(p, x, x, "direct", 180)
+
+class FrozenTailTests(unittest.TestCase):
+    def test_permutation_and_channel_mean_controls_are_orthogonal(self):
+        from advpur.research.diffpure.mstar_linear.layer_recovery import intervene as iv
+        v = torch.randn(8, 6, 4, 4, dtype=torch.double)
+        ref = torch.rand(1, 6, 4, 4, dtype=torch.double)
+        order = iv.permutations(8, 16, 7)
+        t = iv.treatments(v, ref, ref+1, order)
+        self.assertEqual(set(t), set(iv.SETTINGS))
+        torch.testing.assert_close(t["mean_shift"], v-1)
+        torch.testing.assert_close(t["matched_map"], v-1)
+        torch.testing.assert_close(iv.spatial_mean(t["fixed_mean"]), iv.spatial_mean(ref).expand(8, -1, -1, -1))
+        torch.testing.assert_close(iv.spatial_mean(t["fixed_shuffle"]), iv.spatial_mean(t["fixed_mean"]))
+        torch.testing.assert_close(t["shuffle"].flatten(2).sort(-1).values, v.flatten(2).sort(-1).values)
+        torch.testing.assert_close(t["fixed_mean"]-iv.spatial_mean(t["fixed_mean"]), v-iv.spatial_mean(v))
+        self.assertTrue((t["fixed_relu"] >= 0).all())
+        self.assertFalse(torch.equal(t["shuffle"], v))
+
+    def test_tail_only_runs_remaining_layers(self):
+        from advpur.research.diffpure.mstar_linear.layer_recovery import intervene as iv
+        from torch import nn
+        model = SimpleNamespace(backbone=SimpleNamespace(layer2=lambda x: x+2, layer3=lambda x: x+3,
+                                layer4=lambda x: x+4, avgpool=nn.AdaptiveAvgPool2d(1), fc=nn.Identity()))
+        v = torch.zeros(4, 3, 4, 4)
+        for stage, total in enumerate((9., 7., 4., 0.), 1):
+            torch.testing.assert_close(iv.tail(model, stage, v), torch.full((4, 3), total))
