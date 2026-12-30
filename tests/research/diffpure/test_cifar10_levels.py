@@ -240,6 +240,9 @@ class ReportTests(unittest.TestCase):
         row, = report.held_out(pred, ("first",))
         self.assertEqual((row["for_fold0"], row["for_fold1"]), (20, 10))
         self.assertEqual(row["mean"], 0.)
+        scores = {k: {m: np.full((2, 4, 200), k[0]) for m in report.MEASURES} for k in pred}
+        measured, = report.held_out(pred, ("first",), scores)
+        self.assertEqual(measured["rmse"], 15.)
         for a in pred.values():
             a[:] = report.Y
         row, = report.held_out(pred, ("first",))

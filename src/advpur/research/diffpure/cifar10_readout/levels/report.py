@@ -302,7 +302,7 @@ def image_error(q):
                 rmse_p90=round(float(np.quantile(perturbed, .9)), 6))
 
 
-def image_intervals(quality, weights):
+def image_intervals(quality, weights, best_sde):
     """Paired per-ID changes in image fidelity for matched starts, guidance and iteration count."""
     rows, values = [], []
     contrasts = []
@@ -320,6 +320,8 @@ def image_intervals(quality, weights):
         contrasts.extend([((t, "ref100"), (0, "direct")), ((t, "ref100"), (180, "ref100")),
                           ((t, "ref100"), (100, "guided")), ((t, "ref100"), (100, "sde")),
                           ((t, "ref100"), (t, "sde")), ((t, "ref100"), (LEVELS[0], "raw"))])
+        for k in ("first", "ddim", "guided", "inside", "ref100", "sde_guided"):
+            contrasts.append(((t, k), (best_sde, "sde")))
     for a, b in dict.fromkeys(contrasts):
         for metric in MEASURES:
             diff = quality[a][metric][:, 1:]-quality[b][metric][:, 1:]
@@ -354,19 +356,25 @@ def correction(t, k, base, target, pred, quality):
     return out
 
 
-def held_out(pred, methods=CORE):
+def held_out(pred, methods=CORE, quality=None):
     """Pick a level only on the other half of each class. Keep every ID's six decisions together."""
     folds = (np.arange(N)//10) % 2
     rows = []
     for key in methods:
         result = np.empty((2, 4, N), dtype=np.int8)
+        selected = {m: np.zeros((2, 3, N)) for m in MEASURES}
         picks = {}
         for held in (0, 1):
             fit_ids = folds != held
             choice = max(LEVELS, key=lambda t: int((pred[t, key][:, 1:] == Y)[:, :, fit_ids].sum()))
             result[:, :, ~fit_ids] = pred[choice, key][:, :, ~fit_ids]
+            if quality is not None and key not in FEATURES:
+                for m in MEASURES:
+                    selected[m][:, :, ~fit_ids] = quality[choice, key][m][:, 1:, ~fit_ids]
             picks[f"for_fold{held}"] = choice
-        rows.append(dict(method=key, **picks, **summary(result)))
+        measures = {m: round(float(v.mean()), 6) if quality is not None and key not in FEATURES else ""
+                    for m, v in selected.items()}
+        rows.append(dict(method=key, **picks, **summary(result), **measures))
     return rows
 
 
@@ -399,6 +407,7 @@ def intervention(meta, decisions, measurements, pred, weights):
 def tables(meta, decisions, measurements):
     pred, quality = arrays(meta, decisions, measurements)
     history(pred)
+    best_sde = max(LEVELS, key=lambda t: int((pred[t, "sde"][:, 1:] == Y).sum()))
     cfg = meta["training"]["config"]
     summaries, comparisons, fidelity, edits, samples = [], [], [], [], []
     for (t, method), p in pred.items():
@@ -412,7 +421,11 @@ def tables(meta, decisions, measurements):
             metrics = quality_row(quality[t, method], p == Y, raw[:, 0], raw[:, 1:])
             fidelity.append(dict(level=level, method=method, **metrics, **image_error(quality[t, method])))
     for t in LEVELS:
-        for a, b in dict.fromkeys(contrast_rows(t)):
+        baseline = [((t, k), (best_sde, "sde")) for k in ("first", "ddim", "target", "guided", "inside",
+                                                          "ref100", "sde_guided")]
+        for a, b in dict.fromkeys([*contrast_rows(t), *baseline]):
+            if a == b:
+                continue
             row, sample = contrast(pred, a, b)
             comparisons.append(row)
             samples.append(sample)
@@ -450,9 +463,9 @@ def tables(meta, decisions, measurements):
                 q = quality[t, method]
                 steps.append(dict(level=t, method=method, steps=n, **summary(pred[t, method]),
                                   **{m: round(float(q[m][:, 1:].mean()), 6) for m in MEASURES}))
-    return dict(accuracy=summaries, quality=fidelity, image_contrasts=image_intervals(quality, weights),
+    return dict(accuracy=summaries, quality=fidelity, image_contrasts=image_intervals(quality, weights, best_sde),
                 contrasts=comparisons, guidance=edits,
-                cross_fit=held_out(pred), training=train_rows, reverse_steps=steps,
+                cross_fit=held_out(pred, quality=quality), training=train_rows, reverse_steps=steps,
                 intervention=intervention(meta, decisions, measurements, pred, weights))
 
 
