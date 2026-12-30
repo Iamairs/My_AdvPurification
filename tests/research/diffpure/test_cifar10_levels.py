@@ -6,7 +6,7 @@ import unittest
 import numpy as np
 import torch
 
-from advpur.research.diffpure.cifar10_readout.levels import chain, evaluate as ev, fit, report
+from advpur.research.diffpure.cifar10_readout.levels import chain, endpoint, evaluate as ev, fit, report
 
 
 class FitTests(unittest.TestCase):
@@ -165,6 +165,16 @@ class ChainTests(unittest.TestCase):
         self.assertEqual(model.purifier.steps, 20)
         with self.assertRaises(ValueError):
             model.at_steps(51)
+
+    @torch.no_grad()
+    def test_endpoint_ablation_reuses_the_original_correction_without_generation(self):
+        model = self.model(100)
+        _, target = model.features(self.x, self.z)
+        expected = model.correct(self.x, target["target"])
+        actual, bound, mean = endpoint.apply(self.net, self.x, target["target"], 1)
+        torch.testing.assert_close(expected, actual, rtol=0, atol=0)
+        self.assertLessEqual(bound, 6.001)
+        self.assertGreater(mean, 0)
 
     def test_unique_brownian_paths_and_shared_per_id_metric(self):
         plan = self.cfg["cifar_levels"]

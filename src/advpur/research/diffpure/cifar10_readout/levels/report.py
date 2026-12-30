@@ -54,6 +54,18 @@ def extract(folder):
                     raise ValueError("Wrong experiment or corrupted record at "+key)
                 measurements[key] = {k: record["routes"][k].pop("quality") for k in ROUTES}
                 decisions[key] = record
+    control = old.read(folder/"endpoint.json")
+    if control["identity"] != run or old.digest(control["values"]) != control["digest"]:
+        raise ValueError("Cannot pair the no-generator control")
+    decisions["endpoint"] = control["values"]
+    for draw in DRAWS:
+        key = "endpoint_"+draw
+        stored = old.read(folder/(key+".json"))
+        if stored["identity"] != control["digest"] or old.digest(stored["values"]) != stored["digest"]:
+            raise ValueError("Corrupted endpoint control")
+        record = stored["values"]
+        measurements[key] = {k: record["routes"][k].pop("quality") for k in ROUTES}
+        decisions[key] = record
     return meta, decisions, measurements
 
 
@@ -132,12 +144,30 @@ def arrays(meta, decisions, measurements):
                         quality[t, k][metric][j, r] = v
     if not np.array_equal(pred[180, "ref100"], pred[100, "gen180"]):
         raise ValueError("Reference 100/100 with generator 180 should be identical in both directions")
-    for draw in DRAWS:
-        for route in ROUTES:
+    pred[0, "direct"] = np.empty((2, 4, N), dtype=np.int8)
+    quality[0, "direct"] = {m: np.zeros((2, 4, N)) for m in MEASURES}
+    if decisions["endpoint"]["parent"] != old.digest(meta):
+        raise ValueError("Mismatched no-generator control")
+    for j, draw in enumerate(DRAWS):
+        key = "endpoint_"+draw
+        for i, route in enumerate(ROUTES):
             def image(t, method):
                 return decisions[name("ddim", t, draw)]["routes"][route]["images"][method]
             if image(180, "ref100") != image(100, "gen180"):
                 raise ValueError("Anchor pixels differ")
+            control = decisions[key]["routes"][route]
+            baseline = decisions[name("ddim", 100, draw)]["routes"][route]
+            if (control["target"] != baseline["target"] or control["label"] != baseline["pred"]["target"]
+                    or control["replay180"] != baseline["pred"]["gen180"] or control["max_change"] > 6.001):
+                raise ValueError("Different CPU control input, reference or update")
+            pred[0, "direct"][j, i] = code(control["pred"])
+            item = measurements[key][route]
+            if set(item) != set(MEASURES[:3+(i > 0)]):
+                raise ValueError("Incomplete control measurements")
+            for k, data in item.items():
+                if len(data) != N or not np.isfinite(data).all():
+                    raise ValueError("Invalid control measurements")
+                quality[0, "direct"][k][j, i] = data
     return pred, quality
 
 
@@ -202,6 +232,8 @@ def contrast_rows(t):
     yield (t, "ref100"), (180, "ref100")
     yield (t, "gen180"), (180, "ref100")
     yield (t, "guided"), (180, "legacy_guided")
+    yield (t, "ref100"), (0, "direct")
+    yield (t, "ref100"), (100, "target")
     if t in STEP_LEVELS:
         for k in ("short", "full"):
             yield (t, k), (t, "ddim")
@@ -269,6 +301,7 @@ def image_intervals(quality, weights):
         if t in STEP_LEVELS:
             for k in ("full", "short"):
                 contrasts.extend([((t, k), (t, "ddim")), ((t, k+"_guided"), (t, "guided"))])
+        contrasts.extend([((t, "ref100"), (0, "direct")), ((t, "ref100"), (180, "ref100"))])
     for a, b in contrasts:
         for metric in MEASURES:
             diff = quality[a][metric][:, 1:]-quality[b][metric][:, 1:]
@@ -329,7 +362,7 @@ def tables(meta, decisions, measurements):
         summaries.append(dict(level=level, method=method, **summary(p)))
         samples.append((p[:, 1:] == Y).mean(axis=(0, 1)))
         if (t, method) in quality:
-            raw = pred[t, "raw"] == Y
+            raw = pred[LEVELS[0], "raw"] == Y
             metrics = quality_row(quality[t, method], p == Y, raw[:, 0], raw[:, 1:])
             fidelity.append(dict(level=level, method=method, **metrics, **image_error(quality[t, method])))
     for t in LEVELS:
@@ -348,6 +381,8 @@ def tables(meta, decisions, measurements):
         if t in STEP_LEVELS:
             for k in ("short", "full"):
                 edits.append(correction(t, k+"_guided", (t, k), (t, "target"), pred, quality))
+    edits.append(correction(0, "direct", (LEVELS[0], "raw"), (100, "target"), pred, quality))
+    edits[-1]["base_level"] = 0
     weights = resample(cfg["bootstrap_seed"], cfg["bootstrap_repeats"])
     values = 100*weights @ np.stack(samples).T
     limits = np.quantile(values, [.025, .975], axis=0).T

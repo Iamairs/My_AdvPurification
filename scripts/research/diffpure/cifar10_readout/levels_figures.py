@@ -73,6 +73,39 @@ def ablations(tables):
     return image
 
 
+def fixed_reference(tables):
+    """Rows share the exact semantic input. Bar lengths use a separate full scale per column."""
+    a, q = [{(row["level"], row["method"]): row for row in tables[name]}
+            for name in ("accuracy", "quality")]
+    plans = [(0, "direct")]+[(t, "ref100") for t in r.LEVELS]
+    image, d = page(1610, 1185, "参考固定在 100 档，生成从哪里开始？",
+                    "同一份 MLP 预测特征，同样的 10 次图像校正。第一行省去 DDIM 生成，直接校正输入图。")
+    d.rounded_rectangle((36, 146, 1574, 1066), 15, fill="white", outline=RULE)
+    label(d, 68, 202, "生成起点", 23, bold=True)
+    columns = [(242, "受扰准确率", "mean", 100, GREEN), (571, "与原图 SSIM", "ssim", 1, COLORS["first"]),
+               (900, "与原图 RMSE", "rmse", 20, COLORS["sde"]), (1229, "干净与受扰输出差", "gap", 8, COLORS["inside"])]
+    for x, title, _, maximum, color in columns:
+        label(d, x, 187, title, 22, color, bold=True)
+        label(d, x, 223, f"0 至 {maximum}"+(" %" if maximum == 100 else ""), 18, MUTED)
+    for i, (t, k) in enumerate(plans):
+        cy = 278+i*68
+        if i:
+            d.line((60, cy-34, 1548, cy-34), fill=RULE)
+        label(d, 68, cy, t if t else "不生成", 22, INK, bold=True)
+        for x, _, metric, maximum, color in columns:
+            value = (a if metric == "mean" else q)[t, k][metric]
+            if not 0 <= value <= maximum:
+                raise ValueError("Check the axis maximum for "+metric)
+            width = 189*value/maximum
+            d.rounded_rectangle((x, cy-9, x+189, cy+9), 5, fill="#EAF0F4")
+            d.rounded_rectangle((x, cy-9, x+width, cy+9), 5, fill=color)
+            text = f"{value:.2f}%" if maximum == 100 else f"{value:.3f}" if maximum == 1 else f"{value:.2f}"
+            label(d, x+291, cy, text, 21, INK, "rm", True)
+    label(d, 45, 1107, "SSIM 越高越接近干净原图。两类 RMSE 均按 0–255 计，越小表示两张图越相似。最后一列使用相同前向噪声。", 21, MUTED)
+    label(d, 45, 1146, "三种固定攻击各 200 张，两个场取平均。相同分类器负责提供特征并评价校正图，判断正确不能证明图像结构已经恢复。", 21, MUTED)
+    return image
+
+
 def replay(meta, decisions):
     import torch
     from advpur.research.diffpure.cifar10_readout.levels import evaluate as ev, fit
@@ -110,6 +143,17 @@ def replay(meta, decisions):
                                 raise ValueError(f"CPU prediction changed: {key} {route} {method} {idx}")
                             rgb = Image.fromarray(img.permute(1, 2, 0).mul(255).round().byte().numpy())
                             pixels[t, route, method, idx] = (rgb, pred)
+        path = folder/"endpoint.pt"
+        control = decisions["endpoint_test"]
+        if ev.file_hash(path) != control["files"][path.name]:
+            raise ValueError("Changed endpoint control images")
+        for route, images in torch.load(path, map_location="cpu", weights_only=True).items():
+            ids = [i for i in range(10) if route == "clean" or r.ROUTES[1+i % 3] == route]
+            for idx, img, pred in zip(ids, images, net(images).argmax(1).tolist(), strict=True):
+                if pred != int(control["routes"][route]["pred"][idx]):
+                    raise ValueError("CPU no-generator replay failed")
+                rgb = Image.fromarray(img.permute(1, 2, 0).mul(255).round().byte().numpy())
+                pixels[0, route, "direct", idx] = (rgb, pred)
     print("Replayed predictions on", len(pixels), "floating-point example images")
     return pixels
 
@@ -143,12 +187,23 @@ def grid(meta, pixels, title, note, columns, groups):
 def examples(meta, decisions):
     pixels = replay(meta, decisions)
     start = [(5, "raw", "干净图"), (5, "raw", "受扰图")]
+    cols = start + [(t, method, f"参考 {t if method == 'guided' else 100}")
+                    for t in (10, 20, 180) for method in ("guided", "ref100")]
+    grid(meta, pixels, "CIFAR-10   |   参考档位与生成起点的交叉对照",
+         "每组左右两图共用同一张浮点末图，分别用对应档位和 100 档的首步特征引导。", cols,
+         [(0, 1, "输入", INK), (2, 3, "生成 10", GREEN), (4, 5, "生成 20", GREEN),
+          (6, 7, "生成 180", COLORS["sde"])]).save(DEST/"cross.png", optimize=True)
     for k in ("first", "guided", "sde"):
         cols = start + [(t, k, str(t)) for t in r.LEVELS]
         image = grid(meta, pixels, "CIFAR-10   |   "+NAMES[k]+"在不同加噪档位下的图像",
                      "同一行来自同一张原图，使用同一组前向高斯噪声。上方数字为加噪档位。", cols,
                      [(0, 1, "输入", INK), (2, len(cols)-1, NAMES[k], COLORS[k])])
         image.save(DEST/(k+".png"), optimize=True)
+    cols = start + [(0, "direct", "不生成")] + [(t, "ref100", str(t)) for t in r.LEVELS]
+    grid(meta, pixels, "CIFAR-10   |   保持 100 档参考，只降低图像生成的起点",
+         "各列使用同一份正负噪声平均的 MLP 预测特征和 10 次末图校正。不生成一列直接校正受扰输入。", cols,
+         [(0, 1, "输入", INK), (2, 2, "对照", MUTED), (3, len(cols)-1, "DDIM 生成档位", COLORS["ref100"])]
+         ).save(DEST/"ref100.png", optimize=True)
     stages = [("first", "首步图"), ("ddim", "DDIM"), ("guided", "末图引导"),
               ("inside", "轨迹内引导"), ("sde", "DiffPure"), ("sde_guided", "SDE 引导")]
     cols = start + [(t, k, text) for t in (50, 180) for k, text in stages]
@@ -166,5 +221,6 @@ if __name__ == "__main__":
     DEST.mkdir(parents=True, exist_ok=True)
     curves(tables).save(DEST/"curves.png", optimize=True)
     ablations(tables).save(DEST/"controls.png", optimize=True)
+    fixed_reference(tables).save(DEST/"fixed_reference.png", optimize=True)
     if args.examples:
         examples(*r.load()[:2])
