@@ -61,3 +61,150 @@ class ProtocolTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             inputs.fixed(None, test, "train10", 10, 1, "cpu", 1)
         self.assertEqual(inputs.recipe(20)["step_size"], 2/255)
+
+
+class ObservationTests(unittest.TestCase):
+    def setUp(self):
+        from advpur.common.models.upstream import guided_package
+        from advpur.research.diffpure.cifar10_readout import observation as obs
+        from advpur.research.diffpure.mstar_linear import readout
+
+        class RGB(torch.nn.Module):
+            def forward(self, image, t):
+                return .1*image + t[:, None, None, None].float()/1000
+
+        self.obs = obs
+        _, factory = guided_package()
+        process = factory.create_gaussian_diffusion(steps=1000, noise_schedule="linear", learn_sigma=False)
+        conf = {"diffusion": {"model": {"in_channels": 3, "image_size": 32}}}
+        self.pur = readout.sampler(RGB(), process, conf, 180)
+        rng = torch.Generator().manual_seed(81)
+        self.x = torch.rand((2, 3, 32, 32), generator=rng)
+        self.z = torch.randn(self.x.shape, generator=rng)
+
+    def test_vp_time_inverts_discrete_schedule(self):
+        from advpur.research.diffpure.cifar10_readout import prior
+        a = torch.tensor(self.pur.process.alphas_cumprod[:180], dtype=torch.double)
+        t = prior.vp_time(a)
+        torch.testing.assert_close((-.1*t-9.95*t.square()).exp(), a, atol=1.e-14, rtol=0)
+        self.assertTrue((t[1:] > t[:-1]).all())
+        self.assertTrue(0 < t[0] < t[-1] < 1.)
+        with self.assertRaises(ValueError):
+            prior.vp_time(torch.tensor([0., 1.]))
+
+    def test_estimator_matches_original_and_preserves_all_rgb_derivatives(self):
+        from advpur.research.diffpure.reference_mechanism.ablation import estimate
+        x = self.x.requires_grad_()
+        for q, e in ((0, 180), (60, 60), (100, 180), (140, 180), (180, 180)):
+            before, eps = self.obs.estimate(self.pur, x, self.z, q, e)
+            self.assertEqual(eps.shape, x.shape)
+            expected = estimate(self.pur.process, self.pur.noise_model, x, self.z, q, e)
+            torch.testing.assert_close(before.clamp(0, 1), expected, atol=0, rtol=0)
+            grad, = torch.autograd.grad(before.sum(), x)
+            self.assertTrue((grad.abs().sum((0, 2, 3)) > 0).all())
+        with self.assertRaises(ValueError):
+            self.obs.estimate(self.pur, x[:, :1], self.z[:, :1], 100, 180)
+
+    def test_rgb_blur_keeps_channels_separate(self):
+        constant = torch.zeros_like(self.x)
+        constant[:, 1] = 1.
+        torch.testing.assert_close(self.obs.blur_rgb(constant, 2), constant, atol=1.e-6, rtol=0)
+
+    def test_calibration_marks_extrapolation(self):
+        a = self.obs.calibrate(self.x, -.25*self.x, 1., .5)
+        self.assertAlmostEqual(a["root"], .8)
+        self.assertTrue(a["inside"])
+        b = self.obs.calibrate(self.x, .25*self.x, 1., .5)
+        self.assertFalse(b["inside"])
+        with self.assertRaises(ValueError):
+            self.obs.calibrate(self.x*0, self.x, 1., .5)
+
+    def test_clean_fixture_drives_every_view_and_correction(self):
+        from advpur.common.models.classifier import create_classifier
+        from advpur.research.diffpure.mstar_linear import readout
+        from advpur.research.diffpure.reference_mechanism import embedding, conditioned
+        cfg = p.config()
+        base = create_classifier(cfg["classifier"], list(range(10))).eval().requires_grad_(False)
+        reg = embedding.Regression(1024)
+        reader = conditioned.OrdinaryReadout(reg.encoder, reg.head, torch.zeros(1024), torch.ones(1024),
+                                             torch.zeros(512), torch.ones(()))
+        model = readout.LinearRestore(self.pur, base, reader, 100, 180).eval().requires_grad_(False)
+        a, b = (self.obs.fg.sigma(self.pur.process, i) for i in (100, 180))
+        proc = self.obs.Observation(model, dict(low=a, high=b, root=.23, mstar_coefficient=.24), self.x, "cpu")
+        images, pre, pred = self.obs.observe(proc, self.x, self.z, "cpu", 2, verify=True)
+        repeat, _, targets = self.obs.observe(proc, self.x, self.z, "cpu", 2, repeat=True)
+        self.assertEqual(tuple(images), self.obs.VIEWS)
+        self.assertEqual(set(pred), {"target", "single"})
+        self.assertEqual(pre["first"].shape, self.x.shape)
+        for k in repeat:
+            torch.testing.assert_close(repeat[k], images[k], rtol=0, atol=0)
+        for k in pred:
+            torch.testing.assert_close(targets[k], pred[k], rtol=0, atol=0)
+        with torch.no_grad():
+            torch.testing.assert_close(images["shared_guided"], model(self.x, self.z), rtol=0, atol=0)
+
+
+class AssessmentTests(unittest.TestCase):
+    def test_rgb_image_measures(self):
+        from advpur.research.diffpure.cifar10_readout import measure
+        x = torch.rand((4, 3, 32, 32), generator=torch.Generator().manual_seed(718))
+        neutral = measure.rgb_metrics(x, x)
+        torch.testing.assert_close(neutral["rmse"], torch.zeros(4))
+        torch.testing.assert_close(neutral["ssim"], torch.ones(4), atol=1.e-5, rtol=0)
+        torch.testing.assert_close(neutral["edge_cos"], torch.ones(4))
+        y = x.clone()
+        y[:, 2] = 1-y[:, 2]
+        self.assertTrue((measure.rgb_metrics(y, x)["ssim"] < .9).all())
+        with self.assertRaises(ValueError):
+            measure.rgb_metrics(x, x[:, 0])
+
+    def test_intersections_and_reference_errors(self):
+        from advpur.research.diffpure.cifar10_readout import measure
+        labels = torch.arange(4)
+        pred = {"ddim20": {"original": "0003"}, "shared_guided":
+                {"original": "0120", "single": "0020", "target": "0100"}}
+        item = (None, None, None, None, pred)
+        result = measure.guidance(item, item, labels)
+        self.assertEqual(result["before"], 2)
+        self.assertEqual(result["reference"], 2)
+        self.assertEqual(result["after"], 3)
+        self.assertEqual(result["corrected"], 1)
+        self.assertEqual(result["lost_to_target"], 1)
+        self.assertEqual(result["gained"], 2)
+
+    def test_edit_comparison_uses_matching_uncorrected_image(self):
+        from advpur.research.diffpure.cifar10_readout import measure
+        x = torch.rand((2, 3, 32, 32), generator=torch.Generator().manual_seed(281))
+        z = x.clone()
+        z[0] = 1-z[0]
+        images = {"ddim20": z, "shared_guided": x, "raw": x}
+        preds = {"ddim20": {"original": "11"}, "shared_guided": {"original": "01"}}
+        result = measure.correction_effect(({"raw": x},), (images, None, None, None, preds), torch.arange(2))
+        self.assertEqual(result["gains_joint"], 1)
+        self.assertEqual(result["better_rmse"], 1)
+        self.assertLess(result["delta_rmse"], 0)
+        self.assertGreater(result["delta_ssim"], 0)
+
+    def test_integrity_and_read_only_restore(self):
+        import tempfile
+        from pathlib import Path
+        from advpur.research.diffpure.cifar10_readout import evaluate
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)
+            evaluate.record(path, "case", {"prior": "test"}, {"acc": 1})
+            self.assertEqual(evaluate.recover(path, "case", {"prior": "test"}), {"acc": 1})
+            with self.assertRaises(ValueError):
+                evaluate.recover(path, "case", {"prior": "other"})
+            with self.assertRaises(ValueError):
+                evaluate.record(path, "case", {"prior": "test"}, {"acc": 2})
+
+    def test_projection_drops_only_exact_zeros(self):
+        from advpur.research.diffpure.cifar10_readout import measure
+        delta = torch.ones(3, 3, 32, 32)
+        delta[1] = 0.
+        origin = {"first": torch.zeros_like(delta)}
+        target = {"first": -.2*delta}
+        rows = measure.projection(delta, (origin, origin), (target, target))
+        self.assertEqual(rows[0]["nonzero"], 2)
+        self.assertEqual(rows[0]["negative"], 2)
+        self.assertAlmostEqual(rows[0]["pre_gain"], -.2)
