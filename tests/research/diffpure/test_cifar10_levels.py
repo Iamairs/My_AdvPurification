@@ -241,6 +241,26 @@ class ChainTests(unittest.TestCase):
 
 
 class ReportTests(unittest.TestCase):
+    def test_joint_improvement_is_relative_to_the_attacked_input_per_original(self):
+        raw = np.tile(report.Y, (2, 4, 1))
+        restored = np.tile(report.Y, (2, 3, 1))
+        raw[:, 1:, :10] = 9
+        raw[:, 0, :1] = 9
+        scores = {k: np.full(raw.shape, .5) for k in report.MEASURES[:3]}
+        out = {k: np.full(restored.shape, .3 if k == "rmse" else .7) for k in scores}
+        out["edge_cos"][:, 0, 1] = .5
+        rows = list(report.fidelity_vs_input(raw, scores, restored, out, report.resample(99, 32)))
+        combined, pgd, fgsm, aa = rows
+        self.assertEqual([row["total"] for row in rows], [1200, 400, 400, 400])
+        self.assertEqual(combined["recovered"], 48)
+        self.assertEqual(combined["recovered_better_all"], 46)
+        self.assertEqual(pgd["better_all"], 398)
+        self.assertEqual(fgsm["recovered_better_all"], aa["recovered_better_all"])
+        self.assertEqual(pgd["rmse_high"], -.2)
+        self.assertEqual(pgd["ssim_improved"], 400)
+        with self.assertRaises(ValueError):
+            list(report.fidelity_vs_input(raw, scores, restored[:1], out, report.resample(1, 16)))
+
     def test_intervention_uses_the_same_paired_ids_for_quality_and_classification(self):
         methods = ("first", "ddim", "noise", "blur", "shuffled", "scaled_first")
         keys = (*methods, *(key+"_guided" for key in methods), "inside100", "single100", "pair100",

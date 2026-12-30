@@ -458,6 +458,54 @@ def local_transfer(schedule):
     return rows
 
 
+def fidelity_vs_input(raw, raw_scores, restored, scores, weights):
+    """Compare both images against the same clean original and keep all draws of an ID together."""
+    if raw.shape != (2, 4, N) or restored.shape != (2, 3, N):
+        raise ValueError("Missing input or restored predictions")
+    eligible = (raw[:, :1] == Y) & (raw[:, 1:] != Y)
+    correct = restored == Y
+    better = np.ones_like(correct)
+    changes = {}
+    for metric in MEASURES[:3]:
+        before, after = raw_scores[metric], scores[metric]
+        if before.shape != raw.shape or after.shape != restored.shape:
+            raise ValueError("Wrong original IDs in the image comparison")
+        delta = after-before[:, 1:]
+        changes[metric] = delta
+        better &= delta < 0 if metric == "rmse" else delta > 0
+    for i, route in enumerate(("mean", *ROUTES[1:])):
+        subset = (slice(None), slice(i-1, i) if i else slice(None))
+        fixed = eligible[subset] & correct[subset]
+        row = dict(attack=route, total=int(fixed.size), accuracy=pct(correct[subset]),
+                   eligible=int(eligible[subset].sum()), recovered=int(fixed.sum()),
+                   better_all=int(better[subset].sum()), recovered_better_all=int((fixed & better[subset]).sum()))
+        for metric, change in changes.items():
+            d = change[subset]
+            lo, hi = np.quantile(weights @ d.mean(axis=(0, 1)), [.025, .975])
+            row[metric] = round(float(scores[metric][subset].mean()), 6)
+            row[metric+"_change"] = round(float(d.mean()), 6)
+            row[metric+"_low"] = round(float(lo), 6)
+            row[metric+"_high"] = round(float(hi), 6)
+            row[metric+"_improved"] = int((d < 0 if metric == "rmse" else d > 0).sum())
+        yield row
+
+
+def attack_fidelity(pred, quality, decisions, measurements, weights):
+    """Raw input is a harder fidelity baseline than the high-noise DDIM or SDE result."""
+    raw = (LEVELS[0], "raw")
+    rows = []
+    for t in CONTROL_LEVELS:
+        keys = [name("direction", t, field) for field in DRAWS]
+        for method in ("first", "first_guided", "ddim", "ddim_guided", "blur_guided"):
+            labels = np.array([[code(decisions[k]["routes"][a]["pred"][method]) for a in ROUTES[1:]]
+                               for k in keys])
+            scores = {m: np.asarray([[measurements[k][a][method][m] for a in ROUTES[1:]] for k in keys])
+                      for m in MEASURES[:3]}
+            for record in fidelity_vs_input(pred[raw], quality[raw], labels, scores, weights):
+                rows.append(dict(level=t, method=method, **record))
+    return rows
+
+
 def tables(meta, decisions, measurements):
     pred, quality = arrays(meta, decisions, measurements)
     history(pred)
@@ -522,6 +570,7 @@ def tables(meta, decisions, measurements):
                 contrasts=comparisons, guidance=edits,
                 cross_fit=held_out(pred, quality=quality), training=train_rows, reverse_steps=steps,
                 intervention=control_rows(meta, decisions, measurements, pred, weights),
+                attack_fidelity=attack_fidelity(pred, quality, decisions, measurements, weights),
                 local_transfer=local_transfer(meta["sde"]["sde"]))
 
 
