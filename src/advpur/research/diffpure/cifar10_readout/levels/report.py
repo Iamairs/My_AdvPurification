@@ -240,6 +240,48 @@ def quality_row(q, acc, clean_hit, raw_hit):
     return values
 
 
+def image_error(q):
+    """Split mean squared error, including the signed interaction, under matched randomness."""
+    clean = q["rmse"][:, :1]
+    perturbed = q["rmse"][:, 1:]
+    response = q["gap"][:, 1:]
+    if (np.any(np.abs(clean-response) > perturbed+2.e-6)
+            or np.any(perturbed > clean+response+2.e-6)):
+        raise ValueError("Triangle inequality failed for paired image errors")
+    a, b, c = (float(np.mean(v*v)) for v in (clean, response, perturbed))
+    return dict(clean_mse=round(a, 6), gap_mse=round(b, 6), interaction=round(c-a-b, 6),
+                attacked_mse=round(c, 6), ssim_p10=round(float(np.quantile(q["ssim"][:, 1:], .1)), 6),
+                rmse_p90=round(float(np.quantile(perturbed, .9)), 6))
+
+
+def image_intervals(quality, weights):
+    """Paired per-ID changes in image fidelity for matched starts, guidance and iteration count."""
+    rows, values = [], []
+    contrasts = []
+    for t in LEVELS:
+        for k in ("first", "ddim", "guided", "inside", "sde", "sde_guided"):
+            for b in (100, 180):
+                if t != b:
+                    contrasts.append(((t, k), (b, k)))
+        for k, b in (("guided", "ddim"), ("inside", "ddim"), ("sde_guided", "sde"),
+                     ("guided", "sde"), ("guided", "first")):
+            contrasts.append(((t, k), (t, b)))
+        if t in STEP_LEVELS:
+            for k in ("full", "short"):
+                contrasts.extend([((t, k), (t, "ddim")), ((t, k+"_guided"), (t, "guided"))])
+    for a, b in contrasts:
+        for metric in MEASURES:
+            diff = quality[a][metric][:, 1:]-quality[b][metric][:, 1:]
+            values.append(diff.mean(axis=(0, 1)))
+            rows.append(dict(level=a[0], method=a[1], base_level=b[0], base=b[1], metric=metric,
+                             change=round(float(diff.mean()), 6), positive=int((diff > 0).sum()),
+                             negative=int((diff < 0).sum())))
+    samples = weights @ np.stack(values).T
+    for row, (low, high) in zip(rows, np.quantile(samples, [.025, .975], axis=0).T, strict=True):
+        row.update(low=round(float(low), 6), high=round(float(high), 6))
+    return rows
+
+
 def correction(t, k, base, target, pred, quality):
     new, prev, ref = (pred[v][:, 1:] for v in ((t, k), base, target))
     gained = (prev != Y) & (new == Y)
@@ -289,7 +331,7 @@ def tables(meta, decisions, measurements):
         if (t, method) in quality:
             raw = pred[t, "raw"] == Y
             metrics = quality_row(quality[t, method], p == Y, raw[:, 0], raw[:, 1:])
-            fidelity.append(dict(level=level, method=method, **metrics))
+            fidelity.append(dict(level=level, method=method, **metrics, **image_error(quality[t, method])))
     for t in LEVELS:
         for a, b in dict.fromkeys(contrast_rows(t)):
             row, sample = contrast(pred, a, b)
@@ -327,7 +369,8 @@ def tables(meta, decisions, measurements):
                 q = quality[t, method]
                 steps.append(dict(level=t, method=method, steps=n, **summary(pred[t, method]),
                                   **{m: round(float(q[m][:, 1:].mean()), 6) for m in MEASURES}))
-    return dict(accuracy=summaries, quality=fidelity, contrasts=comparisons, guidance=edits,
+    return dict(accuracy=summaries, quality=fidelity, image_contrasts=image_intervals(quality, weights),
+                contrasts=comparisons, guidance=edits,
                 cross_fit=held_out(pred), training=train_rows, reverse_steps=steps)
 
 

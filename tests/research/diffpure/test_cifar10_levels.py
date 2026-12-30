@@ -225,3 +225,15 @@ class ReportTests(unittest.TestCase):
         self.assertEqual((row["eligible"], row["recovered"], row["clean_gained"]), (7, 7, 3))
         with self.assertRaises(ValueError):
             report.code("3"*201)
+
+    def test_paired_error_keeps_signed_interaction_and_rejects_impossible_triples(self):
+        # A clean-output shift of +3 and additional shift of -1 give a total shift of +2.
+        x = np.full((2, 4, 200), 2.)
+        x[:, 0] = 3.
+        q = dict(rmse=x, gap=np.ones_like(x), ssim=np.ones_like(x))
+        row = report.image_error(q)
+        self.assertEqual(row["interaction"], -6.)
+        self.assertEqual(row["clean_mse"]+row["gap_mse"]+row["interaction"], row["attacked_mse"])
+        x[0, 1, 3] = 9.
+        with self.assertRaises(ValueError):
+            report.image_error(q)
