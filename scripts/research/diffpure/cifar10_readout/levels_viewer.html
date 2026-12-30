@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; script-src 'unsafe-inline'">
+<title>CIFAR-10 逐图净化对照</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f7;color:#182d40;font:15px/1.55 "Microsoft YaHei","Noto Sans CJK SC",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1220px;margin:auto;padding:28px 24px}h1,h2,p{margin:0}h1{font-size:30px;letter-spacing:.2px}h2{font-size:19px}
+.top,.bar,.row,.tagline,.choices{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.top,.bar,.tagline{justify-content:space-between}
+.bar{margin:24px 0 12px}.hint,footer{font-size:13px;color:#50677a}.hint{margin-top:3px}.kicker{color:#00745c;font-size:12px;letter-spacing:1.6px;font-weight:bold}
+.chips{display:flex;gap:5px;flex-wrap:wrap}button,select{min-height:36px;font:inherit;font-size:14px;border-radius:7px;border:1px solid #cdD9df;color:#21384a;padding:5px 10px;background:#fff;cursor:pointer}
+button:hover,select:hover{border-color:#0d7969}button:focus-visible,select:focus-visible{outline:3px solid #3ba4e4;outline-offset:2px}
+button[aria-pressed=true]{color:white;background:#16405a;border-color:#16405a}button small{display:block;font-size:12px;color:inherit}
+.thumbs{display:grid;gap:8px;grid-template-columns:repeat(10,1fr);margin-top:16px}.thumbs button{display:flex;align-items:center;justify-content:center;gap:8px;padding:7px 5px}
+.pixel{background-size:1000% 200%;image-rendering:pixelated;aspect-ratio:1;background-color:#e0e9ed;border-radius:4px}
+.thumbs .pixel{width:32px;flex-shrink:0}section{background:#fff;border:1px solid #d8e3e8;border-radius:13px;padding:18px}
+.set{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:16px 0}.panel{border-top:4px solid var(--accent);min-width:0}
+.badge{font:bold 15px/25px Arial;text-align:center;width:25px;background:var(--accent);color:white;border-radius:7px}
+.panel label{color:#496074;font-size:13px}.method{font-weight:bold;max-width:100%}
+.row{gap:8px}.gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.gallery article{min-width:0}.gallery .pixel{width:100%}.gallery h3{margin:0 0 10px;font-size:16px}
+.prediction{font-size:17px;font-weight:bold;line-height:2;margin-top:6px}.ok{color:#007658}.bad{color:#b0442d}
+.metrics{font-size:13px;color:#476174}.summary{display:flex;align-items:center;gap:8px;font-size:14px;flex-wrap:wrap;margin-top:17px;padding-top:13px;border-top:1px solid #deE6ea}
+.summary b{font-size:18px;color:var(--accent);margin-right:10px}.panel .hint{min-height:40px;margin-top:10px}
+.note{font-size:13px;color:#516a7c;background:#f2f6f8;padding:9px 13px;margin-top:13px;border-radius:6px}
+.chart{width:100%;overflow:auto}svg{display:block;width:100%;min-width:700px}svg text{font-family:inherit}
+footer{margin:16px 0 4px;line-height:1.9}#info{font-weight:normal;color:#4e6879;font-size:14px}
+#reference{margin-top:14px;font-size:14px}.totals{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:12px 0 18px}
+.totals span{font-size:13px;color:#556e80;display:block}.totals strong{font-size:20px}
+.color-a{color:#00745c}.color-b{color:#a04921}.thin{font-weight:normal}
+@media(max-width:990px){.thumbs{grid-template-columns:repeat(5,1fr)}.panel{padding:12px}.panel .hint{min-height:60px}.gallery{gap:9px}.gallery h3{font-size:14px}}
+@media(max-width:700px){main{padding:15px 10px}.set{grid-template-columns:1fr;gap:10px}.gallery{grid-template-columns:1fr 1fr;gap:16px 10px}.thumbs button{flex-direction:column;gap:2px;font-size:12px}
+.thumbs{gap:5px}h1{font-size:24px}.panel .hint{min-height:0}.totals strong{font-size:17px}section{padding:12px}.tops{font-size:12px}.summary{margin-top:9px;padding-top:6px}.totals{gap:7px}}
+</style>
+</head>
+<body><main>
+<header class="top"><div><div class="kicker">CIFAR-10　/　RESNET-18　/　预训练 VP 扩散模型</div><h1>加噪档位怎样影响净化图？</h1></div>
+<div class="chips" id="mode"><button data-mode="1" aria-pressed="true">受扰输入</button><button data-mode="0" aria-pressed="false">干净输入</button></div></header>
+<div class="thumbs" id="thumbs" aria-label="选择原图"></div>
+<div class="bar"><h2 id="case"></h2><div class="chips" id="presets"><button>固定参考，降低起点</button><button>首步与完整引导</button><button>对比经典 DiffPure</button><button>只改反向次数</button><button>低档首步与末图</button><button>轨迹内与末图</button></div></div>
+<section><div class="gallery" id="gallery"></div>
+<div class="note" id="reference"></div>
+<p class="hint">上方是第一组噪声下的单张图。SSIM 和 RMSE 均以同一张干净图为参照。显示图按 32 × 32 原始像素放大，分类和度量使用量化前的浮点值。</p></section>
+<div class="set">
+<section id="A" class="panel" style="--accent:#00745c"></section>
+<section id="B" class="panel" style="--accent:#a04921"></section>
+</div>
+<section><div class="tagline"><h2>全部 200 张图的配对结果</h2><label>曲线指标　<select id="stat" aria-label="曲线指标"><option value="4">三种攻击平均准确率</option><option value="1">PGD-20 准确率</option><option value="2">FGSM 准确率</option><option value="3">AutoAttack 准确率</option><option value="0">干净准确率</option><option value="ssim">受扰输出 SSIM</option><option value="rmse">受扰输出 RMSE</option></select></label></div>
+<p class="hint">各点为两组随机场的平均分，不随上方示例切换。横轴按所选方法的档位排列，圆点和方点标示当前选项。</p>
+<div class="totals" id="totals"></div><div class="chart" id="plot"></div></section>
+<footer>每类按固定排序取 20 张，每种攻击各 200 张。图例取每类第一张，攻击按 PGD-20、FGSM、AutoAttack 循环。MLP 用 5 万张干净训练图逐档拟合。<br>
+三种输入均为 8/255 的固定攻击。分类器在引导与评分中相同，结果无法代表自适应白盒鲁棒性或其他模型上的表现。图像和统计已内嵌，离线可用。</footer>
+</main>
+<script id="archive" type="application/json">__ARCHIVE__</script>
+<script>
+"use strict";
+const db=JSON.parse(document.getElementById("archive").textContent), by=id=>document.getElementById(id);
+const state={i:1,mode:1,A:["ref100",20],B:["ref100",180]};
+const colors={A:"#00745c",B:"#a04921"}, sides=["A","B"];
+const option=(v,txt)=>'<option value="'+v+'">'+txt+'</option>';
+const pct=x=>x.toFixed(2)+"%", numeric=(x,n)=>x.toFixed(n);
+function tile(data,i,row){
+  const el=document.createElement("div");el.className="pixel";
+  el.style.backgroundImage='url(data:image/png;base64,'+data.png+')';
+  el.style.backgroundPosition=(i*100/9)+'% '+(row*100)+'%';
+  return el;
+}
+function labelPrediction(p){
+  const ok=p===state.i;
+  return '<span class="'+(ok?"ok":"bad")+'">'+db.labels[p]+(ok?"　✓":"　×")+'</span>';
+}
+function makePanel(id){
+  by(id).innerHTML='<div class="row"><span class="badge">'+id+'</span><select class="method" aria-label="'+id+' 方法" id="m'+id+'">'+Object.entries(db.names).filter(([k])=>k!=="raw").map(([k,v])=>option(k,v[0])).join("")+'</select><label for="t'+id+'" id="l'+id+'"></label><select id="t'+id+'"></select></div><p class="hint" id="p'+id+'"></p><div class="summary" id="s'+id+'"></div>';
+  by("m"+id).onchange=e=>{state[id][0]=e.target.value;redraw()};
+  by("t"+id).onchange=e=>{state[id][1]=+e.target.value;redraw()};
+}
+function sync(id){
+  let [k,t]=state[id];const keys=Object.keys(db.methods[k]).map(Number);
+  if(!keys.includes(t)){t=keys.reduce((best,x)=>Math.abs(t-x)<Math.abs(t-best)?x:best);state[id][1]=t}
+  by("m"+id).value=k;by("l"+id).textContent=db.names[k][1];by("p"+id).textContent=db.names[k][2];
+  by("t"+id).innerHTML=keys.map(x=>option(x,x||"—")).join("");by("t"+id).value=t;by("t"+id).disabled=keys.length===1;
+  const d=db.methods[k][t];
+  by("s"+id).innerHTML='干净 <b>'+pct(d.scores[0])+'</b> 受扰 <b>'+pct(d.scores[4])+'</b> SSIM <b>'+d.ssim.toFixed(3)+'</b>';
+}
+function card(title,k,t,row){
+  const data=db.methods[k][t],entry=data.cases[10*row+state.i];
+  const el=document.createElement("article");el.innerHTML="<h3>"+title+"</h3>";el.append(tile(data,state.i,row));
+  let txt=document.createElement("div");txt.innerHTML='<div class="prediction">'+labelPrediction(entry[0])+'</div><div class="metrics">SSIM '+numeric(entry[1],3)+'　RMSE '+numeric(entry[2],2)+'</div>';
+  el.append(txt);by("gallery").append(el);
+}
+function plot(){
+  const key=by("stat").value,acc=Number.isInteger(Number(key)),unit=acc?"%":"";
+  const levels=Object.keys(db.methods.first).map(Number), value=d=>acc?d.scores[+key]:d[key];
+  const low=key==="ssim" ? .5 : 0,high=acc ? 100 : key==="ssim" ? 1 : 30;
+  const x=i=>55+99.5*i,y=v=>209-182*(v-low)/(high-low);
+  let svg='<svg viewBox="0 0 1100 255" role="img" aria-label="按档位的指标曲线">', overview="";
+  for(let i=0;i<=5;i++){
+    let v=low+i*(high-low)/5,py=y(v);
+    svg+='<path d="M48 '+py+' H1057" stroke="#e1e9ed"/><text x="42" y="'+(py+5)+'" font-size="13" text-anchor="end" fill="#4b657b">'+v.toFixed(key==="ssim"?1:0)+unit+'</text>';
+  }
+  levels.forEach((v,i)=>{svg+='<text x="'+x(i)+'" y="237" text-anchor="middle" font-size="14" fill="#4b657b">'+v+'</text>'});
+  for(const id of sides){
+    const [k,t]=state[id],color=colors[id],set=db.methods[k],fmt=v=>v.toFixed(key==="ssim"?3:2)+unit;
+    const points=levels.flatMap((u,i)=>set[u]||set[0]?[[x(i),y(value(set[u]||set[0])),u,value(set[u]||set[0])]]:[]);
+    overview+='<div class="color-'+id.toLowerCase()+'"><span>'+id+'　'+db.names[k][0]+'　'+(t?t+" 档":"")+'</span><strong>'+fmt(value(set[t]))+'</strong></div>';
+    svg+='<polyline fill="none" stroke="'+color+'" stroke-width="3.5" '+(id==="B"?'stroke-dasharray="8 5"':"")+' points="'+points.map(p=>p[0]+","+p[1]).join(" ")+'"/>';
+    for(const [px,py,u,v] of points){
+      const size=u===t?8:3;
+      svg+='<g fill="'+color+'" stroke="white" stroke-width="1.4"><title>'+id+"　"+(t?u+" 档":"不生成")+"　"+fmt(v)+'</title>';
+      svg+=id==="A"?'<circle cx="'+px+'" cy="'+py+'" r="'+size+'"/>':'<rect x="'+(px-size)+'" y="'+(py-size)+'" width="'+(2*size)+'" height="'+(2*size)+'"/>';
+      svg+='</g>';
+    }
+  }
+  by("totals").innerHTML=overview;by("plot").innerHTML=svg+'</svg>';
+}
+function redraw(){
+  const i=state.i,j=state.mode*10+i;
+  by("case").innerHTML=db.labels[i]+'　<span id="info">编号 '+db.ids[i]+'　·　'+(state.mode?db.attacks[i%3]+"　8/255":"干净图误改检查")+'</span>';
+  Array.from(by("thumbs").children).forEach((el,t)=>el.setAttribute("aria-pressed",t===i));
+  Array.from(by("mode").children).forEach(el=>el.setAttribute("aria-pressed",+el.dataset.mode===state.mode));
+  by("gallery").replaceChildren();card("干净原图","raw",0,0);card(state.mode?"受扰输入":"处理前输入","raw",0,state.mode);
+  const refs=new Set(), titles={target:"双场 MLP",single:"单场 MLP",pair:"双场原特征"};
+  for(const id of sides){
+    sync(id);const [k,t]=state[id], name=db.names[k][0];
+    card('<span style="color:'+colors[id]+'">'+id+'　'+name+(t?' · '+t:"")+'</span>',k,t,state.mode);
+    if(["ref100","direct","first_guided","inside100","noise_guided","blur_guided","shuffled_guided","scaled_first_guided"].includes(k))refs.add("target/100");
+    else if(["single100","first_single100","inside_single100"].includes(k))refs.add("single/100");
+    else if(k==="pair100")refs.add("pair/100");
+    else if(k==="single_guided")refs.add("single/"+t);
+    else if(k==="pair_guided")refs.add("pair/"+t);
+    else if(["guided","inside","sde_guided","gen180","short_guided","full_guided"].includes(k))refs.add("target/"+t);
+  }
+  by("reference").innerHTML=Array.from(refs,ref=>{
+    const [k,t]=ref.split("/"), d=db.reference[k][t];
+    return t+' 档'+titles[k]+'参考直接分类　'+labelPrediction(d.cases[j])+'　·　受扰均值 '+pct(d.mean);
+  }).join("<br>") || "这两组输出都没有使用特征引导。";
+  plot();
+}
+db.labels.forEach((txt,i)=>{
+  const b=document.createElement("button");b.append(tile(db.methods.raw[0],i,0),document.createTextNode(txt));
+  b.onclick=()=>{state.i=i;redraw()};by("thumbs").append(b);
+});
+by("mode").onclick=e=>{if(e.target.dataset.mode!==undefined){state.mode=+e.target.dataset.mode;redraw()}};
+const presets=[[["ref100",20],["ref100",180]],[["first",100],["guided",100]],[["ref100",40],["sde",60]],[["short",180],["full",180]],[["first_guided",20],["ref100",20]],[["inside100",20],["ref100",20]]];
+Array.from(by("presets").children).forEach((b,i)=>{b.onclick=()=>{state.A=presets[i][0].slice();state.B=presets[i][1].slice();redraw()}});
+by("stat").onchange=plot;sides.forEach(makePanel);redraw();
+</script></body></html>

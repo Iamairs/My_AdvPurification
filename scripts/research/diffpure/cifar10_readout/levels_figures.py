@@ -118,9 +118,11 @@ def replay(meta, decisions):
     folder = fit.root(cfg)/"evaluation"
     fixed, _ = ev.fixed_inputs(cfg, net, test, "cpu")
     pixels = {}
+    checked = 0
     with torch.no_grad():
         for t in r.LEVELS:
-            for phase in r.phases(t):
+            phases = r.phases(t) + (("direction",) if t in r.CONTROL_LEVELS else ())
+            for phase in phases:
                 key = r.name(phase, t, "test")
                 rec = decisions[key]
                 path = folder/(key+".pt")
@@ -138,10 +140,17 @@ def replay(meta, decisions):
                     ev.finite_images(raw, (len(ids), 3, 32, 32))
                     for method, images in raw.items():
                         verified = net(images).argmax(1).tolist()
+                        checked += len(verified)
                         for idx, img, pred in zip(ids, images, verified, strict=True):
                             if pred != int(row["pred"][method][idx]):
                                 raise ValueError(f"CPU prediction changed: {key} {route} {method} {idx}")
                             rgb = Image.fromarray(img.permute(1, 2, 0).mul(255).round().byte().numpy())
+                            if phase == "direction" and method in ("first", "ddim", "ddim_guided"):
+                                base = "ref100" if method == "ddim_guided" else method
+                                earlier, result = pixels[t, route, base, idx]
+                                if pred != result or earlier.tobytes() != rgb.tobytes():
+                                    raise ValueError("Repeated anchor snapshot changed")
+                                continue
                             pixels[t, route, method, idx] = (rgb, pred)
         path = folder/"endpoint.pt"
         control = decisions["endpoint_test"]
@@ -149,16 +158,17 @@ def replay(meta, decisions):
             raise ValueError("Changed endpoint control images")
         for route, images in torch.load(path, map_location="cpu", weights_only=True).items():
             ids = [i for i in range(10) if route == "clean" or r.ROUTES[1+i % 3] == route]
+            checked += len(ids)
             for idx, img, pred in zip(ids, images, net(images).argmax(1).tolist(), strict=True):
                 if pred != int(control["routes"][route]["pred"][idx]):
                     raise ValueError("CPU no-generator replay failed")
                 rgb = Image.fromarray(img.permute(1, 2, 0).mul(255).round().byte().numpy())
                 pixels[0, route, "direct", idx] = (rgb, pred)
-    print("Replayed predictions on", len(pixels), "floating-point example images")
+    print("Replayed predictions on", checked, "floating-point examples,", len(pixels), "after merging anchors")
     return pixels
 
 
-def grid(meta, pixels, title, note, columns, groups):
+def grid(meta, pixels, title, note, columns, groups, *, reference=None):
     pitch, x0, h = 144, 283, 2055
     w = x0+pitch*len(columns)-25
     img, d = page(w, h, title, note)
@@ -174,6 +184,9 @@ def grid(meta, pixels, title, note, columns, groups):
         label(d, 54, y+34, "真值   "+LABELS[i], 22, bold=True)
         label(d, 54, y+78, ATTACKS[i % 3], 20, MUTED)
         label(d, 54, y+115, Path(meta["test_ids"][i]).stem, 19, MUTED)
+        if reference is not None:
+            pred = int(reference[r.ROUTES[1+i % 3]]["pred"]["target"][i])
+            label(d, 54, y+148, "参考   "+LABELS[pred], 19, GREEN if pred == i else RED)
         for j, (t, method, _) in enumerate(columns):
             route = "clean" if j == 0 else r.ROUTES[1+i % 3]
             rgb, pred = pixels[t, route, method, i]
@@ -187,6 +200,21 @@ def grid(meta, pixels, title, note, columns, groups):
 def examples(meta, decisions):
     pixels = replay(meta, decisions)
     start = [(5, "raw", "干净图"), (5, "raw", "受扰图")]
+    cols = (start + [(100, "first", "直接分类"), (100, "single_guided", "单场引导")]
+            + [(t, "ref100", str(t)) for t in (20, 40, 100, 180)]
+            + [(t, "sde", str(t)) for t in (60, 100, 180)])
+    grid(meta, pixels, "CIFAR-10   |   降低生成起点后，哪些细节保留了下来？",
+         "左侧参考为 100 档正负噪声的 MLP 预测特征直接分类。单场引导只用正噪声校正 100 档 DDIM 末图。数字为生成起点。",
+         cols, [(0, 1, "输入", INK), (2, 3, "100 档单场", COLORS["first"]),
+                (4, 7, "固定 100 档双场参考引导 DDIM", GREEN), (8, 10, "经典 DiffPure", COLORS["sde"])],
+         reference=decisions[r.name("ddim", 100, "test")]["routes"]).save(DEST/"comparison.png", optimize=True)
+    alternatives = [("first", "首步原图"), ("first_guided", "首步校正"), ("ref100", "末图校正"),
+                    ("inside100", "轨迹内"), ("blur_guided", "模糊校正"), ("shuffled_guided", "打乱校正")]
+    cols = start + [(t, k, text) for t in r.CONTROL_LEVELS for k, text in alternatives]
+    grid(meta, pixels, "CIFAR-10   |   同一语义参考，分别校正什么图？",
+         "参考固定在 100 档。模糊与打乱使用各自 DDIM 末图相对输入的改动幅度。每组第一列是未校正的首步图。",
+         cols, [(0, 1, "输入", INK), (2, 7, "20 档", GREEN), (8, 13, "40 档", COLORS["first"])],
+         reference=decisions[r.name("ddim", 100, "test")]["routes"]).save(DEST/"intervention.png", optimize=True)
     cols = start + [(t, method, f"参考 {t if method == 'guided' else 100}")
                     for t in (10, 20, 180) for method in ("guided", "ref100")]
     grid(meta, pixels, "CIFAR-10   |   参考档位与生成起点的交叉对照",
