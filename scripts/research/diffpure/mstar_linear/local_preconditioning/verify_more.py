@@ -215,7 +215,49 @@ def component_checks():
     print("verified paired clean-output diagnostics and their six permutations", len(entries))
 
 
+def region_checks(which):
+    prefix = "regions/"+which
+    meta = record(prefix+".json")
+    data, table = rows(prefix+"_chips.csv"), rows(prefix+".csv")
+    assert meta["bounds"] == record("regions/mstar.json")["bounds"]
+    if which == "mstar":
+        assert meta["inputs"] == record("test/protocol.json")["details"]
+    totals = {}
+    for row in table:
+        ds, mode, region = [row[k] for k in ("dataset", "mode", "region")]
+        part = [r for r in data if (r["dataset"], r["mode"], r["region"]) == (ds, mode, region)]
+        n = int(row["n"])
+        assert [int(r["index"]) for r in part] == list(range(n))
+        w, a, b = [np.array([float(r[k]) for r in part]) for k in ("weight", "direct", "paired")]
+        match(w.mean(), row["coverage"])
+        match((b-a).mean(), row["contribution"])
+        assert (w > 0).sum() == int(row["tiles_with_pixels"])
+        if w.mean() > 0:
+            match([a.sum()/w.sum(), b.sum()/w.sum(), (b-a).sum()/w.sum()], [row[k] for k in ("direct", "paired", "delta")])
+        samples = np.random.default_rng(meta["bootstrap_seed"]).integers(n, size=(meta["bootstrap"], n))
+        match(np.quantile((b-a)[samples].mean(1), [.025, .975]), [row["low"], row["high"]])
+        family = "sd" if region in ("low", "middle", "high") else "boxes"
+        for name, x in (("support", w), ("direct", a), ("paired", b)):
+            key = (ds, mode, family, name)
+            totals[key] = totals.get(key, 0)+x
+    for (ds, mode, family, name), values in totals.items():
+        if name == "support":
+            match(values, np.ones(len(values)))
+        elif which == "mstar":
+            source = "test/clean.csv" if mode == "clean" else "test/macro.csv"
+            ref = next(r for r in rows(source) if r["run"] == name+"_120")
+            match(values.mean(), ref["ssim"], 3.e-6)
+        else:
+            ref = [float(r["ssim"]) for r in rows("external_120/tiles.csv") if
+                   (r["dataset"], r["mode"], r["method"]) == (ds, mode, name)]
+            match(values, ref, 3.e-6)
+    print("verified pixel support, paired intervals and SSIM sums", which)
+
+
 if __name__ == "__main__":
+    for source in ("mstar", "external"):
+        if (BASE/("regions/"+source+".json")).exists():
+            region_checks(source)
     if (BASE/"components/protocol.json").exists():
         component_checks()
     if (BASE/"probes/protocol.json").exists():

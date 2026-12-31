@@ -1,0 +1,14 @@
+{
+  "anchors": "training_clean_block_sd_quartiles_gray",
+  "bounds": [
+    14.947688102722168,
+    21.95839500427246
+  ],
+  "inputs": "f8709e02b352925cdb537db6ee1e79a5f8fb69f3232a6d85a87442589698fb37",
+  "code": "4b454431d3dccd2c9e1b34cff970acb14652d623e89d3d50ca221c67132d59fb",
+  "bootstrap_unit": "one chip",
+  "bootstrap": 5000,
+  "bootstrap_seed": 401111,
+  "quantity": "paired_minus_direct_contribution_to_full_image_ssim",
+  "notes": "Post-hoc diagnostics only. Per-chip values are divided by all valid SSIM centers."
+}

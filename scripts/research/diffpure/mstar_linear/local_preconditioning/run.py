@@ -15,7 +15,7 @@ from advpur.research.diffpure.mstar_linear.local_preconditioning import protocol
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stage", choices=["diagnose", "train", "evaluate", "external", "check",
-                                          "steps", "adaptive", "oracle", "probes"])
+                                          "steps", "adaptive", "oracle", "probes", "regions"])
     parser.add_argument("--batches", type=int, default=20, help="Number of 10-image matched adaptive batches")
     parser.add_argument("--external-root", type=Path, help="Root containing HRSID/coco and SSDD/coco")
     parser.add_argument("--split", choices=["pilot", "val", "test"], default="pilot")
@@ -27,6 +27,11 @@ def main():
     cfg = p.configuration()
     device = p.device()
     data = p.development(cfg)
+    if ns.stage == "regions":
+        from advpur.research.diffpure.mstar_linear.local_preconditioning import regions
+        if ns.external_root is None:
+            parser.error("--external-root is required")
+        regions.transfers(cfg, data, device, ns.external_root)
     if ns.stage == "probes":
         from advpur.research.diffpure.mstar_linear.local_preconditioning import probes
         probes.run(cfg, data, device)

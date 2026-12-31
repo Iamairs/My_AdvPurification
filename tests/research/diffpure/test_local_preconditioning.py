@@ -358,3 +358,23 @@ def test_shapley_sums_and_interactions():
     np.testing.assert_allclose(components.shapley(values), [[3., .5], [-2., .5], [1., 0.]])
     with pytest.raises(ValueError):
         components.shapley(values[1:])
+
+
+def test_region_contributions_partition_the_original_ssim():
+    from advpur.research.diffpure.mstar_linear.local_preconditioning import regions
+    from advpur.research.diffpure.reference_mechanism.image_measures import structural_similarity
+    x, y = pairs().clean, pairs().observed
+    boxes = torch.zeros_like(x, dtype=torch.bool)
+    boxes[:, :, 5:6, 6:7] = True
+    mask = regions.roi_maps(x, (50., 85.), boxes)
+    assert mask["in_box"].sum() == len(x)
+    assert not (mask["outside"] & (mask["in_box"] | mask["near_box"])).any()
+    direct = regions.ssim_map(y, x)
+    paired = regions.ssim_map(x, x)
+    torch.testing.assert_close(direct.flatten(1).mean(1), structural_similarity(y, x))
+    table = regions.statistics(dict(direct=direct, paired=paired), mask)
+    rows, chips = regions.finish([table], "mock", "clean", len(x))
+    assert len(chips) == 6*len(x)
+    for subset in (rows[:3], rows[3:]):
+        assert sum(r["coverage"] for r in subset) == pytest.approx(1.)
+        assert sum(r["contribution"] for r in subset) == pytest.approx(float((paired-direct).mean()), abs=1.e-6)
