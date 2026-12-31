@@ -233,3 +233,19 @@ def test_last_image_energy_and_replay():
             torch.testing.assert_close(amps[name], amps[methods[0]])
     with pytest.raises(ValueError):
         f.purify(chain, x, z, "missing")
+
+
+def test_wide_inference_matches_the_comparison():
+    from scripts.research.local_reliability import purify, strength
+
+    x, z = inputs()
+    x.requires_grad_(True)
+    net = Counter()
+    chain = s.Purifier(net, process(), use_checkpoint=False)
+    for name, count in (("direct120", 20), ("wide120", 24)):
+        net.times.clear()
+        y = purify.apply(chain, x, z, name)
+        assert len(net.times) == count and net.times[-20] == 119 and net.times[-1] == 0
+        torch.testing.assert_close(y, chain(x, z, strength.PLANS[name]), rtol=0, atol=0)
+        gradient = torch.autograd.grad(y.sum(), x)[0]
+        assert gradient.isfinite().all() and gradient.norm() > 0

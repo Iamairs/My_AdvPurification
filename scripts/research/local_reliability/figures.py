@@ -281,6 +281,71 @@ def field_cases(tab):
                 protocol=json_hash(fidelity.common(tab)[1])))
 
 
+def source_cases(tab):
+    """按同一 120 档权重有无引导的四种结局各取首例，保留失败例。"""
+    from scripts.research.local_reliability import source_check, strength
+
+    group = strength.LABELS[source_check.VIT]
+    names = [path.split("/")[1] for path in tab.meta["ids"][:10]]
+    original = tab.load("raw", "clean")["output"]
+    methods = ["raw", "direct20", "positive", "sibling_plain", "wide_positive", "direct120", "wide120"]
+    records = {name: strength.record(tab, name, group) for name in methods}
+    correct = {k: rec["scores"][source_check.VIT].eq(tab.labels) for k, rec in records.items()}
+    changed = (records["raw"]["output"] != original).flatten(1).any(1)
+    chosen, counts = choose(correct["wide120"], correct["direct120"], changed)
+    rows = []
+    for j in chosen:
+        row = [(rgb(original[j]), names[int(tab.labels[j])] + f"  ·  #{j}", None)]
+        for name in methods:
+            rec = records[name]
+            pred = names[int(rec["scores"][source_check.VIT][j])]
+            rmse = float(rec["scores"]["rmse"][j])
+            row.append((rgb(rec["output"][j]), f"{pred}   {rmse:.1f}", bool(correct[name][j])))
+        rows.append(row)
+    grid("ViT-Tiny 自身 PGD-20    |    同一模型加上引导后，哪些改对，哪些改错",
+         "按最后两列分类对错的四种组合各取首例。列头数字依次表示权重档位和采样起点。图下为 ViT 预测与 RMSE，绿色判对，红色判错。",
+         ["原片", "受扰输入", "20 / 20 普通", "20 / 20 引导", "120 / 20 普通", "120 / 20 引导",
+          "120 / 120 普通", "120 / 120 引导"], rows, "source_cases")
+    atomic_json(FOLDER/"source_cases.json", dict(first="wide120", second="direct120", group=source_check.GROUP,
+                counts=counts, seed=tab.seed, index=chosen, ids=[tab.meta["ids"][j] for j in chosen],
+                methods=methods, protocol=json_hash(strength.identity(tab))))
+
+
+def source_plot():
+    """区分换攻击来源和换读者，所有数字均为固定 PGD-20 的 200 张。"""
+    def records(folder):
+        with (p.DOC/"results"/folder/"summary.csv").open(encoding="utf-8", newline="") as stream:
+            return {(r["source"], r.get("method", r.get("name"))): r for r in csv.DictReader(stream)}
+    data = records("source_check")
+    data.update(records("strength"))
+    methods = [("raw", "受扰输入"), ("direct20", "配对 20 档"), ("positive", "20 档残差引导"),
+               ("wide_positive", "120 档权重从 20 档引导"), ("direct120", "配对 120 档"), ("wide120", "120 档残差引导")]
+    sources = ["resnet18", "vit_tiny_patch16"]
+    fig, axes = plt.subplots(1, 2, figsize=(12.6, 5.6))
+    fig.subplots_adjust(left=.194, right=.98, top=.713, bottom=.18, wspace=.115)
+    fig.text(.02, .91, "PGD-20    |    换读者和换攻击来源的区别", fontsize=16.5, weight="bold")
+    fig.text(.02, .825, "每组 200 张相同原片。蓝条与右侧数字为受到攻击的分类器，橙色菱形为另一分类器读取同一幅图像的准确率。", color=GRAY, fontsize=10.5)
+    for i, ax in enumerate(axes):
+        style(ax)
+        ax.set_title(["针对 ResNet-18 的攻击", "针对 ViT-Tiny 的攻击"][i], fontsize=12., weight="bold", loc="left", pad=12)
+        ax.set_yticks(range(len(methods)), [t[1] for t in methods[::-1]] if i == 0 else [])
+        ax.set_xlim(0, 1.225)
+        ax.set_ylim(-.55, len(methods)-.45)
+        ax.set_xticks([0., .25, .5, .75, 1.])
+        ax.xaxis.set_major_formatter(PercentFormatter(xmax=1., decimals=0))
+        for j, (m, _) in enumerate(methods[::-1]):
+            row = data[sources[i], m]
+            value = int(row[sources[i]])/200
+            other = int(row[sources[1-i]])/200
+            ax.barh(j, value, height=.49, color=BLUE)
+            ax.scatter(other, j, marker="D", s=48, color="#E38128", edgecolors="white", linewidths=.7, zorder=4)
+            ax.text(1.184, j, f"{value:.1%}", ha="right", va="center", fontsize=9.8)
+        ax.axhline(2.5, color="#A5BCC8", lw=.8)
+    fig.text(.02, .046, "两种权重均只用 ResNet-18 的 PGD-10 配对微调。下三行固定同一份 120 档权重，所有扩散路径均有 20 个反向时刻。", color=GRAY, fontsize=9.7)
+    fig.savefig(FOLDER/"sources.png", dpi=155, facecolor="white")
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tables-only", action="store_true", help="只用归档的小表绘制比较图")
@@ -292,6 +357,8 @@ if __name__ == "__main__":
         for select_mask in (True, False):
             examples(tab, masks=select_mask)
         field_cases(tab)
+        source_cases(tab)
     summary()
     mechanism()
     field_compare()
+    source_plot()

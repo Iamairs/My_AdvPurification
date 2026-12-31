@@ -1,0 +1,86 @@
+{
+  "identity": {
+    "source_check": "f0282e4d2beeaa930df1f4fdd389cf1b89a81b9b355f6844f3d6342a9635ae9d",
+    "first": "17bf3f06bee7f27b53aed0f796f9b40047490735ef070b4e5f52155d0c386395",
+    "readers": [
+      "resnet18",
+      "mobilenet_v1",
+      "vgg19",
+      "vit_tiny_patch16"
+    ],
+    "plans": {
+      "sibling_plain": {
+        "prior": "direct75_120",
+        "level": 20,
+        "stage": "plain",
+        "reference": "positive",
+        "field": "uniform",
+        "scale": 1.0,
+        "power": 0.5,
+        "match_mass": false,
+        "probe": 1,
+        "window": 5,
+        "amplitude": 1.0
+      },
+      "wide_positive": {
+        "prior": "direct75_120",
+        "level": 20,
+        "stage": "path",
+        "reference": "positive",
+        "field": "uniform",
+        "scale": 1.0,
+        "power": 0.5,
+        "match_mass": false,
+        "probe": 1,
+        "window": 5,
+        "amplitude": 1.0
+      },
+      "direct120": {
+        "prior": "direct75_120",
+        "level": 120,
+        "stage": "plain",
+        "reference": "positive",
+        "field": "uniform",
+        "scale": 1.0,
+        "power": 0.5,
+        "match_mass": false,
+        "probe": 1,
+        "window": 5,
+        "amplitude": 1.0
+      },
+      "wide120": {
+        "prior": "direct75_120",
+        "level": 120,
+        "stage": "path",
+        "reference": "positive",
+        "field": "uniform",
+        "scale": 1.0,
+        "power": 0.5,
+        "match_mass": false,
+        "probe": 1,
+        "window": 5,
+        "amplitude": 1.0
+      }
+    },
+    "seed": 101010,
+    "groups": [
+      "pgd",
+      "vit_pgd"
+    ],
+    "clean": true,
+    "batch": 10,
+    "code": {
+      "strength.py": "fd3c762b0de21261b2b9f6719f1f236a695917a405b8120f076e9845827778d5",
+      "source_check.py": "7ee14043e1c3cd6dad80ccf38d47dfdd3907cdead4b45fd199d78c6e87394064",
+      "report.py": "0cc285a94e4ee60b7b48437f4fbf293c493f24e9e77fd09b0b06576f4908fa7e",
+      "sampler.py": "79e8e2578bc6464722b1ebf1062ffad7907e487d3148446b0a4d7a9ca5bf5c74"
+    }
+  },
+  "protocol_sha256": "f1b00b7d055581435bd8d147b0e3f501c90eb1dff832686800dd77e3828b320f",
+  "exploratory": true,
+  "earlier": "../source_check/protocol.json",
+  "id_mapping": "../test/protocol.json",
+  "replay_batch": 10,
+  "plain_tolerance": 0.0,
+  "positive20_tolerance": 5e-06
+}

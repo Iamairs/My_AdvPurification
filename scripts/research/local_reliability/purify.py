@@ -1,4 +1,4 @@
-"""用单份 direct75_20 处理单张线性幅度 SAR 图，保留浮点结果和预览。"""
+"""用单份配对扩散权重处理单张线性幅度 SAR 图，保留浮点结果和预览。"""
 from __future__ import annotations
 
 import argparse
@@ -40,6 +40,10 @@ def read_input(path):
 
 def apply(chain, x, z, method):
     """可微推理接口。随机场由调用方提供，评估时保留梯度图。"""
+    if method == "wide120":
+        return chain(x, z, s.Plan(prior=c.WIDE, level=120, reference="positive", field="uniform"))
+    if method == "direct120":
+        return chain(x, z, p.settings()[1][method])
     if method in fidelity.PLANS:
         return fidelity.purify(chain, x, z, method)
     if method == "positive":
@@ -63,7 +67,8 @@ def main(args):
     if any(path.exists() for path in paths):
         raise FileExistsError("输出已存在，请指定新的输出目录")
     config = p.base.configuration()
-    net, process = p.base.audited(config, c.PAIRED, dev)
+    prior = c.WIDE if args.method in ("wide120", "direct120") else c.PAIRED
+    net, process = p.base.audited(config, prior, dev)
     chain = s.Purifier(net, process).eval()
     with evaluation_arithmetic("strict_fp32") as policy, sdpa_kernel(SDPBackend.MATH):
         generator = torch.Generator(device=dev).manual_seed(args.seed)
@@ -75,8 +80,8 @@ def main(args):
     dest.mkdir(exist_ok=True, parents=True)
     np.save(paths[0], values, allow_pickle=False)
     Image.fromarray(np.rint(values*255).astype(np.uint8)).save(paths[1])
-    weights = p.base.read_json(p.base.REPORT)["stages"][c.PAIRED]
-    stats = dict(method=args.method, prior=c.PAIRED, seed=args.seed, device=str(dev), batch=1,
+    weights = p.base.read_json(p.base.REPORT)["stages"][prior]
+    stats = dict(method=args.method, prior=prior, seed=args.seed, device=str(dev), batch=1,
                  input_sha256=file_hash(src), output_sha256=file_hash(paths[0]),
                  checkpoint_sha256=weights["sha256"], ema=weights["ema"], arithmetic=policy,
                  code=p.dc.code_hashes(__file__, c.__file__, f.__file__, s.__file__, fidelity.__file__, p.CONFIG),
@@ -90,7 +95,7 @@ if __name__ == "__main__":
     parser.add_argument("--input", required=True)
     parser.add_argument("--output", required=True)
     parser.add_argument("--method", default="positive",
-                        choices=("positive", "single", "end_plus", "symmetric", "double_probe", "direct20",
+                        choices=("positive", "wide120", "direct120", "single", "end_plus", "symmetric", "double_probe", "direct20",
                                  *fidelity.PLANS))
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
     parser.add_argument("--seed", type=int, default=101010)

@@ -1,0 +1,43 @@
+{
+  "identity": {
+    "first": "17bf3f06bee7f27b53aed0f796f9b40047490735ef070b4e5f52155d0c386395",
+    "previous": "f1b00b7d055581435bd8d147b0e3f501c90eb1dff832686800dd77e3828b320f",
+    "seed": 101010,
+    "groups": [
+      "clean",
+      "resnet18/pgd_8_255",
+      "resnet18/fgsm_8_255",
+      "resnet18/autoattack_8_255"
+    ],
+    "ids": "4a4f70c826a6ee279c2bd9fa865f5c5c83d7996fd278aed5ecbef8defe823ae7",
+    "plan": {
+      "prior": "direct75_120",
+      "level": 120,
+      "stage": "path",
+      "reference": "positive",
+      "field": "uniform",
+      "scale": 1.0,
+      "power": 0.5,
+      "match_mass": false,
+      "probe": 1,
+      "window": 5,
+      "amplitude": 1.0
+    },
+    "code": {
+      "wide.py": "adf38c07ec9558ae73afcf83af143af4197917dde1db8611faae18029e8828cb",
+      "strength.py": "fd3c762b0de21261b2b9f6719f1f236a695917a405b8120f076e9845827778d5",
+      "report.py": "0cc285a94e4ee60b7b48437f4fbf293c493f24e9e77fd09b0b06576f4908fa7e",
+      "sampler.py": "79e8e2578bc6464722b1ebf1062ffad7907e487d3148446b0a4d7a9ca5bf5c74"
+    }
+  },
+  "protocol_sha256": "6c2df87d4dd90a883bba6ca4090b9d3e18840b1aa49b68bf28f277dcac7103ca",
+  "exploratory": true,
+  "readers": [
+    "resnet18",
+    "mobilenet_v1",
+    "vgg19",
+    "vit_tiny_patch16"
+  ],
+  "earlier": "../strength/protocol.json",
+  "id_mapping": "../test/protocol.json"
+}

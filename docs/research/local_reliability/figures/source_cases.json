@@ -1,0 +1,50 @@
+{
+  "first": "wide120",
+  "second": "direct120",
+  "group": "vit_tiny_patch16/pgd_8_255",
+  "counts": [
+    {
+      "a": true,
+      "b": false,
+      "count": 44
+    },
+    {
+      "a": false,
+      "b": true,
+      "count": 3
+    },
+    {
+      "a": true,
+      "b": true,
+      "count": 134
+    },
+    {
+      "a": false,
+      "b": false,
+      "count": 19
+    }
+  ],
+  "seed": 101010,
+  "index": [
+    3,
+    0,
+    2,
+    1
+  ],
+  "ids": [
+    "test/BTR60/HB03367.png",
+    "test/2S1/HB15043.png",
+    "test/BRDM2/HB15118.png",
+    "test/BMP2/HB03439.png"
+  ],
+  "methods": [
+    "raw",
+    "direct20",
+    "positive",
+    "sibling_plain",
+    "wide_positive",
+    "direct120",
+    "wide120"
+  ],
+  "protocol": "f1b00b7d055581435bd8d147b0e3f501c90eb1dff832686800dd77e3828b320f"
+}
