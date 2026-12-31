@@ -137,3 +137,41 @@ def test_declared_controls():
     for plan in plans.values():
         y = model(x, z, plan)
         assert y.shape == x.shape and y.isfinite().all() and y.min() >= 0 and y.max() <= 1
+
+
+def test_followup_estimates_and_gradient():
+    from advpur.research.local_reliability import refinement as f
+    x, z = inputs()
+    x.requires_grad_(True)
+    chain = s.Purifier(Counter(), process(), use_checkpoint=False)
+    actual = f.positive_only(chain, x, z)
+    expected = chain(x, z, s.Plan(reference="positive", field="uniform"))
+    torch.testing.assert_close(actual, expected, atol=1.e-12, rtol=1.e-12)
+    obs = chain.observe(x, z, s.Plan())
+    for name in ("matched_even", "matched_random"):
+        torch.testing.assert_close(f.norm(f.substitute(obs, z, name)), f.norm(obs.second+obs.odd))
+    torch.testing.assert_close(f.norm(f.substitute(obs, z, "matched_z")-obs.second), f.norm(obs.odd))
+    for name in (*f.FUSIONS, *f.DIRECTIONS):
+        result = f.refine(chain, x, z, name)
+        gradient = torch.autograd.grad(result.sum(), x)[0]
+        assert gradient.isfinite().all() and gradient.norm() > 0
+        assert result.shape == x.shape and result.min() >= 0 and result.max() <= 1
+
+
+def test_response_mask_replay():
+    from advpur.research.local_reliability import refinement as f
+    x = inputs()[0].float()
+    chain = s.Purifier(Counter(), process(), use_checkpoint=False)
+    with torch.no_grad():
+        torch.manual_seed(161)
+        masks = f.response_masks(chain, x, torch.randn_like(x))
+        assert torch.equal(s.shifted(masks["response15"]), masks["shift_response15"])
+        for m in masks.values():
+            assert (m.flatten(1).sum(1) == int(.15*x[0].numel())).all()
+        torch.manual_seed(161)
+        direct = f.dc.sample(chain.model, x, f.dc.Plan(fraction=.15), masks["response15"])
+        next_draw = torch.randn_like(x)
+        torch.manual_seed(161)
+        replay = f.dc_with_response(chain, x, "response15")
+        assert torch.equal(direct, replay)
+        assert torch.equal(next_draw, torch.randn_like(x))

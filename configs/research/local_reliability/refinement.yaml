@@ -1,0 +1,8 @@
+# 以下属于看到首批测试结果后的解释性对照。
+prior: direct75_20
+mask_prior: shared
+output: outputs/local_reliability/refinement_v1
+plans:
+  direction: [actual_positive, odd, matched_random, matched_z, matched_even, reverse_odd]
+  fidelity: [confidence, image_confidence, shift_confidence, double_anchor, coherence, positive_confidence, positive_global, positive_shift, positive_anchor, half_mix, positive_alone, single_alone]
+  masks: [response15, shift_response15, stable15]
