@@ -213,3 +213,17 @@ def test_export_and_standalone_verification(tmp_path, monkeypatch):
     check = runpy.run_path(str(path))["check"]
     check.__globals__["BASE"] = p.RESULTS
     check("toy")
+
+
+def test_choose_locks_validation_tradeoff():
+    from advpur.research.diffpure.mstar_linear.local_preconditioning import selection
+
+    options = dict(accuracy_margin=.01, levels=[20, 60, 90, 120])
+    rows = []
+    for name in model.METHODS:
+        for i, level in enumerate(options["levels"]):
+            accuracy = [.3, .69, .70, .70][i] if name != "global" else [.4, .42, .52, .51][i]
+            rows.append(dict(run=f"{name}_{level}", origin=accuracy, ssim=1.-i/10))
+    result = selection.choose(options, rows)["selection"]
+    assert result["paired"]["run"] == "paired_60" and result["paired"]["feasible"]
+    assert result["global"]["run"] == "global_90" and not result["global"]["feasible"]

@@ -11,7 +11,7 @@ from advpur.research.diffpure.mstar_linear.local_preconditioning import protocol
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("split", choices=["training", "pilot", "val", "test", "external"])
+    parser.add_argument("split", choices=["training", "pilot", "val", "test", "external", "select"])
     parser.add_argument("--runs", nargs="+", help="List of method_level tags")
     parser.add_argument("--folder", help="Result subdirectory relative to this research topic")
     parser.add_argument("--ref", default="direct_120")
@@ -22,6 +22,9 @@ def main():
     opts = cfg["local_preconditioning"]
     if args.split == "training":
         report.archive_training(cfg, opts["train_methods"])
+    elif args.split == "select":
+        from advpur.research.diffpure.mstar_linear.local_preconditioning import selection
+        selection.lock(cfg)
     elif args.split == "external":
         report.external_summary(cfg, args.runs or ["raw", *report.ev.METHODS], args.level)
     else:
