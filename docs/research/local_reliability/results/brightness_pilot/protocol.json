@@ -1,0 +1,31 @@
+{
+  "exploratory": true,
+  "identity": {
+    "first": "2678aaf194ff06d4822fa9fbd29db4eb8d5f79df648a243d49f6194046847600",
+    "source": "85cf69acf682cd79e838e077771a01764fc40711ba3a353b5e222f934fb3acb0",
+    "prior": "shared",
+    "fraction": 0.15,
+    "window": 5,
+    "rule": "smallest local mean",
+    "code": {
+      "brightness.py": "10245450fbcaaf14f22c69e1705c765c5ee094e93703791f961218a9beb78957",
+      "sampler.py": "697d091bdd151015d4d7494882755db6127fe9a59bf082693821b985ab8f2347",
+      "diagnosis.py": "3d6d053de8fdd5ad8010c611c1b8de3e823a0f5fe86fb56b7e27b45e3ff64081",
+      "report.py": "0cc285a94e4ee60b7b48437f4fbf293c493f24e9e77fd09b0b06576f4908fa7e"
+    }
+  },
+  "protocol_sha256": "156b7dce979d908e3c2d65b6f18e208d3bccfaf5f1554bf16272cb64df4dc749",
+  "earlier": "../pilot/protocol.json",
+  "seed": 90000,
+  "ids": "8081ed5179fd8cef3b150095a0e3582d1a7c26f8848ac09947a5d4972b9b91de",
+  "groups": [
+    "clean",
+    "resnet18/pgd10"
+  ],
+  "readers": [
+    "resnet18",
+    "mobilenet_v1",
+    "vgg19",
+    "vit_tiny_patch16"
+  ]
+}

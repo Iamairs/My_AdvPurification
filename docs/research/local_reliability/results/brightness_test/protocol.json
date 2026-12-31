@@ -1,0 +1,33 @@
+{
+  "exploratory": true,
+  "identity": {
+    "first": "17bf3f06bee7f27b53aed0f796f9b40047490735ef070b4e5f52155d0c386395",
+    "source": "62961ccad409136163ac36de6ba213633f2752c5b78b9722df991998a86a1e38",
+    "prior": "shared",
+    "fraction": 0.15,
+    "window": 5,
+    "rule": "smallest local mean",
+    "code": {
+      "brightness.py": "10245450fbcaaf14f22c69e1705c765c5ee094e93703791f961218a9beb78957",
+      "sampler.py": "697d091bdd151015d4d7494882755db6127fe9a59bf082693821b985ab8f2347",
+      "diagnosis.py": "3d6d053de8fdd5ad8010c611c1b8de3e823a0f5fe86fb56b7e27b45e3ff64081",
+      "report.py": "0cc285a94e4ee60b7b48437f4fbf293c493f24e9e77fd09b0b06576f4908fa7e"
+    }
+  },
+  "protocol_sha256": "a17718822ddac9269fb5c49d25bd48da44f2a3a71d99d89bc79ec2a6418cf967",
+  "earlier": "../test/protocol.json",
+  "seed": 101010,
+  "ids": "4a4f70c826a6ee279c2bd9fa865f5c5c83d7996fd278aed5ecbef8defe823ae7",
+  "groups": [
+    "clean",
+    "resnet18/pgd_8_255",
+    "resnet18/fgsm_8_255",
+    "resnet18/autoattack_8_255"
+  ],
+  "readers": [
+    "resnet18",
+    "mobilenet_v1",
+    "vgg19",
+    "vit_tiny_patch16"
+  ]
+}

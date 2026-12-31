@@ -1,0 +1,62 @@
+{
+  "exploratory": true,
+  "identity": {
+    "first": "17bf3f06bee7f27b53aed0f796f9b40047490735ef070b4e5f52155d0c386395",
+    "previous": "62961ccad409136163ac36de6ba213633f2752c5b78b9722df991998a86a1e38",
+    "spec": {
+      "output": "outputs/local_reliability/coupling_v1",
+      "probe": 1,
+      "level": 20,
+      "weights": {
+        "shared_positive": [
+          "shared",
+          "shared"
+        ],
+        "wide_positive": [
+          "direct75_120",
+          "direct75_120"
+        ],
+        "paired_to_clean": [
+          "direct75_20",
+          "shared"
+        ],
+        "clean_to_paired": [
+          "shared",
+          "direct75_20"
+        ]
+      },
+      "controls": [
+        "shift_even",
+        "shift_odd",
+        "gaussian_only",
+        "mirror",
+        "symmetric"
+      ]
+    },
+    "code": {
+      "transfer.py": "88b7869c20e76237a42050908d7ff6ae2a0ec12f9297bc7327097fe3f539bd45",
+      "coupling.py": "60aad8fc5890836bacdcfbeb01c1b6442eee610f5b996831685125abd6c728f9",
+      "refinement.py": "c77d2132fb52da79becbd4a172aa89e8d507b28c81bb3be0ad04c6d326f4c3c6"
+    }
+  },
+  "protocol_sha256": "bab891de60a6626e712c1811341172971d64560d0f0e8ff2be3fbd2e3743f753",
+  "earlier": "../test/protocol.json",
+  "seed": 101010,
+  "ids": "4a4f70c826a6ee279c2bd9fa865f5c5c83d7996fd278aed5ecbef8defe823ae7",
+  "groups": [
+    "clean",
+    "resnet18/pgd_8_255",
+    "resnet18/fgsm_8_255",
+    "resnet18/autoattack_8_255"
+  ],
+  "readers": [
+    "resnet18",
+    "mobilenet_v1",
+    "vgg19",
+    "vit_tiny_patch16"
+  ],
+  "code": {
+    "coupling_report.py": "37d92c9f53c79f96e087b89dac2237e6357b469c3fd63325e7cfd3ab09b275a1",
+    "report.py": "0cc285a94e4ee60b7b48437f4fbf293c493f24e9e77fd09b0b06576f4908fa7e"
+  }
+}
