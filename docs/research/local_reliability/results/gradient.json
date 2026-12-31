@@ -1,0 +1,51 @@
+{
+  "input_protocol": "2678aaf194ff06d4822fa9fbd29db4eb8d5f79df648a243d49f6194046847600",
+  "input_sha256": "3d4d2a14a44920eb3c14b088ca63ae6230b08f425ccc98cfa7d47a2b520ebd4e",
+  "group": "resnet18/pgd10",
+  "sample": "val/2S1/HB19456.png",
+  "batch": 1,
+  "seed": 90000,
+  "results": {
+    "actual_positive": {
+      "norm": 6.044425390427932e-05,
+      "finite": true,
+      "nonzero": 16384,
+      "output": "683ea627138ac35ca340fa047c300c64b0fb729b588dbd3ed15d446764bbba64"
+    },
+    "single": {
+      "norm": 0.0004969522124156356,
+      "finite": true,
+      "nonzero": 16384,
+      "output": "66945ac87198b0b39344c5ffbc9f55d90753ea29640bb9f6025752d2b16ad265"
+    },
+    "local": {
+      "norm": 0.0007276182877831161,
+      "finite": true,
+      "nonzero": 16384,
+      "output": "1d0e54634c8b3e8b7eb26b602729ab7c5d31d7f6fca90373f900ef303f1380bf"
+    },
+    "positive_confidence": {
+      "norm": 9.983415657188743e-05,
+      "finite": true,
+      "nonzero": 16384,
+      "output": "7f59c3cebafd914661ee6272dae20e2cf3739cb6339d066115c29c6df194add0"
+    },
+    "positive_anchor": {
+      "norm": 0.00020588676852639765,
+      "finite": true,
+      "nonzero": 16384,
+      "output": "eb8dcf6184b44636c21c5365e220f179a8a91757ffcf20bebdf8d41bc9a6f7c9"
+    }
+  },
+  "code": {
+    "audit.py": "261f73c8d2c729f9fb1762f244477be82c7253544aba940f14f7c10c32ba96f3",
+    "refinement.py": "c77d2132fb52da79becbd4a172aa89e8d507b28c81bb3be0ad04c6d326f4c3c6",
+    "sampler.py": "79e8e2578bc6464722b1ebf1062ffad7907e487d3148446b0a4d7a9ca5bf5c74"
+  },
+  "baseline_replay": {
+    "batch": 10,
+    "max_abs": 0.0,
+    "original": "Denoiser/direct"
+  },
+  "peak_allocated_GB": 0.5516
+}
