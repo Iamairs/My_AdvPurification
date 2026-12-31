@@ -93,3 +93,21 @@ def test_defense_recomputes_discrete_selector_on_current_input():
     val = model(v)
     grad = torch.autograd.grad(val[:, 0].sum(), v)[0]
     assert grad.isfinite().all() and grad.abs().sum() > 0
+
+
+def test_empty_mask_erases_every_earlier_local_step():
+    # Two epsilon predictors that differ at every forward call above t=105.
+    # The last exterior redraw at 102 and three jumps erase all earlier states
+    # only when nothing is retained by the mask.
+    class Biased(nn.Module):
+        def forward(self, x, t):
+            return .1*x + (t > 105).view(-1, 1, 1, 1)*.2
+    x = torch.full((2,1,6,6), .5)
+    for mode, same in (("empty",True), ("full",False)):
+        plan = dc.Plan(mode=mode)
+        mask = dc.select(x, plan)
+        torch.manual_seed(2024)
+        first = dc.sample(Spy(), x, plan, mask)
+        torch.manual_seed(2024)
+        second = dc.sample(Biased(), x, plan, mask)
+        assert torch.equal(first, second) == same

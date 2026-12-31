@@ -40,3 +40,21 @@ python scripts/research/divide_conquer/mstar.py --split pilot --plans raw dc200 
 ```
 
 `u100` 等为统一加噪。 `shift200` 将注意区水平和垂直各循环平移半幅，保持每图面积、形状和相同随机流。`empty200` 取消保留区，仍每步从输入重采外部并前跳，隔离采样过程的作用。`nojumps200` 仅关闭前跳。`top15` 借用作者的 ImageNet 面积规则。低档 120/60 作为 SAR 迁移敏感性检查。各对照只以同一原片为统计单元。大文件保存在 `outputs/divide_conquer/`，不提交权重或对抗张量。
+
+
+### 复跑评估
+
+```powershell
+python scripts/research/divide_conquer/mstar_report.py --split pilot --plans raw dc200 u100 u200 shift200 empty200 nojumps200 top15 dc120 u60 u120
+python scripts/research/divide_conquer/cifar.py --smoke
+python scripts/research/divide_conquer/mstar.py --split test --plans raw dc200 u100 u200 shift200 u108 empty200 nojumps200 top15 shift15 u120
+python scripts/research/divide_conquer/mstar_report.py --split test --plans raw dc200 u100 u200 shift200 u108 empty200 nojumps200 top15 shift15 u120
+python scripts/research/divide_conquer/examples.py mstar
+python scripts/research/divide_conquer/cifar.py --variant dc200
+python scripts/research/divide_conquer/cifar_report.py --variant dc200
+python scripts/research/divide_conquer/examples.py cifar10
+```
+
+每个命令在上一个命令退出后执行。CLI 以工程根目录解析数据和配置路径。CIFAR-10 将两个 DistributedSampler 的批次串行化，各自按原脚本用相同种子初始化，按批保存各自随机数末态。PGD 以原图起步，200 次更新，每次 20 条不同随机轨迹的交叉熵梯度平均后取符号，步长 0.007，预算 8/255。掩码在每轮输入变化后重算，同一输入的 20 条轨迹共享该确定性掩码。CUDA Graph 在使用前用两个不同输入逐一核验梯度及随机数末态；不支持图捕获的设备用 `--eager`，报告程序同样加此参数。
+
+结果按独立配置分目录保存，带有摘要校验。按相同参数重启可复用完整记录。若配置或代码变化，另设输出目录。正式 CIFAR 表只接受 16 个完整批次。单图输出列为每条路径的准确率均值，投票列为每幅原图的类别众数。投票并不会生成一张融合图像。图像指标始终按每条路径与对应干净图计算。
