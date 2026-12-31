@@ -14,7 +14,7 @@ from .....common.evaluation.arithmetic import evaluation_arithmetic
 from ...reference_mechanism.image_measures import measures
 from .. import readout, resources, sampled, specialist
 from ..cross_attack import protocol as cross
-from . import fit, moments as mo, protocol as p
+from . import controls, fit, moments as mo, protocol as p
 from .model import METHODS
 
 SOURCES = ("resnet18", "vgg19", "vit_tiny_patch16")
@@ -207,7 +207,8 @@ def run(cfg, data, device, split, variants, levels, *, seed=None):
                 method = "direct"
             else:
                 method = variant
-            net = fit.load(cfg, data, method, device)
+            loader = controls.load if method in controls.BASELINES else fit.load
+            net = loader(cfg, data, method, device)
             if variant in ("linear", "linear_input"):
                 net.record = mo.fit(data["train"], opts["window"], opts["bins"])
             weights = p.tensor_digest(net.state_dict().values())

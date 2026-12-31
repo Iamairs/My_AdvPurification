@@ -14,7 +14,7 @@ from advpur.research.diffpure.mstar_linear.local_preconditioning import protocol
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage", choices=["diagnose", "train", "evaluate", "external"])
+    parser.add_argument("stage", choices=["diagnose", "train", "evaluate", "external", "check"])
     parser.add_argument("--external-root", type=Path, help="Root containing HRSID/coco and SSDD/coco")
     parser.add_argument("--split", choices=["pilot", "val", "test"], default="pilot")
     parser.add_argument("--levels", nargs="+", type=int)
@@ -25,14 +25,23 @@ def main():
     cfg = p.configuration()
     device = p.device()
     data = p.development(cfg)
+    if ns.stage == "check":
+        from advpur.research.diffpure.mstar_linear.local_preconditioning import check, model
+        check.run(cfg, data, device, ns.methods or model.METHODS)
     if ns.stage == "diagnose":
         from advpur.research.diffpure.mstar_linear.local_preconditioning.diagnose import diagnose
         diagnose(cfg, data, device)
     if ns.stage == "train":
+        from advpur.research.diffpure.mstar_linear.local_preconditioning import controls
         from advpur.research.diffpure.mstar_linear.local_preconditioning.fit import train
         torch.use_deterministic_algorithms(True)
         for method in ns.methods or cfg["local_preconditioning"]["train_methods"]:
-            train(cfg, data, device, method, until=ns.until)
+            if method in controls.BASELINES:
+                if ns.until:
+                    parser.error("Extra baselines use the complete budget")
+                controls.train(cfg, data, device, method)
+            else:
+                train(cfg, data, device, method, until=ns.until)
             gc.collect()
             torch.cuda.empty_cache()
     if ns.stage == "evaluate":

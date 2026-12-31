@@ -143,3 +143,18 @@ def test_archive_strict_rows(tmp_path):
     with gzip.open(file, "rt", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
     assert len(rows) == 4 and rows[0]["cross"] == "" and rows[-1]["cross"] == "2"
+
+
+@pytest.mark.parametrize("method", ["regression", "full_input"])
+def test_other_controls(method):
+    from advpur.research.diffpure.mstar_linear.local_preconditioning.controls import Control
+
+    x = pairs().observed[:1].requires_grad_()
+    noise = torch.randn_like(x)
+    net = Control(Tiny(), process(), method, 4).eval().requires_grad_(False)
+    y = net(x, noise, 24)
+    grad, = torch.autograd.grad(y.sum(), x)
+    assert grad.isfinite().all() and grad.abs().sum() > 0
+    with torch.no_grad():
+        torch.testing.assert_close(net(x, noise, 24), y)
+        assert torch.equal(net(x, -noise, 24), y) == (method == "regression")
