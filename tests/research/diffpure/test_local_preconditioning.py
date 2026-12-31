@@ -158,3 +158,16 @@ def test_other_controls(method):
     with torch.no_grad():
         torch.testing.assert_close(net(x, noise, 24), y)
         assert torch.equal(net(x, -noise, 24), y) == (method == "regression")
+
+
+def test_energy_decomposition_and_seams():
+    from advpur.research.diffpure.mstar_linear.local_preconditioning import structure
+
+    d = pairs()
+    x, y = d.clean, d.observed
+    for v in (x, y, x*0+.5, x.roll(3, -2)):
+        stats = structure.parts(x, v, 4)
+        torch.testing.assert_close(stats["mse"], stats["mean_error"]+stats["scale_error"]+stats["alignment_error"],
+                                   atol=.01, rtol=1e-5)
+    ramp = torch.arange(16).float()[None, None, :, None].expand(1, 1, 16, 16)
+    torch.testing.assert_close(structure.seam(ramp, 4), torch.ones(1))

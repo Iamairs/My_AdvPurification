@@ -14,7 +14,7 @@ from advpur.research.diffpure.mstar_linear.local_preconditioning import protocol
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage", choices=["diagnose", "train", "evaluate", "external", "check"])
+    parser.add_argument("stage", choices=["diagnose", "train", "evaluate", "external", "check", "steps"])
     parser.add_argument("--external-root", type=Path, help="Root containing HRSID/coco and SSDD/coco")
     parser.add_argument("--split", choices=["pilot", "val", "test"], default="pilot")
     parser.add_argument("--levels", nargs="+", type=int)
@@ -25,6 +25,9 @@ def main():
     cfg = p.configuration()
     device = p.device()
     data = p.development(cfg)
+    if ns.stage == "steps":
+        from advpur.research.diffpure.mstar_linear.local_preconditioning import structure, model
+        structure.run(cfg, data, device, ns.methods or model.METHODS)
     if ns.stage == "check":
         from advpur.research.diffpure.mstar_linear.local_preconditioning import check, model
         check.run(cfg, data, device, ns.methods or model.METHODS)

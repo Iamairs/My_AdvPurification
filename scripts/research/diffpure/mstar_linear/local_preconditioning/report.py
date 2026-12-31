@@ -32,6 +32,8 @@ def main():
             parser.error("Use one subdirectory name")
         seed = args.seed or opts["test_seed" if args.split == "test" else "validation_seed"]
         report.summarize(cfg, args.split, runs, seed, folder, args.ref)
+        from advpur.research.diffpure.mstar_linear.local_preconditioning import structure
+        structure.cache_parts(cfg, args.split, runs, seed, folder)
 
 
 if __name__ == "__main__":
