@@ -1,0 +1,9 @@
+method,completed_batches,planned_batches,n,planned_n,draws_per_input,correct_draws,total_draws,mean_single_draw_pct,mean_logits_hits,auxiliary_input_hits
+ddpm,2,20,20,200,4,2,80,2.5,0,17
+agdm,2,20,20,200,4,2,80,2.5,0,17
+multi_late,2,20,20,200,4,2,80,2.5,0,17
+entropy,1,20,10,200,4,2,40,5.0,0,8
+joint,1,20,10,200,4,2,40,5.0,0,8
+adapted,1,20,10,200,4,0,40,0.0,0,9
+sar_both,1,20,10,200,4,2,40,5.0,0,8
+diffpure_70,1,20,10,200,4,0,40,0.0,0,8
