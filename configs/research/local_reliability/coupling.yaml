@@ -1,0 +1,10 @@
+# 首轮后追加的权重交换、修正错位与正负响应归因。所有路径的起点与探针固定。
+output: outputs/local_reliability/coupling_v1
+probe: 1
+level: 20
+weights:
+  shared_positive: [shared, shared]
+  wide_positive: [direct75_120, direct75_120]
+  paired_to_clean: [direct75_20, shared]
+  clean_to_paired: [shared, direct75_20]
+controls: [shift_even, shift_odd, gaussian_only, mirror, symmetric]

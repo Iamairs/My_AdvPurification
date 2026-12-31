@@ -175,3 +175,36 @@ def test_response_mask_replay():
         replay = f.dc_with_response(chain, x, "response15")
         assert torch.equal(direct, replay)
         assert torch.equal(next_draw, torch.randn_like(x))
+
+
+def test_exchange_and_decomposition():
+    from advpur.research.local_reliability import coupling as c, refinement as f
+
+    x, z = inputs()
+    x.requires_grad_(True)
+    net = Counter()
+    path = s.Purifier(net, process(), use_checkpoint=False)
+    other = s.Purifier(Counter(), process(), use_checkpoint=False)
+    expected = c.exchange(path, path, x, z)
+    assert net.times == [1]+list(range(19, -1, -1))
+    torch.testing.assert_close(c.exchange(other, path, x, z), expected, rtol=0, atol=0)
+    assert other.model.times == [1]
+    obs = path.observe(x, z, c.PLAN)
+    pos, neg = c.residual(path, x, z), c.residual(path, x, -z)
+    torch.testing.assert_close((pos+neg)*.5, obs.second)
+    torch.testing.assert_close((pos-neg)*.5, obs.odd)
+    checks = c.controls(path, x, z, c.CONTROLS, plus=expected)
+    torch.testing.assert_close(checks["symmetric"], c.controls(path, x, -z, ["symmetric"])["symmetric"])
+    torch.testing.assert_close(checks["mirror"], f.positive_only(path, x, -z))
+    torch.testing.assert_close(checks["shift_even"], c.inject(path, x, z, s.shifted(obs.second)+obs.odd))
+    torch.testing.assert_close(checks["shift_odd"], c.inject(path, x, z, obs.second+s.shifted(obs.odd)))
+    for y in checks.values():
+        grad = torch.autograd.grad(y.mean(), x, retain_graph=True)[0]
+        assert torch.isfinite(grad).all() and grad.norm() > 0
+    with pytest.raises(ValueError):
+        c.controls(path, x, z, ["unknown"])
+
+
+def test_transfer_plan():
+    from scripts.research.local_reliability import transfer
+    assert transfer.settings()["level"] == 20
