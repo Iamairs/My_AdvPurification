@@ -343,6 +343,20 @@
       "weights": "baa757367fc87164afc6785c0ceb89e585d02bbdd37dd24df878aea8514e6883",
       "statistics": "08036457999bdb6cfad0a2252ffc72a2dee5849a4abe386853cad61657f435e3",
       "code": "37f34a46ffa05fbd8a8ddd579eb0a5420c0225e98fffe5fb6389d26b52600baf"
+    },
+    "full_input_120": {
+      "variant": "full_input",
+      "level": 120,
+      "weights": "e08d17b9530a860a5753fbc4e14a9fade6462cb6174b517326e782eb1fe744e8",
+      "statistics": "69fa04f372a085548832299c63802dbe6e3f42cb7476b7cd40a48e873156d885",
+      "code": "37f34a46ffa05fbd8a8ddd579eb0a5420c0225e98fffe5fb6389d26b52600baf"
+    },
+    "regression_120": {
+      "variant": "regression",
+      "level": 120,
+      "weights": "c8e8efc30709837672bbf48b456edfcdcc06902c594cf819b9188d0eefd5c824",
+      "statistics": "69fa04f372a085548832299c63802dbe6e3f42cb7476b7cd40a48e873156d885",
+      "code": "37f34a46ffa05fbd8a8ddd579eb0a5420c0225e98fffe5fb6389d26b52600baf"
     }
   },
   "bootstrap": {
@@ -350,5 +364,5 @@
     "seed": 76092,
     "unit": "stratified_chip_id"
   },
-  "details": "b142af2f1f089e6f5602d9d2461397ddaff769953d7ef7d280597a7c5e1409da"
+  "details": "a84596ac517e20b9922f4ca9332112a8942340c7f3a21bd2b4d47011c3e5cf81"
 }

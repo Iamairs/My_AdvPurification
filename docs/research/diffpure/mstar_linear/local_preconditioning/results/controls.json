@@ -1,0 +1,150 @@
+{
+  "full_input": {
+    "spec": {
+      "dataset": "mstar_soc_linear_v1_20261214",
+      "manifest": "034cf965aac1d4fc45b21fc4c1e77961ba59d47664b94a53298a36fc6fc07e7e",
+      "pairs": "0991f95957a6f822b87959e6e1a26c7265c5342c0c66e1145b046c66deadfe4b",
+      "reader": "75ded973368d3042dab08e7bd4ac5d0d68e37cdfd6624d24ac0b136a7f58d894",
+      "shared": "58ed5e0ea0f5ff2d2aae50e7023835cb255ed948188a14af5b97fb4be1b55ec5",
+      "baseline": "d645d3ea0608b7c14ad3182edbd63b567c4a5d3576231b512e2784e9e1e7949a",
+      "splits": {
+        "train": {
+          "n": 2334,
+          "ids": "25f6131e5cc7dbf32ad05478438435e771bb29214cbe5f15737fe9fbb74d3776",
+          "content": "e9d42aeed74abc243879ffad3deb0d34cf78f1fa50dd88336a67c16f09f1bf5f"
+        },
+        "val": {
+          "n": 413,
+          "ids": "303201eec1224c2efb2a8c4bda8610d707ef21bc2118afec77716c5a2be9b8bd",
+          "content": "8e6dace3de9cd2c038ce4b118ffb06c1bbf84f596581c2e448d185503b7c9c49"
+        }
+      },
+      "config": "96d9c56c894f0bd63fbd604028b461cf5f75430fefea7cd465fdb0105e7d01e7",
+      "torch": "2.10.0+cu128",
+      "method": "full_input",
+      "window": 8,
+      "objective": "epsilon_mse",
+      "params": {
+        "seed": 28172,
+        "steps": 4000,
+        "batch": 8,
+        "lr": 1e-05,
+        "ema": 0.997,
+        "save_every": 500,
+        "log_every": 100,
+        "levels": [
+          120,
+          20
+        ],
+        "level": 120
+      },
+      "code": "e31a1d7b9ab971cee13815d2d42511436868539dfaa2be3abcda8af69bae0abd",
+      "helper": "053025f4221f9d6f7db22563456d20abbd03cc4d039037f91510a7f0929f40a7",
+      "model": "d61245ebbb7508d097f16f683764a0099e4a991eb7f970508babd461766e0340"
+    },
+    "stamp": {
+      "initial": "deff21a4ff6c0a0fd39315a7413967706f836fd04ec5ea0b057746610ac7c448",
+      "order": "c5143f3bebe80f1144bc2b2181441aaff5ea4495f75c9c7dc3e758fff10fb107",
+      "grid": [
+        119,
+        113,
+        106,
+        100,
+        94,
+        88,
+        81,
+        75,
+        69,
+        63,
+        56,
+        50,
+        44,
+        38,
+        31,
+        25,
+        19,
+        13,
+        6,
+        0
+      ],
+      "first_inputs": "6ecaa8019f0acd84ced5cd1b8122861b7636e003f51ac50474f53ac2ac191780"
+    },
+    "sha256": "7cb6005242e6c8991834f031f91b3e622dd91ace2cb3256d4b9b18a235a97826",
+    "parameters": 23777794,
+    "ema": "e08d17b9530a860a5753fbc4e14a9fade6462cb6174b517326e782eb1fe744e8"
+  },
+  "regression": {
+    "spec": {
+      "dataset": "mstar_soc_linear_v1_20261214",
+      "manifest": "034cf965aac1d4fc45b21fc4c1e77961ba59d47664b94a53298a36fc6fc07e7e",
+      "pairs": "0991f95957a6f822b87959e6e1a26c7265c5342c0c66e1145b046c66deadfe4b",
+      "reader": "75ded973368d3042dab08e7bd4ac5d0d68e37cdfd6624d24ac0b136a7f58d894",
+      "shared": "58ed5e0ea0f5ff2d2aae50e7023835cb255ed948188a14af5b97fb4be1b55ec5",
+      "baseline": "d645d3ea0608b7c14ad3182edbd63b567c4a5d3576231b512e2784e9e1e7949a",
+      "splits": {
+        "train": {
+          "n": 2334,
+          "ids": "25f6131e5cc7dbf32ad05478438435e771bb29214cbe5f15737fe9fbb74d3776",
+          "content": "e9d42aeed74abc243879ffad3deb0d34cf78f1fa50dd88336a67c16f09f1bf5f"
+        },
+        "val": {
+          "n": 413,
+          "ids": "303201eec1224c2efb2a8c4bda8610d707ef21bc2118afec77716c5a2be9b8bd",
+          "content": "8e6dace3de9cd2c038ce4b118ffb06c1bbf84f596581c2e448d185503b7c9c49"
+        }
+      },
+      "config": "96d9c56c894f0bd63fbd604028b461cf5f75430fefea7cd465fdb0105e7d01e7",
+      "torch": "2.10.0+cu128",
+      "method": "regression",
+      "window": 8,
+      "objective": "observed_minus_clean_in_8_over_255_units",
+      "params": {
+        "seed": 28172,
+        "steps": 4000,
+        "batch": 8,
+        "lr": 1e-05,
+        "ema": 0.997,
+        "save_every": 500,
+        "log_every": 100,
+        "levels": [
+          120,
+          20
+        ],
+        "level": 120
+      },
+      "code": "e31a1d7b9ab971cee13815d2d42511436868539dfaa2be3abcda8af69bae0abd",
+      "helper": "053025f4221f9d6f7db22563456d20abbd03cc4d039037f91510a7f0929f40a7",
+      "model": "d61245ebbb7508d097f16f683764a0099e4a991eb7f970508babd461766e0340"
+    },
+    "stamp": {
+      "initial": "deff21a4ff6c0a0fd39315a7413967706f836fd04ec5ea0b057746610ac7c448",
+      "order": "c5143f3bebe80f1144bc2b2181441aaff5ea4495f75c9c7dc3e758fff10fb107",
+      "grid": [
+        119,
+        113,
+        106,
+        100,
+        94,
+        88,
+        81,
+        75,
+        69,
+        63,
+        56,
+        50,
+        44,
+        38,
+        31,
+        25,
+        19,
+        13,
+        6,
+        0
+      ],
+      "first_inputs": "6ecaa8019f0acd84ced5cd1b8122861b7636e003f51ac50474f53ac2ac191780"
+    },
+    "sha256": "dae0cf7581bbe3f42a10247f80f3d9ee731c8b7d40cc40fd7ffe857336caec85",
+    "parameters": 23778370,
+    "ema": "c8e8efc30709837672bbf48b456edfcdcc06902c594cf819b9188d0eefd5c824"
+  }
+}
