@@ -1,0 +1,112 @@
+"""Small CPU checks. No classifier, GPU or MSTAR release needed."""
+from types import SimpleNamespace
+
+import pytest
+import torch
+
+from advpur.research.diffpure.mstar_linear.local_preconditioning import model, moments as mo
+from advpur.research.diffpure.mstar_linear.local_preconditioning.diagnose import (
+    decomposition, matching_indices,
+)
+
+
+def pairs():
+    g = torch.Generator().manual_seed(7)
+    x = torch.rand((12, 1, 16, 16), generator=g)
+    y = (x+torch.randn(x.shape, generator=g)*.02).clamp(0, 1)
+    return SimpleNamespace(clean=x, observed=y, ids=[f"train/{i}" for i in range(len(x))])
+
+
+def test_scale_and_location():
+    x = pairs().clean
+    m, s = mo.stats(x, 4)
+    assert m.shape == (12, 1, 4, 4)
+    patches = torch.nn.functional.unfold(x, 4, stride=4)
+    torch.testing.assert_close(s.flatten(1), patches.std(1, correction=0))
+    torch.testing.assert_close(mo.full(m, 4), torch.nn.functional.avg_pool2d(x, 4).repeat_interleave(
+        4, 2).repeat_interleave(4, 3))
+    shifted = mo.stats(x, 4, 2)[0]
+    torch.testing.assert_close(mo.full(shifted, 4, 2), mo.full(
+        mo.stats(x.roll((-2, -2), (-2, -1)), 4)[0], 4).roll((2, 2), (-2, -1)))
+
+
+def test_paired_moments_and_exact_mixture():
+    chips = pairs()
+    record = mo.fit(chips, 4, 8)
+    truth = .75*mo.products(chips.clean, chips.observed, 4)+.25*mo.products(chips.clean, chips.clean, 4)
+    torch.testing.assert_close(torch.tensor(record["overall"]), truth.mean(0))
+    table = torch.tensor(record["knots"], dtype=torch.float64)
+    a, b, c = table.unbind(1)
+    s = b.sqrt()
+    for sigma in (.005, .12, .3):
+        k, r = mo.coefficients(*mo.maps(s, record, "paired"), sigma)
+        torch.testing.assert_close(k, c/(b+sigma**2))
+        torch.testing.assert_close(r**2, a-c**2/(b+sigma**2))
+    chips.ids[0] = "val/0"
+    with pytest.raises(ValueError):
+        mo.fit(chips, 4, 8)
+
+
+def test_finite_gradients_and_negative_controls():
+    record = mo.fit(pairs(), 4, 8)
+    x = pairs().observed
+    x[0] = .5
+    x.requires_grad_(True)
+    m, s = mo.stats(x, 4)
+    k, r = mo.coefficients(*mo.maps(s, record, "paired"), .1)
+    grad, = torch.autograd.grad((m+k+r).sum(), x)
+    assert grad.isfinite().all() and grad.abs().sum() > 0
+    for perm in matching_indices(x, m, s, 4):
+        assert torch.equal(perm.sort(1).values, torch.arange(16).expand(len(x), -1))
+
+
+def test_decomposition():
+    data = pairs()
+    parts = decomposition(torch.cat((data.observed, data.clean)), data.clean)
+    torch.testing.assert_close(parts["clean"], parts["remaining"])
+    torch.testing.assert_close(parts["cross"], -2*parts["clean"])
+    assert not parts["total"].any()
+
+
+class Tiny(torch.nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.input_blocks = torch.nn.ModuleList([torch.nn.Sequential(torch.nn.Conv2d(1, 2, 3, padding=1))])
+
+    def forward(self, x, t):
+        return self.input_blocks[0](x)
+
+
+def process():
+    a = torch.linspace(.9999, .93, 24, dtype=torch.float64)
+    return SimpleNamespace(model_mean_type=SimpleNamespace(name="EPSILON"), rescale_timesteps=False,
+                           timestep_map=list(range(24)), num_timesteps=24, alphas_cumprod=a,
+                           sqrt_recip_alphas_cumprod=a.rsqrt(), sqrt_recipm1_alphas_cumprod=(1/a-1).sqrt())
+
+
+@pytest.mark.parametrize("method", model.METHODS)
+def test_original_initialization_and_chain_gradients(method):
+    x = pairs().observed[:1].clone().requires_grad_(True)
+    net = Tiny()
+    original = net(x, None)
+    record = mo.fit(pairs(), 4, 8)
+    denoiser = model.Denoiser(net, process(), record, method).eval().requires_grad_(False)
+    ctx = model.context(x, record, method)
+    inp = torch.cat((x, ctx[0]), 1) if ctx else x
+    torch.testing.assert_close(net(inp, None), original)
+    z = torch.randn_like(x)
+    result = denoiser(x, z, 24)
+    assert result.min() >= 0 and result.max() <= 1
+    gx, = torch.autograd.grad(result.mean(), x)
+    assert gx.isfinite().all() and gx.abs().sum() > 0
+    with torch.no_grad():
+        torch.testing.assert_close(result, denoiser(x, z, 24))
+    if method in ("paired", "global", "gaussian"):
+        a, b = .8, .6
+        state = (x*2-1)*a+b*z
+        eps = denoiser.epsilon(state, None, (a, b), ctx)
+        recover = (state/a+1)*.5-b/(2*a)*eps
+        k, r = mo.coefficients(*ctx[2:], b/(2*a))
+        m, k, r = [mo.full(v, 4) for v in (ctx[1], k, r)]
+        expected = m+k*(x+b/(2*a)*z-m)-r*net(torch.cat((state, ctx[0]), 1), None)[:, :1]
+        torch.testing.assert_close(recover, expected, atol=1e-6, rtol=1e-6)
