@@ -334,3 +334,27 @@ def test_alignment_terms_and_attack_energy():
     assert out["mean_slope"] == pytest.approx(.7, abs=1.e-5)
     assert out["detail_slope"] == pytest.approx(.7, abs=1.e-5)
     assert out["output_mean"]+out["output_detail"] == pytest.approx(float(((x-y)*255).square().mean())*.49)
+
+
+@pytest.mark.parametrize("shift", [0, 4])
+def test_three_orthogonal_response_terms(shift):
+    from advpur.research.diffpure.mstar_linear.local_preconditioning import components
+    x = pairs().clean.double()
+    x[0] = .25
+    y = .7*x+.2
+    m, k, h = components.split_response(x, y, 8, shift)
+    torch.testing.assert_close(m+k+h, y-x)
+    torch.testing.assert_close(h, torch.zeros_like(x))
+    torch.testing.assert_close(k[0], torch.zeros_like(k[0]))
+    m, k, h = components.split_response(x, pairs().observed.double(), 8, shift)
+    for inner in (m*k, m*h, k*h):
+        torch.testing.assert_close(inner.flatten(1).sum(1), torch.zeros(len(x), dtype=x.dtype))
+
+
+def test_shapley_sums_and_interactions():
+    import numpy as np
+    from advpur.research.diffpure.mstar_linear.local_preconditioning import components
+    values = [[(i & 1)*3-(i >> 1 & 1)*2+(i >> 2 & 1), float(i & 3 == 3)] for i in range(8)]
+    np.testing.assert_allclose(components.shapley(values), [[3., .5], [-2., .5], [1., 0.]])
+    with pytest.raises(ValueError):
+        components.shapley(values[1:])

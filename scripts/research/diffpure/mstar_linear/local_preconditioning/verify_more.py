@@ -178,7 +178,46 @@ def mechanism_checks():
     print("verified decomposition and leave-one-vehicle-out summaries", len(aggregate))
 
 
+def component_checks():
+    from itertools import permutations
+    meta = record("components/protocol.json")
+    ref = record("pilot/protocol.json")
+    assert meta["split"] == "pilot" and meta["ids"] == digest(ref["common"]["ids"])
+    data = rows("components/readouts.csv")
+    entries = rows("components/summary.csv")
+    assert len(data) == len(entries)*800 and len(entries) == 10
+    saved = rows("pilot/chips.csv.gz")
+    for entry in entries:
+        method, shift = entry["model"], entry["shift"]
+        samples = [r for r in data if r["model"] == method and r["shift"] == shift]
+        assert len(samples) == 800 and meta["inputs"][method]["weights"] == ref["runs"][method+"_120"]["weights"]
+        metrics = {}
+        for mask in range(8):
+            part = [r for r in samples if int(r["mask"]) == mask]
+            assert [int(r["index"]) for r in part] == list(range(100))
+            assert [int(r["label"]) for r in part] == ref["common"]["labels"]
+            hit = np.array([r["pred"] == r["label"] for r in part])
+            assert hit.sum() == int(entry["correct_"+str(mask)])
+            if mask in (0, 7):
+                endpoint = [r for r in saved if r["run"] == method+"_120" and (r["group"] == "clean") == (mask == 0)]
+                assert [s["pred"] for s in part] == [r["resnet18"] for r in endpoint]
+            metrics[mask] = np.array([hit.mean(), np.mean([float(r["margin"]) for r in part])])
+        # Enumerate the 6 orders independently of the implementation's factorial formula.
+        decomposition = np.zeros((3, 2))
+        for order in permutations(range(3)):
+            mask = 0
+            for j in order:
+                next_mask = mask | (1 << j)
+                decomposition[j] += (metrics[mask]-metrics[next_mask])/6
+                mask = next_mask
+        for j, name in enumerate(meta["bit_order"]):
+            match([entry[name+"_accuracy_drop"], entry[name+"_margin_drop"]], decomposition[j])
+    print("verified paired clean-output diagnostics and their six permutations", len(entries))
+
+
 if __name__ == "__main__":
+    if (BASE/"components/protocol.json").exists():
+        component_checks()
     if (BASE/"probes/protocol.json").exists():
         probes_checks()
     if (BASE/"mechanism/protocol.json").exists():

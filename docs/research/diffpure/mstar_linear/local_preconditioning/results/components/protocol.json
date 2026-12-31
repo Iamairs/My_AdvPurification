@@ -1,0 +1,43 @@
+{
+  "n": 100,
+  "split": "pilot",
+  "ids": "8081ed5179fd8cef3b150095a0e3582d1a7c26f8848ac09947a5d4972b9b91de",
+  "scope": "privileged_clean_output_validation_diagnostic",
+  "window": 8,
+  "shifts": [
+    0,
+    4
+  ],
+  "seed": 90000,
+  "level": 120,
+  "reader": "75ded973368d3042dab08e7bd4ac5d0d68e37cdfd6624d24ac0b136a7f58d894",
+  "code": "921cd23751e846d72454f66e2fbb92115c3b5af97fe1529521b2642ecdb7983d",
+  "inputs": {
+    "direct": {
+      "weights": "6b33e60064c35cde8055735bd432529ca3d8c95f7c04e2b9b8992a779758c3ce",
+      "field": "ad6970bc6b12efa1a301bab3addaaf2a8e94dee22580a774df04b9cacd871e83"
+    },
+    "condition": {
+      "weights": "7a838e3467297953ad726524da429da5980979065421933951da957d8d480995",
+      "field": "ad6970bc6b12efa1a301bab3addaaf2a8e94dee22580a774df04b9cacd871e83"
+    },
+    "global": {
+      "weights": "b692be7e4ea5946b8f857dfe0445dc2b1f504cc0f56dd6bfbeb175617de2e30f",
+      "field": "ad6970bc6b12efa1a301bab3addaaf2a8e94dee22580a774df04b9cacd871e83"
+    },
+    "gaussian": {
+      "weights": "4f42c083bce9cb8014a563ff0d48268fb48a50fbbc36921ac553e8d8ae705c79",
+      "field": "ad6970bc6b12efa1a301bab3addaaf2a8e94dee22580a774df04b9cacd871e83"
+    },
+    "paired": {
+      "weights": "baa757367fc87164afc6785c0ceb89e585d02bbdd37dd24df878aea8514e6883",
+      "field": "ad6970bc6b12efa1a301bab3addaaf2a8e94dee22580a774df04b9cacd871e83"
+    }
+  },
+  "bit_order": [
+    "mean",
+    "contrast",
+    "remainder"
+  ],
+  "device": "cpu_fp32_readout_float64_decomposition"
+}
