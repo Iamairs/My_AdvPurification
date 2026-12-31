@@ -5,7 +5,7 @@ reader: resnet18
 groups: [clean, resnet18/pgd_8_255, resnet18/fgsm_8_255, resnet18/autoattack_8_255]
 batch: 10
 pilot_seed: 90000
-test_seeds: [101010, 106010]
+test_seeds: [101010]
 plans:
   raw: null
   dc200: {high: 200, low: 100, grid: 500, jumps: 3, threshold: 0.9}

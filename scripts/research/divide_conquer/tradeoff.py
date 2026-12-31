@@ -30,7 +30,7 @@ def main():
     fig, (ax,bx) = plt.subplots(1,2,figsize=(12.2,5.5),gridspec_kw={"width_ratios":[1.11,1]})
     fig.subplots_adjust(left=.069, right=.974, top=.755, bottom=.20, wspace=.40)
     fig.text(.028,.915,"MSTAR   |   区域选择、分类恢复和图像保真",fontsize=17,weight="bold",color=DARK)
-    fig.text(.028,.849,"线性幅度图  ·  ResNet-18 固定攻击  ·  200 张共享原图  ·  三种攻击等权  ·  两个随机场",
+    fig.text(.028,.849,"线性幅度图  ·  ResNet-18 固定攻击  ·  200 张共享原图  ·  三种攻击等权  ·  单次净化",
              color=GRAY,fontsize=10.5)
     for axis in [ax,bx]:
         axis.spines[["top","left","right"]].set_visible(False)
@@ -42,8 +42,8 @@ def main():
     xx = [float(scores[k]["ssim"]) for k in uniform]
     yy = [float(scores[k]["accuracy"])*100 for k in uniform]
     ax.plot(xx, yy, color=BLUE, lw=1.5, linestyle="--", alpha=.65)
-    offsets = {"u200":(7,1),"u120":(-5,12),"u108":(9,10),"u100":(-1,-16),
-               "dc200":(-6,-20),"top15":(-6,-17)}
+    offsets = {"u200":(7,1),"u120":(-10,-5),"u108":(-6,-15),"u100":(-1,-16),
+               "dc200":(0,14),"top15":(6,7)}
     for k in [*uniform, "dc200","top15"]:
         x, y = float(scores[k]["ssim"]),float(scores[k]["accuracy"])*100
         c,marker,label = ((BLUE,"o","统一 "+k[1:]) if k.startswith("u") else
@@ -51,7 +51,7 @@ def main():
         ax.scatter(x,y,s=65,marker=marker,zorder=4,ec="white",lw=.6,color=c)
         a,b = offsets[k]
         ax.annotate(label,(x,y),xytext=(a,b),textcoords="offset points",color=c,
-                    ha="right" if a<0 else "left",va="center",fontsize=9.8)
+                    ha="right" if a<0 else ("center" if a==0 else "left"),va="center",fontsize=9.8)
     ax.margins(x=.12,y=.2)
     ax.set_ylabel("攻击图净化后准确率")
     ax.yaxis.set_major_formatter(PercentFormatter(xmax=100,decimals=0))

@@ -1,0 +1,10 @@
+{
+  "seed": 101010,
+  "group": "resnet18/pgd_8_255",
+  "sample_ids": [
+    "test/BRDM2/HB15118.png",
+    "test/BTR70/HB04959.png",
+    "test/ZIL131/HB15010.png",
+    "test/2S1/HB15043.png"
+  ]
+}
