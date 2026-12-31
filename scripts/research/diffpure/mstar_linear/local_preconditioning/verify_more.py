@@ -126,7 +126,63 @@ def adaptive_checks():
     print("verified complete-chain scores", len(data))
 
 
+def probes_checks():
+    source = record("pilot/protocol.json")
+    entry = record("probes/protocol.json")
+    assert entry["field"] == source["common"]["fields"] and entry["split"] == "pilot"
+    assert entry["ids"] == digest(source["common"]["ids"])
+    table, summaries = rows("probes/samples.csv"), rows("probes/summary.csv")
+    assert len(table) == 100*len(summaries)
+    for summary in summaries:
+        method = summary["model"]
+        assert entry["weights"][method] == source["runs"][method+"_120"]["weights"]
+        cases = [r for r in table if r["model"] == method]
+        base = [r for r in cases if r["case"] == "none"]
+        chosen = [r for r in cases if r["case"] == summary["case"]]
+        assert [int(r["index"]) for r in chosen] == list(range(100))
+        assert [int(r["label"]) for r in chosen] == source["common"]["labels"]
+        hit = lambda part: np.array([r["pred"] == r["label"] for r in part])
+        a, b = hit(base), hit(chosen)
+        match([summary[k] for k in ("hit", "fixed", "lost", "clean")],
+              [b.sum(), (~a & b).sum(), (a & ~b).sum(), sum(r["clean_pred"] == r["label"] for r in chosen)])
+        for k in set(summary)-{"model", "case", "n", "hit", "fixed", "lost", "clean"}:
+            match(summary[k], np.mean([float(r[k]) for r in chosen]))
+    print("verified", len(summaries), "frozen-network validation comparisons")
+
+
+def mechanism_checks():
+    table = rows("mechanism/chips.csv")
+    meta = record("mechanism/protocol.json")
+    assert meta["test"] == record("test/protocol.json")["details"]
+    aggregate = {r["model"]: r for r in rows("mechanism/routes.csv") if r["group"] == "all"}
+    original = {r["run"][:-4]: r for r in rows("test/macro.csv")}
+    by_vehicle = rows("mechanism/vehicles.csv")
+    for key in meta["methods"]:
+        samples = [r for r in table if r["model"] == key]
+        assert [int(r["index"]) for r in samples] == list(range(200))
+        data = {k: np.array([float(s[k]) for s in samples]) for k in set(samples[0])-{"model", "label", "index"}}
+        for col, values in data.items():
+            match(aggregate[key][col], values.mean())
+        match(data["alignment_change"], data["amplitude_part"]+data["correlation_part"])
+        match(data["fixed"]-data["lost"], data["delta_acc"])
+        match(data["hit"].mean(), original[key]["origin"])
+        match((data["output_mean"]+data["output_detail"]).mean(), original[key]["residual"], .001)
+        for k in ("mean", "detail"):
+            match(aggregate[key][k+"_slope"], data[k+"_dot"].sum()/data["input_"+k].sum())
+        subset = [v for v in by_vehicle if v["model"] == key]
+        assert len(subset) == 10
+        for j, group in enumerate(subset):
+            mask = np.arange(200) % 10 != j
+            match(data["delta_acc"][mask].mean(), group["omit_acc"])
+            match(data["delta_ssim"][mask].mean(), group["omit_ssim"])
+    print("verified decomposition and leave-one-vehicle-out summaries", len(aggregate))
+
+
 if __name__ == "__main__":
+    if (BASE/"probes/protocol.json").exists():
+        probes_checks()
+    if (BASE/"mechanism/protocol.json").exists():
+        mechanism_checks()
     step_checks()
     oracle_checks()
     if (BASE/"external_120/protocol.json").exists():

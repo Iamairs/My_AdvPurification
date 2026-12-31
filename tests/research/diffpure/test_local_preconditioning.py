@@ -315,3 +315,22 @@ def test_known_noise_projection_removes_only_the_centered_component(case):
     torch.testing.assert_close(project(image[:1], noise[:1], case, 4), result[:1])
     gy, = torch.autograd.grad(result.sum(), image)
     assert gy.isfinite().all() and gy.abs().sum() > 0
+
+
+def test_alignment_terms_and_attack_energy():
+    from advpur.research.diffpure.mstar_linear.local_preconditioning import mechanism, structure
+    x, y = pairs().clean, pairs().observed
+    x[0] = .5
+    y[1] = .1
+    b = x.flip(-2)
+    parts = mechanism.tile_summary(x, y, b, 4)
+    target = structure.parts(x, y, 4)["alignment_error"]-structure.parts(x, b, 4)["alignment_error"]
+    torch.testing.assert_close(parts["amplitude_part"]+parts["correlation_part"],
+                               target.double(), rtol=1.e-5, atol=.01)
+    assert (parts["invalid_correlation"][0] == 1).all()
+    assert parts["correlation"].abs().max() <= 1+1e-10
+    v = mechanism.response(x, y, x, x+.7*(y-x), 4)
+    out = mechanism.aggregate(mechanism.chips(v))
+    assert out["mean_slope"] == pytest.approx(.7, abs=1.e-5)
+    assert out["detail_slope"] == pytest.approx(.7, abs=1.e-5)
+    assert out["output_mean"]+out["output_detail"] == pytest.approx(float(((x-y)*255).square().mean())*.49)
