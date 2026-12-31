@@ -1,0 +1,86 @@
+{
+  "exploratory": true,
+  "identity": {
+    "first": "17bf3f06bee7f27b53aed0f796f9b40047490735ef070b4e5f52155d0c386395",
+    "spec": {
+      "prior": "direct75_20",
+      "mask_prior": "shared",
+      "output": "outputs/local_reliability/refinement_v1",
+      "plans": {
+        "direction": [
+          "actual_positive",
+          "odd",
+          "matched_random",
+          "matched_z",
+          "matched_even",
+          "reverse_odd"
+        ],
+        "fidelity": [
+          "confidence",
+          "image_confidence",
+          "shift_confidence",
+          "double_anchor",
+          "coherence",
+          "positive_confidence",
+          "positive_global",
+          "positive_shift",
+          "positive_anchor",
+          "half_mix",
+          "positive_alone",
+          "single_alone",
+          "end_plus",
+          "end_plus_equal",
+          "double_plus"
+        ],
+        "masks": [
+          "response15",
+          "shift_response15",
+          "stable15"
+        ]
+      }
+    },
+    "code": {
+      "follow.py": "054cba0ca1666dae37fda77de3f42100983baff2477ec25d6cd562f68e14b1d2",
+      "refinement.py": "c77d2132fb52da79becbd4a172aa89e8d507b28c81bb3be0ad04c6d326f4c3c6",
+      "sampler.py": "697d091bdd151015d4d7494882755db6127fe9a59bf082693821b985ab8f2347"
+    }
+  },
+  "protocol_sha256": "62961ccad409136163ac36de6ba213633f2752c5b78b9722df991998a86a1e38",
+  "earlier_protocol": "../test/protocol.json",
+  "code": {
+    "diagnosis.py": "3d6d053de8fdd5ad8010c611c1b8de3e823a0f5fe86fb56b7e27b45e3ff64081",
+    "report.py": "0cc285a94e4ee60b7b48437f4fbf293c493f24e9e77fd09b0b06576f4908fa7e"
+  },
+  "actual_replay": {
+    "clean": {
+      "max_abs": 2.384185791015625e-07,
+      "prediction_diff": 0.0
+    },
+    "resnet18/pgd_8_255": {
+      "max_abs": 2.384185791015625e-07,
+      "prediction_diff": 0.0
+    },
+    "resnet18/fgsm_8_255": {
+      "max_abs": 3.5762786865234375e-07,
+      "prediction_diff": 0.0
+    },
+    "resnet18/autoattack_8_255": {
+      "max_abs": 2.384185791015625e-07,
+      "prediction_diff": 0.0
+    }
+  },
+  "seed": 101010,
+  "groups": [
+    "clean",
+    "resnet18/pgd_8_255",
+    "resnet18/fgsm_8_255",
+    "resnet18/autoattack_8_255"
+  ],
+  "ids": "4a4f70c826a6ee279c2bd9fa865f5c5c83d7996fd278aed5ecbef8defe823ae7",
+  "readers": [
+    "resnet18",
+    "mobilenet_v1",
+    "vgg19",
+    "vit_tiny_patch16"
+  ]
+}

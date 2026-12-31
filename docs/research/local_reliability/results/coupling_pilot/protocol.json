@@ -1,0 +1,60 @@
+{
+  "exploratory": true,
+  "identity": {
+    "first": "2678aaf194ff06d4822fa9fbd29db4eb8d5f79df648a243d49f6194046847600",
+    "previous": "85cf69acf682cd79e838e077771a01764fc40711ba3a353b5e222f934fb3acb0",
+    "spec": {
+      "output": "outputs/local_reliability/coupling_v1",
+      "probe": 1,
+      "level": 20,
+      "weights": {
+        "shared_positive": [
+          "shared",
+          "shared"
+        ],
+        "wide_positive": [
+          "direct75_120",
+          "direct75_120"
+        ],
+        "paired_to_clean": [
+          "direct75_20",
+          "shared"
+        ],
+        "clean_to_paired": [
+          "shared",
+          "direct75_20"
+        ]
+      },
+      "controls": [
+        "shift_even",
+        "shift_odd",
+        "gaussian_only",
+        "mirror",
+        "symmetric"
+      ]
+    },
+    "code": {
+      "transfer.py": "88b7869c20e76237a42050908d7ff6ae2a0ec12f9297bc7327097fe3f539bd45",
+      "coupling.py": "60aad8fc5890836bacdcfbeb01c1b6442eee610f5b996831685125abd6c728f9",
+      "refinement.py": "c77d2132fb52da79becbd4a172aa89e8d507b28c81bb3be0ad04c6d326f4c3c6"
+    }
+  },
+  "protocol_sha256": "0898a7f53b47ddbc72e93f9885cc5ff47f81d0e0ec1b876a228c80f1a7b076b0",
+  "earlier": "../pilot/protocol.json",
+  "seed": 90000,
+  "ids": "8081ed5179fd8cef3b150095a0e3582d1a7c26f8848ac09947a5d4972b9b91de",
+  "groups": [
+    "clean",
+    "resnet18/pgd10"
+  ],
+  "readers": [
+    "resnet18",
+    "mobilenet_v1",
+    "vgg19",
+    "vit_tiny_patch16"
+  ],
+  "code": {
+    "coupling_report.py": "37d92c9f53c79f96e087b89dac2237e6357b469c3fd63325e7cfd3ab09b275a1",
+    "report.py": "0cc285a94e4ee60b7b48437f4fbf293c493f24e9e77fd09b0b06576f4908fa7e"
+  }
+}

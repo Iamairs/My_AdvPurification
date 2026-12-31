@@ -1,0 +1,51 @@
+{
+  "group": "resnet18/autoattack_8_255",
+  "seed": 101010,
+  "first": "positive",
+  "second": "direct120",
+  "overlap": "first per nonempty stratum, nonzero perturbation",
+  "counts": [
+    {
+      "a": true,
+      "b": false,
+      "count": 17
+    },
+    {
+      "a": false,
+      "b": true,
+      "count": 1
+    },
+    {
+      "a": true,
+      "b": true,
+      "count": 178
+    },
+    {
+      "a": false,
+      "b": false,
+      "count": 1
+    }
+  ],
+  "ids": [
+    "test/BMP2/HB03439.png",
+    "test/2S1/HB14973.png",
+    "test/2S1/HB15043.png",
+    "test/2S1/HB15087.png"
+  ],
+  "index": [
+    1,
+    100,
+    0,
+    190
+  ],
+  "methods": [
+    "raw",
+    "dc200",
+    "direct120",
+    "direct20",
+    "double_probe",
+    "single",
+    "positive"
+  ],
+  "protocol": "17bf3f06bee7f27b53aed0f796f9b40047490735ef070b4e5f52155d0c386395"
+}

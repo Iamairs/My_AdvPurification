@@ -1,0 +1,49 @@
+{
+  "group": "resnet18/pgd_8_255",
+  "seed": 101010,
+  "first": "response15",
+  "second": "top15",
+  "overlap": "first per nonempty stratum, nonzero perturbation",
+  "counts": [
+    {
+      "a": true,
+      "b": false,
+      "count": 23
+    },
+    {
+      "a": false,
+      "b": true,
+      "count": 16
+    },
+    {
+      "a": true,
+      "b": true,
+      "count": 102
+    },
+    {
+      "a": false,
+      "b": false,
+      "count": 59
+    }
+  ],
+  "ids": [
+    "test/2S1/HB15043.png",
+    "test/BTR60/HB03367.png",
+    "test/BRDM2/HB15118.png",
+    "test/BMP2/HB03439.png"
+  ],
+  "index": [
+    0,
+    3,
+    2,
+    1
+  ],
+  "methods": [
+    "raw",
+    "top15",
+    "response15",
+    "shift_response15",
+    "u200"
+  ],
+  "protocol": "17bf3f06bee7f27b53aed0f796f9b40047490735ef070b4e5f52155d0c386395"
+}
