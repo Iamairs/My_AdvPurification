@@ -76,7 +76,7 @@ def summarize(meta, x, y, ids, data):
             a, b = mask.bool().flatten(1), data["clean_mask"].bool().flatten(1)
             stats["area"] = a.float().mean(1)
             if group != "clean":
-                err = (data["pgd_observed"]-x).square().flatten(1)
+                err = (data["pgd_observed"]-x).square().sum(1).flatten(1)
                 stats["iou"] = (a & b).sum(1)/(a | b).sum(1).clamp_min(1)
                 stats["energy"] = (err*a).sum(1)/err.sum(1).clamp_min(1e-12)
         shared = dict(variant=meta["variant"], seed=meta["seed"], group=group)

@@ -39,14 +39,27 @@ def grid(title, subtitle, headers, rows, path):
     h = len(rows)
     width = len(headers)
     fig = plt.figure(figsize=(width*1.64, h*1.95+1.1), facecolor="white")
-    fig.text(.024, .964, title, va="top", fontsize=15, weight="bold", color="#0F243B")
-    fig.text(.024, .920, subtitle, va="top", fontsize=9, color="#405061")
+    fig.text(.024, .976, title, va="top", fontsize=15, weight="bold", color="#0F243B")
+    fig.text(.024, .976-.405/fig.get_figheight(), subtitle, va="top", fontsize=9, color="#405061")
     axes = fig.subplots(h, width, squeeze=False)
-    fig.subplots_adjust(left=.024, right=.98, bottom=.052, top=.828, wspace=.07, hspace=.28)
+    fig.subplots_adjust(left=.024, right=.98, bottom=.052, top=1.-1.28/fig.get_figheight(), wspace=.07, hspace=.28)
     for i, row in enumerate(rows):
         for j, (image, text, good) in enumerate(row):
             ax = axes[i,j]
-            ax.imshow(image, interpolation="nearest")
+            if image.ndim == 1:
+                ax.set_facecolor("#F5F8FB")
+                extent = image.sum()
+                palette = ["#9BB0C8"]*10
+                palette[int(image.argmax())] = "#19527E"
+                ax.bar(np.arange(10), image, color=palette, width=.78)
+                ax.set_xlim(-.65,9.65)
+                ax.set_ylim(-.16*extent,1.06*extent)
+                for n in range(10):
+                    ax.text(n,-.085*extent,str(n),ha="center",va="center",fontsize=7.5,color="#456078")
+                ax.axhline(0,color="#526C8F",lw=.8)
+                ax.set_box_aspect(1)
+            else:
+                ax.imshow(image, interpolation="nearest")
             if i == 0:
                 ax.set_title(headers[j], fontsize=10, pad=8, color="#0f243b")
             ax.set_axis_off()
@@ -100,6 +113,7 @@ def cifar(seed, eager):
     names = ["飞机","汽车","鸟","猫","鹿","狗","蛙","马","船","卡车"]
     rows = []
     ids = choose(values["adv_voted"]==y, values["adv_predictions"][:,0]==y)
+    count = values["adv_predictions"].shape[1]
     for j in ids:
         mask = values["adv_mask"][j]
         def pred(pic, k):
@@ -108,12 +122,12 @@ def cifar(seed, eager):
                      (overlay(values["pgd_observed"][j],mask),f"{float(mask.mean()):.1%}",None),
                      pred(values["clean_first"][j],values["clean_predictions"][j,0]),
                      pred(values["adv_first"][j],values["adv_predictions"][j,0]),
-                     (values["adv_counts"][j].numpy()[None,:].repeat(10,0)[:,:,None]*np.array([-.038,-.03,-.01])+1,
-                      f'{names[values["adv_voted"][j]]}  {int(values["adv_counts"][j].max())}/20',
+                     (values["adv_counts"][j].numpy(),
+                      f'{names[values["adv_voted"][j]]}  {int(values["adv_counts"][j].max())}/{count}',
                       bool(values["adv_voted"][j]==y[j]))])
     grid("CIFAR-10   |   作者配置下的单次输出与投票",
-         "按投票与首条路径的判对情况分组取首例。末列从左到右是类别 0 至 9 的票数，颜色越深票数越多。",
-         ["干净图","PGD+EOT","区域及占比","干净图净化","对抗图净化","20 票分布"], rows, FOLDER/"cifar10.png")
+         "按投票与首条路径的判对情况分组取首例。末列为各类别得票，深蓝表示最终预测。",
+         ["干净图","PGD+EOT","区域及占比","干净图净化","对抗图净化",f"{count} 票分布"], rows, FOLDER/"cifar10.png")
     atomic_json(FOLDER/"cifar10.json",dict(seed=seed, test_indices=indices[ids].tolist()))
 
 

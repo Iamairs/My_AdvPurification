@@ -58,3 +58,15 @@ python scripts/research/divide_conquer/examples.py cifar10
 每个命令在上一个命令退出后执行。CLI 以工程根目录解析数据和配置路径。CIFAR-10 将两个 DistributedSampler 的批次串行化，各自按原脚本用相同种子初始化，按批保存各自随机数末态。PGD 以原图起步，200 次更新，每次 20 条不同随机轨迹的交叉熵梯度平均后取符号，步长 0.007，预算 8/255。掩码在每轮输入变化后重算，同一输入的 20 条轨迹共享该确定性掩码。CUDA Graph 在使用前用两个不同输入逐一核验梯度及随机数末态；不支持图捕获的设备用 `--eager`，报告程序同样加此参数。
 
 结果按独立配置分目录保存，带有摘要校验。按相同参数重启可复用完整记录。若配置或代码变化，另设输出目录。正式 CIFAR 表只接受 16 个完整批次。单图输出列为每条路径的准确率均值，投票列为每幅原图的类别众数。投票并不会生成一张融合图像。图像指标始终按每条路径与对应干净图计算。
+
+
+### 统计复核与图件
+
+`mstar_report.py` 输出每个样本的四个预测，顺序见 protocol.json。summary.csv 的 n_ids 只记原片数，draws 表示每张原片参与的条件和随机场数。fixed 和 broken 为逐次判对状态的转移计数。paired.csv 按 left 减 right 计算，wins 与 losses 为逐条件的计数。对 `attack_mean` 先在每张原片上平均，置信区间按原片重采样。
+
+```powershell
+python scripts/research/divide_conquer/regions.py
+python scripts/research/divide_conquer/tradeoff.py
+```
+
+统计图和示例图需要 Matplotlib 及支持中文的字体。本次画图使用 Matplotlib 3.10.7 与微软雅黑，依赖只安装到项目临时目录。区域分析在预测全部结束后读取干净图，以最亮 1% 像素为代理，阈值处包含同值像素。覆盖率为落在强噪声区的亮点数量除以全部亮点数量。扰动能量占比为该区内平方差之和除以整幅平方差之和，RGB 图像先按通道求和。这个诊断不向防御过程提供干净图或标签。

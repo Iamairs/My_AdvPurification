@@ -49,3 +49,23 @@ def test_eot_draws_budget_and_start():
         pass
     else:
         raise AssertionError("Unexpected random start allowed")
+
+
+def test_report_sums_rgb_energy_before_applying_one_channel_mask():
+    from scripts.research.divide_conquer.cifar_report import summarize
+    x = torch.zeros(1, 3, 2, 2)
+    y = torch.tensor([1])
+    observed = x.clone()
+    observed[0, :, 0, 0] = torch.tensor([.01,.02,.02])
+    observed[0, :, 0, 1] = .01
+    data = {"pgd_observed":observed}
+    for name in ("clean","adv"):
+        data["pgd_"+name+"_pred"] = y
+        data[name+"_mask"] = torch.tensor([[[[1.,0.],[0.,0.]]]])
+        data[name+"_voted"] = y
+        data[name+"_counts"] = torch.tensor([[0, 2]])
+        data[name+"_predictions"] = torch.ones(1,2,dtype=torch.long)
+        data[name+"_ssim"] = torch.ones(1,2)
+        data[name+"_rmse"] = torch.ones(1,2)
+    stats, images = summarize(dict(variant="dc200", seed=1),x,y,torch.tensor([0]),data)
+    assert abs(stats[1]["energy"]-.75)<1e-6 and len(images)==2
