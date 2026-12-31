@@ -208,3 +208,28 @@ def test_exchange_and_decomposition():
 def test_transfer_plan():
     from scripts.research.local_reliability import transfer
     assert transfer.settings()["level"] == 20
+
+
+def test_last_image_energy_and_replay():
+    from advpur.research.local_reliability import fidelity as f
+
+    x, z = inputs()
+    x.requires_grad_(True)
+    chain = s.Purifier(Counter(), process(), use_checkpoint=False)
+    obs = chain.observe(x, z, s.Plan())
+    q = chain(x, z, s.Plan(stage="probe", scale=2.))
+    pos = f.c.positive_only(chain, x, z)
+    neg = f.c.positive_only(chain, x, -z)
+    amps = {}
+    for method in f.PLANS:
+        change = f.residual(x, q, pos, neg, z, obs.odd, method)
+        amps[method] = f.f.norm(change)
+        y = f.purify(chain, x, z, method)
+        torch.testing.assert_close(y, (q+change).clamp(0, 1), atol=1.e-12, rtol=1.e-12)
+        grad = torch.autograd.grad(y.mean(), x)[0]
+        assert torch.isfinite(grad).all() and grad.norm() > 0
+    for methods in (f.LIMIT[:3], f.LIMIT[3:], f.SPATIAL[:6], f.SPATIAL[6:]):
+        for name in methods[1:]:
+            torch.testing.assert_close(amps[name], amps[methods[0]])
+    with pytest.raises(ValueError):
+        f.purify(chain, x, z, "missing")

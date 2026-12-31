@@ -1,0 +1,96 @@
+{
+  "exploratory": true,
+  "identity": {
+    "earlier": "0898a7f53b47ddbc72e93f9885cc5ff47f81d0e0ec1b876a228c80f1a7b076b0",
+    "variants": [
+      "limited",
+      "same_energy",
+      "misplaced",
+      "weak_noise",
+      "weak_signed",
+      "dark",
+      "bright",
+      "dark_shift",
+      "dense",
+      "smooth",
+      "detail",
+      "contrast",
+      "contrast_flat"
+    ],
+    "window": 5,
+    "fraction": 0.15,
+    "code": {
+      "fidelity.py": "afc38d1bb17518bc6b47dc6d49fe311c786f04df57058c66fb11f79ada64ce58",
+      "report.py": "0cc285a94e4ee60b7b48437f4fbf293c493f24e9e77fd09b0b06576f4908fa7e",
+      "coupling_report.py": "37d92c9f53c79f96e087b89dac2237e6357b469c3fd63325e7cfd3ab09b275a1"
+    }
+  },
+  "protocol_sha256": "bc0805ef9863e228dfce9f915404884e6176ee498358587f1d85b38f219f7918",
+  "earlier": "../pilot/protocol.json",
+  "seed": 90000,
+  "ids": "8081ed5179fd8cef3b150095a0e3582d1a7c26f8848ac09947a5d4972b9b91de",
+  "audits": {
+    "limited": {
+      "max_abs": 0.0,
+      "reader_differences": 0
+    },
+    "same_energy": {
+      "max_abs": 0.0,
+      "reader_differences": 0
+    },
+    "misplaced": {
+      "max_abs": 0.0,
+      "reader_differences": 0
+    },
+    "weak_noise": {
+      "max_abs": 0.0,
+      "reader_differences": 0
+    },
+    "weak_signed": {
+      "max_abs": 1.1920928955078125e-07,
+      "reader_differences": 0
+    },
+    "dark": {
+      "max_abs": 5.960464477539063e-08,
+      "reader_differences": 0
+    },
+    "bright": {
+      "max_abs": 1.1920928955078125e-07,
+      "reader_differences": 0
+    },
+    "dark_shift": {
+      "max_abs": 1.1920928955078125e-07,
+      "reader_differences": 0
+    },
+    "dense": {
+      "max_abs": 5.960464477539063e-08,
+      "reader_differences": 0
+    },
+    "smooth": {
+      "max_abs": 5.960464477539063e-08,
+      "reader_differences": 0
+    },
+    "detail": {
+      "max_abs": 5.960464477539063e-08,
+      "reader_differences": 0
+    },
+    "contrast": {
+      "max_abs": 5.960464477539063e-08,
+      "reader_differences": 0
+    },
+    "contrast_flat": {
+      "max_abs": 5.960464477539063e-08,
+      "reader_differences": 0
+    }
+  },
+  "groups": [
+    "clean",
+    "resnet18/pgd10"
+  ],
+  "readers": [
+    "resnet18",
+    "mobilenet_v1",
+    "vgg19",
+    "vit_tiny_patch16"
+  ]
+}
