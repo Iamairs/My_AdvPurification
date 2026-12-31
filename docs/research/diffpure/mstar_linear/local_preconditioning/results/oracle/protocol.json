@@ -1,0 +1,10 @@
+{
+  "scope": "oracle_validation_only",
+  "n": 100,
+  "ids": "8081ed5179fd8cef3b150095a0e3582d1a7c26f8848ac09947a5d4972b9b91de",
+  "seed": 90000,
+  "level": 120,
+  "ema": "baa757367fc87164afc6785c0ceb89e585d02bbdd37dd24df878aea8514e6883",
+  "field": "ad6970bc6b12efa1a301bab3addaaf2a8e94dee22580a774df04b9cacd871e83",
+  "code": "5034a3db7a4285047f1b2d1c8b17f619268a591170998a7104f1023dd85a795a"
+}

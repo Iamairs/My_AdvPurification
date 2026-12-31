@@ -1,0 +1,135 @@
+"""Independent CPU audit of the development interventions and auxiliary experiments."""
+import csv
+import gzip
+import hashlib
+import json
+from pathlib import Path
+
+import numpy as np
+
+BASE = Path(__file__).resolve().parents[5]/"docs/research/diffpure/mstar_linear/local_preconditioning/results"
+
+
+def record(name):
+    return json.loads((BASE/name).read_text(encoding="utf8"))
+
+
+def rows(name):
+    path = BASE/name
+    opener = gzip.open if path.suffix == ".gz" else open
+    with opener(path, "rt", encoding="utf8", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def digest(ids):
+    return hashlib.sha256(json.dumps(ids, ensure_ascii=False).encode()).hexdigest()
+
+
+def match(a, b, atol=1e-6):
+    np.testing.assert_allclose(np.asarray(a, dtype=float), np.asarray(b, dtype=float), atol=atol, rtol=1e-6)
+
+
+def step_checks():
+    spec = record("steps/protocol.json")
+    pilot = record("pilot/protocol.json")["common"]
+    assert spec["purpose"] == "development" and spec["chips"] == digest(pilot["ids"])
+    assert spec["n"] == pilot["n"] == 100 and spec["fields"] == pilot["fields"]
+    macro = {r["run"]: r for r in rows("pilot/macro.csv")}
+    for variant in spec["methods"]:
+        data = rows("steps/"+variant+".csv")
+        assert [int(r["step"]) for r in data] == list(range(1, 21))
+        for r in data:
+            match(r["total"], sum(float(r[k]) for k in ("clean", "remaining", "cross")), .001)
+            match(r["total"], sum(float(r[k]) for k in ("mean_error", "scale_error", "alignment_error")), .001)
+        end = macro[variant+"_120"]
+        for k, metric in (("total", "mse"), ("accuracy", "origin"), ("clean_accuracy", "clean"),
+                          ("remaining", "residual"), ("cross", "cross"), ("ssim", "ssim")):
+            match(data[-1][k], end[metric], .001 if metric in ("mse", "residual", "cross") else 1e-6)
+    print("validated step decompositions and endpoints", len(spec["methods"]))
+
+
+def oracle_checks():
+    ref = record("pilot/protocol.json")
+    dev, meta = ref["common"], record("oracle/protocol.json")
+    assert meta["scope"] == "oracle_validation_only" and meta["ids"] == digest(dev["ids"])
+    assert meta["field"] == dev["fields"] and meta["ema"] == ref["runs"]["paired_120"]["weights"]
+    assert all(key.startswith("val/") for key in dev["ids"])
+    data = rows("oracle/samples.csv")
+    base = [r for r in data if r["case"] == "original"]
+    cached = [r for r in rows("pilot/chips.csv.gz") if r["run"] == "paired_120" and r["group"] != "clean"]
+    assert len(base) == len(cached) == meta["n"] == 100
+    assert all(r["prediction"] == c["resnet18"] for r, c in zip(base, cached, strict=True))
+    summaries = rows("oracle/summary.csv")
+    assert len(data) == len(summaries)*len(base) == 800
+    for row in summaries:
+        part = [r for r in data if r["case"] == row["case"]]
+        assert [int(r["index"]) for r in part] == list(range(100))
+        assert [int(r["label"]) for r in part] == dev["labels"]
+        assert all(int(r["correct"]) == (r["prediction"] == r["label"]) for r in part)
+        previous = np.array([int(r["correct"]) for r in base])
+        correct = np.array([int(r["correct"]) for r in part])
+        match([row[k] for k in ("correct", "fixed", "lost")],
+              [correct.sum(), (correct > previous).sum(), (correct < previous).sum()])
+        for key in set(row)-{"case", "n", "correct", "fixed", "lost"}:
+            match(row[key], np.mean([float(r[key]) for r in part]))
+    print("verified all", len(summaries), "validation-only interventions")
+
+
+def external_checks():
+    path = "external_120/"
+    meta, table = record(path+"protocol.json"), rows(path+"tiles.csv")
+    index = {}
+    for key in rows(path+"fidelity.csv"):
+        ds, mode, method, loc = [key[k] for k in ("dataset", "mode", "method", "location")]
+        subset = [r for r in table if (r["dataset"], r["mode"], r["method"]) == (ds, mode, method)]
+        assert [int(r["index"]) for r in subset] == list(range(meta[ds]["n"]))
+        assert sum(r["central"] == "0" for r in subset) == meta[ds]["off_center"]
+        if loc != "all":
+            subset = [r for r in subset if int(r["central"]) == (loc == "central")]
+        assert len(subset) == int(key["n"]) > 0
+        for metric in ("rmse", "ssim", "bright_iou", "edge_cos"):
+            values = np.array([float(r[metric]) for r in subset])
+            match(values.mean(), key[metric])
+            if loc == "all":
+                index[ds, mode, method, metric] = values
+    for row in rows(path+"changes.csv"):
+        ds, mode, method, metric = [row[k] for k in ("dataset", "mode", "method", "metric")]
+        diffs = index[ds, mode, method, metric]-index[ds, mode, "direct", metric]
+        match(diffs.mean(), row["delta"])
+        assert int(row["improved"]) == ((diffs < 0) if metric == "rmse" else (diffs > 0)).sum()
+    print("verified external image measures", list(meta))
+
+
+def adaptive_checks():
+    data, meta = rows("adaptive/scores.csv"), record("adaptive/protocol.json")
+    ref = record("test/protocol.json")
+    assert meta["count"] == 200 and meta["ids"] == digest(ref["common"]["ids"])
+    assert meta["draws"] == meta["recipe"]["eot"] == 4 and meta["recipe"]["steps"] == 10
+    assert meta["steps"] == 20 and meta["level"] == 120 and meta["recipe"]["target"] == "full_defense"
+    assert meta["fixed"] == ref["common"]["groups"]["resnet18/pgd_8_255"]
+    assert len(data) == len(meta["methods"])*3*meta["count"]
+    summaries = rows("adaptive/summary.csv")
+    assert len(summaries) == 3*len(meta["methods"])
+    for row in summaries:
+        method, group = row["model"], row["condition"]
+        assert meta["methods"][method] == ref["runs"][method+"_120"]["weights"]
+        subset = [r for r in data if r["method"] == method and r["condition"] == group]
+        assert [int(r["index"]) for r in subset] == list(range(200))
+        assert [int(r["label"]) for r in subset] == ref["common"]["labels"]
+        assert all(0 <= float(r["linf"]) <= 8/255+2e-6 and 0 <= int(r["correct_draws"]) <= 4 for r in subset)
+        if group == "clean":
+            assert all(float(r["linf"]) == 0 for r in subset)
+        match(row["single_draw"], np.mean([r["first"] == r["label"] for r in subset]))
+        match(row["expected_single"], np.mean([int(r["correct_draws"])/4 for r in subset]))
+        match(row["mean_logits"], np.mean([r["mean_logits"] == r["label"] for r in subset]))
+        match(row["ssim"], np.mean([float(r["mean_ssim"]) for r in subset]))
+    print("verified complete-chain scores", len(data))
+
+
+if __name__ == "__main__":
+    step_checks()
+    oracle_checks()
+    if (BASE/"external_120/protocol.json").exists():
+        external_checks()
+    if (BASE/"adaptive/protocol.json").exists():
+        adaptive_checks()
