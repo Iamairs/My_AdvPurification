@@ -1,0 +1,91 @@
+{
+  "code": {
+    "parity.py": "36c0bf0b660e8e06115936830cc6c3f0eb8ab20c175f99e402e1f806f42cf0ab",
+    "sampler.py": "697d091bdd151015d4d7494882755db6127fe9a59bf082693821b985ab8f2347",
+    "protocol.py": "384abbd09c26ce4a5c6c9a4b02b9bdde654d8cca3e1ec6dd505894ca555a1f40"
+  },
+  "torch": "2.10.0+cu128",
+  "config": {
+    "dataset": "data/raw/cifar10",
+    "output": "outputs/divide_conquer/cifar10_v1",
+    "diffusion_config": "configs/experiments/diffpure/sde_score.yaml",
+    "diffusion_sha256": "3930e969587b28edb5faf6b9ffcd0d6feaf3b55b17af177bd1ac3a3cd6b795c0",
+    "diffusion_source": "https://huggingface.co/fusing/cifar10-ddpmpp-deep-vp/tree/dc431a9d1ea6bb462824ce17ebda8e05fa445065",
+    "classifier": "checkpoints/divide_conquer/cifar10/model.safetensors",
+    "classifier_sha256": "de61ea7db62952e7c6bbdf5290390d9ed38c875ea064bdf8b19c29fd4c2bbe03",
+    "classifier_source": "https://huggingface.co/WNJXYK/TTA-CIFAR-10-WRN28-10/tree/08cfe4aa669d10f2436f430c992bd21ec88b9520",
+    "robustbench": "tmp/divcon_download/robustbench-git",
+    "reference": "tmp/divcon_cvpr25_src",
+    "count": 512,
+    "data_seed": 0,
+    "seed": 2024,
+    "batch": 32,
+    "votes": 20,
+    "sampler": {
+      "high": 200,
+      "low": 100,
+      "grid": 500,
+      "jumps": 3,
+      "threshold": 0.9
+    },
+    "proxy_grid": 10,
+    "pgd": {
+      "iterations": 200,
+      "eot": 20,
+      "step_size": 0.007,
+      "epsilon": 0.03137254901960784,
+      "random_start": false
+    }
+  },
+  "arithmetic": {
+    "policy": "strict_fp32",
+    "cudnn_allow_tf32": false,
+    "matmul_allow_tf32": false,
+    "cudnn_deterministic": true,
+    "cudnn_benchmark": false,
+    "deterministic_algorithms": true,
+    "deterministic_warn_only": false,
+    "float32_matmul_precision": "highest",
+    "cublas_workspace": ":4096:8"
+  },
+  "correct": 9478,
+  "test_size": 10000,
+  "subset_correct": 492,
+  "input_sha256": "9fc4dd3d5b596a9b20d73cacd460f937b9d3bf3e2cb000df8a74966da2048b62",
+  "subset_ids": [
+    9394,
+    898,
+    2398,
+    5906,
+    2343,
+    8225,
+    5506,
+    6451
+  ],
+  "comparisons": [
+    {
+      "grid": 10,
+      "n": 8,
+      "calls": 2,
+      "mask_pixels_different": 0,
+      "mask_fraction": 0.0665283203125,
+      "rng_equal": true,
+      "max_image": 0.0,
+      "max_logit": 0.0,
+      "decisions_equal": true,
+      "max_grad": 0.0,
+      "grad_cosine": 1.0
+    },
+    {
+      "grid": 500,
+      "n": 8,
+      "calls": 100,
+      "mask_pixels_different": 0,
+      "mask_fraction": 0.0665283203125,
+      "rng_equal": true,
+      "max_image": 0.0,
+      "max_logit": 0.0,
+      "decisions_equal": true
+    }
+  ]
+}

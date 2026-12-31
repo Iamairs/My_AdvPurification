@@ -1,0 +1,15 @@
+{
+  "url": "https://github.com/GaozhengPei/Purification.git",
+  "commit": "fbb99ce39ba772bb2ea19581755e1c64c2af5ab8",
+  "sha256_lf": {
+    "purification.py": "05525c5252b3a267a30a7136cef922234aca2cf4e100cc501c97f606ba740159",
+    "utils.py": "4c27ff922334d282df1786654c03a16c55d94245b02382fe41156be229a3c8d4",
+    "ddp_test.py": "e9db2294db69cff281ca6f61607ea6ec3ad654c240fa32d9e64d81d681dd4245",
+    "load_data.py": "7fbbdcf7de388ba95ad8f6eb4c9528f6b596209aa3ef16be10ff0cc649e834ce",
+    "load_model.py": "0bc28ad6457c4a1531bd516661252895e236c43809d05af655b8ad0d4455d47f",
+    "path.py": "7b83e79efaaa0518366f717798857e46cdb9bc5b32424d670262fb4dcd9040d4",
+    "diffusion_configs/cifar10.yml": "dbf029a011803762a715120caad59a4d41604dfa8a3b57ae2f3fda7ac1e1fd69",
+    "scripts/cifar10.sh": "c86488fe515595e0fbe3b2bca3c8272fd3ee7281e9cad21223dac4e521d295d5",
+    "attacks/pgd_eot.py": "3f8b53c317a673afacc0d299d5e335092fb555436f29827d016e030f4418fde4"
+  }
+}

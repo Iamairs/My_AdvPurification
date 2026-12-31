@@ -1,0 +1,42 @@
+# Divide and Conquer 异质噪声注入复现
+
+[实验记录](实验记录.md) · [论文原文](https://doi.org/10.1109/CVPR52734.2025.02725) · [作者实现](https://github.com/GaozhengPei/Purification/tree/fbb99ce39ba772bb2ea19581755e1c64c2af5ab8)
+
+本目录核对 CVPR 2025 的 *Divide and Conquer: Heterogeneous Noise Integration for Diffusion-based Adversarial Purification*。分开回答两个问题。作者公开的 CIFAR-10 流程能否重现论文数量级？把同一采样规则用于线性幅度 MSTAR，是否能超过同权重的全图 DDIM？
+
+## 复现口径
+
+| 项目 | 论文和作者发布版之间的差别 | 这里的选择 |
+| --- | --- | --- |
+| 扩散先验 | 正文提到 NVIDIA EDM，仓库 `load_model.py` 创建 score_sde NCSN++ | 依发布代码，使用 DDPM++ deep VP 推理权重，直接作为 ε 预测器 |
+| 区域划分 | 正文描述空间 softmax，发布代码用归一化的激活平方和 | 每层沿通道求平方和、双线性上采样，逐图逐层 min-max，再对四层取最大值，以 ≥0.9 取并集 |
+| 掩码方向 | 公式中的区域符号与正文、代码有歧义 | 以发布代码为准。1 保留高噪轨迹，0 每步由输入重新加噪替换 |
+| 特征输入 | 发布代码对扩散域 RGB 再做 ImageNet 标准化后提取掩码 | 仅在 CIFAR 专用特征探针中复现。分类仍读取 [0,1]，MSTAR 用包内单通道标准化一次 |
+| 强度和步数 | 官方脚本给出 0.2、0.1、500、3 | 1000 档线性 β，时间索引 200、198、…、0。前 50 次按掩码替换，再连续前跳 3 档，单次 DDIM 回到目标时刻。后 50 次全图常规 DDIM。终点索引 0 |
+| 攻击与决策 | 发布脚本代理网格 10、防御网格 500 | 代理 200→100→0，正式路径 100 次网络调用。逐次投票，票数相同时取类别编号最小者 |
+
+WRN-28-10 提取前三个 block 最后一个单元的 relu2 及最终 relu。ResNet-18 取 layer1 到 layer4 的末端。硬阈值与作者一致，在阈值外对输入局部常数。动态计算输入掩码，扩散初态、反复替换的外区、网络和读出均保留输入梯度。代理评估和 100 次调用的完整路径梯度要分别解读。全图 DDIM 对照保持相同的时间索引、模型、η=0 和输出裁剪，不等同于原始随机 VP-SDE DiffPure。
+
+## 资源
+
+- 作者源码和 RobustBench 的提交、文件 SHA-256（LF）及许可证见 [sources](sources/)。仅加载校验过的外部文件。原作者脚本里 `mask.png` 的文件写入在对齐时禁用。
+- 下载作者仓库及 RobustBench 到配置指定位置，检出各自的固定提交。项目所需的 score_sde 使用 [本库锁定的 DiffPure](../../../third_party/sources.json)。其 NCSN++、layers、layerspp、EMA、utils、normalization、up_or_down_sampling 和 models/__init__ 与作者仓库逐行相同。
+- [CIFAR 配置](../../../configs/research/divide_conquer/cifar10.yaml) 固定权重来源和摘要。Google Drive 原始链接不可达，WRN 使用 WNJXYK 的 safetensors 镜像，在官方 10,000 张上正确 9,478 张，与 RobustBench 的 Standard 登记值相同。扩散权重使用 fusing 镜像，沿用本项目已有转换，将 956 个参数原值装入 EMA 槽。没有原始训练状态，两个镜像与原始文件的字节一致性均未独立证实。
+- [MSTAR 配置](../../../configs/research/divide_conquer/mstar_linear.yaml) 复用 [既有线性幅度训练](../diffpure/mstar_linear/) 的 shared 25,000 步干净图 EMA、包内 ResNet-18 和独立读者。图像、攻击、权重版本由既有协议复核。主测试读取 E:/edward/datasets/MSTAR_Linear_Adv，不刷新攻击缓存，不使用 MLP 或配对微调。
+- 固定攻击的图像恢复与针对随机防御的 EOT 分开汇报。强噪声区并非攻击位置真值，掩码 IoU 只衡量对输入变化的稳定性。
+
+## 执行
+
+以下在项目根目录运行。先用 nvidia-smi 选一张合适的卡，将 CUDA_VISIBLE_DEVICES 设为该卡的完整 GPU UUID。外部源码可按下列方式就位，已有时只核验版本。
+
+```powershell
+git clone https://github.com/GaozhengPei/Purification.git tmp/divcon_cvpr25_src
+git -C tmp/divcon_cvpr25_src checkout fbb99ce39ba772bb2ea19581755e1c64c2af5ab8
+git clone https://github.com/RobustBench/robustbench.git tmp/divcon_download/robustbench-git
+git -C tmp/divcon_download/robustbench-git checkout 78fcc9e48a07a861268f295a777b975f25155964
+python -m pytest -q tests/research/divide_conquer
+python scripts/research/divide_conquer/parity.py
+python scripts/research/divide_conquer/mstar.py --split pilot --plans raw dc200 u100 u200 shift200 empty200 nojumps200 top15 dc120 u60 u120
+```
+
+`u100` 等为统一加噪。 `shift200` 将注意区水平和垂直各循环平移半幅，保持每图面积、形状和相同随机流。`empty200` 取消保留区，仍每步从输入重采外部并前跳，隔离采样过程的作用。`nojumps200` 仅关闭前跳。`top15` 借用作者的 ImageNet 面积规则。低档 120/60 作为 SAR 迁移敏感性检查。各对照只以同一原片为统计单元。大文件保存在 `outputs/divide_conquer/`，不提交权重或对抗张量。

@@ -1,0 +1,9 @@
+{
+  "url": "https://github.com/RobustBench/robustbench.git",
+  "commit": "78fcc9e48a07a861268f295a777b975f25155964",
+  "sha256_lf": {
+    "robustbench/model_zoo/architectures/wide_resnet.py": "a43531f9fff226183ba45c67dd2bfa175219ba7ddb1e71cae682b4657cb119e2",
+    "robustbench/model_zoo/cifar10.py": "28b282a79661e9a971c8f02f9988e891525ffe40e6de067bcf205338b0334784",
+    "model_info/cifar10/L2/Standard.json": "e566f3b4635c819466f41ddd5a10d8b030f4ffa4e5510ffe7f16eeae93eda438"
+  }
+}

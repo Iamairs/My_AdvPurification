@@ -1,0 +1,19 @@
+# Author CIFAR-10 script. The distributed sampler is serialized on one physical GPU.
+dataset: data/raw/cifar10
+output: outputs/divide_conquer/cifar10_v1
+diffusion_config: configs/experiments/diffpure/sde_score.yaml
+diffusion_sha256: 3930e969587b28edb5faf6b9ffcd0d6feaf3b55b17af177bd1ac3a3cd6b795c0
+diffusion_source: https://huggingface.co/fusing/cifar10-ddpmpp-deep-vp/tree/dc431a9d1ea6bb462824ce17ebda8e05fa445065
+classifier: checkpoints/divide_conquer/cifar10/model.safetensors
+classifier_sha256: de61ea7db62952e7c6bbdf5290390d9ed38c875ea064bdf8b19c29fd4c2bbe03
+classifier_source: https://huggingface.co/WNJXYK/TTA-CIFAR-10-WRN28-10/tree/08cfe4aa669d10f2436f430c992bd21ec88b9520
+robustbench: tmp/divcon_download/robustbench-git
+reference: tmp/divcon_cvpr25_src
+count: 512
+data_seed: 0
+seed: 2024
+batch: 32
+votes: 20
+sampler: {high: 200, low: 100, grid: 500, jumps: 3, threshold: 0.9}
+proxy_grid: 10
+pgd: {iterations: 200, eot: 20, step_size: 0.007, epsilon: 0.03137254901960784, random_start: false}
