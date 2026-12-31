@@ -1,0 +1,37 @@
+import torch
+
+from advpur.research.agdm.guidance import schedule
+from advpur.research.agdm.protocol import gate_controls, policies
+from advpur.research.agdm.reference import aggregate
+from advpur.research.agdm.reliability import assess, auc
+from advpur.research.agdm.validation import select_scale
+
+
+def test_stable_wrong_and_tied_rank():
+    p = torch.tensor([[[1., 0.], [1., 0.], [.5, .5], [.5, .5]]])
+    obs = aggregate(p, p)
+    y = torch.tensor([0, 1, 0, 1])
+    temp = dict(entropy=1, variance=1)
+    record = assess(obs, y, temp)
+    assert record["rank_auc"]["joint"] == .5
+    assert record["wrong"]["joint"] == record["right"]["joint"]
+    assert auc(torch.arange(4), y == 3) is None
+    gate = gate_controls(obs, temp, "joint", 11)
+    assert torch.equal(gate["random"].sort().values, obs.reliability("joint", temp).sort().values)
+    torch.testing.assert_close(gate["matched"], gate["random"].mean().expand(4))
+
+
+def test_ablations_are_paired():
+    settings = {"sampling": dict(levels=70, t_gate=35, tau=7)}
+    trial = policies(dict(constant=5, late=20, control="variance"), settings)
+    assert trial["matched"] == trial["random"] == trial["variance"]
+    assert trial["ordinary"] == trial["agdm"]
+    assert trial["sar_both"].gate == "variance"
+    total = sum(schedule(i+1, trial["multi_late"], settings["sampling"]) for i in range(70))
+    assert abs(70*trial["multi_equal"].scale-total) < 1.e-7
+
+
+def test_stress_group_is_not_used_to_select_scale():
+    records = {s: dict(clean=dict(correct=10, rmse255=s), pgd=dict(correct=4, rmse255=s),
+                       aux_pgd=dict(correct=s)) for s in (1, 5)}
+    assert select_scale(records) == 1

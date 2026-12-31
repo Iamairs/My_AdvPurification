@@ -1,0 +1,107 @@
+import pytest
+import torch
+from torch import nn
+
+from advpur.common.models.upstream import guided_package
+from advpur.research.agdm.guidance import Policy, conditional_score, schedule, structure
+from advpur.research.agdm.reference import aggregate, observe, read
+from advpur.research.agdm.sampling import DDPM
+
+
+class Network(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.normalize = nn.Identity()
+        m = self.backbone = nn.Module()
+        m.conv1 = nn.Conv2d(1, 4, 3, padding=1)
+        m.bn1 = m.layer1 = m.layer2 = m.layer3 = m.layer4 = m.maxpool = nn.Identity()
+        m.relu = nn.Softplus()
+        m.avgpool = nn.AdaptiveAvgPool2d(1)
+        m.fc = nn.Linear(4, 3)
+
+
+class Noise(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.conv = nn.Conv2d(1, 2, 3, padding=1)
+
+    def forward(self, x, t):
+        return self.conv(x)+.001*t[:, None, None, None]
+
+
+def setup_models():
+    torch.manual_seed(61)
+    guide = Network().eval().requires_grad_(False)
+    net = Noise().eval().requires_grad_(False)
+    process = guided_package()[1].create_gaussian_diffusion(steps=1000, learn_sigma=True)
+    config = dict(sampling=dict(levels=4, t_gate=2, tau=1, sar_beta=.1),
+                  observation=dict(count=4, noise_std=.01))
+    x = torch.rand(2, 1, 24, 24)*.6+.2
+    return DDPM(net, process, guide, config), x
+
+
+def test_no_guide_matches_upstream_ddpm_including_terminal_noise_mask():
+    sampler, x = setup_models()
+    torch.manual_seed(29)
+    t = torch.full((len(x),), 3, dtype=torch.long)
+    st = sampler.process.q_sample(2*x-1, t)
+    for i in reversed(range(4)):
+        st = sampler.process.p_sample(sampler.unet, st, t.fill_(i))["sample"]
+    actual = sampler.run(x, Policy(scale=0), 29)
+    torch.testing.assert_close(actual, ((st+1)/2).clamp(0, 1), atol=0, rtol=0)
+
+
+@pytest.mark.parametrize("category,feature,sar", [("none", True, "none"), ("current", False, "none"),
+                                                   ("reference", True, "both"), ("current", True, "both")])
+def test_replay_matches_unrolled_gradient_and_forward(category, feature, sar):
+    sampler, x = setup_models()
+    x.requires_grad_(True)
+    p = Policy(scale=70, late=True, category=category, feature=feature, multi=True, gate="joint", sar=sar)
+    kwargs = dict(temperature=dict(entropy=.9, variance=1e-8))
+    y = sampler.run(x, p, 184, **kwargs)
+    g, = torch.autograd.grad(y.square().sum(), x)
+    y2 = sampler.run(x, p, 184, replay=False, **kwargs)
+    g2, = torch.autograd.grad(y2.square().sum(), x)
+    assert torch.isfinite(g).all() and g.abs().max() > 0
+    torch.testing.assert_close(g, g2, rtol=2e-5, atol=1e-6)
+    with torch.no_grad():
+        torch.testing.assert_close(sampler.run(x, p, 184, **kwargs), y2)
+    with pytest.raises(ValueError):
+        sampler.run(x, p, 184, gate=torch.ones(len(x)))
+
+
+def test_stability_and_late_schedule():
+    sampler, x = setup_models()
+    p = Policy(late=True)
+    assert schedule(4, p, sampler.plan) < schedule(2, p, sampler.plan) < schedule(1, p, sampler.plan)
+    prob = torch.tensor([[[1., 0.], [1., 0.]], [[1., 0.], [0., 1.]]])
+    o = aggregate(prob, prob)
+    torch.testing.assert_close(o.consistency, torch.tensor([1., 0.]))
+    torch.testing.assert_close(o.variance, torch.tensor([0., .5]))
+    temp = dict(entropy=1., variance=1.)
+    assert o.reliability("joint", temp)[0] == 1
+    assert o.reliability("joint", temp)[1] < o.reliability("variance", temp)[1]
+    single = observe(sampler.guide, x, sampler.settings["observation"], 26, multi=False)
+    torch.testing.assert_close(single.prob, read(sampler.guide, x)[0].softmax(1))
+
+
+def test_signed_sar_descriptors_ignore_within_cell_permutation():
+    _, x = setup_models()
+    x = x.double()
+    permuted = x.view(2, 1, 6, 4, 6, 4).flip((3, 5)).view_as(x)
+    for mode in ("edge", "contrast", "both"):
+        torch.testing.assert_close(structure(x, mode), structure(permuted, mode), atol=1e-12, rtol=1e-12)
+
+
+def test_sign_of_semantic_distance():
+    sampler, x = setup_models()
+    x = x.double()
+    sampler.guide.double()
+    target = observe(sampler.guide, x, sampler.settings["observation"], 123)
+    state = (2*x-1)*.3
+    direction = conditional_score(sampler.guide, state, target.prob, target.feature,
+                                  structure(x, "none"), Policy(category="none"), 0., outer=False)
+    def distance(z):
+        h = read(sampler.guide, (z+1)/2)[1]
+        return (1-torch.cosine_similarity(h, target.feature)).sum()
+    assert distance(state+direction*100) < distance(state)

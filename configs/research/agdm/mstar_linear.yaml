@@ -19,3 +19,24 @@ agdm:
     train_steps: 10
     val_steps: 20
     validation_seed: 24801
+  observation:
+    count: 4
+    noise_std: 0.00784313725490196
+    seed: 681200
+  sampling:
+    levels: 70
+    t_gate: 35
+    tau: 7.0
+    seed: 781200
+    sar_beta: 0.10
+  calibration:
+    per_class: 6
+    seed: 571200
+    scales: [1, 5, 20, 80, 320]
+    quantile: 0.75
+  fixed:
+    batch: 10
+    seed: 902131
+    shuffle_seed: 820301
+    attacks: [pgd_8_255, fgsm_8_255, autoattack_8_255]
+    independent: [mobilenet_v1, vgg19, vit_tiny_patch16]
