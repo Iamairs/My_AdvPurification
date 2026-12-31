@@ -269,3 +269,49 @@ def test_oracle_does_not_replace_the_wrong_path():
         torch.testing.assert_close(mixed[0][:, 1], v[0][:, 1])
     assert oracle.splice(a, b, "unet_only", 7)[1] is a[1]
     assert oracle.splice(a, b, "skip_only", 7)[0] is a[0]
+
+
+def test_coefficient_swaps_and_trajectory_means():
+    from advpur.research.diffpure.mstar_linear.local_preconditioning import probes
+    chips = pairs()
+    stats = mo.fit(chips, 4, 8)
+    y = chips.observed[:2].clone().requires_grad_(True)
+    ctx = model.context(y, stats, "paired")
+    z = torch.randn_like(y)
+    est = torch.randn_like(z)
+    ab = .8, .6
+    unchanged = model.equivalent_epsilon(z, est, ab, ctx, 4)
+    def value(key, index=14):
+        return probes.substitute(ctx, z, est, ab, 4, y, index, key)
+    for case in probes.SWAPS:
+        assert value(case).isfinite().all()
+        if case == "original" or case.startswith("late_"):
+            torch.testing.assert_close(value(case, 9), unchanged, rtol=0, atol=0)
+    gaussian = model.equivalent_epsilon(z, est, ab, model.context(y, stats, "gaussian"), 4)
+    torch.testing.assert_close(value("gaussian_both"), gaussian)
+    torch.testing.assert_close(value("gaussian_k")+value("gaussian_r"), unchanged+gaussian)
+    torch.testing.assert_close(value("late_previous"), unchanged)
+    torch.testing.assert_close(value("late_gaussian_k"), value("gaussian_k"))
+    torch.testing.assert_close(value("late_gaussian_r"), value("gaussian_r"))
+    network = model.Denoiser(Tiny(), process(), stats, "paired").eval().requires_grad_(False)
+    torch.testing.assert_close(probes.replay(network, y, z, 24, "original"), network(y, z, 24))
+    gx, = torch.autograd.grad(probes.replay(network, y, z, 24, "late_previous").mean(), y)
+    assert gx.isfinite().all() and gx.abs().sum() > 0
+
+
+@pytest.mark.parametrize("case", ["full", "local", "half"])
+def test_known_noise_projection_removes_only_the_centered_component(case):
+    from advpur.research.diffpure.mstar_linear.local_preconditioning.probes import project
+    noise = torch.randn((4, 1, 16, 16), generator=torch.Generator().manual_seed(544))
+    mean = mo.full(mo.stats(noise, 4)[0], 4)
+    image = (.4+.02*noise).requires_grad_(True)
+    result = project(image, noise, case, 4)
+    target = .4+.02*mean
+    if case == "half":
+        target = (image+target)/2
+    torch.testing.assert_close(result, target)
+    torch.testing.assert_close(mo.stats(result, 4)[0], mo.stats(image, 4)[0])
+    torch.testing.assert_close(project(image, torch.ones_like(noise), case, 4), image)
+    torch.testing.assert_close(project(image[:1], noise[:1], case, 4), result[:1])
+    gy, = torch.autograd.grad(result.sum(), image)
+    assert gy.isfinite().all() and gy.abs().sum() > 0
