@@ -20,6 +20,8 @@ class Observation(NamedTuple):
             raise ValueError("Positive temperatures required")
         if mode == "fixed":
             return torch.ones_like(self.entropy)
+        if mode == "maxp":
+            return self.prob.max(1).values
         if mode not in ("entropy", "variance", "joint"):
             raise ValueError(f"Unknown reliability rule {mode}")
         h_term = 0 if mode == "variance" else self.entropy/e

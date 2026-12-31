@@ -62,14 +62,15 @@ def policies(selection, settings):
     if s != 1:
         policies.update(adapted=Policy(scale=s), adapted_no_class=Policy(scale=s, category="none"),
                         adapted_no_feature=Policy(scale=s, feature=False),
-                        adapted_ordinary=Policy(scale=s))
+                        adapted_ordinary=Policy(scale=s), adapted_ref_class=Policy(scale=s, category="reference"))
     # Match the late schedule's total nominal coefficient and also its peak.
     count = settings["sampling"]["levels"]
     equivalent = sum(schedule(i+1, main, settings["sampling"]) for i in range(count))/count
-    policies.update(multi_flat=replace(main, late=False),
+    policies.update(single_late=replace(main, multi=False), multi_flat=replace(main, late=False),
                     multi_equal=replace(main, late=False, scale=equivalent),
                     multi_late=main, entropy=replace(main, gate="entropy"),
                     variance=replace(main, gate="variance"), joint=replace(main, gate="joint"),
+                    maxp=replace(main, gate="maxp"), maxp_one=replace(main, gate="maxp", multi=False),
                     random=chosen, matched=chosen,
                     sar_contrast=replace(chosen, sar="contrast"), sar_edge=replace(chosen, sar="edge"),
                     sar_both=replace(chosen, sar="both"))

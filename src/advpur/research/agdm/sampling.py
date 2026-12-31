@@ -130,4 +130,6 @@ class DDPM:
                 state = _Replay.apply(advance, *args)
             else:
                 state = advance(*args, outer=outer)
+        if trace is not None:
+            trace(0, state, p, h, r, coarse, None)
         return ((state+1)*.5).clamp(0, 1)

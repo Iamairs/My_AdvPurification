@@ -1,0 +1,158 @@
+"""Compact, reproducible paired tables. Resample chip IDs, not attacks, draws or readers."""
+from __future__ import annotations
+
+import csv
+from functools import lru_cache
+import io
+import numpy as np
+from scipy.stats import binomtest
+
+from ...common.artifacts import atomic_json
+from .resources import RECORDS, folder, res
+
+READERS = ("resnet18", "mobilenet_v1", "vgg19", "vit_tiny_patch16")
+FIDELITY = ("rmse255", "ssim", "edge_cos", "bright_iou", "semantic_cos", "delta_base255", "delta_input255")
+SOURCES = ("clean", "pgd", "fgsm", "autoattack")
+
+
+def write_csv(path, rows):
+    if not rows:
+        raise ValueError(f"No observations for {path}")
+    buf = io.StringIO()
+    keys = list(dict.fromkeys(k for row in rows for k in row))
+    out = csv.DictWriter(buf, fieldnames=keys, lineterminator="\n")
+    out.writeheader()
+    for row in rows:
+        out.writerow({k: round(float(v), 8) if isinstance(v, (float, np.floating)) else v
+                      for k, v in row.items()})
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(buf.getvalue().encode("utf-8"))
+
+
+@lru_cache(maxsize=8)
+def bootstrap_indices(n):
+    if n%10 or n <= 0:
+        raise ValueError("Only use balanced, interleaved chip IDs")
+    g = np.random.default_rng(85122)
+    idx = 10*g.integers(0, n//10, size=(10000, n//10, 10))+np.arange(10)[None, None, :]
+    return idx.reshape(10000, n)
+
+
+def difference(values):
+    """Paired percentage points on one value per unique chip, stratified by class."""
+    a = np.asarray(values, dtype=float)
+    if a.ndim != 1 or not np.isfinite(a).all():
+        raise ValueError("Expected a finite paired vector")
+    lo, hi = np.percentile(a[bootstrap_indices(len(a))].mean(1)*100, [2.5, 97.5])
+    return dict(delta_pp=a.mean()*100, lo95=lo, hi95=hi)
+
+
+def paired(y, pred, anchor, ref):
+    good, base, right = pred == y, anchor == y, ref == y
+    rescue, damage = ~base & good, base & ~good
+    gain, loss = int(rescue.sum()), int(damage.sum())
+    return dict(n=len(y), corrected=gain, damaged=loss,
+                flipped=int((pred != anchor).sum()), wrong_ref=int((~right).sum()),
+                wrong_ref_at_risk=int((~right & base).sum()), damaged_wrong=int((damage & ~right).sum()),
+                followed_wrong=int((damage & (pred == ref)).sum()),
+                corrected_wrong=int((rescue & ~right).sum()), corrected_right=int((rescue & right).sum()),
+                damaged_right=int((damage & right).sum()), agreement=int((pred == ref).sum()),
+                exact_p=binomtest(gain, gain+loss).pvalue if gain+loss else 1.,
+                **difference(good.astype(float)-base))
+
+
+def columns(obj):
+    return {k: np.asarray(v) for k, v in obj["rows"].items()}
+
+
+def training(cfg):
+    root = folder(cfg)
+    train = res.read_json(root/"auxiliary/training.json")
+    if train["status"] != "complete":
+        raise ValueError("Incomplete auxiliary training")
+    history = train.pop("history")
+    write_csv(RECORDS/"auxiliary_epochs.csv",
+              [dict(epoch=p["epoch"], lr=p["lr"], **p["loss"], **p["val"], seconds=p["seconds"])
+               for p in history])
+    atomic_json(RECORDS/"training.json", train)
+    validation = res.read_json(root/"validation.json")
+    if "selection" not in validation or validation["identity"]["auxiliary"] != train["best"]:
+        raise ValueError("Validation not locked")
+    atomic_json(RECORDS/"validation.json", validation)
+    for file in root.glob("benchmark_*.json"):
+        result = res.read_json(file)
+        if set(result["times"]) == {"ddpm", "agdm", "joint", "sar_both"}:
+            atomic_json(RECORDS/file.name, result)
+
+
+def summarize(cfg, *, repeat=0, methods=None, require_complete=True):
+    root = folder(cfg)/f"fixed_{repeat}"
+    identity = res.read_json(root/"protocol.json")
+    y = np.asarray(identity["y"])
+    if len(y) != 200 or not np.array_equal(y, np.arange(200)%10):
+        raise ValueError("Wrong cohort")
+    rules = identity["policies"]
+    methods = methods or [*rules, *identity["diffpure"]]
+    expected = list(dict.fromkeys(["input", "ddpm", *methods]))
+    dest = RECORDS if not repeat else RECORDS/f"repeat_{repeat}"
+    atomic_json(dest/"protocol.json", identity)
+    chosen = identity["selection"]["control"]
+    anchors = ["input", "ddpm", "agdm", "adapted", "multi_late", "matched", "random", chosen]
+    table, transitions, reliability, item_rows = [], [], {}, []
+    outcomes = {}
+    for source in SOURCES:
+        group = root/source
+        if not (group/"reference.json").exists() and not require_complete:
+            continue
+        recorded = res.read_json(group/"reference.json")
+        refs = columns(recorded)
+        reliability[source] = dict(multi=recorded["stats"], single=recorded["single_stats"])
+        files = {key: group/(key+".json") for key in expected}
+        if require_complete and any(not f.is_file() for f in files.values()):
+            raise ValueError(f"Incomplete fixed evaluation: {source}")
+        results = {k: columns(res.read_json(path)) for k, path in files.items() if path.is_file()}
+        if "ddpm" not in results:
+            continue
+        outcomes[source] = {}
+        for i in range(len(y)):
+            item_rows.append(dict(source=source, index=i, y=y[i], **{k: a[i] for k, a in refs.items()},
+                                  **{k: scores["resnet18"][i] for k, scores in results.items()}))
+        for name, z in results.items():
+            if any(len(v) != len(y) or not np.isfinite(v).all() for v in z.values()):
+                raise ValueError("Missing per-chip outputs")
+            if name in ("ordinary", "adapted_ordinary"):
+                ref = results["input"]["resnet18"]
+            else:
+                ref = refs["multi" if rules.get(name, {}).get("multi") else "single"]
+            acc = {key: int((z[key] == y).sum()) for key in (*READERS, "auxiliary")}
+            fields = {k: z[k].mean() for k in FIDELITY}
+            table.append(dict(source=source, method=name, n=len(y), **acc, **fields,
+                              single=int((refs["single"] == y).sum()), multi=int((refs["multi"] == y).sum()),
+                              vs_ref_lost=int(((ref == y) & (z["resnet18"] != y)).sum()),
+                              vs_ref_won=int(((ref != y) & (z["resnet18"] == y)).sum())))
+            outcomes[source][name] = np.stack([z[k] == y for k in READERS]).astype(float)
+            for anchor in anchors:
+                if name != anchor and anchor in results:
+                    transitions.append(dict(source=source, method=name, anchor=anchor,
+                                            **paired(y, z["resnet18"], results[anchor]["resnet18"], ref)))
+    if not table:
+        raise ValueError("No paired rows")
+    write_csv(dest/"fixed.csv", table)
+    write_csv(dest/"transitions.csv", transitions)
+    write_csv(dest/"predictions.csv", item_rows)
+    atomic_json(dest/"reliability.json", reliability)
+    if all(a in outcomes for a in SOURCES[1:]):
+        common = [k for k in expected if all(k in outcomes[a] for a in SOURCES[1:])]
+        pooled = {k: np.stack([outcomes[a][k] for a in SOURCES[1:]]).mean(0) for k in common}
+        compare = []
+        for k, matrix in pooled.items():
+            for anchor in anchors:
+                if anchor not in pooled or k == anchor:
+                    continue
+                for reader, subset in (("original", slice(0, 1)), ("other_mean", slice(1, 4))):
+                    a, b = matrix[subset].mean(0), pooled[anchor][subset].mean(0)
+                    compare.append(dict(reader=reader, method=k, anchor=anchor, n_ids=len(y),
+                                        accuracy=100*a.mean(), **difference(a-b)))
+        if compare:
+            write_csv(dest/"pooled.csv", compare)
+    return table

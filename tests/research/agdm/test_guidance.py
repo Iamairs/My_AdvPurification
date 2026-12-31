@@ -3,6 +3,8 @@ import torch
 from torch import nn
 
 from advpur.common.models.upstream import guided_package
+from advpur.common.attacks.pgd import pgd_eot
+from advpur.research.agdm.adaptive import Draws
 from advpur.research.agdm.guidance import Policy, conditional_score, schedule, structure
 from advpur.research.agdm.reference import aggregate, observe, read
 from advpur.research.agdm.sampling import DDPM
@@ -105,3 +107,21 @@ def test_sign_of_semantic_distance():
         h = read(sampler.guide, (z+1)/2)[1]
         return (1-torch.cosine_similarity(h, target.feature)).sum()
     assert distance(state+direction*100) < distance(state)
+
+
+def test_full_eot_reproducible_stream_and_fresh_defense_draws():
+    sampler, x = setup_models()
+    settings = dict(epsilon=8/255, step_size=2/255, steps=2, eot=3, restarts=1, norm="linf")
+    policy = Policy(scale=80, gate="joint", multi=True, late=True, sar="both")
+    def stream():
+        return Draws(sampler, lambda z: read(sampler.guide, z)[0], policy,
+                     dict(entropy=.9, variance=1e-7), 861)
+    first = stream()
+    a = first(x)
+    b = first(x)
+    assert not torch.equal(a, b)
+    torch.testing.assert_close(a, stream()(x))
+    active = stream()
+    adv = pgd_eot(active, x, torch.tensor([0, 1]), settings)
+    assert active.count == 9
+    assert adv.isfinite().all() and 0 < (adv-x).abs().max() <= 8/255+1e-6

@@ -25,7 +25,7 @@ class Policy:
             raise ValueError("Invalid category or guide strength")
         if self.sar not in ("contrast", "edge", "both", "none"):
             raise ValueError("Unknown structural term")
-        if self.gate != "fixed" and not self.multi:
+        if self.gate not in ("fixed", "maxp") and not self.multi:
             raise ValueError("Reliability controls require the same multi-view reference")
 
 
