@@ -1,0 +1,7 @@
+model,condition,n,single_draw,expected_single,mean_logits,ssim
+direct,clean,50,0.96,0.965,0.98,0.4756533896923065
+direct,fixed,50,0.88,0.88,0.88,0.4658438193798065
+direct,adaptive,50,0.46,0.49,0.48,0.47068599045276643
+paired,clean,50,0.98,0.98,0.96,0.4918851697444916
+paired,fixed,50,0.66,0.705,0.7,0.4758049499988556
+paired,adaptive,50,0.02,0.02,0.02,0.4620428842306137

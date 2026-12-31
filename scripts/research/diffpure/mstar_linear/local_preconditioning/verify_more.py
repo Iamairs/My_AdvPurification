@@ -103,7 +103,15 @@ def external_checks():
 def adaptive_checks():
     data, meta = rows("adaptive/scores.csv"), record("adaptive/protocol.json")
     ref = record("test/protocol.json")
-    assert meta["count"] == 200 and meta["ids"] == digest(ref["common"]["ids"])
+    n = meta["count"]
+    assert meta["ids"] == digest(ref["common"]["ids"])
+    if meta.get("status") == "stopped_by_request":
+        assert n == 50 and meta["planned_count"] == 200 and meta["completed"] == {"direct": 60, "paired": 50}
+        assert meta["matched_ids"] == digest(ref["common"]["ids"][:n])
+        assert meta["scores_sha256"] == hashlib.sha256((BASE/"adaptive/scores.csv").read_bytes()).hexdigest()
+        print("user-stopped evaluation, descriptive matched subset only", n)
+    else:
+        assert n == 200
     assert meta["draws"] == meta["recipe"]["eot"] == 4 and meta["recipe"]["steps"] == 10
     assert meta["steps"] == 20 and meta["level"] == 120 and meta["recipe"]["target"] == "full_defense"
     assert meta["fixed"] == ref["common"]["groups"]["resnet18/pgd_8_255"]
@@ -114,8 +122,8 @@ def adaptive_checks():
         method, group = row["model"], row["condition"]
         assert meta["methods"][method] == ref["runs"][method+"_120"]["weights"]
         subset = [r for r in data if r["method"] == method and r["condition"] == group]
-        assert [int(r["index"]) for r in subset] == list(range(200))
-        assert [int(r["label"]) for r in subset] == ref["common"]["labels"]
+        assert [int(r["index"]) for r in subset] == list(range(n)) and int(row["n"]) == n
+        assert [int(r["label"]) for r in subset] == ref["common"]["labels"][:n]
         assert all(0 <= float(r["linf"]) <= 8/255+2e-6 and 0 <= int(r["correct_draws"]) <= 4 for r in subset)
         if group == "clean":
             assert all(float(r["linf"]) == 0 for r in subset)

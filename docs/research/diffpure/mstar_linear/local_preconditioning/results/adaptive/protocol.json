@@ -1,0 +1,50 @@
+{
+  "recipe": {
+    "steps": 10,
+    "eot": 4,
+    "restarts": 1,
+    "random_start": true,
+    "epsilon": 0.03137254901960784,
+    "step_size": 0.00784313725490196,
+    "norm": "linf",
+    "loss": "ce",
+    "target": "full_defense",
+    "gradient": "exact_discrete"
+  },
+  "source": "75ded973368d3042dab08e7bd4ac5d0d68e37cdfd6624d24ac0b136a7f58d894",
+  "level": 120,
+  "steps": 20,
+  "batch": 10,
+  "ids": "4a4f70c826a6ee279c2bd9fa865f5c5c83d7996fd278aed5ecbef8defe823ae7",
+  "fixed": "5f0c47e00be2cf82271e20128f3c70c422a2e83c787519fca8cbe2fc6ef42cab",
+  "profile": "SAR_adaptive_EOT",
+  "draws": 4,
+  "code": "29c89999241afd12288cf660c628adecad6387037e6a7fa54b496ab10c2a1778",
+  "pgd": "f4fe0f01dd8156aaf6c4ae7e6e4bbf0d8be249b045d51fa4f2a9488bd1a21d86",
+  "arithmetic": {
+    "policy": "strict_fp32",
+    "cudnn_allow_tf32": false,
+    "matmul_allow_tf32": false,
+    "cudnn_deterministic": true,
+    "cudnn_benchmark": false,
+    "deterministic_algorithms": true,
+    "deterministic_warn_only": false,
+    "float32_matmul_precision": "highest",
+    "cublas_workspace": ":4096:8"
+  },
+  "count": 50,
+  "seed": "181100+1000*batch",
+  "methods": {
+    "direct": "6b33e60064c35cde8055735bd432529ca3d8c95f7c04e2b9b8992a779758c3ce",
+    "paired": "baa757367fc87164afc6785c0ceb89e585d02bbdd37dd24df878aea8514e6883"
+  },
+  "planned_count": 200,
+  "status": "stopped_by_request",
+  "completed": {
+    "direct": 60,
+    "paired": 50
+  },
+  "matched_ids": "70d4e3f3f9c974bb68227502d8ea7eec0ad8425848cccbf5ed10343d4539997f",
+  "scope": "descriptive_only_first_50_matched_chips_no_inference",
+  "scores_sha256": "d77ded274df268c02e8467730a81b2ba1bd3c448871d4da52ebc18f2904b5376"
+}
