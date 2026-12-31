@@ -1,0 +1,28 @@
+{
+  "split": "pilot",
+  "n": 100,
+  "ids": "8081ed5179fd8cef3b150095a0e3582d1a7c26f8848ac09947a5d4972b9b91de",
+  "level": 120,
+  "seed": 90000,
+  "field": "ad6970bc6b12efa1a301bab3addaaf2a8e94dee22580a774df04b9cacd871e83",
+  "code": "71715e809e4b0cfe516d76cb71e7d074d691d5a362e8d9dbb8a274c9550161f8",
+  "weights": {
+    "paired": "baa757367fc87164afc6785c0ceb89e585d02bbdd37dd24df878aea8514e6883",
+    "direct": "6b33e60064c35cde8055735bd432529ca3d8c95f7c04e2b9b8992a779758c3ce",
+    "gaussian": "4f42c083bce9cb8014a563ff0d48268fb48a50fbbc36921ac553e8d8ae705c79",
+    "global": "b692be7e4ea5946b8f857dfe0445dc2b1f504cc0f56dd6bfbeb175617de2e30f",
+    "condition": "7a838e3467297953ad726524da429da5980979065421933951da957d8d480995"
+  },
+  "arithmetic": {
+    "policy": "strict_fp32",
+    "cudnn_allow_tf32": false,
+    "matmul_allow_tf32": false,
+    "cudnn_deterministic": true,
+    "cudnn_benchmark": false,
+    "deterministic_algorithms": true,
+    "deterministic_warn_only": false,
+    "float32_matmul_precision": "highest",
+    "cublas_workspace": ":4096:8"
+  },
+  "purpose": "post_hoc_validation_frozen_networks"
+}
