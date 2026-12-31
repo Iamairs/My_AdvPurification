@@ -1,0 +1,43 @@
+# 复用现有权重、分批顺序和单一随机场。清单内方法在同一张物理卡串行。
+output: outputs/local_reliability/mstar_linear_v1
+cohort: mstar_linear
+batch: 10
+seed: {pilot: 90000, test: 101010}
+plans:
+  direct120: {prior: direct75_120, level: 120, stage: plain, field: uniform}
+  direct20: {stage: plain, field: uniform}
+  local_only: {stage: plain}
+  single: {field: uniform, reference: single}
+  projected: {field: uniform}
+  local: {}
+  rms: {field: rms}
+  shifted: {field: shift}
+  brightness: {field: bright}
+  global: {reference: global}
+  direction_shift: {reference: shift}
+  probe: {stage: probe}
+  double_probe: {stage: probe, scale: 2.0}
+  terminal: {stage: end, field: uniform}
+  input: {stage: input, field: uniform}
+  positive: {reference: positive, field: uniform}
+  flat: {power: 0., match_mass: true}
+  linear: {power: 1., match_mass: true}
+  clean_only: {prior: shared}
+  clean_plain: {prior: shared, stage: plain, field: uniform}
+  quarter: {field: uniform, amplitude: 0.25}
+  half: {field: uniform, amplitude: 0.5}
+  three_quarters: {field: uniform, amplitude: 0.75}
+  clean_probe: {prior: shared, stage: probe, scale: 2.0}
+  simple: {stage: probe, reference: single, scale: 2.0}
+  first_x3: {stage: probe, field: uniform, reference: first, scale: 3.0}
+  no_field: {field: uniform, amplitude: 0.}
+  probe_equal: {stage: probe, scale: 1.59457047941}
+  input_equal: {stage: input, scale: 1.59457047941}
+  end_equal: {stage: end, scale: 1.59457047941}
+  uniform_half: {stage: plain, field: uniform, amplitude: 0.5}
+  sibling: {prior: direct75_120, probe: 6}
+  sibling_plain: {prior: direct75_120, stage: plain, field: uniform}
+  probe_one: {stage: probe, reference: single}
+  local_single: {reference: single}
+pilot: [direct120, direct20, local_only, probe, double_probe, simple, first_x3, terminal, input, single, projected, local, rms, shifted, brightness, global, direction_shift, positive, flat, linear, clean_plain, clean_only, clean_probe, no_field, quarter, half, three_quarters, probe_equal, input_equal, end_equal, uniform_half, sibling, sibling_plain, probe_one, local_single]
+test: [direct120, direct20, local_only, probe, double_probe, simple, terminal, input, single, projected, local, rms, shifted, brightness, global, direction_shift, positive, flat, linear, clean_plain, clean_only, half, probe_equal, input_equal, end_equal, uniform_half, sibling, sibling_plain, probe_one, local_single]
