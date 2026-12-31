@@ -2,6 +2,7 @@ import torch
 
 from advpur.research.agdm.guidance import schedule
 from advpur.research.agdm.intervention import intervention_policies
+from advpur.research.agdm.ordinary import variants
 from advpur.research.agdm.protocol import gate_controls, policies
 from advpur.research.agdm.reference import aggregate
 from advpur.research.agdm.reliability import assess, auc
@@ -46,3 +47,13 @@ def test_reference_swaps_do_not_change_the_sampler_or_scale():
     assert bank["high_current_only"].category == "current"
     assert not bank["high_current_only"].feature
     assert bank["late_control"].scale == bank["late"].scale
+
+
+def test_ordinary_diagnostic_preserves_main_comparator():
+    settings = {"sampling": dict(levels=70, t_gate=35, tau=7)}
+    trial = policies(dict(constant=320, late=20, control="entropy"), settings)
+    bank = variants(320)
+    assert trial["adapted_ordinary"] == bank["both"]
+    assert bank["class_only"] == trial["adapted_no_feature"]
+    assert bank["feature_only"] == trial["adapted_no_class"]
+    assert bank["soft_input"] == trial["adapted_ref_class"]
