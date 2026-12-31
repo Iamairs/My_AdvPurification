@@ -2,10 +2,12 @@
 from __future__ import annotations
 
 from dataclasses import asdict
+import gc
 from time import perf_counter
 
 import torch
 from torch.nn import functional as F
+from torch.utils.checkpoint import checkpoint
 
 from ...common.artifacts import atomic_json, file_hash, json_hash
 from ...common.attacks import pgd
@@ -29,6 +31,35 @@ class Draws:
         seed = self.seed+self.count
         self.count += 1
         return self.sampler.run(x, self.policy, seed, temperature=self.temperature, kernel=self.advance)
+
+    def __call__(self, x):
+        return self.reader(self.image(x))
+
+
+class _CheckpointUNet(torch.nn.Module):
+    def __init__(self, net):
+        super().__init__()
+        self.net = net
+
+    def forward(self, x, t):
+        if torch.is_grad_enabled() and x.requires_grad:
+            return checkpoint(self.net, x, t, use_reentrant=False, preserve_rng_state=False)
+        return self.net(x, t)
+
+
+class SDEDraws:
+    """Differentiate the actual Euler steps. Only the deterministic U-Net is recomputed."""
+    def __init__(self, cfg, net, reader, seed):
+        self.sde = sampling.diffpure(cfg, _CheckpointUNet(net), 70)
+        self.sde.gradient_mode = "direct"
+        self.reader = reader
+        self.seed = seed
+        self.count = 0
+
+    def image(self, x):
+        seed = self.seed+self.count
+        self.count += 1
+        return self.sde(x, noise=reference.gaussian(x.shape, seed, x), brownian_entropy=seed+1000000)
 
     def __call__(self, x):
         return self.reader(self.image(x))
@@ -103,7 +134,8 @@ def evaluate(cfg, device, settings, *, methods, count, run_id):
     unet, process, native = sampling.prior(cfg, device)
     selection, temp = fixed.locked(cfg, best, native)
     bank = protocol.policies(selection, cfg["agdm"])
-    if (set(methods)-set(bank) or any(n.endswith(("ordinary", "random", "matched")) for n in methods)):
+    if (set(methods)-set(bank)-{"diffpure_70"}
+            or any(n.endswith(("ordinary", "random", "matched")) for n in methods)):
         raise ValueError("Use genuine per-image robust-reference methods only")
     batch, seed = settings["batch"], settings["seed"]
     attack = settings["attack"]
@@ -119,6 +151,7 @@ def evaluate(cfg, device, settings, *, methods, count, run_id):
         raise ValueError("Unregistered test set")
     root = folder(cfg)/"adaptive"/run_id
     label = dict(scope="exact_discrete_PGD_EOT", settings=settings, selection=selection, temperature=temp,
+                 methods=methods, sde=dict(solver="Euler", gradient="direct", levels=70),
                  readers=reader_digests, auxiliary=best, prior=native, ids=test.ids[:count], y=test.labels[:count].tolist(),
                  sampling=cfg["agdm"]["sampling"], observation=cfg["agdm"]["observation"],
                  code={m.__name__.split(".")[-1]: file_hash(m.__file__)
@@ -137,14 +170,20 @@ def evaluate(cfg, device, settings, *, methods, count, run_id):
             # Pair random starts and fields across variants, not adversarial images.
             start_seed = seed+j*10000
             torch.manual_seed(start_seed)
-            defense = Draws(sampler, reader, bank[name], temp, start_seed+1)
+            def make_stream(offset):
+                if name == "diffpure_70":
+                    return SDEDraws(cfg, unet, reader, start_seed+offset)
+                return Draws(sampler, reader, bank[name], temp, start_seed+offset)
+            defense = make_stream(1)
             adv = pgd.pgd_eot(defense, x, y, attack)
             if defense.count != budget or not adv.isfinite().all() or not 0 <= adv.min() <= adv.max() <= 1:
                 raise ValueError("Invalid EOT path")
-            fresh = Draws(sampler, reader, bank[name], temp, start_seed+3000000)
+            fresh = make_stream(3000000)
             rows = score(fresh, adv, x, y, readers, aux, settings["draws"])
             avg = sum(rows["hit_rate"])/batch
             point = dict(method=name, start=left, n=batch, seed=start_seed, model_calls=budget,
                          seconds=perf_counter()-t0, digest=res.tensor_digest([adv]), **rows)
             atomic_json(dest, point)
             print(f"{name} {j+1}/{total}: single-draw mean {avg:.3f}, {point['seconds']:.1f}s", flush=True)
+            if name == "diffpure_70":
+                gc.collect()

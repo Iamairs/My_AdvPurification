@@ -40,3 +40,31 @@ agdm:
     shuffle_seed: 820301
     attacks: [pgd_8_255, fgsm_8_255, autoattack_8_255]
     independent: [mobilenet_v1, vgg19, vit_tiny_patch16]
+  adaptive:
+    primary:
+      count: 200
+      methods: [ddpm, agdm, multi_late, entropy, joint, adapted, sar_both, diffpure_70]
+      settings:
+        batch: 10
+        seed: 3210701
+        draws: 4
+        attack: &pgd_eot
+          norm: linf
+          loss: ce
+          epsilon: 0.03137254901960784
+          step_size: 0.00784313725490196
+          random_start: true
+          restarts: 1
+          steps: 10
+          eot: 4
+    extended:
+      count: 40
+      methods: [ddpm, entropy, adapted]
+      settings:
+        batch: 10
+        seed: 9310701
+        draws: 8
+        attack:
+          <<: *pgd_eot
+          steps: 20
+          eot: 8

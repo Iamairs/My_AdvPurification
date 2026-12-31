@@ -4,10 +4,11 @@ from torch import nn
 
 from advpur.common.models.upstream import guided_package
 from advpur.common.attacks.pgd import pgd_eot
-from advpur.research.agdm.adaptive import Draws
+from advpur.research.agdm.adaptive import Draws, SDEDraws
 from advpur.research.agdm.guidance import Policy, conditional_score, schedule, structure
 from advpur.research.agdm.reference import aggregate, observe, read
-from advpur.research.agdm.sampling import DDPM
+from advpur.research.agdm.sampling import DDPM, diffpure
+from advpur.research.agdm.reference import gaussian
 
 
 class Network(nn.Module):
@@ -125,3 +126,20 @@ def test_full_eot_reproducible_stream_and_fresh_defense_draws():
     adv = pgd_eot(active, x, torch.tensor([0, 1]), settings)
     assert active.count == 9
     assert adv.isfinite().all() and 0 < (adv-x).abs().max() <= 8/255+1e-6
+
+
+def test_direct_sde_recomputation_equals_literal_euler_autograd():
+    pytest.importorskip("torchsde")
+    sampler, x = setup_models()
+    cfg = dict(diffusion=dict(model=dict(in_channels=1, image_size=24, learn_sigma=True)),
+               purification=dict(sde=dict(gradient="direct"), resize_to_model=False))
+    x.requires_grad_(True)
+    nominal = diffpure(cfg, sampler.unet, 70)
+    actual = SDEDraws(cfg, sampler.unet, nn.Identity(), 91)
+    a = nominal(x, noise=gaussian(x.shape, 91, x), brownian_entropy=1000091)
+    b = actual.image(x)
+    torch.testing.assert_close(a, b)
+    ga, = torch.autograd.grad(a.square().sum(), x)
+    gb, = torch.autograd.grad(b.square().sum(), x)
+    torch.testing.assert_close(ga, gb)
+    assert ga.isfinite().all() and ga.norm() > 0
