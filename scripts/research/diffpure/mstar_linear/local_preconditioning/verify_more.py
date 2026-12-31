@@ -281,7 +281,39 @@ def contrast_checks():
     print("verified contrast-preservation comparison and selection", meta["strength"])
 
 
+def transport_checks():
+    settings = record("transport/protocol.json")
+    assert settings["test"] == record("test/protocol.json")["details"]
+    records = rows("transport/chips.csv")
+    rows_by_step = rows("transport/per_step.csv")
+    slopes = {(r["model"], r["group"]): r["mean_slope"] for r in rows("mechanism/routes.csv")}
+    summaries = rows("transport/summary.csv")
+    assert len(summaries) == 20
+    for summary in summaries:
+        method, group = summary["model"], summary["group"]
+        match(summary["observed"], slopes[method, group])
+        match(float(summary["other"])+1., summary["observed"])
+        match(float(summary["origin"])+float(summary["explicit_mean"]), 1.)
+        if group != "all":
+            continue
+        values = [r for r in rows_by_step if r["model"] == method]
+        assert [int(r["level"])-1 for r in values] == settings["grid"]
+        match(sum(float(r["value"]) for r in values[:10]), summary["early"])
+        match(sum(float(r["value"]) for r in values[10:]), summary["late"])
+        match(values[-1]["value"], summary["final"])
+        part = [r for r in records if r["model"] == method]
+        assert [int(r["index"]) for r in part] == list(range(200))
+        energy = sum(float(r["energy"]) for r in part)
+        for metric, column in (("origin", "initial"), ("early", "early"), ("late", "late"), ("observed", "dot")):
+            match(summary[metric], sum(float(r[column]) for r in part)/energy)
+        for r in part:
+            match(r["energy"], sum(float(r[k]) for k in ("initial", "early", "late")))
+    print("verified DDIM expansion of block means", len(summaries))
+
+
 if __name__ == "__main__":
+    if (BASE/"transport/protocol.json").exists():
+        transport_checks()
     if (BASE/"contrast/selection.json").exists():
         contrast_checks()
     for source in ("mstar", "external"):

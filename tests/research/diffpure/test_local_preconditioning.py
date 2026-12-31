@@ -407,3 +407,26 @@ def test_frozen_candidate_excludes_failed_checks_and_alternative_model():
     assert choose([row, dict(b, model="paired"), dict(a, hit=92), dict(a, clean=97), dict(a, edge_cos=.59)]) is None
     assert choose([row, dict(a, case="mean_only"), dict(b, bright_iou=.704)]) is None
     assert choose([row, a, b]) == .25
+
+
+def test_ddim_transport_equals_clipped_expansion():
+    from advpur.research.diffpure.mstar_linear.local_preconditioning import transport
+    g = torch.Generator().manual_seed(778)
+    rand = lambda *sizes: torch.rand(sizes, generator=g, dtype=torch.float64)
+    k, noise, m, u0 = rand(20, 7), torch.linspace(.22, .001, 20, dtype=torch.float64), rand(7), rand(7)
+    terms = rand(20, 7)-.5
+    initial, injections = transport.weights(k, noise)
+    h = torch.zeros_like(u0)
+    u = u0.clone()
+    for i in range(20):
+        ratio = noise[i+1]/noise[i] if i < 19 else 0
+        estimate = m+k[i]*(u-m)+terms[i]
+        clipped = estimate.clamp(0, 1)
+        h = (ratio+(1-ratio)*k[i])*h+(1-ratio)*(terms[i]+(clipped-estimate))
+        u = ratio*u+(1-ratio)*clipped
+    torch.testing.assert_close(u, u0*initial+m*injections.sum(0)+h)
+    unit, zeros = transport.weights(torch.ones_like(k), noise)
+    torch.testing.assert_close(unit, torch.ones_like(m))
+    torch.testing.assert_close(zeros, torch.zeros_like(k))
+    with pytest.raises(ValueError):
+        transport.weights(k, noise.flip(0))

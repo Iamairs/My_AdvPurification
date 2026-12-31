@@ -1,0 +1,30 @@
+{
+  "code": "d67a6bde8697c6a1e43c31ce76f3c7478a663cc4cb72a4f2960c03661bae9d4b",
+  "test": "f8709e02b352925cdb537db6ee1e79a5f8fb69f3232a6d85a87442589698fb37",
+  "grid": [
+    119,
+    113,
+    106,
+    100,
+    94,
+    88,
+    81,
+    75,
+    69,
+    63,
+    56,
+    50,
+    44,
+    38,
+    31,
+    25,
+    19,
+    13,
+    6,
+    0
+  ],
+  "statistics": "f7700d4d84b52041472926ca08fda13ebca131d8f0fbebe263e713c5c83db3f1",
+  "level": 120,
+  "seed": 101010,
+  "unit": "symmetric additive expansion weighted by input block-mean energy, not a gradient"
+}

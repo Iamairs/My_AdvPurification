@@ -219,13 +219,84 @@ def oracle():
     save(page, "oracle")
 
 
+def mechanism():
+    page, d = sheet(1640, 1010, "统计量更接近原片，为什么分类却更差？",
+                    "200 个测试编号   /   九组固定攻击   /   8×8 窗   /   比较同一随机场下的干净净化图与受扰净化图")
+    data = [r for r in load("mechanism/routes.csv") if r["group"] == "all" and r["model"] != "raw"]
+    names = [("mean_slope", "沿均值扰动方向的投影", TEAL, ".3f"), ("detail_slope", "沿块内扰动方向的投影", OCHRE, ".3f"),
+             ("hit", "被攻击分类器正确率", BLUE, ".2%")]
+    d.rounded_rectangle((37, 144, 1603, 575), 19, fill="white", outline=GRID)
+    txt(d, (60, 190), "净化模型", 23, bold=True)
+    for j, (_, title, color, _) in enumerate(names):
+        txt(d, (294+437*j, 190), title, 22, color, bold=True)
+    for i, row in enumerate(data):
+        y = 263+65*i
+        txt(d, (60, y), TAGS[row["model"]], 21, INK, bold=True)
+        for col, (key, _, color, fmt) in enumerate(names):
+            x, v = 294+437*col, float(row[key])
+            d.rounded_rectangle((x, y-9, x+309, y+9), 4, fill=BG)
+            d.rounded_rectangle((x, y-9, x+309*v, y+9), 4, fill=color)
+            txt(d, (x+322, y), format(v, fmt), 20, color, bold=True)
+    txt(d, (49, 630), "与原片比较，局部配对版的误差变化可分成三部分", 25, bold=True)
+    parts = load("test/structure.csv")
+    diffs = []
+    for label, key in (("块均值", "mean_error"), ("块标准差", "scale_error"), ("块内亮暗对应", "alignment_error")):
+        a, b = [np.mean([float(v[key]) for v in parts if v["run"] == m+"_120" and v["group"] != "clean"])
+                for m in ("direct", "paired")]
+        diffs.append((label, b-a))
+    for j, (title, v) in enumerate(diffs+[("总均方误差", sum(v for _, v in diffs))]):
+        x = 43+394*j
+        d.rounded_rectangle((x, 687, x+370, 825), 14, fill="white", outline=GRID)
+        txt(d, (x+24, 725), title, 21, INK, bold=True)
+        txt(d, (x+24, 781), f"{v:+.2f}", 32, RED if v > 0 else TEAL, bold=True)
+    txt(d, (49, 884), "相对原 direct75，均值方向投影约翻倍，块内方向投影几乎不变。投影系数衡量幅度，不等同于能量比例。", 22, bold=True)
+    txt(d, (49, 936), "下方为配对版减去原模型，单位为灰度平方。块内亮暗对应项的变化又可分为对比度变化和相关性变化。", 20, DIM)
+    save(page, "mechanism")
+
+
+def regional():
+    page, d = sheet(1620, 930, "全图 SSIM 的改善主要来自哪些位置？",
+                    "HRSID 与 SSDD 各 100 张舰船裁片   /   冻结迁移   /   以原 direct75 为参照   /   标注只在输出之后使用")
+    data = load("regions/external.csv")
+    d.rounded_rectangle((40, 148, 1580, 704), 19, fill="white", outline=GRID)
+    areas = [("in_box", "中心在标注框内", TEAL), ("near_box", "窗口与框相交", OCHRE),
+             ("outside", "窗口完全不接触标注框", BLUE)]
+    for j, (x, label) in enumerate(((68, "数据与输入"), (405, "SSIM 增益的构成"), (1220, "框内增益"), (1396, "框外增益"))):
+        txt(d, (x, 199), label, 23, bold=True)
+    for i, (ds, mode) in enumerate([("HRSID", "clean"), ("HRSID", "random_sign"),
+                                    ("SSDD", "clean"), ("SSDD", "random_sign")]):
+        row = {r["region"]: r for r in data if (r["dataset"], r["mode"]) == (ds, mode)}
+        total = sum(float(row[k]["contribution"]) for k, _, _ in areas)
+        y = 281+i*94
+        txt(d, (68, y), ds+("   干净" if mode == "clean" else "   随机符号"), 22, INK, bold=True)
+        left = 405
+        for k, _, color in areas:
+            share = float(row[k]["contribution"])/total
+            width = share*716
+            d.rectangle((left, y-20, left+width, y+20), fill=color)
+            if k == "outside":
+                txt(d, (left+width/2, y), f"{share:.1%}", 21, "white", "mm", True)
+            left += width
+        for j, k in enumerate(("in_box", "outside")):
+            txt(d, (1220+176*j, y), f"{float(row[k]['delta']):+.4f}", 22, TEAL if not j else BLUE, bold=True)
+    for j, (_, label, color) in enumerate(areas):
+        x = (72, 500, 949)[j]
+        d.rectangle((x, 642, x+25, 664), fill=color)
+        txt(d, (x+40, 653), label, 21, color)
+    txt(d, (49, 764), "标注框内也有改善。由于完全不接触标注框的区域更大，且局部改善更明显，绝大部分全图增益来自这些位置。", 22, bold=True)
+    txt(d, (49, 822), "条形显示各区域对全图 SSIM 增量的占比，右侧为各区域内部 SSIM 的变化。框外指完全不接触标注框的窗口。", 20, DIM)
+    txt(d, (49, 869), "标注框包含背景。±8/255 的随机符号输入仅用于检查保真，未用于评估针对舰船分类器的攻击。", 20, DIM)
+    save(page, "regions")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("figures", nargs="+", choices=["trajectory", "steps", "comparison", "examples", "oracle"])
+    parser.add_argument("figures", nargs="+", choices=["trajectory", "steps", "comparison", "examples", "oracle", "mechanism", "regions"])
     parser.add_argument("--folder", default="test")
     args = parser.parse_args()
     for key in args.figures:
         if key == "comparison":
             comparison(args.folder)
         else:
-            {"steps": steps, "trajectory": trajectory, "examples": examples, "oracle": oracle}[key]()
+            {"steps": steps, "trajectory": trajectory, "examples": examples, "oracle": oracle,
+             "mechanism": mechanism, "regions": regional}[key]()
