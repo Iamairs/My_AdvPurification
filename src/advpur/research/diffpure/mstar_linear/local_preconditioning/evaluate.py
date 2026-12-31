@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 import gc
+import re
 import time
 from pathlib import Path
 
@@ -116,7 +117,7 @@ def purify(net, y, z, level, variant):
         return net(y, z, level, swap=True)
     if variant == "shifted":
         return net(y, z, level, shift=net.record["window"]//2)
-    if variant != net.method:
+    if variant.split("_w")[0] != net.method:
         raise ValueError(variant)
     return net(y, z, level)
 
@@ -167,6 +168,8 @@ def persist(out, stamp, net, groups, chips, fields, nets, device, level, variant
             clean_output, clean_mse = record["output"], record["scores"]["mse"]
         source = key.split("/")[0] if key != "clean" else "resnet18"
         scores = summarize(record["scores"], chips.labels, source)
+        if key == "clean":
+            scores.update(residual="", cross="", projection="")
         summaries.append(dict(group=key, variant=variant, level=level, seed=stamp["seed"], **scores))
         print(stamp["split"], variant, level, key, scores["origin"], "/", len(chips),
               "RMSE", round(scores["rmse"], 4), "SSIM", round(scores["ssim"], 5),
@@ -201,7 +204,10 @@ def run(cfg, data, device, split, variants, levels, *, seed=None):
                       readers=p.read_json(cross.TABLES/"protocol.json")["readers"],
                       code=file_hash(Path(__file__)))
         for variant in variants:
-            if variant in ("swapped", "shifted"):
+            window_test = re.fullmatch(r"(condition|paired|gaussian)_w(4|16)", variant)
+            if window_test:
+                method = window_test[1]
+            elif variant in ("swapped", "shifted"):
                 method = "paired"
             elif variant in ("raw", "linear", "linear_input"):
                 method = "direct"
@@ -209,6 +215,9 @@ def run(cfg, data, device, split, variants, levels, *, seed=None):
                 method = variant
             loader = controls.load if method in controls.BASELINES else fit.load
             net = loader(cfg, data, method, device)
+            if window_test:
+                # Inference sensitivity only. The weights were trained on 8x8 windows.
+                net.record = mo.fit(data["train"], int(window_test[2]), opts["bins"])
             if variant in ("linear", "linear_input"):
                 net.record = mo.fit(data["train"], opts["window"], opts["bins"])
             weights = p.tensor_digest(net.state_dict().values())

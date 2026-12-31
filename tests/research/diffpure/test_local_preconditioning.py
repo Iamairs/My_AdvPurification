@@ -171,3 +171,45 @@ def test_energy_decomposition_and_seams():
                                    atol=.01, rtol=1e-5)
     ramp = torch.arange(16).float()[None, None, :, None].expand(1, 1, 16, 16)
     torch.testing.assert_close(structure.seam(ramp, 4), torch.ones(1))
+
+
+def test_export_and_standalone_verification(tmp_path, monkeypatch):
+    """Exercise the exact code path for CSV, tensors, clean pairing, gzip and confidence intervals."""
+    from pathlib import Path
+    import runpy
+    from advpur.research.diffpure.mstar_linear.local_preconditioning import (
+        evaluate as ev, protocol as p, report, structure,
+    )
+
+    class Classifier(torch.nn.Module):
+        def forward(self, x):
+            return torch.nn.functional.one_hot((x.mean((1, 2, 3))*10).long().clamp(0, 9), 10).float()
+
+    data = pairs()
+    chips = p.resources.Chips(data.clean[:10], torch.arange(10), [f"val/{j}" for j in range(10)], {},
+                              data.observed[:10])
+    cfg = {"local_preconditioning": {"output": str(tmp_path/"output")}}
+    monkeypatch.setattr(p, "RESULTS", tmp_path/"tables")
+    nets = {k: Classifier() for k in ev.READERS}
+    fields = torch.randn_like(chips.clean)
+    groups = {"clean": chips.clean, "resnet18/pgd10": chips.observed}
+    runs = [("raw", 120), ("direct", 120)]
+    for name, level in runs:
+        class Dummy:
+            method = "direct"
+
+            def __call__(self, x, noise, step):
+                return (x+noise*.02).clamp(0, 1)
+
+        meta = dict(variant=name, level=level, seed=123, n=10, split="pilot", ids=chips.ids, fields="z",
+                    groups={k: p.tensor_digest([v]) for k, v in groups.items()}, labels=chips.labels.tolist(),
+                    dataset="toy", manifest="mock", readers=list(nets), splits={}, batch=5, statistics="smoke",
+                    arithmetic={"policy": "strict_fp32"}, code="test", weights="mock")
+        ev.persist(ev.cache(cfg, "pilot", name, level, 123), meta, Dummy(), groups, chips,
+                   fields, nets, torch.device("cpu"), level, name, 5)
+    report.summarize(cfg, "pilot", runs, 123, "toy")
+    structure.cache_parts(cfg, "pilot", runs, 123, "toy")
+    path = Path(__file__).resolve().parents[3]/"scripts/research/diffpure/mstar_linear/local_preconditioning/verify.py"
+    check = runpy.run_path(str(path))["check"]
+    check.__globals__["BASE"] = p.RESULTS
+    check("toy")
