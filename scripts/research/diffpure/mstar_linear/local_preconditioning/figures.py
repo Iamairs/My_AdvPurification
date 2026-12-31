@@ -115,7 +115,8 @@ def steps():
     for idx, (key, label, units) in enumerate((("ssim", "图像结构保真", "SSIM，越高越好"),
                                               ("accuracy", "受扰图恢复后的分类", "原 ResNet-18 正确率，越高越好"))):
         segments = [(k, [float(r[key]) for r in tables[k]], COLORS[k]) for k in models]
-        panel(d, (42+idx*786, 157, 770, 580), label, units, segments, (0., 1., 6), [TAGS[k] for k in models], ".1f")
+        limits, fmt = ((.44, .52, 5), ".2f") if key == "ssim" else ((0., 1., 6), ".1f")
+        panel(d, (42+idx*786, 157, 770, 580), label, units, segments, limits, [TAGS[k] for k in models], fmt)
     txt(d, (46, 784), "相同 4,000 步微调预算，同一共享 U-Net 起点。全程不使用 MLP、类别标签或方位信息引导。", 22, bold=True)
     txt(d, (46, 828), "此图用于开发集机制分析。独立 200 张原片的跨攻击结果另外列出。", 20, DIM)
     save(img, "steps")

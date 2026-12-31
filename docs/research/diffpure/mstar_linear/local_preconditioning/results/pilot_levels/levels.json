@@ -1,0 +1,38 @@
+{
+  "minimum": 0.9299999999999999,
+  "selection": {
+    "direct": {
+      "run": "direct_120",
+      "feasible": true,
+      "accuracy": 0.94,
+      "ssim": 0.4805254876613617
+    },
+    "condition": {
+      "run": "condition_120",
+      "feasible": false,
+      "accuracy": 0.91,
+      "ssim": 0.4833687502145767
+    },
+    "global": {
+      "run": "global_120",
+      "feasible": false,
+      "accuracy": 0.88,
+      "ssim": 0.48531817495822904
+    },
+    "gaussian": {
+      "run": "gaussian_120",
+      "feasible": false,
+      "accuracy": 0.84,
+      "ssim": 0.49017496466636656
+    },
+    "paired": {
+      "run": "paired_120",
+      "feasible": false,
+      "accuracy": 0.78,
+      "ssim": 0.48784694403409956
+    }
+  },
+  "split": "pilot",
+  "n": 100,
+  "inputs": "75eb2fc0aa95baf5ebf72f8d73794ddaeaac058413b498d0163101f9d8cc3880"
+}
