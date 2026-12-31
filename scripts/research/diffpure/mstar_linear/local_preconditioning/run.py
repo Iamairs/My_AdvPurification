@@ -14,7 +14,11 @@ from advpur.research.diffpure.mstar_linear.local_preconditioning import protocol
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage", choices=["diagnose", "train"])
+    parser.add_argument("stage", choices=["diagnose", "train", "evaluate", "external"])
+    parser.add_argument("--external-root", type=Path, help="Root containing HRSID/coco and SSDD/coco")
+    parser.add_argument("--split", choices=["pilot", "val", "test"], default="pilot")
+    parser.add_argument("--levels", nargs="+", type=int)
+    parser.add_argument("--seed", type=int)
     parser.add_argument("--methods", nargs="+")
     parser.add_argument("--until", type=int, help="Stop training at this iteration for a development check")
     ns = parser.parse_args()
@@ -31,6 +35,17 @@ def main():
             train(cfg, data, device, method, until=ns.until)
             gc.collect()
             torch.cuda.empty_cache()
+    if ns.stage == "evaluate":
+        from advpur.research.diffpure.mstar_linear.local_preconditioning import evaluate as ev
+        opts = cfg["local_preconditioning"]
+        ev.run(cfg, data, device, ns.split, ns.methods or ev.METHODS,
+               ns.levels or [opts["level"]], seed=ns.seed)
+    if ns.stage == "external":
+        from advpur.research.diffpure.mstar_linear.local_preconditioning import external
+        if ns.external_root is None:
+            parser.error("--external-root is required")
+        for level in ns.levels or [cfg["local_preconditioning"]["level"]]:
+            external.run(cfg, data, device, ns.external_root, ns.methods or ["raw", "direct", "paired"], level)
 
 
 if __name__ == "__main__":

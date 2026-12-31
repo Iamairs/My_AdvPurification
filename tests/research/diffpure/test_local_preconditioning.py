@@ -110,3 +110,36 @@ def test_original_initialization_and_chain_gradients(method):
         m, k, r = [mo.full(v, 4) for v in (ctx[1], k, r)]
         expected = m+k*(x+b/(2*a)*z-m)-r*net(torch.cat((state, ctx[0]), 1), None)[:, :1]
         torch.testing.assert_close(recover, expected, atol=1e-6, rtol=1e-6)
+
+
+def test_paired_report_does_not_count_easier_inputs():
+    import numpy as np
+    from advpur.research.diffpure.mstar_linear.local_preconditioning import report
+
+    labels = np.array([0, 1, 2])
+    clean = {k: labels.copy() for k in report.ev.READERS}
+    raw = {k: np.array([2, 1, 0]) for k in report.ev.READERS}
+    out = {k: labels.copy() for k in report.ev.READERS}
+    clean["resnet18"][2] = 0
+    for k in report.QUALITY:
+        raw[k] = np.ones(3)
+        out[k] = np.zeros(3) if k == "rmse" else np.full(3, 2.)
+    result = report.paired_values(out, raw, clean, clean, labels, "resnet18")
+    assert result["all_strict"].tolist() == [True, False, False]
+    assert result["clean_before"].tolist() == [True, True, False]
+    assert report.pooled({"a": result, "b": result})["improved_pair"].tolist() == [1., 0., 0.]
+
+
+def test_archive_strict_rows(tmp_path):
+    import csv
+    import gzip
+    import numpy as np
+    from advpur.research.diffpure.mstar_linear.local_preconditioning import report
+
+    vals = dict(rmse=np.array([1., 2.]), ssim=np.array([.6, .8]), resnet18=np.array([2, 3]))
+    file = tmp_path/"evidence.csv.gz"
+    report.save_details(file, {("a", "clean"): vals, ("a", "pgd"): dict(vals, residual=vals["rmse"],
+                        cross=vals["rmse"], projection=vals["rmse"])})
+    with gzip.open(file, "rt", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    assert len(rows) == 4 and rows[0]["cross"] == "" and rows[-1]["cross"] == "2"
