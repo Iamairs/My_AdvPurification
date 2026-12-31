@@ -11,8 +11,11 @@ def variants(pack,sigma,fixed):
     g = model.response(p,n,z,sigma)
     core = a+(m-a)/(1.-g)
     ind = (p+w)/2
-    return dict(raw=a,first=pack["first"],base=p,other=w,positive=model.step(p,p-a),
-                independent=ind,ind_fixed=model.transfer(a+(ind-a)/(1-fixed),p,w),
+    h = model.magnitude(p,n,z,sigma)
+    alt = {.18:.21,.15:.27,.11:.23}[fixed]
+    return dict(magnitude=model.corrected(a,p,n,h),norm_fixed=model.corrected(a,p,n,alt),
+                single_fixed=model.corrected(a,p,p,fixed),raw=a,first=pack["first"],base=p,other=w,positive=model.step(p,p-a),
+                independent=ind,ind_fixed=model.corrected(a,p,w,fixed),
                 mean=m,debias=core.clamp(0,1),texture=model.transfer(m,p,n),
                 fixed=model.transfer(a+(m-a)/(1-fixed),p,n),
                 ours=model.combine(a,p,n,z,sigma)),g.flatten()
@@ -39,7 +42,7 @@ def readers(dataset,info,device):
         spec = cfg["classifier"]
         net,meta = ds.resources.load_classifier(spec["checkpoint"],device,train["classes"],
                                                  expected_data=train,settings=spec)
-        bundle = dict(train=ds.resources.Chips(None,None,[],train),identity=info["inputs"])
+        bundle = dict(train=ds.resources.Chips(torch.empty(0),torch.empty(0),[],train),identity=info["inputs"])
         nets = ds.engine.readers(bundle,net,device)
         assert meta["sha256"]==info["inputs"]["readers"]["resnet18"]
     else:
@@ -60,7 +63,7 @@ def projection(diff,delta):
 
 @torch.no_grad()
 def score(case,level,device):
-    dataset = "mstar" if case=="mstar" else "cifar10"
+    dataset = "mstar" if case.startswith("mstar") else "cifar10"
     info,get = load(case,level)
     nets = readers(dataset,info,device)
     results = {}
@@ -74,7 +77,8 @@ def score(case,level,device):
             noise = pack["z"]
         assert torch.equal(pack["z"],noise)
         delta = views["raw"]-base["raw"]
-        row = dict(g=g.tolist(),views={})
+        h = model.magnitude(pack["plus"],pack["minus"],noise,info["sigma"])
+        row = dict(g=g.tolist(),h=h.flatten().tolist(),views={})
         for name,x in views.items():
             if not (x.min()>=0 and x.max()<=1):
                 raise ValueError("Invalid image")

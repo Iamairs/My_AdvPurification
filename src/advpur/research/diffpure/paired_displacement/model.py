@@ -53,24 +53,41 @@ def transfer(core, plus, minus, width=7):
     return (center+ratio*(core-center)).clamp(0,1)
 
 
-def combine(a, plus, minus, noise, sigma, width=7):
-    gain = response(plus,minus,noise,sigma)
+def magnitude(plus,minus,noise,sigma):
+    return (rms((plus-minus)/2)/(sigma*rms(noise))).clamp(0,.5)
+
+
+def corrected(a, plus, minus, gain, width=7):
     middle = .5*(plus+minus)
     core = a+(middle-a)/(1.-gain)
     return transfer(core,plus,minus,width)
 
 
+def combine(a, plus, minus, noise, sigma, width=7):
+    return corrected(a,plus,minus,response(plus,minus,noise,sigma),width)
+
+
 class PairedDDIM(nn.Module):
     """Image in [0,1] -> image in [0,1]. No classification or targets in forward."""
-    def __init__(self, purifier, width=7):
+    def __init__(self, purifier, width=7, mode='projection', fixed=.18):
         super().__init__()
         self.purifier = purifier
         alpha = float(purifier.process.alphas_cumprod[purifier.noise_steps-1])
         self.sigma = .5*((1-alpha)/alpha)**.5
         self.width = width
+        if mode not in ('projection','magnitude','independent') or not 0<=fixed<=.5:
+            raise ValueError("Invalid correction")
+        self.mode = mode
+        self.fixed = fixed
 
-    def forward(self, image, noise=None):
+    def forward(self, image, noise=None, second=None):
         z = torch.randn_like(image) if noise is None else noise
         _, plus = trace(self.purifier,image,z)
+        if self.mode=='independent':
+            w = torch.randn_like(image) if second is None else second
+            _, other = trace(self.purifier,image,w)
+            return corrected(image,plus,other,self.fixed,self.width)
         _, minus = trace(self.purifier,image,-z)
+        if self.mode=='magnitude':
+            return corrected(image,plus,minus,magnitude(plus,minus,z,self.sigma),self.width)
         return combine(image,plus,minus,z,self.sigma,self.width)

@@ -59,11 +59,11 @@ def quality(dataset, y, x):
     return image_measures.measures(y,x) if dataset=="mstar" else ev.m.rgb_metrics(y,x)
 
 
-def take_mstar(cfg):
+def take_mstar(cfg, confirm=False):
     """Skip the four previously inspected 200-chip cohorts, in their original order."""
     test, archive, original = mp.cohort(cfg)
     blocked = original.ids+test.ids
-    for _ in range(3):
+    for _ in range(4 if confirm else 3):
         ids = mp.select(archive.ids,archive.labels,list(map(int,archive.evaluation)),blocked)
         if set(ids)&set(blocked):
             raise ValueError("Reused cohort")
@@ -75,7 +75,7 @@ def take_mstar(cfg):
     data = {"clean":part.clean}
     attacks = {}
     for source in (mp.READERS[0],mp.READERS[-1]):
-        for attack in (*cp.PRIMARY,"cw"):
+        for attack in (cp.PRIMARY if confirm else (*cp.PRIMARY,"cw")):
             x,_,meta = mp.fetch(archive,part,source,attack,identity["readers"][source])
             key = source+"/"+attack
             data[key] = x
@@ -84,20 +84,20 @@ def take_mstar(cfg):
                           readers=identity["readers"],manifest=resources.MANIFEST)
 
 
-def take_cifar(cfg,net,device,fresh):
+def take_cifar(cfg,net,device,start):
     test = cp.samples(cfg,"test")
-    if not fresh:
+    if not start:
         data, _ = ev.fixed_inputs(cfg,net,test,device)
         return test,data,dict(dataset="cifar10_official_v1",attack_pack=cfg["cifar_levels"]["cached_sha256"])
-    full = cp.samples(dict(cfg,cifar_readout=dict(cfg["cifar_readout"],test_count=600)),"test")
-    if set(full.digests[:400])&set(full.digests[400:]):
+    full = cp.samples(dict(cfg,cifar_readout=dict(cfg["cifar_readout"],test_count=start+200)),"test")
+    if set(full.digests[:start])&set(full.digests[start:]):
         raise ValueError("Repeated CIFAR images")
-    test = cp.Samples(full.clean[400:],full.labels[400:],full.ids[400:],full.indices[400:],
-                      full.fingerprint,full.digests[400:])
+    test = cp.Samples(full.clean[start:],full.labels[start:],full.ids[start:],full.indices[start:],
+                      full.fingerprint,full.digests[start:])
     values,old,recipe = inputs.archived(cfg,test)
     data = dict(clean=test.clean,**values)
     for k,v in data.items():
         pred = torch.cat([net(x.to(device)).argmax(1).cpu() for x in v.split(100)])
         if not torch.equal(pred,old[k]):
             raise ValueError("Archived scores changed")
-    return test,data,dict(dataset="cifar10_official_v1",excluded=full.ids[:400],recipe=recipe)
+    return test,data,dict(dataset="cifar10_official_v1",excluded=full.ids[:start],recipe=recipe)

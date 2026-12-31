@@ -14,7 +14,7 @@ from advpur.research.diffpure.paired_displacement import datasets as ds, model
 
 from advpur.common.artifacts import json_hash
 
-CASES = {"mstar": (180,), "cifar10": (70,100), "fresh": (70,100)}
+CASES = {"mstar": (180,), "cifar10": (70,100), "fresh": (70,100), "held": (70,), "mstar2": (180,)}
 
 
 def prefix(case, level):
@@ -27,14 +27,18 @@ def cachedir(case, level):
 
 @torch.no_grad()
 def observe(case, device):
-    dataset = "mstar" if case=="mstar" else "cifar10"
+    dataset = "mstar" if case.startswith("mstar") else "cifar10"
     cfg,make,reader,meta = ds.prepare(dataset,device)
     if dataset=="mstar":
-        part,data,info = ds.take_mstar(cfg)
+        part,data,info = ds.take_mstar(cfg,case=="mstar2")
     else:
-        part,data,info = ds.take_cifar(cfg,reader,device,case=="fresh")
+        part,data,info = ds.take_cifar(cfg,reader,device,{"cifar10":0,"fresh":400,"held":600}[case])
     assert len(set(part.ids))==200 and set(part.ids).isdisjoint(info.get("excluded",[]))
     seeds = [101010,106010] if case!="fresh" else [111010,116010]
+    if case=="held":
+        seeds = [121010,126010]
+    if case=="mstar2":
+        seeds = [131010,136010]
     z,w = [ds.mp.field(part.clean,s,device) for s in seeds]
     batch = 40 if dataset=="mstar" else 100
     for level in CASES[case]:
