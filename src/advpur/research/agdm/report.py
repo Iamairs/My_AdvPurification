@@ -216,3 +216,56 @@ def summarize_eot(cfg, run_id):
                                           for k, v in paired_rates.items() for anchor, a in paired_rates.items()
                                           if k != anchor])
     return totals
+
+
+def repeats(cfg, *, indices, methods):
+    """Average over random fields per chip before any chip-level inference."""
+    if not indices or indices[0] != 0 or len(set(indices)) < 2 or len(set(indices)) != len(indices):
+        raise ValueError("Include the initial field and at least one independent field")
+    base = folder(cfg)
+    roots = [base/f"fixed_{i}" for i in indices]
+    ids = [res.read_json(path/"protocol.json") for path in roots]
+    for field in ("test_ids", "y", "readers", "native", "temperature", "selection", "policies"):
+        if any(i[field] != ids[0][field] for i in ids):
+            raise ValueError(f"Mismatched repeat identity: {field}")
+    for field in ("seed", "obs_seed"):
+        if len(set(i[field] for i in ids)) != len(ids):
+            raise ValueError("Repeated random stream")
+    y = np.array(ids[0]["y"])
+    all_records, summary, contrasts = [], [], []
+    attacks = {}
+    for source in SOURCES:
+        outcomes = {}
+        ref = np.stack([columns(res.read_json(r/source/"reference.json"))["multi"] for r in roots])
+        for name in methods:
+            all_scores = [columns(res.read_json(r/source/(name+".json"))) for r in roots]
+            predictions = np.stack([record["resnet18"] for record in all_scores])
+            accuracy = (predictions == y).mean(1)
+            outcomes[name] = (predictions == y).astype(float)
+            summary.append(dict(source=source, method=name, seeds=len(indices), n=len(y),
+                                mean=accuracy.mean(), std=accuracy.std(ddof=1), lo=accuracy.min(), hi=accuracy.max(),
+                                changed_between_seeds=int((predictions != predictions[:1]).any(0).sum()),
+                                ref_lost=int(((predictions != y) & (ref == y)).sum()),
+                                ref_won=int(((predictions == y) & (ref != y)).sum())))
+            for i, scores in zip(indices, all_scores, strict=True):
+                all_records.append(dict(source=source, field=i, method=name, n=len(y),
+                                        **{k: int((scores[k] == y).sum()) for k in READERS}))
+        if source != "clean":
+            attacks[source] = outcomes
+        for name in methods:
+            for anchor in ("ddpm", "multi_late", "matched", "random"):
+                if name != anchor and anchor in methods:
+                    differences = outcomes[name]-outcomes[anchor]
+                    contrasts.append(dict(source=source, method=name, anchor=anchor, seeds=len(indices),
+                                          n=len(y), wins=int((differences>0).sum()),
+                                          losses=int((differences<0).sum()), **difference(differences.mean(0))))
+    for name in methods:
+        for anchor in ("ddpm", "multi_late", "matched", "random"):
+            if name != anchor and anchor in methods:
+                diff = np.stack([group[name]-group[anchor] for group in attacks.values()])
+                contrasts.append(dict(source="attack_mean", method=name, anchor=anchor, seeds=len(indices),
+                                      n=len(y), wins=int((diff>0).sum()), losses=int((diff<0).sum()),
+                                      **difference(diff.mean((0, 1)))))
+    write_csv(RECORDS/"fields.csv", all_records)
+    write_csv(RECORDS/"field_summary.csv", summary)
+    write_csv(RECORDS/"field_differences.csv", contrasts)

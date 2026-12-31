@@ -54,3 +54,25 @@ def test_reference_variance_and_variance_control_can_coexist(tmp_path, monkeypat
     with (out/"predictions.csv").open(encoding="utf-8") as f:
         row = next(csv.DictReader(f))
     assert row["ref_variance"] == "0.001" and row["variance"] == "0"
+
+
+def test_repeats_resample_chips_after_grouping_seeds_and_sources(tmp_path, monkeypatch):
+    out = tmp_path/"tables"
+    monkeypatch.setattr(report, "RECORDS", out)
+    monkeypatch.setattr(report, "folder", lambda cfg: tmp_path)
+    truth = (np.arange(20)%10).tolist()
+    for seed in range(2):
+        root = tmp_path/f"fixed_{seed}"
+        atomic_json(root/"protocol.json", dict(y=truth, seed=seed, obs_seed=50+seed, test_ids="study",
+                                              readers={}, native={}, selection={}, temperature={}, policies={}))
+        for source in report.SOURCES:
+            atomic_json(root/source/"reference.json", dict(rows=dict(multi=truth)))
+            for name in ("ddpm", "entropy"):
+                labels = list(truth)
+                if name == "entropy":
+                    labels[seed] = 9
+                atomic_json(root/source/(name+".json"), dict(rows={k: labels for k in report.READERS}))
+    report.repeats({}, indices=[0, 1], methods=["ddpm", "entropy"])
+    with (out/"field_differences.csv").open(encoding="utf-8") as f:
+        avg = next(r for r in csv.DictReader(f) if r["source"] == "attack_mean")
+    assert int(avg["n"]) == 20 and int(avg["losses"]) == 6 and float(avg["delta_pp"]) == -5.
