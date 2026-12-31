@@ -5,7 +5,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]/"src"))
 from advpur.research.agdm.adaptive import benchmark, evaluate
-from advpur.research.agdm.resources import configuration, device_for_run
+from advpur.research.agdm.resources import configuration, paired_device
 
 
 if __name__ == "__main__":
@@ -13,7 +13,7 @@ if __name__ == "__main__":
     parser.add_argument("--benchmark", type=int, metavar="BATCH")
     parser.add_argument("--run", type=str)
     args = parser.parse_args()
-    cfg, device = configuration(), device_for_run()
+    cfg, device = configuration(), paired_device()
     if args.benchmark:
         benchmark(cfg, device, args.benchmark)
     elif args.run:

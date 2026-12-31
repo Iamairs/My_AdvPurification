@@ -5,7 +5,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]/"src"))
 from advpur.research.agdm.fixed import run
-from advpur.research.agdm.resources import configuration, device_for_run
+from advpur.research.agdm.resources import configuration, paired_device
 
 
 if __name__ == "__main__":
@@ -15,4 +15,4 @@ if __name__ == "__main__":
     parser.add_argument("--sources", nargs="+")
     parser.add_argument("--smoke", action="store_true")
     args = parser.parse_args()
-    run(configuration(), device_for_run(), **vars(args))
+    run(configuration(), paired_device(), **vars(args))

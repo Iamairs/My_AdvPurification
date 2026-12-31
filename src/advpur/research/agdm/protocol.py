@@ -74,6 +74,15 @@ def policies(selection, settings):
                     random=chosen, matched=chosen,
                     sar_contrast=replace(chosen, sar="contrast"), sar_edge=replace(chosen, sar="edge"),
                     sar_both=replace(chosen, sar="both"))
+    # A separate amplitude stress test, specified after observing a five-way
+    # accuracy tie on validation. Never included in validation model selection.
+    if peak != s:
+        high = replace(main, scale=s)
+        policies.update(stress_flat=replace(high, late=False), stress_late=high,
+                        stress_selected=replace(high, gate=control), stress_joint=replace(high, gate="joint"),
+                        stress_random=replace(high, gate=control), stress_matched=replace(high, gate=control))
+        if control == "joint":
+            del policies["stress_joint"]
     return policies
 
 

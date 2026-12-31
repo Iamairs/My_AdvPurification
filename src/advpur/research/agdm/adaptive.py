@@ -103,7 +103,7 @@ def evaluate(cfg, device, settings, *, methods, count, run_id):
     unet, process, native = sampling.prior(cfg, device)
     selection, temp = fixed.locked(cfg, best, native)
     bank = protocol.policies(selection, cfg["agdm"])
-    if (set(methods)-set(bank) or set(methods).intersection({"ordinary", "adapted_ordinary", "random", "matched"})):
+    if (set(methods)-set(bank) or any(n.endswith(("ordinary", "random", "matched")) for n in methods)):
         raise ValueError("Use genuine per-image robust-reference methods only")
     batch, seed = settings["batch"], settings["seed"]
     attack = settings["attack"]

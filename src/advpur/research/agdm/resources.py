@@ -30,6 +30,13 @@ def device_for_run():
     return torch.device("cuda:0")
 
 
+def paired_device():
+    """Use the same deterministic cuDNN kernels for repeated guidance input gradients."""
+    torch.backends.cudnn.deterministic = True
+    torch.backends.cudnn.benchmark = False
+    return device_for_run()
+
+
 def development(cfg):
     """Read existing registered pairs. Never generate or load test attacks here."""
     data = res.read_chips(cfg)

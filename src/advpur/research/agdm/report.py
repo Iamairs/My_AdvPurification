@@ -97,7 +97,8 @@ def summarize(cfg, *, repeat=0, methods=None, require_complete=True):
     dest = RECORDS if not repeat else RECORDS/f"repeat_{repeat}"
     atomic_json(dest/"protocol.json", identity)
     chosen = identity["selection"]["control"]
-    anchors = ["input", "ddpm", "agdm", "adapted", "multi_late", "matched", "random", chosen]
+    anchors = ["input", "ddpm", "agdm", "adapted", "multi_late", "matched", "random", chosen,
+               "stress_late", "stress_matched", "stress_random"]
     table, transitions, reliability, item_rows = [], [], {}, []
     outcomes = {}
     for source in SOURCES:
@@ -156,3 +157,47 @@ def summarize(cfg, *, repeat=0, methods=None, require_complete=True):
         if compare:
             write_csv(dest/"pooled.csv", compare)
     return table
+
+
+def summarize_eot(cfg, run_id):
+    root = folder(cfg)/"adaptive"/run_id
+    dest = RECORDS/"adaptive"/run_id
+    info = res.read_json(root/"protocol.json")
+    settings = info["settings"]
+    n, batch = len(info["y"]), settings["batch"]
+    y = np.array(info["y"])
+    if n % batch or not np.array_equal(y, np.arange(n)%10):
+        raise ValueError("Unbalanced or partial EOT set")
+    atomic_json(dest/"protocol.json", info)
+    rows, totals, paired_rates = [], [], {}
+    for name in cfg["agdm"]["adaptive"][run_id]["methods"]:
+        records = [res.read_json(root/name/f"{i:03d}.json") for i in range(n//batch)]
+        if any(r["method"] != name or r["start"] != i*batch or r["n"] != batch
+               or len(r["repeats"]) != settings["draws"] for i, r in enumerate(records)):
+            raise ValueError("Misaligned adaptive predictions")
+        def field(key):
+            return np.concatenate([np.asarray(r[key]) for r in records])
+        def draws(key):
+            return np.concatenate([np.asarray([d[key] for d in r["repeats"]]) for r in records], 1)
+        rates = (draws("resnet18") == y[None, :]).mean(0)
+        if (not np.allclose(rates, field("hit_rate")) or field("linf").max() > 8/255+2e-6
+                or not np.isfinite(field("linf")).all()):
+            raise ValueError("Check EOT scoring or threat radius")
+        paired_rates[name] = rates
+        for index in range(n):
+            rows.append(dict(method=name, index=index, y=y[index], fraction_correct=rates[index],
+                             mean_logits=field("mean_logits")[index], auxiliary_input=field("auxiliary_input")[index],
+                             linf=field("linf")[index]))
+        totals.append(dict(method=name, n=n, draws=settings["draws"], **{k: float((draws(k) == y).mean())
+                           for k in (*READERS, "auxiliary")}, mean_logits=int((field("mean_logits") == y).sum()),
+                           auxiliary_input=int((field("auxiliary_input") == y).sum()),
+                           target_input=int((field("input_model") == y).sum()), max_linf=field("linf").max(),
+                           **{k: draws(k).mean() for k in FIDELITY if k != "delta_base255"},
+                           seconds=sum(r["seconds"] for r in records)))
+    write_csv(dest/"predictions.csv", rows)
+    write_csv(dest/"summary.csv", totals)
+    if len(paired_rates)>1:
+        write_csv(dest/"differences.csv", [dict(method=k, anchor=anchor, **difference(v-a))
+                                          for k, v in paired_rates.items() for anchor, a in paired_rates.items()
+                                          if k != anchor])
+    return totals

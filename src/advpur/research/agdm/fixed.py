@@ -140,7 +140,8 @@ def run(cfg, device, *, repeat=0, methods=None, sources=None, smoke=False):
                     p = bank[name]
                     is_ordinary = name in ("ordinary", "adapted_ordinary")
                     ref = ordinary_ref if is_ordinary else (multi if p.multi else single)
-                    gate = controls[name][sel] if name in controls else None
+                    control = name.removeprefix("stress_")
+                    gate = controls[control][sel] if control in controls else None
                     sampler = ordinary if is_ordinary else main
                     out = sampler.run(z, p, seed+j, observation=slice_observation(ref, sel),
                                       temperature=temp, gate=gate)

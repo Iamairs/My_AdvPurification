@@ -1,0 +1,60 @@
+{
+  "status": "complete",
+  "identity": {
+    "dataset": "mstar_soc_linear_v1_20261214",
+    "manifest": "034cf965aac1d4fc45b21fc4c1e77961ba59d47664b94a53298a36fc6fc07e7e",
+    "init": "75ded973368d3042dab08e7bd4ac5d0d68e37cdfd6624d24ac0b136a7f58d894",
+    "pairs": "0991f95957a6f822b87959e6e1a26c7265c5342c0c66e1145b046c66deadfe4b",
+    "settings": {
+      "seed": 46131,
+      "epochs": 80,
+      "batch": 64,
+      "lr": 0.02,
+      "end_lr": 0.0002,
+      "weight_decay": 0.0005,
+      "momentum": 0.9,
+      "max_grad_norm": 5.0,
+      "pad": 4,
+      "beta": 6.0,
+      "mix_weight": 0.2,
+      "epsilon": 0.03137254901960784,
+      "step_size": 0.00784313725490196,
+      "train_steps": 10,
+      "val_steps": 20,
+      "validation_seed": 24801
+    },
+    "splits": {
+      "train": {
+        "n": 2334,
+        "ids": "25f6131e5cc7dbf32ad05478438435e771bb29214cbe5f15737fe9fbb74d3776",
+        "clean": "3df41c2b45ee578f3e24a7c32d015ce043a54e762e57fe538aaced2f82962911"
+      },
+      "val": {
+        "n": 413,
+        "ids": "303201eec1224c2efb2a8c4bda8610d707ef21bc2118afec77716c5a2be9b8bd",
+        "clean": "ba9b9ea4e80c2e702890e4426759246f864c085c9b58a286b4fffc82bf01c1be"
+      }
+    }
+  },
+  "code": "82ca9afea5af80817a2930eca5215de46d6d24d0c4ace79275afd1a0652a3999",
+  "torch": "2.10.0+cu128",
+  "arithmetic": {
+    "cudnn_allow_tf32": true,
+    "matmul_allow_tf32": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "deterministic_algorithms": false,
+    "deterministic_warn_only": false,
+    "float32_matmul_precision": "highest",
+    "cublas_workspace": ":4096:8"
+  },
+  "best": {
+    "epoch": 79,
+    "sha256": "216887ebc3f2c5c3b022db820a2ac955f1e9addc4c792e21cf1972a8c1fcf0ef",
+    "n": 413,
+    "clean": 393,
+    "fixed_pgd10": 382,
+    "adaptive_ce": 331,
+    "selection": 724
+  }
+}
