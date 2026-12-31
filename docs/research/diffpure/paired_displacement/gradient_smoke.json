@@ -1,0 +1,22 @@
+{
+  "mstar_projection": {
+    "level": 180,
+    "grad_norm": 33.41218948364258,
+    "replay_max": 0.0
+  },
+  "mstar_independent": {
+    "level": 180,
+    "grad_norm": 27.783716201782227,
+    "replay_max": 0.0
+  },
+  "cifar10_projection": {
+    "level": 70,
+    "grad_norm": 193.01158142089844,
+    "replay_max": 0.0
+  },
+  "cifar10_independent": {
+    "level": 70,
+    "grad_norm": 250.7987518310547,
+    "replay_max": 0.0
+  }
+}
