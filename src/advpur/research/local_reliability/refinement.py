@@ -13,7 +13,7 @@ DIRECTIONS = ("odd", "matched_z", "matched_even", "matched_random", "reverse_odd
 # 两个已经完整净化过的末图 + 正负低噪探针即可计算，复用缓存但无须缓存才能推理。
 FUSIONS = ("confidence", "image_confidence", "shift_confidence", "double_anchor",
            "coherence", "positive_confidence", "positive_global", "positive_shift", "positive_anchor",
-           "half_mix", "positive_alone", "single_alone")
+           "half_mix", "positive_alone", "single_alone", "end_plus", "end_plus_equal", "double_plus")
 MASKS = ("response15", "shift_response15", "stable15")
 
 
@@ -76,6 +76,11 @@ def restore(y, out, obs, method):
         return weak
     if method == "positive_alone":
         return (y+d+obs.odd).clamp(0, 1)
+    if method in ("end_plus", "end_plus_equal", "double_plus"):
+        # 完整轨迹的名义累计量，不等于被后续网络反馈后的实际剂量。
+        gain = {"end_plus": 1., "end_plus_equal": 1.59457047941, "double_plus": 2.}[method]
+        base = y if method == "double_plus" else out
+        return (base+gain*(d+obs.odd)).clamp(0, 1)
     if method == "coherence":
         residual = out-y
         dot = s.local_avg(residual*d, 5)
@@ -105,6 +110,8 @@ def restore(y, out, obs, method):
 def fusion_source(method):
     if method not in FUSIONS:
         raise ValueError(method)
+    if method in ("end_plus", "end_plus_equal", "double_plus"):
+        return "direct20"
     return "positive" if method.startswith("positive_") else "single"
 
 
@@ -116,9 +123,13 @@ def refine(purifier, y, z, method):
     obs = purifier.observe(y, z, plan)
     if method in DIRECTIONS:
         return intervention(purifier, y, z, obs, method)
-    if method.endswith("_alone"):
+    if method.endswith("_alone") or method == "double_plus":
         return restore(y, y, obs, method)
-    plan = replace(plan, reference="positive" if fusion_source(method) == "positive" else "single")
+    source = fusion_source(method)
+    if source == "direct20":
+        plan = replace(plan, stage="plain")
+    else:
+        plan = replace(plan, reference="positive" if source == "positive" else "single")
     return restore(y, purifier.run(y, z, plan, obs), obs, method)
 
 

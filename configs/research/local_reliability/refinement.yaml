@@ -4,5 +4,5 @@ mask_prior: shared
 output: outputs/local_reliability/refinement_v1
 plans:
   direction: [actual_positive, odd, matched_random, matched_z, matched_even, reverse_odd]
-  fidelity: [confidence, image_confidence, shift_confidence, double_anchor, coherence, positive_confidence, positive_global, positive_shift, positive_anchor, half_mix, positive_alone, single_alone]
+  fidelity: [confidence, image_confidence, shift_confidence, double_anchor, coherence, positive_confidence, positive_global, positive_shift, positive_anchor, half_mix, positive_alone, single_alone, end_plus, end_plus_equal, double_plus]
   masks: [response15, shift_response15, stable15]
