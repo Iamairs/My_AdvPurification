@@ -14,7 +14,8 @@ from advpur.research.diffpure.mstar_linear.local_preconditioning import protocol
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage", choices=["diagnose", "train", "evaluate", "external", "check", "steps", "adaptive"])
+    parser.add_argument("stage", choices=["diagnose", "train", "evaluate", "external", "check",
+                                          "steps", "adaptive", "oracle"])
     parser.add_argument("--batches", type=int, default=20, help="Number of 10-image matched adaptive batches")
     parser.add_argument("--external-root", type=Path, help="Root containing HRSID/coco and SSDD/coco")
     parser.add_argument("--split", choices=["pilot", "val", "test"], default="pilot")
@@ -26,6 +27,9 @@ def main():
     cfg = p.configuration()
     device = p.device()
     data = p.development(cfg)
+    if ns.stage == "oracle":
+        from advpur.research.diffpure.mstar_linear.local_preconditioning import oracle
+        oracle.run(cfg, data, device)
     if ns.stage == "adaptive":
         from advpur.research.diffpure.mstar_linear.local_preconditioning import adaptive
         adaptive.run(cfg, data, device, ns.methods or ["direct", "paired"], batches=ns.batches)

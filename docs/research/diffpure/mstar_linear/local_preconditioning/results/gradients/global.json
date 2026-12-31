@@ -1,0 +1,45 @@
+{
+  "eot": 2,
+  "exact_forward": true,
+  "input_gradient": 5.89843225479126,
+  "finite_difference": [
+    {
+      "h": 0.01,
+      "numerical": 5.69002628326416,
+      "relative_error": 0.0003976322479333896
+    },
+    {
+      "h": 0.003,
+      "numerical": 5.689779917399088,
+      "relative_error": 0.00035431718824555244
+    },
+    {
+      "h": 0.001,
+      "numerical": 5.68842887878418,
+      "relative_error": 0.00011678298995808807
+    }
+  ],
+  "analytical": 5.687764644622803,
+  "output_max_shift": 0.459970623254776,
+  "field_sensitivity": 0.0672726184129715,
+  "scope": "validation_gradient_smoke_only",
+  "arithmetic": {
+    "policy": "strict_fp32",
+    "cudnn_allow_tf32": false,
+    "matmul_allow_tf32": false,
+    "cudnn_deterministic": true,
+    "cudnn_benchmark": false,
+    "deterministic_algorithms": true,
+    "deterministic_warn_only": false,
+    "float32_matmul_precision": "highest",
+    "cublas_workspace": ":4096:8"
+  },
+  "level": 120,
+  "id": "val/2S1/HB19379.png",
+  "seeds": [
+    524811,
+    537852
+  ],
+  "method": "global",
+  "weights": "b692be7e4ea5946b8f857dfe0445dc2b1f504cc0f56dd6bfbeb175617de2e30f"
+}

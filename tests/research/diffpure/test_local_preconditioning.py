@@ -252,3 +252,20 @@ def test_existing_full_chain_budget_with_fresh_fields(monkeypatch):
     first, second = f.image(x), f.image(x)
     assert not torch.equal(first, second)
     torch.testing.assert_close(first, adaptive.Draws(Small(), Head(), 120, 123).image(x))
+
+
+def test_oracle_does_not_replace_the_wrong_path():
+    from advpur.research.diffpure.mstar_linear.local_preconditioning import oracle
+
+    data = pairs()
+    registry = mo.fit(data, 4, 8)
+    a, b = (model.context(image, registry, "paired") for image in (data.observed, data.clean))
+    assert oracle.splice(a, b, "late", 9) is a and oracle.splice(a, b, "late", 10) is b
+    assert oracle.splice(a, b, "early", 10) is a and oracle.splice(a, b, "early", 9) is b
+    for kind, m, v in (("mean_only", b, a), ("scale_only", a, b)):
+        mixed = oracle.splice(a, b, kind, 0)
+        assert mixed[1] is m[1] and mixed[2] is v[2] and mixed[4] is v[4]
+        torch.testing.assert_close(mixed[0][:, 0], m[0][:, 0])
+        torch.testing.assert_close(mixed[0][:, 1], v[0][:, 1])
+    assert oracle.splice(a, b, "unet_only", 7)[1] is a[1]
+    assert oracle.splice(a, b, "skip_only", 7)[0] is a[0]
