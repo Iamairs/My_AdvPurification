@@ -1,0 +1,30 @@
+{
+  "HRSID": {
+    "dataset": "HRSID",
+    "split": "val",
+    "manifest": "ca2ec30f30e377aa1667892d0fd69ccb912c09446484478d938525393ea1de7e",
+    "n": 100,
+    "size": 128,
+    "mean_gray": 21.5843448638916,
+    "dark_sd": 3.7840898036956787,
+    "bright_sd": 15.121698379516602,
+    "clean": "bd896699e2f8a09b62fc0fcdac387c31aa2b3f88ffb72e34b37fb70dfe431612",
+    "sign": "648b25f422546f3a2f717f4a322505a966a490e105db9c350533d3081f48757b",
+    "off_center": 86,
+    "crops_digest": "b7feb7b2106dda831d12548089b7861f522c6e70f6cd24d79a8eebc0e0a5d015"
+  },
+  "SSDD": {
+    "dataset": "SSDD",
+    "split": "test",
+    "manifest": "079ce91c7e60dc781d747ad1776f0c78472147342aa1bbbc97425ee6d0ad2a16",
+    "n": 100,
+    "size": 128,
+    "mean_gray": 50.405086517333984,
+    "dark_sd": 7.4833149909973145,
+    "bright_sd": 38.329978942871094,
+    "clean": "3b7a52b488997788f12b6a7ebc379b5ed90154a0c2a6e4bd3bc05cd74a8d148d",
+    "sign": "4ac680efae8f511f8269841a4fac67a02a7ca6834a645717db59e6e75b4a5ebb",
+    "off_center": 77,
+    "crops_digest": "64af4a600abdecfa72ecdd1743eba1429cd2cee75398ba789624372466754a8a"
+  }
+}
