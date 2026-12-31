@@ -1,9 +1,13 @@
+import csv
+
 import numpy as np
 import torch
 
 from advpur.research.agdm.fixed import auxiliary_columns
 from advpur.research.agdm.reference import aggregate
 from advpur.research.agdm.report import bootstrap_indices, difference, paired
+from advpur.common.artifacts import atomic_json
+from advpur.research.agdm import report
 
 
 def test_gate_columns_do_not_require_labels():
@@ -30,3 +34,23 @@ def test_paired_diagnostics_exclude_unrelated_flips():
     assert point["wrong_ref_at_risk"] == 2 and point["delta_pp"] == 0
     assert np.all(bootstrap_indices(20)%10 == y)
     assert difference(np.zeros(20)) == dict(lo95=0., hi95=0., delta_pp=0.)
+
+
+def test_reference_variance_and_variance_control_can_coexist(tmp_path, monkeypatch):
+    out = tmp_path/"tables"
+    monkeypatch.setattr(report, "RECORDS", out)
+    monkeypatch.setattr(report, "folder", lambda cfg: tmp_path)
+    root = tmp_path/"fixed_0"
+    y = (np.arange(200)%10).tolist()
+    atomic_json(root/"protocol.json", dict(y=y, policies=dict(ddpm={}, variance=dict(multi=True)),
+                                          selection=dict(control="variance"), diffpure=[]))
+    for name in report.SOURCES:
+        atomic_json(root/name/"reference.json", dict(rows=dict(single=y, multi=y, variance=[.001]*200),
+                                                     single_stats={}, stats={}))
+        z = {k: y for k in (*report.READERS, "auxiliary", *report.FIDELITY, "class_margin")}
+        for method in ("input", "ddpm", "variance"):
+            atomic_json(root/name/(method+".json"), dict(rows=z))
+    assert len(report.summarize({})) == 12
+    with (out/"predictions.csv").open(encoding="utf-8") as f:
+        row = next(csv.DictReader(f))
+    assert row["ref_variance"] == "0.001" and row["variance"] == "0"

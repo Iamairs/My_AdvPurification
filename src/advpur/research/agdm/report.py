@@ -43,6 +43,8 @@ def difference(values):
     a = np.asarray(values, dtype=float)
     if a.ndim != 1 or not np.isfinite(a).all():
         raise ValueError("Expected a finite paired vector")
+    if a.size and a.min() == a.max():
+        return dict(delta_pp=float(a[0])*100, lo95=float(a[0])*100, hi95=float(a[0])*100)
     lo, hi = np.percentile(a[bootstrap_indices(len(a))].mean(1)*100, [2.5, 97.5])
     return dict(delta_pp=a.mean()*100, lo95=lo, hi95=hi)
 
@@ -99,7 +101,7 @@ def summarize(cfg, *, repeat=0, methods=None, require_complete=True):
     chosen = identity["selection"]["control"]
     anchors = ["input", "ddpm", "agdm", "adapted", "multi_late", "matched", "random", chosen,
                "stress_late", "stress_matched", "stress_random"]
-    table, transitions, reliability, item_rows = [], [], {}, []
+    table, transitions, reliability, item_rows, margin_rows = [], [], {}, [], []
     outcomes = {}
     for source in SOURCES:
         group = root/source
@@ -116,7 +118,7 @@ def summarize(cfg, *, repeat=0, methods=None, require_complete=True):
             continue
         outcomes[source] = {}
         for i in range(len(y)):
-            item_rows.append(dict(source=source, index=i, y=y[i], **{k: a[i] for k, a in refs.items()},
+            item_rows.append(dict(source=source, index=i, y=y[i], **{"ref_"+k: a[i] for k, a in refs.items()},
                                   **{k: scores["resnet18"][i] for k, scores in results.items()}))
         for name, z in results.items():
             if any(len(v) != len(y) or not np.isfinite(v).all() for v in z.values()):
@@ -127,6 +129,17 @@ def summarize(cfg, *, repeat=0, methods=None, require_complete=True):
                 ref = refs["multi" if rules.get(name, {}).get("multi") else "single"]
             acc = {key: int((z[key] == y).sum()) for key in (*READERS, "auxiliary")}
             fields = {k: z[k].mean() for k in FIDELITY}
+            fields["class_margin"] = z["class_margin"].mean()
+            if name not in ("ddpm", "input"):
+                change = z["class_margin"]-results["ddpm"]["class_margin"]
+                for tag, mask in (("all", np.ones(len(y), dtype=bool)), ("right", ref == y), ("wrong", ref != y)):
+                    if mask.any():
+                        v = change[mask]
+                        margin_rows.append(dict(source=source, method=name, reference=tag, n=int(mask.sum()),
+                                                gain=float(v.mean()), median=float(np.median(v)),
+                                                mean_abs=float(np.abs(v).mean()), improved=int((v > 0).sum()),
+                                                unchanged=int((v == 0).sum()),
+                                                delta_base255=float(z["delta_base255"][mask].mean())))
             table.append(dict(source=source, method=name, n=len(y), **acc, **fields,
                               single=int((refs["single"] == y).sum()), multi=int((refs["multi"] == y).sum()),
                               vs_ref_lost=int(((ref == y) & (z["resnet18"] != y)).sum()),
@@ -140,6 +153,8 @@ def summarize(cfg, *, repeat=0, methods=None, require_complete=True):
         raise ValueError("No paired rows")
     write_csv(dest/"fixed.csv", table)
     write_csv(dest/"transitions.csv", transitions)
+    if margin_rows:
+        write_csv(dest/"margins.csv", margin_rows)
     write_csv(dest/"predictions.csv", item_rows)
     atomic_json(dest/"reliability.json", reliability)
     if all(a in outcomes for a in SOURCES[1:]):

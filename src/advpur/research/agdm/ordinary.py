@@ -79,8 +79,10 @@ def run(cfg, device):
                 for t in sorted({idx for idx, _ in path}, reverse=True):
                     probs = torch.cat([v.values for idx, v in path if t == idx])
                     pred = torch.cat([v.indices for idx, v in path if t == idx])
+                    hist = torch.bincount(pred, minlength=10)
                     curves.append(dict(source=key, method=name, t=t, n=len(y), hits=int((pred == y).sum()),
                                        confidence=float(probs.mean()), high_conf_wrong=int(((pred != y) & (probs > .9)).sum()),
+                                       mode=int(hist.argmax()), mode_count=int(hist.max()), zil131=int(hist[8]),
                                        follows_final=int((pred == torch.tensor(rows["resnet18"], device=device)).sum())))
                 record = dict(rows=rows, trajectory=curves)
                 atomic_json(file, record)

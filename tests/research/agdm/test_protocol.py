@@ -6,6 +6,7 @@ from advpur.research.agdm.ordinary import variants
 from advpur.research.agdm.protocol import gate_controls, policies
 from advpur.research.agdm.reference import aggregate
 from advpur.research.agdm.reliability import assess, auc
+from advpur.research.agdm.state_audit import mean_clipped_normal
 from advpur.research.agdm.validation import select_scale
 
 
@@ -57,3 +58,14 @@ def test_ordinary_diagnostic_preserves_main_comparator():
     assert bank["class_only"] == trial["adapted_no_feature"]
     assert bank["feature_only"] == trial["adapted_no_class"]
     assert bank["soft_input"] == trial["adapted_ref_class"]
+
+
+def test_conditional_mean_includes_rectification_at_both_bounds():
+    mu = torch.linspace(0, 1, 21, dtype=torch.float64)
+    sigma = .12
+    actual = mean_clipped_normal(mu, sigma)
+    torch.testing.assert_close(actual, 1-actual.flip(0))
+    # Independent midpoint quadrature on the normal quantile function.
+    p = (torch.arange(100000, dtype=torch.float64)+.5)/100000.
+    expected = (mu+sigma*torch.special.ndtri(p[:, None])).clamp(0, 1).mean(0)
+    torch.testing.assert_close(actual, expected, atol=3e-7, rtol=1e-7)
