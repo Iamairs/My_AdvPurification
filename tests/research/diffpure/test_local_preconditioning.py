@@ -227,3 +227,28 @@ def test_choose_locks_validation_tradeoff():
     result = selection.choose(options, rows)["selection"]
     assert result["paired"]["run"] == "paired_60" and result["paired"]["feasible"]
     assert result["global"]["run"] == "global_90" and not result["global"]["feasible"]
+
+
+def test_existing_full_chain_budget_with_fresh_fields(monkeypatch):
+    from advpur.research.diffpure.mstar_linear.local_preconditioning import adaptive
+
+    class Small(torch.nn.Module):
+        def forward(self, x, z, level):
+            return (x+z*.01).clamp(0, 1)
+
+    class Head(torch.nn.Module):
+        def forward(self, x):
+            return x.flatten(1)[:, :10]
+
+    recipe = adaptive.settings() | {"steps": 2, "eot": 2}
+    monkeypatch.setattr(adaptive, "settings", lambda: recipe)
+    d = pairs()
+    x, y = d.clean[:2], d.observed[:2]
+    labels = torch.tensor([0, 1])
+    results = adaptive.evaluate_pair(Small(), Head(), x, y, labels, 120, 181100)
+    assert len(results) == 6 and all(0 <= row["correct_draws"] <= 4 for row in results)
+    assert all(row["linf"] <= 8/255+2e-6 for row in results if row["condition"] == "adaptive")
+    f = adaptive.Draws(Small(), Head(), 120, 123)
+    first, second = f.image(x), f.image(x)
+    assert not torch.equal(first, second)
+    torch.testing.assert_close(first, adaptive.Draws(Small(), Head(), 120, 123).image(x))
