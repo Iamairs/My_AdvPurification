@@ -1,0 +1,22 @@
+{
+  "code": "ef1f5ad1ec5da9328b7489d1d537b5e6d24cf267d5da270ecde7c024e3e576f9",
+  "test": "f8709e02b352925cdb537db6ee1e79a5f8fb69f3232a6d85a87442589698fb37",
+  "repeat": "5f3914d25ed5326e1a6a565e13dda8f91be79a9588a059ff852e0ac0dc8017c6",
+  "fields": [
+    "b3ab0fe100f408795be1e85cac96c4b7f8b5e619571850395467885b7158c749",
+    "78a1ac121e950e756b8cdf3eef8a0129e30cabc51593879a1f0c8c44ce8986f1"
+  ],
+  "n": 200,
+  "seeds": [
+    101010,
+    106010
+  ],
+  "unit": "gray levels squared",
+  "window": 8,
+  "bootstrap": {
+    "samples": 5000,
+    "seed": 76092,
+    "unit": "stratified_chip_id"
+  },
+  "note": "two-draw decomposition; the cross-product can be negative per image"
+}

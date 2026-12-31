@@ -430,3 +430,17 @@ def test_ddim_transport_equals_clipped_expansion():
     torch.testing.assert_close(zeros, torch.zeros_like(k))
     with pytest.raises(ValueError):
         transport.weights(k, noise.flip(0))
+
+
+def test_two_draw_decomposition_can_have_negative_cross_product():
+    from advpur.research.diffpure.mstar_linear.local_preconditioning.fields import partition
+    import numpy as np
+    x = pairs().clean
+    same = partition(x, x)
+    np.testing.assert_allclose(same["total"], same["shared"])
+    assert not np.any(same["changing"])
+    opposite = partition(x, -x)
+    np.testing.assert_allclose(opposite["total"], -opposite["shared"])
+    np.testing.assert_allclose(opposite["changing"], 2*opposite["total"])
+    np.testing.assert_allclose(opposite["changing"], opposite["mean_changing"]+opposite["detail_changing"])
+    np.testing.assert_allclose(opposite["shared"], opposite["mean_shared"]+opposite["detail_shared"])

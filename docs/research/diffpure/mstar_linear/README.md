@@ -1,5 +1,7 @@
 # MSTAR 线性幅度版的资源与净化重训
 
+[局部统计预条件的多步扩散实验](local_preconditioning/README.md) · [原片保真与分类的误差分解](local_preconditioning/figures/mechanism.png) · [舰船图像的框内外对照](local_preconditioning/figures/regions.png)
+
 [四种分类器与五种攻击的首步及完整净化结果](cross_attack/README.md) · [机制推导和干预对照](cross_attack/机制论证.md) · [同图对比](cross_attack/figures/examples.png) · [数据与复核](cross_attack/复核说明.md)
 
 [首步局部结构与配对方向约束实验](spatial/README.md) · [判回与图像误差分解](spatial/figures/diagnosis.png) · [三种来源的同一原片实例](spatial/figures/examples.png)

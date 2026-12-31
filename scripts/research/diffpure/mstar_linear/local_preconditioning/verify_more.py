@@ -311,7 +311,48 @@ def transport_checks():
     print("verified DDIM expansion of block means", len(summaries))
 
 
+def field_checks():
+    specs = record("fields/protocol.json")
+    data = rows("fields/chips.csv")
+    table = rows("fields/summary.csv")
+    assert len(table) == 15 and len(data) == 15*200
+    refs = {}
+    for i, name in enumerate(("test", "repeat")):
+        meta = record(name+"/protocol.json")
+        assert meta["details"] == specs[name] and meta["common"]["fields"] == specs["fields"][i]
+        for item in rows(name+"/macro.csv"):
+            run = item["run"][:-4]
+            for target, metric in (("response", "residual"), ("fixed", "mse")):
+                refs.setdefault((run, target), []).append(float(item[metric]))
+        for item in rows(name+"/structure.csv"):
+            if item["group"] == "clean":
+                refs.setdefault((item["run"][:-4], "clean"), []).append(float(item["mse"]))
+    index = {}
+    for row in table:
+        key = row["model"], row["target"]
+        part = [r for r in data if (r["model"], r["target"]) == key]
+        assert [int(v["index"]) for v in part] == list(range(200))
+        vals = {k: np.array([float(r[k]) for r in part]) for k in set(part[0])-{"model", "target", "index"}}
+        for metric, v in vals.items():
+            match(row[metric], v.mean())
+        match(vals["changing"]+vals["shared"], vals["total"])
+        match(row["total"], np.mean(refs[key]), .0005)
+        for m in ("changing", "shared"):
+            match(vals[m], vals["mean_"+m]+vals["detail_"+m])
+        index[key] = vals
+    b = specs["bootstrap"]
+    draw = np.random.default_rng(b["seed"]).integers(20, size=(b["samples"], 200))*10+np.arange(200)%10
+    for row in rows("fields/intervals.csv"):
+        first, second = (index[row[k], row["target"]][row["metric"]] for k in ("first", "second"))
+        diff = second-first
+        match([diff.mean(), *np.quantile(diff[draw].mean(1), [.025, .975])],
+              [row[k] for k in ("delta", "low", "high")])
+    print("verified both noise fields and independent single-field totals")
+
+
 if __name__ == "__main__":
+    if (BASE/"fields/protocol.json").exists():
+        field_checks()
     if (BASE/"transport/protocol.json").exists():
         transport_checks()
     if (BASE/"contrast/selection.json").exists():
