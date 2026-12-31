@@ -1,0 +1,56 @@
+{
+  "identity": {
+    "views": {
+      "protocol": "0f1135a58ac21923c217fe2a7c25d37c9fb5ff80f5545f7d4b5654ae5af7e0e0",
+      "weights": "58ed5e0ea0f5ff2d2aae50e7023835cb255ed948188a14af5b97fb4be1b55ec5",
+      "fields": "bbe35a6dd074710a6b5e309b67fec5bfd2137b0ab91e8f31a4a2d8a0d8ab7948",
+      "policy": {
+        "policy": "strict_fp32",
+        "cudnn_allow_tf32": false,
+        "matmul_allow_tf32": false,
+        "cudnn_deterministic": true,
+        "cudnn_benchmark": false,
+        "deterministic_algorithms": true,
+        "deterministic_warn_only": false,
+        "float32_matmul_precision": "highest",
+        "cublas_workspace": ":4096:8",
+        "attention": "math"
+      },
+      "device": "NVIDIA GeForce RTX 4090",
+      "code": {
+        "scripts/research/diffpure/mstar_linear/layer_recovery/direction_views.py": "c79341c94cab8e42d59f0564430cec255cf0c0f01f1a754e869b804a37b12abf",
+        "src/advpur/research/diffpure/mstar_linear/layer_recovery/capture.py": "b95fa7acafe0d114f9225fffdb892be3ead29cd7d5b2e9203f7b8b578de6493a",
+        "src/advpur/research/diffpure/reference_mechanism/ablation.py": "9fc86df3d9b72b8935eb2853f144fa104aa7e3f23e13f1b8888c3d8b09e2824c",
+        "src/advpur/research/diffpure/mstar_linear/first_geometry.py": "02f8c9e65dd70a278b96d4752d2d7190a26bce99ae58c3f6b092cdd4315157d6",
+        "src/advpur/research/diffpure/mstar_linear/readout.py": "784fadc29e09c28ae90e5ae02094affd5f1352f7f923889108a4f43b53346f9f",
+        "src/advpur/research/diffpure/mstar_linear/first_controls.py": "1561f7e4f5e1dded6553940173c3caecebe9b57e72845acf1d72221b2d69580b",
+        "src/advpur/research/diffpure/mstar_linear/cross_attack/protocol.py": "cd12888cf8c5be545884567c6b3b3c1e28027c4566781e2e34df75a47aaa62ce"
+      },
+      "torch": "2.10.0+cu128"
+    },
+    "readers": {
+      "resnet18": "75ded973368d3042dab08e7bd4ac5d0d68e37cdfd6624d24ac0b136a7f58d894",
+      "mobilenet_v1": "d9f8a94779128473c07cfec16a8e11a8797f308bb65f7c75084c460fa7b1d315",
+      "vgg19": "35cd927b77107238e0e73d916ea4e552247c1b672549667af62a08b571306cc1",
+      "vit_tiny_patch16": "14c4f364c3e50864cf61cf3df31df7e4252b9748b062a3a8bf4aaea6db2a35e1"
+    },
+    "order": [
+      "resnet18",
+      "mobilenet_v1",
+      "vgg19",
+      "vit_tiny_patch16"
+    ],
+    "code": {
+      "scripts/research/diffpure/mstar_linear/layer_recovery/direction_score.py": "312329041473100f218848f9d1ee2dc46122a995600182538b99d53d203b6288",
+      "src/advpur/research/diffpure/mstar_linear/layer_recovery/direction.py": "a0603129a0c236dbf12c5138b90022e1f69107c60e10075e7fd3bb8215097da3",
+      "src/advpur/research/diffpure/mstar_linear/cross_attack/engine.py": "57db8d7f6f3d0dc52c222cce5b31ce244272f556e02efec17ec1b0b8c9989652",
+      "src/advpur/research/diffpure/reference_mechanism/image_measures.py": "65751ab50a04412274c7e550018a2c8863f3f15147f97a358b13ae063a88d0b2"
+    }
+  },
+  "seconds": 313.1559999999881,
+  "peak_mib": 1534.8046875,
+  "views": 392.5,
+  "summary": "3d095b18704183d3b09a5636fede7350cdd7b2a6e69b974763126b3a77d6f569",
+  "bootstrap": 3000,
+  "seed": 20270101
+}
