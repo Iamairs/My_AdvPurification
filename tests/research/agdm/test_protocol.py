@@ -2,6 +2,7 @@ import torch
 
 from advpur.research.agdm.guidance import schedule
 from advpur.research.agdm.intervention import intervention_policies
+from advpur.research.agdm.levels import design
 from advpur.research.agdm.ordinary import variants
 from advpur.research.agdm.protocol import gate_controls, policies
 from advpur.research.agdm.reference import aggregate
@@ -69,3 +70,14 @@ def test_conditional_mean_includes_rectification_at_both_bounds():
     p = (torch.arange(100000, dtype=torch.float64)+.5)/100000.
     expected = (mu+sigma*torch.special.ndtri(p[:, None])).clamp(0, 1).mean(0)
     torch.testing.assert_close(actual, expected, atol=3e-7, rtol=1e-7)
+
+
+def test_level_study_reuses_the_frozen_main_policies():
+    config = dict(agdm=dict(sampling=dict(levels=70, t_gate=35, tau=7.)))
+    selection = dict(constant=320, late=20, control="entropy")
+    updated, bank = design(config, selection, 120)
+    assert config["agdm"]["sampling"]["levels"] == 70
+    assert updated["sampling"] == dict(levels=120, t_gate=60., tau=12.)
+    original = policies(selection, config["agdm"])
+    for key, p in bank.items():
+        assert original[key] == p
