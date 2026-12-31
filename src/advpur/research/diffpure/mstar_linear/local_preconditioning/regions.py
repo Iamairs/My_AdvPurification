@@ -172,15 +172,16 @@ def transfers(cfg, data, device, root):
                     for i in range(0, len(x), batch):
                         s = slice(i, i+batch)
                         y = net(inputs[s].to(device), z[s].to(device), level)
-                        result.append(y.cpu())
-                    sample = torch.cat(result)
-                    # Cached CUDA metrics must match before we attribute them to regions.
-                    for key, vals in measures(sample.to(device), x.to(device)).items():
-                        torch.testing.assert_close(vals.cpu(), torch.tensor(cached["metrics"][key]),
-                                                   atol=2.e-5, rtol=1.e-5)
-                    images[mode, method] = ssim_map(sample, x)
-                    torch.testing.assert_close(images[mode, method].flatten(1).mean(1),
-                                               torch.tensor(cached["metrics"]["ssim"]), atol=3.e-6, rtol=1.e-6)
+                        reference = x[s].to(device)
+                        # Use the same arithmetic and batch shape as the archived GPU measures.
+                        for key, vals in measures(y, reference).items():
+                            torch.testing.assert_close(vals.cpu(), torch.tensor(cached["metrics"][key][s]),
+                                                       atol=0., rtol=0.)
+                        maps = ssim_map(y, reference)
+                        torch.testing.assert_close(maps.flatten(1).mean(1).cpu(),
+                                                   torch.tensor(cached["metrics"]["ssim"][s]), atol=0., rtol=0.)
+                        result.append(maps.cpu())
+                    images[mode, method] = torch.cat(result)
                     print(name, mode, method, "verified", flush=True)
             # No target annotations enter either neural network.
             masks = roi_maps(x, bounds, rectangles(root, spec))
