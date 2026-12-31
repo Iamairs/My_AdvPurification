@@ -58,3 +58,15 @@ def test_amplitude_roundtrip(tmp_path):
     Image.fromarray(data).convert("RGB").save(png)
     with pytest.raises(ValueError):
         purify.read_input(png)
+
+
+def test_dark_selection_and_ties():
+    from scripts.research.local_reliability import brightness
+    x = torch.ones(2, 1, 128, 128)
+    x[0, :, :64] = 0.
+    x[1, :, 64:] = 0.
+    low = brightness.mask(x)
+    assert (low.flatten(1).sum(1) == int(.15*128**2)).all()
+    assert not (x*low).count_nonzero()
+    assert torch.equal(low[:1], brightness.mask(x[:1]))
+    assert brightness.PLAN.high == 200 and brightness.PLAN.low == 100 and brightness.PLAN.jumps == 3
