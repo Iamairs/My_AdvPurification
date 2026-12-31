@@ -209,6 +209,78 @@ def mechanism():
     plt.close(fig)
 
 
+def field_compare():
+    """额度按原片逐一匹配，横轴为全样本的百分比。"""
+    labels = [("D&C 固定 15% 强噪面积", "brightness_test",
+               [("top15", "注意力"), ("response15", "扩散响应"), ("dim15", "暗区")]),
+              ("弱修正图加等量轨迹变化", "fidelity_test",
+               [("bright", "亮区"), ("dark_shift", "平移暗区"), ("dense", "全图"), ("dark", "暗区")]),
+              ("等幅高斯噪声与亮度对照", "fidelity_test",
+               [("bright_noise", "亮区"), ("shifted_noise", "平移暗区"), ("weak_noise", "全图"),
+                ("dark_noise", "暗区"), ("dim_constant", "暗区加常数")])]
+    fig, axes = plt.subplots(1, 3, figsize=(14.1, 4.45))
+    fig.subplots_adjust(left=.02, right=.976, top=.7, bottom=.209, wspace=.08)
+    fig.text(.02, .897, "强噪面积或改动量相同时，位置还重要吗", fontsize=17, weight="bold")
+    fig.text(.02, .795, "蓝条为 ResNet-18 准确率，橙色菱形为其他三个分类器的平均值。每项统计三种固定攻击下的 600 次预测。", color=GRAY, fontsize=10.4)
+    for ax, (title, folder, methods) in zip(axes, labels):
+        data = values(folder, "summary")
+        style(ax)
+        ax.set_title(title, loc="left", pad=10, fontsize=11.5, weight="bold")
+        ax.set_xlim(-.45, 1.31)
+        ax.set_ylim(-.48, 4.52)
+        ax.set_xticks([0., .5, 1.])
+        ax.xaxis.set_major_formatter(PercentFormatter(xmax=1, decimals=0))
+        ax.set_yticks([])
+        for j, (name, label) in enumerate(methods):
+            val = float(data[name]["accuracy"])
+            other = float(data[name]["others"])
+            y = 4-j
+            ax.barh(y, val, color=BLUE, height=.43)
+            ax.scatter(other, y, s=45, marker="D", color="#E38128", zorder=4, ec="white", lw=.8)
+            ax.text(-.045, y, label, va="center", ha="right", color=GRAY, fontsize=9.5)
+            ax.text(1.255, y, f"{100*val:.1f}%", va="center", ha="right", fontsize=9.5)
+    fig.text(.02, .045, "左栏只固定面积和采样器。中、右两栏分别按每图裁剪前的改动 RMS 配平。暗、亮区均取 5×5 局部幅度均值排序的 15%。",
+             fontsize=9.6, color=GRAY)
+    fig.savefig(FOLDER/"positions.png", dpi=160, facecolor="white")
+    plt.close(fig)
+
+
+def field_cases(tab):
+    from scripts.research.local_reliability import brightness, fidelity
+    names = [path.split("/")[1] for path in tab.meta["ids"][:10]]
+    key = tab.groups[1]
+    original = tab.load("raw", "clean")["output"]
+    raw = tab.load("raw", key)
+    weak = tab.load("double_probe", key)
+    final = tab.load("positive", key)
+    records = {keyname: fidelity.read(tab, keyname, key) for keyname in
+               ("dark", "dark_noise", "bright_noise")}
+    def correct(rec):
+        return rec["scores"]["resnet18"].eq(tab.labels)
+    chosen, counts = choose(correct(records["dark_noise"]), correct(records["bright_noise"]),
+                            (raw["output"] != original).flatten(1).any(1))
+    rows = []
+    # 直接取 GPU 生成的掩码，避免局部均值恰好并列时 CPU 和 GPU 的 topk 排序差异。
+    mask = p.ev.cross.cached(*brightness.target(tab, key))["mask"]
+    for j in chosen:
+        def view(rec):
+            pred = names[int(rec["scores"]["resnet18"][j])]
+            text = f"{pred}   {float(rec['scores']['rmse'][j]):.1f}"
+            return rgb(rec["output"][j]), text, bool(correct(rec)[j])
+        base = rgb(raw["output"][j])
+        use = mask[j].permute(1, 2, 0).numpy().astype(bool)
+        painted = np.where(use, .43*base+.57*np.asarray([1., .435, .04]), base).clip(0, 1)
+        rows.append([(rgb(original[j]), names[int(tab.labels[j])]+f"  ·  #{j}", None), view(raw),
+                     (painted, "局部最暗 15%", None), view(weak), view(records["bright_noise"]),
+                     view(records["dark_noise"]), view(records["dark"]), view(final)])
+    grid("PGD-20    |    同一弱修正图上改变随机变化的位置",
+         "按暗区、亮区加噪的分类对错组合各取首例。图下给出类别及 RMSE。最后一列另用完整 20 步正向引导，作为分类恢复对照。",
+         ["原片", "受扰输入", "暗区掩码", "弱修正图", "亮区高斯", "暗区高斯", "暗区轨迹半差", "正向残差引导"], rows, "positions_cases")
+    atomic_json(FOLDER/"positions_cases.json", dict(first="dark_noise", second="bright_noise", group=key,
+                counts=counts, seed=tab.seed, index=chosen, ids=[tab.meta["ids"][j] for j in chosen],
+                protocol=json_hash(fidelity.common(tab)[1])))
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tables-only", action="store_true", help="只用归档的小表绘制比较图")
@@ -219,5 +291,7 @@ if __name__ == "__main__":
         tab = rep.Table("test")
         for select_mask in (True, False):
             examples(tab, masks=select_mask)
+        field_cases(tab)
     summary()
     mechanism()
+    field_compare()

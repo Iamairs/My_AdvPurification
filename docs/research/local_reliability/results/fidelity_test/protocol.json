@@ -1,0 +1,126 @@
+{
+  "exploratory": true,
+  "identity": {
+    "earlier": "bab891de60a6626e712c1811341172971d64560d0f0e8ff2be3fbd2e3743f753",
+    "variants": [
+      "limited",
+      "same_energy",
+      "misplaced",
+      "weak_noise",
+      "weak_signed",
+      "dark",
+      "bright",
+      "dark_shift",
+      "dense",
+      "smooth",
+      "detail",
+      "contrast",
+      "contrast_flat",
+      "matched_dark",
+      "dark_noise",
+      "bright_noise",
+      "shifted_noise",
+      "dim_constant"
+    ],
+    "window": 5,
+    "fraction": 0.15,
+    "runner": {
+      "fidelity.py": "61cc75d4c459b5a192ed04ae2ca0fee7964431ad35e2231f839168acc73366ff"
+    },
+    "code": {
+      "fidelity.py": "b22c421e1ef7269fa3e11ccc6aa6f015cff0bbd59524ac8aa4adaa7bca52bb01",
+      "report.py": "0cc285a94e4ee60b7b48437f4fbf293c493f24e9e77fd09b0b06576f4908fa7e",
+      "coupling_report.py": "37d92c9f53c79f96e087b89dac2237e6357b469c3fd63325e7cfd3ab09b275a1"
+    }
+  },
+  "protocol_sha256": "8de073d46c20c20e8fcd1a784a7f3d9eb35bb8f05ea8fde2f834f9e7d836be6c",
+  "earlier": "../test/protocol.json",
+  "seed": 101010,
+  "ids": "4a4f70c826a6ee279c2bd9fa865f5c5c83d7996fd278aed5ecbef8defe823ae7",
+  "audits": {
+    "limited": {
+      "max_abs": 0.0,
+      "reader_differences": 0
+    },
+    "same_energy": {
+      "max_abs": 0.0,
+      "reader_differences": 0
+    },
+    "misplaced": {
+      "max_abs": 0.0,
+      "reader_differences": 0
+    },
+    "weak_noise": {
+      "max_abs": 0.0,
+      "reader_differences": 0
+    },
+    "weak_signed": {
+      "max_abs": 1.1920928955078125e-07,
+      "reader_differences": 0
+    },
+    "dark": {
+      "max_abs": 5.960464477539063e-08,
+      "reader_differences": 0
+    },
+    "bright": {
+      "max_abs": 5.960464477539063e-08,
+      "reader_differences": 0
+    },
+    "dark_shift": {
+      "max_abs": 5.960464477539063e-08,
+      "reader_differences": 0
+    },
+    "dense": {
+      "max_abs": 5.960464477539063e-08,
+      "reader_differences": 0
+    },
+    "smooth": {
+      "max_abs": 5.960464477539063e-08,
+      "reader_differences": 0
+    },
+    "detail": {
+      "max_abs": 5.960464477539063e-08,
+      "reader_differences": 0
+    },
+    "contrast": {
+      "max_abs": 5.960464477539063e-08,
+      "reader_differences": 0
+    },
+    "contrast_flat": {
+      "max_abs": 5.960464477539063e-08,
+      "reader_differences": 0
+    },
+    "matched_dark": {
+      "max_abs": 2.9802322387695312e-08,
+      "reader_differences": 0
+    },
+    "dark_noise": {
+      "max_abs": 0.0,
+      "reader_differences": 0
+    },
+    "bright_noise": {
+      "max_abs": 0.0,
+      "reader_differences": 0
+    },
+    "shifted_noise": {
+      "max_abs": 0.0,
+      "reader_differences": 0
+    },
+    "dim_constant": {
+      "max_abs": 0.0,
+      "reader_differences": 0
+    }
+  },
+  "groups": [
+    "clean",
+    "resnet18/pgd_8_255",
+    "resnet18/fgsm_8_255",
+    "resnet18/autoattack_8_255"
+  ],
+  "readers": [
+    "resnet18",
+    "mobilenet_v1",
+    "vgg19",
+    "vit_tiny_patch16"
+  ]
+}

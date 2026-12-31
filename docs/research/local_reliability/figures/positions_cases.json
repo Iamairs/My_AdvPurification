@@ -1,0 +1,41 @@
+{
+  "first": "dark_noise",
+  "second": "bright_noise",
+  "group": "resnet18/pgd_8_255",
+  "counts": [
+    {
+      "a": true,
+      "b": false,
+      "count": 30
+    },
+    {
+      "a": false,
+      "b": true,
+      "count": 9
+    },
+    {
+      "a": true,
+      "b": true,
+      "count": 149
+    },
+    {
+      "a": false,
+      "b": false,
+      "count": 12
+    }
+  ],
+  "seed": 101010,
+  "index": [
+    0,
+    34,
+    1,
+    16
+  ],
+  "ids": [
+    "test/2S1/HB15043.png",
+    "test/BTR70/HB05669.png",
+    "test/BMP2/HB03439.png",
+    "test/T62/HB15117.png"
+  ],
+  "protocol": "8de073d46c20c20e8fcd1a784a7f3d9eb35bb8f05ea8fde2f834f9e7d836be6c"
+}

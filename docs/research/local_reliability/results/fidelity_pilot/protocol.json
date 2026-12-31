@@ -15,17 +15,25 @@
       "smooth",
       "detail",
       "contrast",
-      "contrast_flat"
+      "contrast_flat",
+      "matched_dark",
+      "dark_noise",
+      "bright_noise",
+      "shifted_noise",
+      "dim_constant"
     ],
     "window": 5,
     "fraction": 0.15,
+    "runner": {
+      "fidelity.py": "61cc75d4c459b5a192ed04ae2ca0fee7964431ad35e2231f839168acc73366ff"
+    },
     "code": {
-      "fidelity.py": "afc38d1bb17518bc6b47dc6d49fe311c786f04df57058c66fb11f79ada64ce58",
+      "fidelity.py": "b22c421e1ef7269fa3e11ccc6aa6f015cff0bbd59524ac8aa4adaa7bca52bb01",
       "report.py": "0cc285a94e4ee60b7b48437f4fbf293c493f24e9e77fd09b0b06576f4908fa7e",
       "coupling_report.py": "37d92c9f53c79f96e087b89dac2237e6357b469c3fd63325e7cfd3ab09b275a1"
     }
   },
-  "protocol_sha256": "bc0805ef9863e228dfce9f915404884e6176ee498358587f1d85b38f219f7918",
+  "protocol_sha256": "353b7cb8026f5fc7432f2741aa6bb5782bf0d044e49a92f17e7ed71d895ea609",
   "earlier": "../pilot/protocol.json",
   "seed": 90000,
   "ids": "8081ed5179fd8cef3b150095a0e3582d1a7c26f8848ac09947a5d4972b9b91de",
@@ -80,6 +88,26 @@
     },
     "contrast_flat": {
       "max_abs": 5.960464477539063e-08,
+      "reader_differences": 0
+    },
+    "matched_dark": {
+      "max_abs": 0.0,
+      "reader_differences": 0
+    },
+    "dark_noise": {
+      "max_abs": 0.0,
+      "reader_differences": 0
+    },
+    "bright_noise": {
+      "max_abs": 0.0,
+      "reader_differences": 0
+    },
+    "shifted_noise": {
+      "max_abs": 0.0,
+      "reader_differences": 0
+    },
+    "dim_constant": {
+      "max_abs": 0.0,
       "reader_differences": 0
     }
   },
