@@ -1,0 +1,26 @@
+{
+  "split": "pilot",
+  "ids": "8081ed5179fd8cef3b150095a0e3582d1a7c26f8848ac09947a5d4972b9b91de",
+  "n": 100,
+  "code": "8543e69789b32198824bc20bba7ed680cb3d14be9d644636841df480689f469f",
+  "level": 120,
+  "seed": 90000,
+  "methods": {
+    "direct": "6b33e60064c35cde8055735bd432529ca3d8c95f7c04e2b9b8992a779758c3ce",
+    "paired": "baa757367fc87164afc6785c0ceb89e585d02bbdd37dd24df878aea8514e6883"
+  },
+  "field": "ad6970bc6b12efa1a301bab3addaaf2a8e94dee22580a774df04b9cacd871e83",
+  "purpose": "development_contrast_diagnostic",
+  "policy": {
+    "policy": "strict_fp32",
+    "cudnn_allow_tf32": false,
+    "matmul_allow_tf32": false,
+    "cudnn_deterministic": true,
+    "cudnn_benchmark": false,
+    "deterministic_algorithms": true,
+    "deterministic_warn_only": false,
+    "float32_matmul_precision": "highest",
+    "cublas_workspace": ":4096:8"
+  },
+  "strength": null
+}
