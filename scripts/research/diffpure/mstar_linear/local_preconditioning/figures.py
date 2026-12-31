@@ -185,13 +185,47 @@ def examples():
         save(page, "errors" if error else "examples")
 
 
+
+def oracle():
+    names = {"original": "不替换", "mean_only": "只换均值", "scale_only": "只换标准差",
+             "unet_only": "只换 U-Net 条件", "skip_only": "只换输出公式", "early": "只换前 10 步",
+             "late": "只换后 10 步", "both": "全程两条路径都换"}
+    results = {r["case"]: r for r in load("oracle/summary.csv")}
+    page, d = sheet(1590, 925, "局部统计量从哪条路径影响分类？",
+                    "验证专用干预   /   100 张原片   /   受扰初态、加噪场、模型权重保持不变   /   只替换指定位置的干净统计量")
+    for x, t in [(57, "替换位置"), (368, "判对张数"), (801, "净增"), (985, "两条路径差异均方 ↓"), (1370, "SSIM ↑")]:
+        txt(d, (x, 171), t, 23, bold=True)
+    for i, (case, name) in enumerate(names.items()):
+        r = results[case]
+        hue = TEAL if case in ("skip_only", "late", "both") else INK
+        y = 228+i*72
+        d.rounded_rectangle((39, y-30, 1551, y+31), 9, fill="white")
+        txt(d, (58, y), name, 21, hue, bold=True)
+        n = int(r["correct"])
+        ref = int(results["original"]["correct"])
+        d.rounded_rectangle((368, y-9, 688, y+9), 3, fill=GRID)
+        d.rectangle((368, y-9, 368+3.2*ref, y+9), fill=DIM)
+        if n > ref:
+            d.rectangle((368+3.2*ref, y-9, 368+3.2*n, y+9), fill=TEAL)
+        txt(d, (705, y), n, 21, hue, bold=True)
+        txt(d, (805, y), f"{n-ref:+d}", 21, hue, bold=True)
+        v = float(r["residual_mse"])
+        d.rounded_rectangle((985, y-9, 1245, y+9), 3, fill=BG)
+        d.rounded_rectangle((985, y-9, 985+26*v, y+9), 3, fill=OCHRE)
+        txt(d, (1263, y), f"{v:.2f}", 20, bold=True)
+        txt(d, (1370, y), f"{float(r['ssim']):.4f}", 20, bold=True)
+    txt(d, (49, 821), "只替换输出公式就能判回与全部替换相同的 19 张，但真实统计量也只使 SSIM 增加约 0.005。", 23, bold=True)
+    txt(d, (49, 868), "差异均方比较同一高斯场下受扰与干净输入的两张末图，单位为灰度平方。真实干净统计量不能用于部署。", 20, DIM)
+    save(page, "oracle")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("figures", nargs="+", choices=["trajectory", "steps", "comparison", "examples"])
+    parser.add_argument("figures", nargs="+", choices=["trajectory", "steps", "comparison", "examples", "oracle"])
     parser.add_argument("--folder", default="test")
     args = parser.parse_args()
     for key in args.figures:
         if key == "comparison":
             comparison(args.folder)
         else:
-            {"steps": steps, "trajectory": trajectory, "examples": examples}[key]()
+            {"steps": steps, "trajectory": trajectory, "examples": examples, "oracle": oracle}[key]()

@@ -1,0 +1,19 @@
+{
+  "window": 8,
+  "code": "9e9d7b834495c7a7d0612bc632315935d0049a0bf4cb989b5fe367faba27a862",
+  "test": "f8709e02b352925cdb537db6ee1e79a5f8fb69f3232a6d85a87442589698fb37",
+  "methods": [
+    "raw",
+    "direct",
+    "condition",
+    "global",
+    "gaussian",
+    "paired"
+  ],
+  "n": 200,
+  "seed": 101010,
+  "baseline": "direct",
+  "groups": 9,
+  "slope": "total projected dot product divided by total input perturbation energy in that component",
+  "interpretation": "paired post-hoc diagnostics; one vehicle serial per class"
+}
