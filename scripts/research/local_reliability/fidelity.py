@@ -24,9 +24,10 @@ from scripts.research.local_reliability import coupling_report as analysis, repo
 
 
 def common(tab):
-    return (p.resolve_path("outputs/local_reliability/fidelity_v1")/tab.split,
+    return (p.resolve_path("outputs/local_reliability/fidelity_v2")/tab.split,
             dict(earlier=json_hash(transfer.binding(tab)[1]), variants=list(f.PLANS), window=5,
-                 fraction=.15, code=p.dc.code_hashes(__file__, f.__file__, rep.__file__, analysis.__file__)))
+                 fraction=.15, runner=p.dc.code_hashes(__file__),
+                 code=p.dc.code_hashes(f.__file__, rep.__file__, analysis.__file__)))
 
 
 def target(tab, name, key):
@@ -128,17 +129,29 @@ def archive(tab):
             summary.append(row)
     for group in label+["attack_mean"]:
         for pool in (("limited", "same_energy", "misplaced"), ("weak_noise", "weak_signed"),
-                     ("dark", "bright", "dark_shift", "dense", "smooth", "detail"), ("contrast", "contrast_flat")):
+                     ("dark", "bright", "dark_shift", "dense", "smooth", "detail", "matched_dark"),
+                     ("weak_noise", *f.GAUSSIAN[1:]), ("contrast", "contrast_flat")):
             norms = [row["nominal"] for row in summary if row["variant"] in pool and row["group"] == group]
             if np.ptp(norms) > 1.e-5:
                 raise AssertionError((group, pool, norms))
     weights = rep.bootstrap(tab.labels.numpy())
-    contrast = [(a, b) for a in ("limited", "weak_noise", "contrast", "dark", "dense")
+    contrast = [(a, b) for a in ("limited", "weak_noise", "contrast", "dark", "dense", "dark_noise", "matched_dark")
                 for b in refs+f.PLANS if a != b]
     for a, b in contrast:
         for group in label+["attack_mean"]:
             stats = rep.paired(items[a, group], items[b, group], weights)
             pairs.append(dict(left=a, right=b, group=group, n_ids=len(tab.labels), **stats))
+    reference = {}
+    for prefix in ("", "additional_", "coupling_"):
+        lookup = dst.parent/(prefix+tab.split)/"summary.csv"
+        reference.update({(r["variant"], r["group"]): r for r in csv.DictReader(
+            lookup.read_text(encoding="utf-8").splitlines())})
+    for row in summary:
+        if row["variant"] in refs:
+            ref = reference[row["variant"], row["group"]]
+            for field in (*rep.METRICS, "correct", "recovered", "recovered_rmse", "recovered_all"):
+                if abs(float(row[field])-float(ref[field])) > 1.e-7:
+                    raise AssertionError((field, row, ref))
     rep.save(dst/"summary.csv", summary)
     rep.save(dst/"paired.csv", pairs)
     text = io.StringIO(newline="")

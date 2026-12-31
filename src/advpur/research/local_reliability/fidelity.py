@@ -8,7 +8,10 @@ from . import coupling as c, refinement as f, sampler as s
 # 前三项沿用同一条 20 步路径。随后两个便宜对照完全不走反向过程。
 LIMIT = ("limited", "same_energy", "misplaced", "weak_noise", "weak_signed")
 SPATIAL = ("dark", "bright", "dark_shift", "dense", "smooth", "detail", "contrast", "contrast_flat")
-PLANS = LIMIT+SPATIAL
+# matched_dark 仅匹配实测强度，其余无需完整路径，幅度由稳定的低噪修正给出。
+GAUSSIAN = ("matched_dark", "dark_noise", "bright_noise", "shifted_noise", "dim_constant")
+SKIP_PATH = ("weak_noise", "weak_signed")+GAUSSIAN[1:]
+PLANS = LIMIT+SPATIAL+GAUSSIAN
 
 
 def amplitude(x):
@@ -68,6 +71,18 @@ def regional(x, plus, minus, method):
 
 
 def residual(x, q, plus, minus, z, low_odd, method):
+    if method in GAUSSIAN:
+        with torch.no_grad():
+            plan = f.dc.Plan(fraction=.15)
+            light = s.local_avg(x, 5)
+            mask = f.dc.select(light if method == "bright_noise" else -light, plan)
+            if method == "shifted_noise":
+                mask = s.shifted(mask)
+        target = .5*(q-x)
+        if method == "matched_dark":
+            target = mask*(plus-minus)*.5
+        signal = mask if method == "dim_constant" else mask*z
+        return f.match_energy(signal, target)
     if method in LIMIT:
         return limited(x, q, plus, z, low_odd, method)
     return regional(x, plus, minus, method)
@@ -80,9 +95,9 @@ def purify(purifier, x, z, method="limited"):
     obs = purifier.observe(x, z, c.PLAN)
     anchor = (x+2*s.projected(obs, 5)).clamp(0., 1.)
     plus = minus = None
-    if method not in ("weak_noise", "weak_signed"):
+    if method not in SKIP_PATH:
         plus = c.inject(purifier, x, z, obs.second+obs.odd)
-    if method in SPATIAL:
+    if method in SPATIAL or method == "matched_dark":
         minus = c.inject(purifier, x, -z, obs.second-obs.odd)
     d = residual(x, anchor, plus, minus, z, obs.odd, method)
     return (anchor+d).clamp(0, 1)

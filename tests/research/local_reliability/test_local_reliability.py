@@ -228,7 +228,7 @@ def test_last_image_energy_and_replay():
         torch.testing.assert_close(y, (q+change).clamp(0, 1), atol=1.e-12, rtol=1.e-12)
         grad = torch.autograd.grad(y.mean(), x)[0]
         assert torch.isfinite(grad).all() and grad.norm() > 0
-    for methods in (f.LIMIT[:3], f.LIMIT[3:], f.SPATIAL[:6], f.SPATIAL[6:]):
+    for methods in (f.LIMIT[:3], f.LIMIT[3:]+f.GAUSSIAN[1:], f.SPATIAL[:6]+("matched_dark",), f.SPATIAL[6:]):
         for name in methods[1:]:
             torch.testing.assert_close(amps[name], amps[methods[0]])
     with pytest.raises(ValueError):

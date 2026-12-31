@@ -16,7 +16,7 @@ root = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(root/"src"), str(root)]
 from advpur.common.artifacts import atomic_json, file_hash
 from advpur.common.evaluation.arithmetic import evaluation_arithmetic
-from advpur.research.local_reliability import coupling as c, protocol as p, refinement as f, sampler as s
+from advpur.research.local_reliability import coupling as c, fidelity, protocol as p, refinement as f, sampler as s
 
 
 def read_input(path):
@@ -40,6 +40,8 @@ def read_input(path):
 
 def apply(chain, x, z, method):
     """可微推理接口。随机场由调用方提供，评估时保留梯度图。"""
+    if method in fidelity.PLANS:
+        return fidelity.purify(chain, x, z, method)
     if method == "positive":
         return f.positive_only(chain, x, z)
     if method == "symmetric":
@@ -77,7 +79,7 @@ def main(args):
     stats = dict(method=args.method, prior=c.PAIRED, seed=args.seed, device=str(dev), batch=1,
                  input_sha256=file_hash(src), output_sha256=file_hash(paths[0]),
                  checkpoint_sha256=weights["sha256"], ema=weights["ema"], arithmetic=policy,
-                 code=p.dc.code_hashes(__file__, c.__file__, f.__file__, s.__file__),
+                 code=p.dc.code_hashes(__file__, c.__file__, f.__file__, s.__file__, fidelity.__file__, p.CONFIG),
                  change_rmse_255=255*float((y-x).square().mean().sqrt()))
     atomic_json(paths[2], stats)
     print(f"已输出 {paths[0]}，相对输入的变化 RMSE 为 {stats['change_rmse_255']:.3f}")
@@ -88,7 +90,8 @@ if __name__ == "__main__":
     parser.add_argument("--input", required=True)
     parser.add_argument("--output", required=True)
     parser.add_argument("--method", default="positive",
-                        choices=("positive", "single", "end_plus", "symmetric", "double_probe", "direct20"))
+                        choices=("positive", "single", "end_plus", "symmetric", "double_probe", "direct20",
+                                 *fidelity.PLANS))
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
     parser.add_argument("--seed", type=int, default=101010)
     main(parser.parse_args())
