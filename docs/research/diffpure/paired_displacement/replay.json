@@ -1,0 +1,140 @@
+{
+  "mstar": {
+    "resnet18/pgd_8_255": {
+      "n": 200,
+      "mismatch": 0,
+      "details": [],
+      "old_correct": 0,
+      "new_correct": 0
+    },
+    "resnet18/fgsm_8_255": {
+      "n": 200,
+      "mismatch": 0,
+      "details": [],
+      "old_correct": 5,
+      "new_correct": 5
+    },
+    "resnet18/autoattack_8_255": {
+      "n": 200,
+      "mismatch": 0,
+      "details": [],
+      "old_correct": 0,
+      "new_correct": 0
+    },
+    "resnet18/cw": {
+      "n": 200,
+      "mismatch": 5,
+      "details": [
+        {
+          "index": 0,
+          "truth": 0,
+          "old": 0,
+          "new": 3,
+          "gap": 0.003355741500854492
+        },
+        {
+          "index": 31,
+          "truth": 1,
+          "old": 1,
+          "new": 7,
+          "gap": 0.0038313865661621094
+        },
+        {
+          "index": 83,
+          "truth": 3,
+          "old": 3,
+          "new": 4,
+          "gap": 6.866455078125e-05
+        },
+        {
+          "index": 120,
+          "truth": 0,
+          "old": 0,
+          "new": 1,
+          "gap": 0.0034668445587158203
+        },
+        {
+          "index": 174,
+          "truth": 4,
+          "old": 4,
+          "new": 3,
+          "gap": 0.0004839897155761719
+        }
+      ],
+      "old_correct": 5,
+      "new_correct": 0
+    },
+    "vit_tiny_patch16/pgd_8_255": {
+      "n": 200,
+      "mismatch": 0,
+      "details": [],
+      "old_correct": 0,
+      "new_correct": 0
+    },
+    "vit_tiny_patch16/fgsm_8_255": {
+      "n": 200,
+      "mismatch": 0,
+      "details": [],
+      "old_correct": 9,
+      "new_correct": 9
+    },
+    "vit_tiny_patch16/autoattack_8_255": {
+      "n": 200,
+      "mismatch": 0,
+      "details": [],
+      "old_correct": 0,
+      "new_correct": 0
+    },
+    "vit_tiny_patch16/cw": {
+      "n": 200,
+      "mismatch": 0,
+      "details": [],
+      "old_correct": 0,
+      "new_correct": 0
+    }
+  },
+  "mstar2": {
+    "resnet18/pgd_8_255": {
+      "n": 200,
+      "mismatch": 0,
+      "details": [],
+      "old_correct": 0,
+      "new_correct": 0
+    },
+    "resnet18/fgsm_8_255": {
+      "n": 200,
+      "mismatch": 0,
+      "details": [],
+      "old_correct": 3,
+      "new_correct": 3
+    },
+    "resnet18/autoattack_8_255": {
+      "n": 200,
+      "mismatch": 0,
+      "details": [],
+      "old_correct": 0,
+      "new_correct": 0
+    },
+    "vit_tiny_patch16/pgd_8_255": {
+      "n": 200,
+      "mismatch": 0,
+      "details": [],
+      "old_correct": 0,
+      "new_correct": 0
+    },
+    "vit_tiny_patch16/fgsm_8_255": {
+      "n": 200,
+      "mismatch": 0,
+      "details": [],
+      "old_correct": 13,
+      "new_correct": 13
+    },
+    "vit_tiny_patch16/autoattack_8_255": {
+      "n": 200,
+      "mismatch": 0,
+      "details": [],
+      "old_correct": 0,
+      "new_correct": 0
+    }
+  }
+}

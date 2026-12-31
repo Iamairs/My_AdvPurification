@@ -1,0 +1,34 @@
+[
+  {
+    "case": "mstar2",
+    "route": "resnet18/pgd_8_255",
+    "id": "test/D7/HB15085.png",
+    "index": 5,
+    "truth": 5,
+    "reader": "resnet18"
+  },
+  {
+    "case": "mstar2",
+    "route": "resnet18/pgd_8_255",
+    "id": "test/BTR60/HB05653.png",
+    "index": 3,
+    "truth": 3,
+    "reader": "resnet18"
+  },
+  {
+    "case": "held",
+    "route": "pgd_ce_exact",
+    "id": "test/automobile/005240.png",
+    "index": 31,
+    "truth": 1,
+    "reader": "resnet18"
+  },
+  {
+    "case": "held",
+    "route": "pgd_ce_exact",
+    "id": "test/truck/004481.png",
+    "index": 9,
+    "truth": 9,
+    "reader": "resnet18"
+  }
+]
