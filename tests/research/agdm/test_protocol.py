@@ -1,6 +1,7 @@
 import torch
 
 from advpur.research.agdm.guidance import schedule
+from advpur.research.agdm.intervention import intervention_policies
 from advpur.research.agdm.protocol import gate_controls, policies
 from advpur.research.agdm.reference import aggregate
 from advpur.research.agdm.reliability import assess, auc
@@ -35,3 +36,13 @@ def test_stress_group_is_not_used_to_select_scale():
     records = {s: dict(clean=dict(correct=10, rmse255=s), pgd=dict(correct=4, rmse255=s),
                        aux_pgd=dict(correct=s)) for s in (1, 5)}
     assert select_scale(records) == 1
+
+
+def test_reference_swaps_do_not_change_the_sampler_or_scale():
+    bank = intervention_policies(320, 20, "entropy")
+    assert bank["high_observed"] == bank["high_oracle"]
+    assert bank["high_soft"] == bank["high_soft_oracle"]
+    assert bank["high_control"] == bank["high_random"] == bank["high_matched"]
+    assert bank["high_current_only"].category == "current"
+    assert not bank["high_current_only"].feature
+    assert bank["late_control"].scale == bank["late"].scale

@@ -6,9 +6,9 @@ from advpur.common.models.upstream import guided_package
 from advpur.common.attacks.pgd import pgd_eot
 from advpur.research.agdm.adaptive import Draws, SDEDraws
 from advpur.research.agdm.guidance import Policy, conditional_score, schedule, structure
-from advpur.research.agdm.reference import aggregate, observe, read
+from advpur.research.agdm.reference import aggregate, gaussian, observe, read
 from advpur.research.agdm.sampling import DDPM, diffpure
-from advpur.research.agdm.reference import gaussian
+from advpur.research.agdm.trajectory import margin, sensitivities
 
 
 class Network(nn.Module):
@@ -21,6 +21,9 @@ class Network(nn.Module):
         m.relu = nn.Softplus()
         m.avgpool = nn.AdaptiveAvgPool2d(1)
         m.fc = nn.Linear(4, 3)
+
+    def forward(self, x):
+        return read(self, x)[0]
 
 
 class Noise(nn.Module):
@@ -143,3 +146,33 @@ def test_direct_sde_recomputation_equals_literal_euler_autograd():
     gb, = torch.autograd.grad(b.square().sum(), x)
     torch.testing.assert_close(ga, gb)
     assert ga.isfinite().all() and ga.norm() > 0
+
+
+def test_offline_sensitivity_matches_direct_scale_derivative():
+    sampler, x = setup_models()
+    # Magnify the image readout to avoid testing in the FP32 cancellation regime.
+    def reader(v):
+        a = v[:, :, :12].sum((1, 2, 3))
+        b = v[:, :, 12:].sum((1, 2, 3))
+        return torch.stack((a, b, -a), dim=1)
+    y = torch.tensor([0, 1])
+    temp = dict(entropy=1, variance=1e-6)
+    _, trace = sensitivities(sampler, reader, x, y, 481, 714, temp)
+    # r multiplies each step. Use its derivative as the exact common scale derivative at zero.
+    from advpur.research.agdm.guidance import components
+    ref = observe(sampler.guide, x, sampler.settings["observation"], 714)
+    scale = x.new_zeros(len(x), requires_grad=True)
+    rng = torch.Generator().manual_seed(481)
+    def draw():
+        return torch.randn(x.shape, generator=rng)
+    a, b = sampler.coeff[3, :2]
+    state = (a*(2*x-1)+b*draw()).requires_grad_(True)
+    for i in reversed(range(4)):
+        t = y.new_full((len(y),), i)
+        mean, lv, _ = sampler.posterior(state, t)
+        c, f, *_ = components(sampler.guide, state, ref.prob, ref.feature, None, Policy())
+        g, = torch.autograd.grad((c+f).sum(), state, create_graph=True)
+        state = mean+lv.exp()*g*scale[:, None, None, None]+int(i>0)*(.5*lv).exp()*draw()
+    value = margin(reader(((state+1)/2).clamp(0, 1)), y).sum()
+    direct, = torch.autograd.grad(value, scale)
+    torch.testing.assert_close(trace["both_slope"].sum(1), direct, rtol=1e-5, atol=1e-11)
