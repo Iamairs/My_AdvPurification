@@ -1,0 +1,21 @@
+extends: configs/research/diffpure/mstar_linear/retrain.yaml
+agdm:
+  output: ${paths.outputs}/agdm/${dataset.name}/${classifier.name}/research/reliability_v1
+  pairs_sha256: 0991f95957a6f822b87959e6e1a26c7265c5342c0c66e1145b046c66deadfe4b
+  auxiliary:
+    seed: 46131
+    epochs: 80
+    batch: 64
+    lr: 0.02
+    end_lr: 0.0002
+    weight_decay: 0.0005
+    momentum: 0.9
+    max_grad_norm: 5.0
+    pad: 4
+    beta: 6.0
+    mix_weight: 0.2
+    epsilon: 0.03137254901960784
+    step_size: 0.00784313725490196
+    train_steps: 10
+    val_steps: 20
+    validation_seed: 24801
