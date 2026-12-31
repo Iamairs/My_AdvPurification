@@ -254,7 +254,36 @@ def region_checks(which):
     print("verified pixel support, paired intervals and SSIM sums", which)
 
 
+def contrast_checks():
+    meta = record("contrast/selection.json")
+    ref = record("pilot/protocol.json")["common"]
+    assert meta["split"] == "pilot" and meta["ids"] == digest(ref["ids"]) and meta["field"] == ref["fields"]
+    samples = rows("contrast/samples.csv")
+    summaries = rows("contrast/summary.csv")
+    assert len(samples) == 2600 and len(summaries) == 26
+    candidates = []
+    original, = [r for r in summaries if r["model"] == "direct" and r["case"] == "none"]
+    for summary in summaries:
+        group = [r for r in samples if all(r[k] == summary[k] for k in ("model", "case", "strength"))]
+        assert [int(r["index"]) for r in group] == list(range(100))
+        assert [int(r["label"]) for r in group] == ref["labels"]
+        assert int(summary["hit"]) == sum(r["label"] == r["pred"] for r in group)
+        assert int(summary["clean"]) == sum(r["label"] == r["clean_pred"] for r in group)
+        for k in set(summary)-{"model", "case", "strength", "n", "hit", "clean", "fixed", "lost"}:
+            match(summary[k], np.mean([float(r[k]) for r in group]))
+        if (summary["model"] == "direct" and summary["case"] == "preserve" and int(summary["hit"]) >= 93
+                and int(summary["clean"]) >= 98 and float(summary["ssim"])-float(original["ssim"]) >= .02
+                and float(summary["rmse"]) < float(original["rmse"])
+                and all(float(summary[k]) >= float(original[k]) for k in ("bright_iou", "edge_cos"))):
+            candidates.append(summary)
+    chosen = max(candidates, key=lambda r: float(r["ssim"])) if candidates else None
+    assert meta["strength"] == (float(chosen["strength"]) if chosen else None)
+    print("verified contrast-preservation comparison and selection", meta["strength"])
+
+
 if __name__ == "__main__":
+    if (BASE/"contrast/selection.json").exists():
+        contrast_checks()
     for source in ("mstar", "external"):
         if (BASE/("regions/"+source+".json")).exists():
             region_checks(source)

@@ -378,3 +378,32 @@ def test_region_contributions_partition_the_original_ssim():
     for subset in (rows[:3], rows[3:]):
         assert sum(r["coverage"] for r in subset) == pytest.approx(1.)
         assert sum(r["contribution"] for r in subset) == pytest.approx(float((paired-direct).mean()), abs=1.e-6)
+
+
+def test_noise_direction_at_fixed_contrast():
+    from advpur.research.diffpure.mstar_linear.local_preconditioning.contrast import reconstruct
+    from advpur.research.diffpure.mstar_linear.local_preconditioning.probes import project
+    y = pairs().observed[:3]
+    y[0] = .5
+    y.requires_grad_(True)
+    z = torch.randn(y.shape, generator=torch.Generator().manual_seed(305))
+    before = mo.stats(y)
+    for rate in (.125, .25, .5, 1.):
+        after = reconstruct(y, z, rate, clamp=False)
+        torch.testing.assert_close(mo.stats(after), before)
+        torch.testing.assert_close(reconstruct(y, z, rate)[:1], y[:1])
+        torch.testing.assert_close(reconstruct(y, z, rate, "shifted"), reconstruct(y, z.roll((8, 8), (-2, -1)), rate))
+    torch.testing.assert_close(reconstruct(y, z, 1., "mean_only"), project(y, z, "local"))
+    torch.testing.assert_close(reconstruct(y, y, 1.), y)
+    grad, = torch.autograd.grad(reconstruct(y, z, .5).mean(), y)
+    assert grad.isfinite().all() and grad.abs().sum() > 0
+
+
+def test_frozen_candidate_excludes_failed_checks_and_alternative_model():
+    from advpur.research.diffpure.mstar_linear.local_preconditioning.contrast import choose
+    row = dict(model="direct", case="none", hit=94, clean=99, ssim=.48, rmse=19.6, edge_cos=.6, bright_iou=.705)
+    a = dict(row, case="preserve", ssim=.51, rmse=18., strength=.125)
+    b = dict(a, ssim=.55, strength=.25)
+    assert choose([row, dict(b, model="paired"), dict(a, hit=92), dict(a, clean=97), dict(a, edge_cos=.59)]) is None
+    assert choose([row, dict(a, case="mean_only"), dict(b, bright_iou=.704)]) is None
+    assert choose([row, a, b]) == .25
