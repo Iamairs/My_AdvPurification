@@ -171,6 +171,49 @@ def fidelity():
     save(f,"fidelity")
 
 
+def mechanism():
+    """等能对照和独立复核并列，两组样本不混合。"""
+    def read(name):
+        with (a.BASE.parent/name/"summary.csv").open(encoding="utf8", newline="") as f:
+            return list(csv.DictReader(f))
+
+    arms = read("intervention")
+    check = {r["method"]:r for r in read("recheck") if r["group"]=="four_pgd"}
+    f, (ax,bx) = fig.plt.subplots(1, 2, figsize=(12.8,5.6), gridspec_kw={"width_ratios":[1.,1.08]})
+    f.subplots_adjust(left=.113,right=.97,top=.705,bottom=.214,wspace=.41)
+    f.text(.026,.918,"哪些局部信息决定了分类能否恢复？",size=16,weight="bold")
+    f.text(.026,.841,"左侧使用 40 张开发原片，右侧使用另 40 张新原片。每组含 ResNet-18 和 ViT 各自的 PGD-20，预算为 4/255 和 8/255。",color=fig.GRAY)
+    ax.set_title("固定净化纹理，等幅改变局部统计",size=11.8,weight="bold",pad=14)
+    bx.set_title("保持末图局部统计，改变纹理方向",size=11.8,weight="bold",pad=14)
+    for panel in (ax,bx):
+        panel.spines[:].set_visible(False)
+        panel.tick_params(length=0,pad=6)
+        panel.set_xlim(0,171)
+        panel.set_xticks([0,40,80,120,160])
+        panel.set_axisbelow(True)
+        panel.grid(axis="x",lw=.7,color="#DFE8EF")
+        panel.set_xlabel("来源模型判对次数  /  160",labelpad=8)
+    keys = ["base","equal_mean","equal_shift","equal_sd"]
+    for i,(key,color) in enumerate(zip(keys,[fig.GRAY,fig.RED,fig.BLUE,fig.TEAL],strict=True)):
+        val = sum(int(r["vit_tiny_patch16" if "vit" in r["group"] else "resnet18"])
+                  for r in arms if r["method"]=="diffusion_"+key)
+        ax.barh(i,val,height=.54,color=color)
+        ax.text(val+3,i,str(val),color=color,va="center",weight="bold")
+    ax.set_yticks(range(4),["基准","换均值","错位换均值","换标准差"])
+    ax.set_ylim(3.5,-.5)
+    keys = ["direct63","restart63","path63","path119","contrast120"]
+    for i,(key,color) in enumerate(zip(keys,[fig.GRAY,fig.BLUE,fig.TEAL,fig.AMBER,PURPLE],strict=True)):
+        row = check[key]
+        val = int(row["correct"])
+        bx.barh(i, val, height=.61,color=color)
+        bx.text(val+2,i,str(val),va="center",color=color,weight="bold")
+        bx.text(3,i,"RMSE   "+format(float(row["rmse"]),".2f"),va="center",color="white",size=9.4)
+    bx.set_yticks(range(5),["直接观测 63","直接加引导 63","路径中段 63","路径首步 119","末图补方差"])
+    bx.set_ylim(4.5,-.5)
+    f.text(.026,.049,"左侧三种干预对每张图的改动 RMS 相等。右侧均走完两条 20 步路径，数字表示取纹理的时标。",color=fig.GRAY,size=9.8)
+    save(f,"mechanism")
+
+
 def examples(key, title, stem):
     spec = json.loads((a.BASE/"protocol.json").read_text(encoding="utf8"))["identity"]
     meta, opts = spec["cohort"], spec["opts"]
@@ -217,6 +260,7 @@ if __name__ == "__main__":
     effects()
     allocation()
     fidelity()
+    mechanism()
     if args.examples:
         examples("vit_tiny_patch16/pgd_8_255", "ViT 自身 PGD-20   |   图像质量和判读结果会一起改善吗？","vit")
         examples("resnet18/pgd_8_255", "ResNet-18 自身 PGD-20   |   反向扩散与局部对比度","pgd")

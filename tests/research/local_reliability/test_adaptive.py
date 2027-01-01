@@ -254,3 +254,36 @@ def test_trajectory_direction_has_matching_endpoints_and_gradients():
             assert grad.isfinite().all() and grad.norm()>0
     with pytest.raises(ValueError):
         t.intermediate(chain,x,z,low,[120])
+
+def test_recheck_matches_the_development_equations():
+    from scripts.research.local_reliability.adaptive import recheck as r, trajectory
+    from advpur.research.local_reliability import routing
+
+    x,z = inputs()
+    chain = s.Purifier(Counter(), process(), use_checkpoint=False)
+    assert s.Schedule(chain.process, 120).grid[9] == 63
+    variants = r.candidates(chain,x,z)
+    assert tuple(variants) == r.METHODS
+    old = trajectory.experiment(chain,x,z)
+    for name,key in (("path63","path_63_terminal"), ("path119","path_119_terminal"),
+                     ("restart63","restart_63_terminal"), ("direct63","direct_63_terminal"),
+                     ("positive120","high"), ("contrast120","contrast")):
+        torch.testing.assert_close(variants[name], old[key], rtol=0, atol=0)
+    torch.testing.assert_close(variants["local120"], routing.purify(chain,x,z,method="local120"))
+
+def test_snapshot_cli_preserves_full_paths():
+    from scripts.research.local_reliability import purify
+    from scripts.research.local_reliability.adaptive import recheck
+
+    x, z = inputs()
+    x.requires_grad_(True)
+    net = Counter()
+    chain = s.Purifier(net, process(), use_checkpoint=False)
+    assert purify.weight_for("path63") == "direct75_120"
+    result = purify.apply(chain, x, z, "path63")
+    assert len(net.times)==42 and net.times.count(63)==2 and net.times.count(0)==2
+    with torch.no_grad():
+        expected = recheck.candidates(chain, x, z)["path63"]
+    torch.testing.assert_close(result, expected, rtol=0., atol=0.)
+    grad = torch.autograd.grad(result.mean(), x)[0]
+    assert grad.isfinite().all() and grad.norm()>0

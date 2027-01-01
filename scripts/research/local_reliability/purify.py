@@ -18,13 +18,14 @@ from advpur.common.artifacts import atomic_json, file_hash
 from advpur.common.evaluation.arithmetic import evaluation_arithmetic
 from advpur.research.local_reliability import coupling as c, fidelity, protocol as p, refinement as f, sampler as s
 from advpur.research.local_reliability import adaptive, consensus, moment_restore, routing, shrinkage
+from advpur.research.local_reliability import texture_direction, trajectory_texture
 
 
 TWO_PATH = ("local60", "local120", "contrast120", "adaptive")
 
 
 def weight_for(method):
-    return c.WIDE if method in ("wide120", "direct120", *TWO_PATH) else c.PAIRED
+    return c.WIDE if method in ("wide120", "direct120", "path63", *TWO_PATH) else c.PAIRED
 
 
 def read_input(path):
@@ -48,6 +49,8 @@ def read_input(path):
 
 def apply(chain, x, z, method):
     """可微推理接口。随机场由调用方提供，评估时保留梯度图。"""
+    if method == "path63":
+        return trajectory_texture.purify(chain, x, z, step=63, source="path", variance="terminal")
     if method in TWO_PATH:
         return routing.purify(chain, x, z, method=method)
     if method == "wide120":
@@ -95,6 +98,11 @@ def main(args):
                             (adaptive, consensus, moment_restore, routing, shrinkage)]
         else:
             y = apply(chain, x, z, args.method)
+            if args.method == "path63":
+                extra.update(selected_level=120, window=5, steps_per_path=20, paths=2, unet_calls=42,
+                             texture_step=63, texture_source="path", variance="terminal")
+                dependencies = [module.__file__ for module in
+                                (adaptive, consensus, moment_restore, texture_direction, trajectory_texture)]
     if not torch.isfinite(y).all() or y.min() < 0 or y.max() > 1:
         raise ValueError("净化输出非有限或越界")
     values = y[0, 0].cpu().numpy()
@@ -117,7 +125,7 @@ if __name__ == "__main__":
     parser.add_argument("--output", required=True)
     parser.add_argument("--method", default="positive",
                         choices=("positive", "wide120", "direct120", "single", "end_plus", "symmetric", "double_probe", "direct20",
-                                 *TWO_PATH, *fidelity.PLANS))
+                                 "path63", *TWO_PATH, *fidelity.PLANS))
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
     parser.add_argument("--seed", type=int, default=101010)
     main(parser.parse_args())

@@ -48,14 +48,14 @@ def samples(labels, seed=50033, n=10000):
     return np.bincount(index.ravel(), minlength=n*len(labels)).reshape(n, -1)/len(labels)
 
 
-def save_or_check(name, rows, verify):
+def save_or_check(name, rows, verify, *, base=BASE):
     stream = io.StringIO(newline="")
     writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator="\n")
     writer.writeheader()
     for row in rows:
         writer.writerow({key: round(float(x)+0., 8) if isinstance(x, (np.floating, float)) else x
                          for key, x in row.items()})
-    path = BASE/(name+".csv")
+    path = base/(name+".csv")
     if verify:
         with path.open("r", encoding="utf-8", newline="") as other:
             original = list(csv.DictReader(other))
