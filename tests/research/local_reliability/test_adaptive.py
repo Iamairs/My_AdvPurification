@@ -229,3 +229,28 @@ def test_oracle_moment_controls_are_matched_after_clipping():
         for dist in distances[1:]:
             torch.testing.assert_close(dist, distances[0])
     torch.testing.assert_close(it.matched(x, {"a":x,"b":y})["b"], x)
+
+def test_trajectory_direction_has_matching_endpoints_and_gradients():
+    from advpur.research.local_reliability import trajectory_texture as t, consensus as co
+    from scripts.research.local_reliability.adaptive import trajectory
+
+    x,z = inputs()
+    x.requires_grad_(True)
+    chain = s.Purifier(Counter(), process(), use_checkpoint=False)
+    with torch.no_grad():
+        low = a.observe(chain,x,z,1)
+        pos, neg, images = t.intermediate(chain,x,z,low,trajectory.TIMES)
+        u, v = co.paired_outputs(chain,x,z,low)
+        torch.testing.assert_close(pos,u,atol=0.,rtol=0.)
+        torch.testing.assert_close(neg,v,atol=0.,rtol=0.)
+        torch.testing.assert_close(images[119], t.restart(chain,x,z,low,119),atol=0.,rtol=0.)
+        torch.testing.assert_close(images[0], .5*(pos+neg))
+        controls = trajectory.experiment(chain,x,z)
+    for key in ("direct","restart","path"):
+        for variance in ("terminal","probe1"):
+            y = t.purify(chain,x,z,step=38,source=key,variance=variance)
+            torch.testing.assert_close(y,controls[f"{key}_38_{variance}"])
+            grad = torch.autograd.grad(y.square().mean(),x)[0]
+            assert grad.isfinite().all() and grad.norm()>0
+    with pytest.raises(ValueError):
+        t.intermediate(chain,x,z,low,[120])
