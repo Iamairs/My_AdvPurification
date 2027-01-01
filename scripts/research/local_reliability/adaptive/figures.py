@@ -112,6 +112,65 @@ def allocation():
     save(f,"selection")
 
 
+def fidelity():
+    """同随机场下的配对误差与不同尺度的保真参照。"""
+    parts = {(r["group"],r["method"]):r for r in data("decomposition") if r["part"]=="all"}
+    scales = {(r["group"],r["method"],r["field"],int(r["width"])):float(r["rmse"]) for r in data("multiscale")}
+    from scripts.research.local_reliability.adaptive.decomposition import WIDTHS
+    f, axes = fig.plt.subplots(2, 2, figsize=(12.5,8.35), gridspec_kw={"height_ratios":[1.,1.]})
+    f.subplots_adjust(left=.145,right=.967,top=.79,bottom=.17,hspace=.46,wspace=.18)
+    f.text(.025,.934,"图像误差来自哪里？局部亮暗恢复到什么程度？",size=16,weight="bold")
+    f.text(.025,.886,"同一原片和高斯场，分别净化干净图与受扰图。上排为两项误差及交叉项，下排将受扰输入设为参照。", color=fig.GRAY)
+    f.text(.025,.83,"均方误差分解   /   灰度平方",size=11,weight="bold")
+    labels = [("positive120","正向 120",fig.BLUE),("mean120","直接平均",fig.GRAY),
+              ("contrast120","平均补方差",PURPLE),("local120","局部融合 120",fig.TEAL),
+              ("adaptive","自适应",fig.AMBER)]
+    sources = [("resnet18/pgd_8_255","ResNet-18"), ("vit_tiny_patch16/pgd_8_255","ViT-Tiny")]
+    for j, (group,title) in enumerate(sources):
+        ax, bx = axes[:,j]
+        for axis in (ax,bx):
+            axis.spines[:].set_visible(False)
+            axis.set_axisbelow(True)
+            axis.tick_params(length=0, pad=5)
+        ax.grid(axis="x",color="#E2E7ED")
+        ax.set_title(f"{title}   PGD-20   8/255", weight="bold", size=11, pad=6)
+        ax.set_xlim(0,500)
+        ax.set_yticks(range(len(labels)),[l for _,l,_ in labels] if not j else [])
+        ax.set_ylim(len(labels)-.5, -.5)
+        start = np.zeros(len(labels))
+        for col, legend, c in [("clean_mse","净化干净图的误差",fig.BLUE),
+                               ("response_mse","换成受扰图引起的输出变化","#F2AD53"),
+                               ("interaction","交叉项","#89C5BC")]:
+            vals = np.array([float(parts[group,k][col]) for k,_,_ in labels])
+            ax.barh(range(len(labels)), vals, left=start, height=.59, color=c, label=legend)
+            start += vals
+        for i,t in enumerate(start):
+            ax.text(t+6,i,f"{t:.1f}",va="center",size=9)
+        bx.set_yscale("log")
+        bx.set_ylim(.68,5.2)
+        bx.grid(axis="y",color="#E2E7ED")
+        bx.set_xticks(range(len(WIDTHS)),[str(w) if w!=128 else "整图" for w in WIDTHS])
+        bx.set_yticks([.75,1,1.5,2,3,4,5],["0.75","1","1.5","2","3","4","5"] if not j else [])
+        bx.minorticks_off()
+        bx.axhline(1,color=fig.RED,ls="--",lw=1.4)
+        for name,label,c in labels:
+            if name == "mean120":
+                continue
+            for field,ls in [("amplitude","-"),("squared",":")]:
+                rel = [scales[group,name,field,w]/scales[group,"raw",field,w] for w in WIDTHS]
+                bx.plot(range(len(WIDTHS)),rel,color=c,ls=ls,lw=1.9,
+                        marker="o" if field=="amplitude" else None,ms=4,
+                        label=label if field=="amplitude" else None)
+    f.legend(*axes[0,0].get_legend_handles_labels(),loc="center right",bbox_to_anchor=(.965,.84),
+             frameon=False,ncol=3,columnspacing=1.2,handlelength=1.4,fontsize=9.7)
+    f.text(.025,.436,"局部 RMSE 与受扰输入的比值   /   对数轴",size=11,weight="bold")
+    f.legend(*axes[1,0].get_legend_handles_labels(),loc="center right",bbox_to_anchor=(.97,.446),
+             ncol=4,columnspacing=1.2,handlelength=2,frameon=False,fontsize=9.6)
+    f.text(.025,.085,"横轴为滑动窗口边长。实线比较局部平均幅度，点线比较平均平方幅度。低于红线表示比受扰输入更接近干净原片。",size=9.8,color=fig.GRAY)
+    f.text(.025,.042,"整图只剩一个均值，无法衡量亮点位置。每个来源各 200 张，共用一组原片。",size=9.8,color=fig.GRAY)
+    save(f,"fidelity")
+
+
 def examples(key, title, stem):
     spec = json.loads((a.BASE/"protocol.json").read_text(encoding="utf8"))["identity"]
     meta, opts = spec["cohort"], spec["opts"]
@@ -157,6 +216,7 @@ if __name__ == "__main__":
     a.read()
     effects()
     allocation()
+    fidelity()
     if args.examples:
         examples("vit_tiny_patch16/pgd_8_255", "ViT 自身 PGD-20   |   图像质量和判读结果会一起改善吗？","vit")
         examples("resnet18/pgd_8_255", "ResNet-18 自身 PGD-20   |   反向扩散与局部对比度","pgd")

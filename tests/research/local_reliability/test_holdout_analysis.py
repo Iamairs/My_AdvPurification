@@ -30,3 +30,35 @@ def test_allocation_matches_exact_enumeration():
     assert np.mean(possible) == pytest.approx((low+mask.mean()*diff).sum())
     assert study.gain_auc(diff > 0, mask) == pytest.approx(.9)
     assert study.gain_auc(diff > 1, mask) == ""
+
+def test_error_decomposition_keeps_cross_term_and_bright_ties():
+    from scripts.research.local_reliability.adaptive import decomposition as dec
+
+    x = np.full((2, 1, 10, 10), .4)
+    x[:, :, 1, :2] = .8
+    raw = dec.geometry(x, x+.05, x, x+.05)
+    np.testing.assert_allclose(raw["bright"], .02)
+    np.testing.assert_allclose(raw["dot"], raw["input_mse"])
+    # 完全抵消时，净化干净图已经产生的变化量与输入变化引起的响应相反。
+    result = dec.geometry(x, x+.05, x+.1, x)
+    np.testing.assert_allclose(result["mse"], 0)
+    np.testing.assert_allclose(result["response_mse"], result["clean_mse"])
+    np.testing.assert_allclose(result["interaction"], -2*result["clean_mse"])
+    with pytest.raises(ValueError):
+        dec.geometry(x, x+.5, x, x)
+
+def test_integral_image_matches_unpadded_window_errors():
+    from scripts.research.local_reliability.adaptive import decomposition as dec
+
+    rng = np.random.default_rng(724)
+    x, y = rng.random((2, 3, 1, 7, 7))
+    result = dec.scale_errors(x, y, (1, 3, 7))
+    for power, key in enumerate(dec.FIELDS, 1):
+        for width in (1, 3, 7):
+            delta = y**power-x**power
+            windows = np.lib.stride_tricks.sliding_window_view(delta, (width, width), axis=(-2, -1))
+            avg = windows.mean((-1, -2))*255
+            expected = np.sqrt(np.mean(avg**2, (1, 2, 3)))
+            np.testing.assert_allclose(result[f"{key}_{width}"], expected)
+    with pytest.raises(ValueError):
+        dec.scale_errors(x, y, (8,))
