@@ -1,5 +1,7 @@
 # 面向 SAR 目标识别的双尺度扩散对抗净化
 
+> **实现进展**　专题分支已完成双权重模型、40 组训练和固定攻击复核。原方案未通过相对强修图的识别保持门槛。请先看 [结果与机制](结果与机制.md)、[实验记录](实验记录.md) 和 [运行说明](运行说明.md)。以下保留设计提交 `db043fa` 的原始假设、历史数字及继续条件。
+
 **建议的毕业论文题目为《基于局部回波幅度与空间分布分离调节的 SAR 图像扩散对抗净化研究》。**
 
 研究对象为线性幅度 MSTAR 显示图上的数字攻击。本文给出一条拟实现的研究路线。第 1、2 节是已有结果和本次实测，第 3 至 7 节为待验证的设计。文中没有把预期目标当成模型成绩。
@@ -232,4 +234,4 @@ v   = (1 − g排列) × u(b) + g排列 × u(s)
 python -B -X utf8 scripts/research/diffpure/sar_residual_design/check_signs.py --bundle ../MSTAR_Linear_Bundle --cache ../MSTAR_Adversarial/MSTAR_Linear_Adv --out docs/research/diffpure/sar_residual_design/signs.csv
 ```
 
-复算只验证第 2 节。第 3 节以后的双权重恢复网络尚未训练，不能把现有 93.50% 与 5.88 的 RMSE 拼成其性能。它们来自两个不同的输出。
+上述等幅脚本只验证第 2 节。原设计提出时第 3 节以后的双权重恢复网络尚未训练。现已在本分支单列 [同一输出上的复核成绩](comparison/summary.csv)。历史 93.50% 与 5.88 的 RMSE 来自两个不同的输出，不能拼成一个方法的性能。
