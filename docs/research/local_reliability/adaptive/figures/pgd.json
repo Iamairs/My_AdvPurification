@@ -1,0 +1,55 @@
+{
+  "group": "resnet18/pgd_8_255",
+  "reader": "resnet18",
+  "order": [
+    "local120",
+    "positive120"
+  ],
+  "rule": "first index per non-empty stratum, all clean or nonzero perturbation",
+  "counts": [
+    {
+      "a": true,
+      "b": false,
+      "count": 0
+    },
+    {
+      "a": false,
+      "b": true,
+      "count": 2
+    },
+    {
+      "a": true,
+      "b": true,
+      "count": 195
+    },
+    {
+      "a": false,
+      "b": false,
+      "count": 3
+    }
+  ],
+  "methods": [
+    "raw",
+    "plain120",
+    "positive120",
+    "mean120",
+    "contrast120",
+    "local120",
+    "adaptive"
+  ],
+  "index": [
+    121,
+    0,
+    11
+  ],
+  "ids": [
+    "test/BMP2/HB05660.png",
+    "test/2S1/HB15144.png",
+    "test/BMP2/HB05651.png"
+  ],
+  "adaptive_level": [
+    60,
+    120,
+    120
+  ]
+}

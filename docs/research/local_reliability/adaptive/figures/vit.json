@@ -1,0 +1,58 @@
+{
+  "group": "vit_tiny_patch16/pgd_8_255",
+  "reader": "vit_tiny_patch16",
+  "order": [
+    "local120",
+    "positive120"
+  ],
+  "rule": "first index per non-empty stratum, all clean or nonzero perturbation",
+  "counts": [
+    {
+      "a": true,
+      "b": false,
+      "count": 6
+    },
+    {
+      "a": false,
+      "b": true,
+      "count": 7
+    },
+    {
+      "a": true,
+      "b": true,
+      "count": 156
+    },
+    {
+      "a": false,
+      "b": false,
+      "count": 31
+    }
+  ],
+  "methods": [
+    "raw",
+    "plain120",
+    "positive120",
+    "mean120",
+    "contrast120",
+    "local120",
+    "adaptive"
+  ],
+  "index": [
+    40,
+    3,
+    2,
+    0
+  ],
+  "ids": [
+    "test/2S1/HB15014.png",
+    "test/BTR60/HB05043.png",
+    "test/BRDM2/HB15247.png",
+    "test/2S1/HB15144.png"
+  ],
+  "adaptive_level": [
+    120,
+    120,
+    60,
+    120
+  ]
+}

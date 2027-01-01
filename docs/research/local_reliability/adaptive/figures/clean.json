@@ -1,0 +1,58 @@
+{
+  "group": "clean",
+  "reader": "resnet18",
+  "order": [
+    "local120",
+    "positive120"
+  ],
+  "rule": "first index per non-empty stratum, all clean or nonzero perturbation",
+  "counts": [
+    {
+      "a": true,
+      "b": false,
+      "count": 1
+    },
+    {
+      "a": false,
+      "b": true,
+      "count": 3
+    },
+    {
+      "a": true,
+      "b": true,
+      "count": 192
+    },
+    {
+      "a": false,
+      "b": false,
+      "count": 4
+    }
+  ],
+  "methods": [
+    "raw",
+    "plain120",
+    "positive120",
+    "mean120",
+    "contrast120",
+    "local120",
+    "adaptive"
+  ],
+  "index": [
+    43,
+    31,
+    0,
+    1
+  ],
+  "ids": [
+    "test/BTR60/HB04933.png",
+    "test/BMP2/HB03443.png",
+    "test/2S1/HB15144.png",
+    "test/BMP2/HB05683.png"
+  ],
+  "adaptive_level": [
+    60,
+    60,
+    60,
+    60
+  ]
+}
