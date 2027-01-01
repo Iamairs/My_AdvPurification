@@ -59,3 +59,13 @@ def test_antithetic_swap_preserves_fused_image():
     torch.testing.assert_close(
         m.target(p, n)[1], 0.5 * (m.moments(p)[1] + m.moments(n)[1]), atol=1.0e-6, rtol=1.0e-5
     )
+
+
+def test_shrink_and_bounded_stay_in_domain():
+    a, p, n = data()
+    v = dict(raw=a, wide=p, other=n, dp=p - a, dn=n - a)
+    b = m.bounded(v)
+    y = m.shrink(p, n)
+    assert (b - a).abs().max() <= 12 / 255 + 1.0e-6
+    assert b.min() >= 0 and b.max() <= 1 and y.min() >= 0 and y.max() <= 1
+    torch.testing.assert_close(m.shrink(p, p), p, atol=2.0e-6, rtol=0.0)

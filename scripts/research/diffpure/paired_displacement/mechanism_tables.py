@@ -48,12 +48,12 @@ def aggregate(seed, tables):
         directions = {}
         for route in routes:
             for name, stats in pack[route]["directions"].items():
-                directions.setdefault(name, []).append(stats)
+                directions.setdefault(name, []).append((pack[route]["direction_ids"], stats))
                 tables["direction"].append(
                     dict(
                         route=route,
                         method=name,
-                        n=len(y),
+                        n=len(stats["cos"]),
                         **{k: float(np.mean(v)) for k, v in stats.items()},
                     )
                 )
@@ -62,13 +62,19 @@ def aggregate(seed, tables):
                 dict(
                     route="main",
                     method=name,
-                    n=len(y) * len(items),
-                    **{k: float(np.mean([v[k] for v in items])) for k in items[0]},
+                    n=sum(len(ids) for ids, _ in items),
+                    **{k: float(np.mean(np.concatenate([v[k] for _, v in items]))) for k in items[0][1]},
                 )
             )
             for metric in ("cos", "fraction", "better"):
-                arr = np.array([v[metric] for v in items]).mean(0)
-                mean, lo, hi = interval(arr, w)
+                sums = np.zeros(len(y))
+                counts = np.zeros(len(y))
+                for ids, stats in items:
+                    sums[ids] += stats[metric]
+                    counts[ids] += 1
+                mean = float(sums.sum() / counts.sum())
+                draws = np.einsum("ij,j->i", w, sums) / np.einsum("ij,j->i", w, counts)
+                lo, hi = map(float, np.quantile(draws, [0.025, 0.975]))
                 tables["direction_ci"].append(dict(method=name, metric=metric, mean=mean, lo=lo, hi=hi))
     values = {}
 

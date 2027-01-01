@@ -95,3 +95,47 @@ def purify(pur, x, z=None):
         raise ValueError("One random field per image required")
     pair = paired(pur, x, z, (119,))
     return closest(pair["t119"], *target(pair["wide"], pair["other"]))
+
+
+def bounded(pack, gain=3, radius=12, detail=2):
+    """Exploratory amplitude-limited output using the stable probe and local residual."""
+    a = pack["raw"]
+    d = (gain * 0.5) * (pack["dp"] + pack["dn"])
+    limit = radius / 255
+    anchor = (a + d.clamp(-limit, limit)).clamp(0, 1)
+    spatial = drift.avg(0.5 * (pack["wide"] + pack["other"]) - anchor, 9)
+    correction = d + spatial * (detail / 255) / rms(spatial)
+    return (a + correction.clamp(-limit, limit)).clamp(0, 1)
+
+
+def shrink(p, n):
+    # Local-reliability comparison at 9234d1c, 5x5, "negative".
+    avg, half = (p + n) * 0.5, (p - n) * 0.5
+    v, h = moments(avg)[1], moments(half)[1]
+    proposal = avg + ((h - v).relu() / (v + h).clamp_min(1.0e-8)) * half
+    mu, s = moments(proposal)
+    return (mu + ((v + h + 1.0e-8) / (s + 1.0e-8)).sqrt() * (proposal - mu)).clamp(0, 1)
+
+
+def reconstruct(pur, x, z=None, method="end_one"):
+    """Main baselines and follow-up. Supply the same field for comparisons."""
+    if method not in ("end_one", "shrink", "bounded", "candidate"):
+        raise ValueError("Unknown reconstruction")
+    if x.ndim != 4 or x.size(1) != 1:
+        raise ValueError("Expected NCHW linear MSTAR")
+    if z is None:
+        z = torch.randn_like(x)
+    if z.shape != x.shape:
+        raise ValueError("One random field per image required")
+    if method == "candidate":
+        return purify(pur, x, z)
+    if method == "end_one":
+        from .model import trace
+
+        schedule(pur)
+        d = drift.probe(pur, x, z) - x
+        return (trace(pur, x, z)[1] + d).clamp(0, 1)
+    pack = paired(pur, x, z, ())
+    if method == "bounded":
+        return bounded(pack)
+    return shrink(pack["wide"], pack["other"])

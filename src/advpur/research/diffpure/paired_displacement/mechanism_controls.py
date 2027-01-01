@@ -18,15 +18,6 @@ def matched_end(y, d, wide):
     return out
 
 
-def shrink(p, n):
-    # Local-reliability comparison at 9234d1c, 5x5, "negative".
-    avg, half = (p + n) * 0.5, (p - n) * 0.5
-    v, h = m.moments(avg)[1], m.moments(half)[1]
-    proposal = avg + ((h - v).relu() / (v + h).clamp_min(1.0e-8)) * half
-    mu, s = m.moments(proposal)
-    return (mu + ((v + h + 1.0e-8) / (s + 1.0e-8)).sqrt() * (proposal - mu)).clamp(0, 1)
-
-
 def views(pack, mass):
     a, p, n, d = (pack[k] for k in ("raw", "wide", "other", "dp"))
     stable = (d + pack["dn"]) * 0.5
@@ -38,7 +29,7 @@ def views(pack, mass):
         wide=p,
         other=n,
         mean=end,
-        shrink=shrink(p, n),
+        shrink=m.shrink(p, n),
         endpoint_texture=m.project(end, mu, var),
         mid=m.restore(pack),
         early=m.restore(pack, 100),

@@ -86,8 +86,9 @@ def score(seed, device):
         dirs = {}
         if i and seed == SEEDS[0]:
             original = c.directions(clean_pack)
+            keep = (v["raw"] != paired["raw"]).flatten(1).any(1)
             for k, value in c.directions(pack).items():
-                stats = c.metrics(value, original[k], v["raw"], paired["raw"])
+                stats = c.metrics(value[keep], original[k][keep], v["raw"][keep], paired["raw"][keep])
                 dirs[k] = {name: t.tolist() for name, t in stats.items()}
         rows = {}
         for name, x in v.items():
@@ -103,7 +104,9 @@ def score(seed, device):
                 for r, net in nets.items()
             }
             rows[name] = item
-        results[key] = dict(views=rows, directions=dirs)
+        results[key] = dict(
+            views=rows, directions=dirs, direction_ids=keep.nonzero().flatten().tolist() if dirs else []
+        )
         reader = key.split("/")[0] if i else "resnet18"
         print(
             seed,
