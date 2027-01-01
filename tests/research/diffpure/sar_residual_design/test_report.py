@@ -55,3 +55,27 @@ def test_source_following_and_rule_direction():
     assert not report.pass_rule(-2, 16, .51, ref, goals)
     assert not report.pass_rule(-1, 16.1, .51, ref, goals)
     assert not report.pass_rule(-1, 16, .50, ref, goals)
+
+
+def test_clean_recovery_recomputes_denominators_per_chip():
+    labels = np.zeros(3, dtype=int)
+    meta = dict(bootstrap_seed=1, bootstrap_draws=200)
+    clean = {"input": dict(pred=torch.tensor([[0, 0], [0, 1], [1, 1]])),
+             "S": dict(pred=torch.tensor([[0, 1], [1, 0], [0, 0]])),
+             "Q": dict(pred=torch.tensor([[0, 0], [0, 1], [1, 0]]))}
+    table = report.clean_differences({"clean": {"images": clean}}, labels, meta)
+    assert [(r["n"], r["Q"], r["S"]) for r in table] == [(6, 4, 4), (3, 0, 2), (3, 1, 3)]
+    assert table[1]["valid_draws"] < 200 and table[2]["valid_draws"] < 200
+
+
+def test_same_reader_estimate_does_not_count_other_sources_as_targeted():
+    labels = np.zeros(3, dtype=int)
+    meta = dict(bootstrap_seed=2, bootstrap_draws=100)
+    routes = [k + "/fgsm_8_255" for k in report.cohort.READERS]
+    outputs = {"S": dict(pred=np.zeros((4, 3, 4), dtype=int)),
+               "Q": dict(pred=np.repeat(np.eye(4, dtype=int)[:, None], 3, 1))}
+    table = {"same_reader": []}
+    report.compare_readers(meta, outputs, routes, labels, 8, table)
+    for row in table["same_reader"]:
+        assert row["targeted_n"] == 3 and row["other_n"] == 9
+        assert row["targeted_delta"] == -100 and row["other_delta"] == 0 and row["gap"] == -100

@@ -241,6 +241,47 @@ def specificity(meta, outputs, routes, labels, budget, tables):
             tables["specificity"].append(item)
 
 
+def compare_readers(meta, outputs, routes, labels, budget, tables):
+    """Control for the reader: compare attacks on this reader with attacks on the other three."""
+    for j, reader in enumerate(cohort.READERS):
+        own = np.array([r.split("/")[0] == reader for r in routes])
+        correct = {k: (v["pred"][:, :, j] == labels[None, :]).astype(float) for k, v in outputs.items()}
+        diff = (correct["Q"] - correct["S"]) * 100
+        x, y = diff[own].mean(0), diff[~own].mean(0)
+        values = np.column_stack([x, y, x - y])
+        lo, hi = intervals(values, labels, meta["bootstrap_seed"], meta["bootstrap_draws"])
+        item = dict(budget=budget, reader=reader, originals=len(labels), targeted_n=int(own.sum() * len(labels)),
+                    other_n=int((~own).sum() * len(labels)))
+        for k in ("S", "Q"):
+            item[k + "_targeted"] = mean(correct[k][own]) * 100
+            item[k + "_other"] = mean(correct[k][~own]) * 100
+        for col, name in enumerate(("targeted_delta", "other_delta", "gap")):
+            item.update({name: mean(values[:, col]), name + "_low": lo[col], name + "_high": hi[col]})
+        tables["same_reader"].append(item)
+
+
+def clean_differences(data, labels, meta):
+    clean = data["clean"]["images"]
+    masks = {k: clean[k]["pred"].numpy() == labels[:, None] for k in ("input", "Q", "S")}
+    rng = np.random.default_rng(meta["bootstrap_seed"])
+    weights = np.zeros((meta["bootstrap_draws"], len(labels)), dtype=np.int32)
+    for cls in np.unique(labels):
+        take = np.flatnonzero(labels == cls)
+        weights[:, take] = rng.multinomial(len(take), np.full(len(take), 1 / len(take)), len(weights))
+    rows = []
+    for label, keep, positive in (("correct", np.ones_like(masks["Q"]), True),
+                                  ("lost", masks["input"], False), ("rescued", ~masks["input"], True)):
+        denominator = keep.sum(1)
+        q, s = [(keep & (masks[k] == positive)).sum(1) for k in ("Q", "S")]
+        den = weights @ denominator
+        delta = ((weights @ (q - s))[den > 0] / den[den > 0]) * 100
+        lo, hi = np.quantile(delta, [.025, .975])
+        rows.append(dict(scope=label, originals=len(labels), n=int(denominator.sum()), Q=int(q.sum()),
+                         S=int(s.sum()), diff_pp=percentage(q.sum() - s.sum(), denominator.sum()),
+                         low=lo, high=hi, valid_draws=len(delta)))
+    return rows
+
+
 def chip_tables(meta, data, outputs, routes, labels, budget, tables):
     q, s = outputs["Q"], outputs["S"]
     gates = torch.stack([data[k]["gates"]["Q"] for k in routes]).numpy()
@@ -267,6 +308,7 @@ def summarize(root, *, native=True, dest=DOC):
     tables = defaultdict(list)
     labels = np.array(meta["labels"])
     tables["clean"] = clean_table(data, labels)
+    tables["clean_paired"] = clean_differences(data, labels, meta)
     for budget in (8, 4):
         routes = [s for s in meta["routes"] if s.endswith(f"_{budget}_255")]
         if len(routes) != 12:
@@ -275,6 +317,7 @@ def summarize(root, *, native=True, dest=DOC):
         group_tables(meta, outputs, routes, labels, budget, tables)
         direct_and_cross(meta, data, outputs, routes, labels, budget, tables)
         specificity(meta, outputs, routes, labels, budget, tables)
+        compare_readers(meta, outputs, routes, labels, budget, tables)
         chip_tables(meta, data, outputs, routes, labels, budget, tables)
     for name, rows in tables.items():
         p.save_csv(dest / f"{name}.csv", rows)

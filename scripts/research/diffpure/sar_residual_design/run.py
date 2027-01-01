@@ -14,14 +14,15 @@ from torch.nn.attention import SDPBackend, sdpa_kernel
 from advpur.common.artifacts import seed_everything
 from advpur.common.evaluation.arithmetic import evaluation_arithmetic
 from advpur.research.diffpure.sar_residual_design import (
-    ablate, cache, cohort, compare, intervene, protocol, readers, report, screen, train, verify,
+    ablate, cache, cohort, compare, intervene, protocol, readers, report, screen, strong_pair, train, verify,
 )
 
 
 def main():
     stages = dict(screen=screen.run, cache=cache.run, sweep=train.sweep, ablate=ablate.run,
                   heads=readers.fit, audit=cohort.audit, verify=verify.run, compare=compare.run,
-                  finish=verify.finish, report=report.summarize, intervene=intervene.run)
+                  finish=verify.finish, report=report.summarize, intervene=intervene.run,
+                  strong_pair=strong_pair.run, followup=followup)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stage", choices=stages)
     args = parser.parse_args()
@@ -36,6 +37,12 @@ def main():
         seed_everything(plan["network_seed"])
         stages[args.stage](cfg, plan, root, device)
         print("peak allocated MiB", torch.cuda.max_memory_allocated() // 2**20)
+
+
+def followup(cfg, plan, root, device):
+    intervene.run(cfg, plan, root, device)
+    torch.cuda.empty_cache()
+    strong_pair.run(cfg, plan, root, device)
 
 
 if __name__ == "__main__":
