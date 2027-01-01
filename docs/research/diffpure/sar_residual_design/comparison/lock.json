@@ -1,0 +1,114 @@
+{
+  "learned": {
+    "Q": {
+      "name": "standard_dual_dynamic_100",
+      "sha256": "e825e0da26381103a3aaf7738574f927232877fc049af4ba27dda2c27b4b08ac"
+    },
+    "pixel": {
+      "name": "standard_pixel_dynamic_100",
+      "sha256": "3d87e5ba45bb72cc21375596e389a7888118ec7d20c61b0ec5a07cb9ef81bf1a"
+    },
+    "tied": {
+      "name": "standard_tied_dynamic_100",
+      "sha256": "3bfe10920536349c10b9d499921ad06602615a9027f48b8187bc8ecd00e7779d"
+    },
+    "texture": {
+      "name": "standard_texture_dynamic_100",
+      "sha256": "19121ba4934e45e8d1522ccb9c89eeee3b01806dda84a0986eb91fe7de65b692"
+    },
+    "global": {
+      "name": "standard_global_dynamic_100",
+      "sha256": "23d26c0fb6a780c3b43424872731f4daf6c727f85bafce1feeb7001b6e60e0a4"
+    },
+    "raw_S": {
+      "name": "raw_dual_dynamic_100",
+      "sha256": "79a1e8a263c96f43455eb583e024cb2ba462b137ded9df2c86b61ba1b9fdafe9"
+    },
+    "A_B": {
+      "name": "weak_dual_dynamic_100",
+      "sha256": "4e90f8461570eb83a24d9f2d71ac92e41b72d5d08c0c0473ed553f8ef3b32968"
+    },
+    "filter": {
+      "name": "filter_dual_dynamic_100",
+      "sha256": "94d9cdbe35ffc6c31ef343adef3cd232148b0ed2348517a9b04f87f6c6db61d0"
+    },
+    "fixed": {
+      "name": "standard_dual_fixed_100",
+      "sha256": "fd5014f2d03517819887f9b05ee78d1ed0d57586fbd3ca819cea69bd18a3f163"
+    },
+    "floor": {
+      "name": "standard_dual_floor_100",
+      "sha256": "65ceb614ffd4f6a19273cf1bb0b07a138bb3e808105e4aa0a217693560fc2fd4"
+    },
+    "upper": {
+      "name": "standard_dual_upper_100",
+      "sha256": "38f4a76571aab4dfc6267e8f3395cb77a4d95f725f4d0fc1c8aff52d127631db"
+    },
+    "ce": {
+      "name": "standard_dual_ce_100",
+      "sha256": "0c399158db84847f8c2f6b430933f0672573e0aded8e8664d7df42c703943b44"
+    },
+    "mse": {
+      "name": "standard_dual_reconstruction_0",
+      "sha256": "870e7c276f6d82d064baf7d64fc14989c14b77f0147dcbe8a4577f20553a697c"
+    },
+    "dynamic3": {
+      "name": "standard_dual_dynamic_3",
+      "sha256": "c90f72d1aafcb5ce264b82fb764c589998bd2d7d37453498c1903e12db5056f0"
+    },
+    "dynamic10": {
+      "name": "standard_dual_dynamic_10",
+      "sha256": "b7cd094b22abd462e5ffaa944c668501ab4260c3700c316c4f3b9aa666c5d5b7"
+    },
+    "dynamic30": {
+      "name": "standard_dual_dynamic_30",
+      "sha256": "ec8787b03c7a4d7c88b3560096d7226c3242043c907968abeabbc9f23aec59b2"
+    },
+    "texture30": {
+      "name": "standard_texture_dynamic_30",
+      "sha256": "87ebc855b06f5a71eb04d0675af04c7837cd40e4eb9bc7c6d170ad3aae977bb7"
+    },
+    "upper30": {
+      "name": "standard_dual_upper_30",
+      "sha256": "97470a4366c983ab0156765c5223c4a42f0599d3f48baec0ee7ea01ae8738a11"
+    },
+    "ce30": {
+      "name": "standard_dual_ce_30",
+      "sha256": "5fdf4cd3c3e93161a88d980d84d20070e9216e7713cfc092375eaa45a67869e8"
+    }
+  },
+  "primary": "Q",
+  "reference": "S",
+  "constants": {
+    "constant": [
+      "dual",
+      1.0,
+      0.75
+    ],
+    "pixel75": [
+      "pixel",
+      0.75,
+      0.75
+    ],
+    "texture75": [
+      "texture",
+      0.0,
+      0.75
+    ]
+  },
+  "dataset": "d4ea8c125d80a0468d8e0b51ccbf0fc36a7590acb460496cc8ddd848c546e182",
+  "groups": "59ec3845f5bc6ac672b772e0a363d42530eb69e72c096ffc538d86dff9afdad4",
+  "direct": "72f2df470ab6494fe7c1eec10d6d86c08b2466ffab802466f71fc5aa6788b27d",
+  "model": "d645d3ea0608b7c14ad3182edbd63b567c4a5d3576231b512e2784e9e1e7949a",
+  "mlp100_180": "f47faa52392d253bc04251f3b7f494db455b6a68d44bd8672d6fe549c81c1552",
+  "native": "eaafeb3c2bb941c6362e62e799adc25bb3b2bc6a725ae164d70022573a066199",
+  "metrics": [
+    "rmse",
+    "ssim",
+    "bright_iou",
+    "edge_cos"
+  ],
+  "native_level": 120,
+  "SDE_entropy": "test_seed + 50000 + batch_start",
+  "claim": "fixed classifier attacks, one field per original, no adaptive attack"
+}

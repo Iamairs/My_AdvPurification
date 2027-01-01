@@ -1,0 +1,162 @@
+{
+  "resnet18": {
+    "stamp": {
+      "reader": "resnet18",
+      "sha": "75ded973368d3042dab08e7bd4ac5d0d68e37cdfd6624d24ac0b136a7f58d894",
+      "train": "25f6131e5cc7dbf32ad05478438435e771bb29214cbe5f15737fe9fbb74d3776",
+      "field": 211010,
+      "model": "d645d3ea0608b7c14ad3182edbd63b567c4a5d3576231b512e2784e9e1e7949a",
+      "actual": 120,
+      "condition": 120,
+      "ridge": 0.1,
+      "batch": 32,
+      "settings": {
+        "seed": 2501,
+        "epochs": 60,
+        "batch": 128,
+        "feature_batch": 10,
+        "noise_batch": 48,
+        "noise_seed": 80000,
+        "actual": 100,
+        "condition": 180,
+        "lr": 0.001,
+        "eta_min": 5e-05,
+        "weight_decay": 0.01
+      },
+      "version": "mstar_soc_linear_v1_20261214",
+      "torch": "2.10.0+cu128",
+      "code": [
+        "20b41cf299c82fbccd8945dd6ef8aeb9ec8f5d3910f7a5f2c866cf567f2e29a7",
+        "2190a082f154f7ca9cbf6bd4832ddc2efa66bbe9c98a40e236881d4bfd08f564",
+        "784fadc29e09c28ae90e5ae02094affd5f1352f7f923889108a4f43b53346f9f",
+        "4509fcadca93bb88ef9be893573d3545f918a41ac281e5fbb5de32c1b931ffc9",
+        "803a9ac4e30d612ae9aa4f9217129a1c30eddc30190410c4da608c58c50625a8",
+        "02107dd5a74bf07bfafa26698bad0a240a9c7b5544095c9fea42aa4a1d0f18aa",
+        "9fc86df3d9b72b8935eb2853f144fa104aa7e3f23e13f1b8888c3d8b09e2824c"
+      ]
+    },
+    "sha256": "3a5e10a6ccada1301e79b1113c25c88cf2b7f61bc2378874a04bdadf4e30c60d",
+    "loss": 0.033511245050232126,
+    "tensors": "3fb500ebf5ef59d785f897038b682fca92bf002bc1a27bebddec16609ed2d080"
+  },
+  "vit_tiny_patch16": {
+    "stamp": {
+      "reader": "vit_tiny_patch16",
+      "sha": "14c4f364c3e50864cf61cf3df31df7e4252b9748b062a3a8bf4aaea6db2a35e1",
+      "train": "25f6131e5cc7dbf32ad05478438435e771bb29214cbe5f15737fe9fbb74d3776",
+      "field": 211010,
+      "model": "d645d3ea0608b7c14ad3182edbd63b567c4a5d3576231b512e2784e9e1e7949a",
+      "actual": 120,
+      "condition": 120,
+      "ridge": 0.1,
+      "batch": 32,
+      "settings": {
+        "seed": 2501,
+        "epochs": 60,
+        "batch": 128,
+        "feature_batch": 10,
+        "noise_batch": 48,
+        "noise_seed": 80000,
+        "actual": 100,
+        "condition": 180,
+        "lr": 0.001,
+        "eta_min": 5e-05,
+        "weight_decay": 0.01
+      },
+      "version": "mstar_soc_linear_v1_20261214",
+      "torch": "2.10.0+cu128",
+      "code": [
+        "20b41cf299c82fbccd8945dd6ef8aeb9ec8f5d3910f7a5f2c866cf567f2e29a7",
+        "2190a082f154f7ca9cbf6bd4832ddc2efa66bbe9c98a40e236881d4bfd08f564",
+        "784fadc29e09c28ae90e5ae02094affd5f1352f7f923889108a4f43b53346f9f",
+        "4509fcadca93bb88ef9be893573d3545f918a41ac281e5fbb5de32c1b931ffc9",
+        "803a9ac4e30d612ae9aa4f9217129a1c30eddc30190410c4da608c58c50625a8",
+        "02107dd5a74bf07bfafa26698bad0a240a9c7b5544095c9fea42aa4a1d0f18aa",
+        "9fc86df3d9b72b8935eb2853f144fa104aa7e3f23e13f1b8888c3d8b09e2824c"
+      ]
+    },
+    "sha256": "b4b9c5ce6dd9983051b77906f9d3288db0d7b8aad14af07aa14347e504fc3baa",
+    "loss": 0.03032918187574944,
+    "tensors": "cdb663d8ab6f7b63577f6c31273a1e88e7e6ba9801743e8720a502840bdc8f66"
+  },
+  "mobilenet_v1": {
+    "stamp": {
+      "reader": "mobilenet_v1",
+      "sha": "d9f8a94779128473c07cfec16a8e11a8797f308bb65f7c75084c460fa7b1d315",
+      "train": "25f6131e5cc7dbf32ad05478438435e771bb29214cbe5f15737fe9fbb74d3776",
+      "field": 211010,
+      "model": "d645d3ea0608b7c14ad3182edbd63b567c4a5d3576231b512e2784e9e1e7949a",
+      "actual": 120,
+      "condition": 120,
+      "ridge": 0.1,
+      "batch": 32,
+      "settings": {
+        "seed": 2501,
+        "epochs": 60,
+        "batch": 128,
+        "feature_batch": 10,
+        "noise_batch": 48,
+        "noise_seed": 80000,
+        "actual": 100,
+        "condition": 180,
+        "lr": 0.001,
+        "eta_min": 5e-05,
+        "weight_decay": 0.01
+      },
+      "version": "mstar_soc_linear_v1_20261214",
+      "torch": "2.10.0+cu128",
+      "code": [
+        "20b41cf299c82fbccd8945dd6ef8aeb9ec8f5d3910f7a5f2c866cf567f2e29a7",
+        "2190a082f154f7ca9cbf6bd4832ddc2efa66bbe9c98a40e236881d4bfd08f564",
+        "784fadc29e09c28ae90e5ae02094affd5f1352f7f923889108a4f43b53346f9f",
+        "4509fcadca93bb88ef9be893573d3545f918a41ac281e5fbb5de32c1b931ffc9",
+        "803a9ac4e30d612ae9aa4f9217129a1c30eddc30190410c4da608c58c50625a8",
+        "02107dd5a74bf07bfafa26698bad0a240a9c7b5544095c9fea42aa4a1d0f18aa",
+        "9fc86df3d9b72b8935eb2853f144fa104aa7e3f23e13f1b8888c3d8b09e2824c"
+      ]
+    },
+    "sha256": "8f520dfd6cde9276802389dd3dc719d2159f6f885593d6568ceb3159ca4f5183",
+    "loss": 0.035534714700553596,
+    "tensors": "1adf1f460ce77ce3eb090662ed1cde70304b9b479bbd0c7679959ef3957eec20"
+  },
+  "vgg19": {
+    "stamp": {
+      "reader": "vgg19",
+      "sha": "35cd927b77107238e0e73d916ea4e552247c1b672549667af62a08b571306cc1",
+      "train": "25f6131e5cc7dbf32ad05478438435e771bb29214cbe5f15737fe9fbb74d3776",
+      "field": 211010,
+      "model": "d645d3ea0608b7c14ad3182edbd63b567c4a5d3576231b512e2784e9e1e7949a",
+      "actual": 120,
+      "condition": 120,
+      "ridge": 0.1,
+      "batch": 32,
+      "settings": {
+        "seed": 2501,
+        "epochs": 60,
+        "batch": 128,
+        "feature_batch": 10,
+        "noise_batch": 48,
+        "noise_seed": 80000,
+        "actual": 100,
+        "condition": 180,
+        "lr": 0.001,
+        "eta_min": 5e-05,
+        "weight_decay": 0.01
+      },
+      "version": "mstar_soc_linear_v1_20261214",
+      "torch": "2.10.0+cu128",
+      "code": [
+        "20b41cf299c82fbccd8945dd6ef8aeb9ec8f5d3910f7a5f2c866cf567f2e29a7",
+        "2190a082f154f7ca9cbf6bd4832ddc2efa66bbe9c98a40e236881d4bfd08f564",
+        "784fadc29e09c28ae90e5ae02094affd5f1352f7f923889108a4f43b53346f9f",
+        "4509fcadca93bb88ef9be893573d3545f918a41ac281e5fbb5de32c1b931ffc9",
+        "803a9ac4e30d612ae9aa4f9217129a1c30eddc30190410c4da608c58c50625a8",
+        "02107dd5a74bf07bfafa26698bad0a240a9c7b5544095c9fea42aa4a1d0f18aa",
+        "9fc86df3d9b72b8935eb2853f144fa104aa7e3f23e13f1b8888c3d8b09e2824c"
+      ]
+    },
+    "sha256": "2e37a03d06179864f39f5f6b2a477256abd87e152ae766d17c5b4985fad19962",
+    "loss": 0.018773453553536813,
+    "tensors": "9add98e288599bc60212f8934e7856e085e036146904843795583e79ab9c0fbd"
+  }
+}

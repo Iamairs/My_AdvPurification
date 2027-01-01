@@ -1,0 +1,71 @@
+{
+  "scope": "validation implementation checks only",
+  "validation_ids": [
+    "val/2S1/HB19379.png",
+    "val/2S1/HB19383.png"
+  ],
+  "calls": [
+    1,
+    1,
+    119,
+    113,
+    106,
+    100,
+    94,
+    88,
+    81,
+    75,
+    69,
+    63,
+    56,
+    50,
+    44,
+    38,
+    31,
+    25,
+    19,
+    13,
+    6,
+    0
+  ],
+  "frozen": true,
+  "agrees_with_standalone": [
+    "Q",
+    "pixel",
+    "tied",
+    "texture",
+    "global",
+    "raw_S",
+    "A_B",
+    "filter",
+    "fixed",
+    "floor",
+    "upper",
+    "ce",
+    "mse",
+    "dynamic3",
+    "dynamic10",
+    "dynamic30",
+    "texture30",
+    "upper30",
+    "ce30"
+  ],
+  "gradient_norm": [
+    28.059917449951172,
+    23.556930541992188
+  ],
+  "finite_difference_step": 0.0001,
+  "directional_derivative": [
+    2162.33203125,
+    1914.345703125
+  ],
+  "central_difference": [
+    2155.0703125,
+    1914.725341796875
+  ],
+  "exact_deployed_output": true,
+  "relative_difference": [
+    0.003358280984684825,
+    0.0001983124966500327
+  ]
+}

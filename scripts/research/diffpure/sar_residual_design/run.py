@@ -13,12 +13,15 @@ from torch.nn.attention import SDPBackend, sdpa_kernel
 
 from advpur.common.artifacts import seed_everything
 from advpur.common.evaluation.arithmetic import evaluation_arithmetic
-from advpur.research.diffpure.sar_residual_design import ablate, cache, cohort, protocol, readers, screen, train
+from advpur.research.diffpure.sar_residual_design import (
+    ablate, cache, cohort, compare, protocol, readers, screen, train, verify,
+)
 
 
 def main():
     stages = dict(screen=screen.run, cache=cache.run, sweep=train.sweep, ablate=ablate.run,
-                  heads=readers.fit, audit=cohort.audit)
+                  heads=readers.fit, audit=cohort.audit, verify=verify.run, compare=compare.run,
+                  finish=verify.finish)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stage", choices=stages)
     args = parser.parse_args()
