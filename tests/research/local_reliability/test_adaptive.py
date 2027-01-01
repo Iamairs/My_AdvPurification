@@ -48,3 +48,93 @@ def test_shift_free_haar_energy_and_symmetry():
         torch.testing.assert_close(residual_scales.moments(y), residual_scales.moments(x))
     v = residual_scales.balance(a.Probe(x, .5*z), z, .5)
     torch.testing.assert_close(v, residual_scales.moments(x)*255.**2)
+
+def test_shared_estimate_and_gradients():
+    from advpur.research.local_reliability import consensus as co
+
+    x, z = inputs()
+    x.requires_grad_(True)
+    chain = s.Purifier(Counter(), process(), use_checkpoint=False)
+    outcomes = co.branches(chain, x, z, [119, 38, 13, 0, -1])
+    single, mirror = co.paired_outputs(chain, x, z)
+    torch.testing.assert_close(outcomes[119], single, atol=0., rtol=0.)
+    torch.testing.assert_close(single, pc.run(chain, x, z, pc.PathSpec(120)), rtol=0., atol=0.)
+    torch.testing.assert_close(mirror, pc.run(chain, x, -z, pc.PathSpec(120)), rtol=0., atol=0.)
+    torch.testing.assert_close(outcomes[13], co.branches(chain, x, z, [13])[13], rtol=0., atol=0.)
+    torch.testing.assert_close(outcomes[-1], co.branches(chain, x, -z, [-1])[-1])
+    gradient = torch.autograd.grad(sum(v.mean() for v in outcomes.values()), x)[0]
+    assert torch.isfinite(gradient).all() and gradient.norm() > 0
+    with pytest.raises(ValueError):
+        co.branches(chain, x, z, [12])
+
+
+def test_noise_difference_on_the_shared_prefix():
+    from advpur.research.local_reliability import consensus as co
+
+    x, z = inputs()
+    board = s.Schedule(process(), 120)
+    left, right = board.start(x, z), board.start(x, -z)
+    for i, t in enumerate(board.grid):
+        torch.testing.assert_close(left-right, 2*board.ab[t][1]*z)
+        common = x*2-1
+        left = co.advance(board, left, i, common)
+        right = co.advance(board, right, i, common)
+    torch.testing.assert_close(left, right, rtol=0., atol=0.)
+
+@pytest.mark.parametrize("window", [None, 3, 5, 9])
+def test_variance_identity_and_sign_symmetry(window):
+    from advpur.research.local_reliability import moment_restore as m
+
+    x, z = inputs()
+    y = (x+.15*z).clamp(0., 1.)
+    info = m.measure(x, y, window)
+    vp, vn = [m.moments(row, window)[1] for row in (x, y)]
+    torch.testing.assert_close((vp+vn)*.5, info.var+info.lost)
+    torch.testing.assert_close(info.restored(), m.measure(y, x, window).restored())
+    torch.testing.assert_close(info.restored(0.), .5*(x+y))
+    torch.testing.assert_close(m.measure(x, x, window).restored(), x)
+    with pytest.raises(ValueError):
+        m.measure(x, y, 4)
+
+
+def test_moment_gradient_and_degenerate_window():
+    from advpur.research.local_reliability import moment_restore as m
+
+    x, z = inputs()
+    x.requires_grad_(True)
+    chain = s.Purifier(Counter(), process(), use_checkpoint=False)
+    out = m.purify(chain, x, z)
+    torch.testing.assert_close(out, m.purify(chain, x, -z))
+    grad = torch.autograd.grad(out.sum(), x)[0]
+    assert torch.isfinite(grad).all() and grad.norm() > 0
+    v = torch.ones_like(x, requires_grad=True)
+    q = m.measure(.75*v, .25*v).restored()
+    torch.testing.assert_close(q, v*.5)
+    assert torch.autograd.grad(q.sum(), v)[0].isfinite().all()
+
+def test_window_projection_is_differentiable():
+    from advpur.research.local_reliability import variance_path as vp
+    from advpur.research.local_reliability import moment_restore as m, shrinkage as sh
+
+    x, z = inputs()
+    x.requires_grad_(True)
+    y = (x+.1*z).clamp(0., 1.)
+    v = m.measure(x, y)
+    torch.testing.assert_close(vp.match(x, y, 1., mean_mix=True, project=False), x)
+    # 开启投影后目标方差为两路平均，通常与单路 x 的方差不同。
+    mx, vx = m.moments(x, 5)
+    expected = (mx+(x-mx)*((v.var+v.lost+1.e-8)/(vx+1.e-8)).sqrt()).clamp(0, 1)
+    torch.testing.assert_close(vp.match(x, y, 1., mean_mix=True), expected)
+    for mode in ("share", "negative", "power", "std"):
+        w = sh.weight(v, mode)
+        assert w.min() >= 0 and w.max() <= 1
+        r = sh.texture(v, w)
+        assert r.min() >= 0 and r.max() <= 1
+        vals = torch.autograd.grad(r.square().mean(), x, retain_graph=True)[0]
+        assert torch.isfinite(vals).all() and vals.norm() > 0
+    torch.testing.assert_close(vp.match(x, y, 0.), v.restored(), atol=2.e-5, rtol=0)
+    torch.testing.assert_close(sh.texture(v, 0.), v.restored(), atol=2.e-5, rtol=0)
+    with pytest.raises(ValueError):
+        vp.match(x, y, -1)
+    with pytest.raises(ValueError):
+        sh.weight(v, "unknown")

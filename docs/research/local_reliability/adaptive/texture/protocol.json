@@ -1,0 +1,31 @@
+{
+  "contrast": "25cc1d37812b3b9ffc9400d3ed809e4b296811ef03770a69359fe79a9e921c18",
+  "spec": {
+    "level": 120,
+    "low": 20,
+    "window": 5
+  },
+  "groups": [
+    "clean",
+    "pgd",
+    "vit_pgd",
+    "pgd4",
+    "vit4"
+  ],
+  "readers": [
+    "resnet18",
+    "mobilenet_v1",
+    "vgg19",
+    "vit_tiny_patch16"
+  ],
+  "seed": 101010,
+  "exploratory": true,
+  "code": {
+    "paired.py": "5cb38eb233bf67eee8ef8f44305b1e0d381f991e4566a28c13bb5ba5bd006e4d",
+    "consensus.py": "7dc3b87acf3ac90cc553a8d74acecc022fd7d1bfd7dd6ca86cc05cc68e2dc070",
+    "adaptive.py": "7d449266be38da0e231493b7dbad3e8cd58da579ee0c080bc86f441bcb2e1dea",
+    "sampler.py": "79e8e2578bc6464722b1ebf1062ffad7907e487d3148446b0a4d7a9ca5bf5c74",
+    "texture.py": "0552208480be9bb44fb41025c8feb2e198c469eaf7826688df5880df9eb5a28a",
+    "path_control.py": "32394737e7851493c0db15a5411568562036a423ee9543f8d18540ef8e4ca299"
+  }
+}
