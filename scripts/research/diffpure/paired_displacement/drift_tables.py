@@ -13,12 +13,12 @@ def aggregate(path, detail, overall, paired):
     by = {}
     for route, value in pack.items():
         rows = value["views"]
-        source = route.split("/")[0]
         for name, val in rows.items():
             for reader, pred in val["pred"].items():
                 ok = np.array(pred) == y
                 before = np.array(rows["raw"]["pred"][reader]) == y
                 original = np.array(clean["raw"]["pred"][reader]) == y
+                guided = np.array(rows["wide"]["pred"][reader]) == y
                 lost = original & ~before
                 better = np.array(val["rmse"]) < rows["raw"]["rmse"]
                 metrics = dict(
@@ -29,6 +29,8 @@ def aggregate(path, detail, overall, paired):
                     joint=ok & lost & better,
                     spoilt=before & ~ok,
                     closer=better,
+                    gain_vs_wide=~guided & ok,
+                    loss_vs_wide=guided & ~ok,
                 )
                 metrics.update({k: np.array(v) for k, v in val.items() if k != "pred"})
                 by[route, name, reader] = metrics
@@ -85,7 +87,7 @@ def aggregate(path, detail, overall, paired):
                 )
 
 
-COUNTS = ("original", "wrong", "recovered", "joint", "spoilt", "closer")
+COUNTS = ("original", "wrong", "recovered", "joint", "spoilt", "closer", "gain_vs_wide", "loss_vs_wide")
 
 if __name__ == "__main__":
     detail, overall, paired = [], [], []
