@@ -170,3 +170,23 @@ def test_router_uses_each_chip_and_only_one_grid_at_inference():
             torch.testing.assert_close(r.purify(chain, x, z, method=k), controls[k])
     with pytest.raises(ValueError):
         r.purify(chain, x, z, method="missing")
+
+@pytest.mark.parametrize("method", ["local60", "local120", "contrast120", "adaptive"])
+def test_two_path_entry_uses_one_model_and_keeps_branch_gradients(method):
+    from scripts.research.local_reliability import purify
+    from advpur.research.local_reliability import routing
+
+    assert purify.weight_for(method) == "direct75_120"
+    assert purify.weight_for("positive") == "direct75_20"
+    x, z = inputs()
+    x, z = x[:1].requires_grad_(True), z[:1]
+    net = Counter()
+    chain = s.Purifier(net, process(), use_checkpoint=False)
+    y = purify.apply(chain, x, z, method)
+    assert len(net.times) == (44 if method == "adaptive" else 42)
+    with torch.no_grad():
+        ref, level = routing.purify(chain, x, z, method=method, return_level=True)
+    assert net.times[-20] == level.item()-1 and net.times[-1] == 0
+    torch.testing.assert_close(y, ref, atol=0., rtol=0.)
+    grad = torch.autograd.grad(y.square().sum(), x)[0]
+    assert grad.isfinite().all() and grad.norm() > 0
