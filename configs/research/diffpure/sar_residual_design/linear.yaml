@@ -1,0 +1,22 @@
+extends: configs/research/diffpure/mstar_linear/retrain.yaml
+residual:
+  output: ${paths.outputs}/sar_residual_design
+  fields:
+    train: [211010, 221010]
+    val: 231010
+    test: 241010
+  subset_seed: 30121
+  sign_seed: 251010
+  bootstrap_seed: 261010
+  network_seed: 271010
+  batch_generate: 32
+  epochs: 20
+  batch: 32
+  lr: 0.001
+  weight_decay: 0.01
+  lambdas: [0.0, 0.3, 1.0, 3.0]
+  fixed_fraction: 0.1
+  thresholds:
+    accuracy_difference_pp: -2.0
+    rmse_reduction: 0.2
+    ssim_difference: 0.0

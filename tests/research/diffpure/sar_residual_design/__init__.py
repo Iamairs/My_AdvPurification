@@ -1,0 +1,1 @@
+"""SAR residual design checks."""
