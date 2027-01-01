@@ -1,0 +1,16 @@
+method,metric,mean,lo,hi
+positive,cos,0.50818,0.504836,0.51136
+positive,fraction,0.239268,0.237179,0.241321
+positive,better,0.998305,0.995773,1.0
+stable,cos,0.582984,0.579692,0.586039
+stable,fraction,0.239317,0.237292,0.241356
+stable,better,0.999153,0.997447,1.0
+odd,cos,-0.000156,-0.000922,0.000599
+odd,fraction,-4.9e-05,-0.000233,0.000133
+odd,better,0.0,0.0,0.0
+shared,cos,0.128985,0.127312,0.130751
+shared,fraction,0.034381,0.033948,0.034836
+shared,better,0.426271,0.405796,0.44652
+shifted,cos,0.016713,0.013922,0.019481
+shifted,fraction,0.006558,0.005418,0.007702
+shifted,better,0.000847,0.0,0.002551

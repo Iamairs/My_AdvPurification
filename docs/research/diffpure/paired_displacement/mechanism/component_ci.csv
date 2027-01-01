@@ -1,0 +1,7 @@
+group,ref,delta,lo,hi
+clean_all,plain,-0.375,-0.875,0.125
+clean_all,parallel,0.125,-0.25,0.5
+clean_all,residual,-0.125,-0.625,0.375
+source,plain,16.166667,13.666667,18.833333
+source,parallel,0.416667,-0.5,1.333333
+source,residual,18.583333,16.0,21.333333

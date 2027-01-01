@@ -1,0 +1,23 @@
+[
+  {
+    "id": "test/BMP2/HB03446.png",
+    "route": "resnet18/pgd_8_255",
+    "index": 1,
+    "truth": 1,
+    "group": "两种方法都判回"
+  },
+  {
+    "id": "test/T62/HB15166.png",
+    "route": "resnet18/pgd_8_255",
+    "index": 36,
+    "truth": 6,
+    "group": "重建后判回"
+  },
+  {
+    "id": "test/2S1/HB15046.png",
+    "route": "resnet18/pgd_8_255",
+    "index": 0,
+    "truth": 0,
+    "group": "重建后改错"
+  }
+]

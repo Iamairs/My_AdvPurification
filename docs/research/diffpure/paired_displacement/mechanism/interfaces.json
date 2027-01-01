@@ -1,0 +1,22 @@
+{
+  "end_one": {
+    "batch": 40,
+    "max_abs": 0.0,
+    "gradient_norm": 0.002773011801764369
+  },
+  "shrink": {
+    "batch": 40,
+    "max_abs": 0.0,
+    "gradient_norm": 0.002710471162572503
+  },
+  "bounded": {
+    "batch": 40,
+    "max_abs": 0.0,
+    "gradient_norm": 0.0027141286991536617
+  },
+  "candidate": {
+    "batch": 40,
+    "max_abs": 0.0,
+    "gradient_norm": 0.0026631327345967293
+  }
+}
