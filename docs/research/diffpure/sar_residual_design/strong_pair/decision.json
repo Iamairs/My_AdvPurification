@@ -1,0 +1,28 @@
+{
+  "winners": {
+    "dual": "dual_0.5_0.25",
+    "pixel": "pixel_0_0"
+  },
+  "shared_internal_pass": [
+    "dual_0.25_0",
+    "dual_0.5_0",
+    "dual_0.75_0",
+    "dual_1_0"
+  ],
+  "proceed": true,
+  "locked": [
+    "dual_0.5_0.25",
+    "pixel_0_0",
+    "dual_0.5_0.5",
+    "pixel_0.5_0.5"
+  ],
+  "scope": "post_hoc_candidate_control",
+  "version": "mstar_soc_linear_v1_20261214",
+  "model": "d645d3ea0608b7c14ad3182edbd63b567c4a5d3576231b512e2784e9e1e7949a",
+  "val_sha": "303201eec1224c2efb2a8c4bda8610d707ef21bc2118afec77716c5a2be9b8bd",
+  "field": "d4a693fb3d330cb45076bd188884c28dce7de4b9b56913115eeb05dab16ec7ea",
+  "batch": 32,
+  "check_sha": "bfc8e4fd3fdb50033033c5cfa3973c0d57558278f918eb829b265e450f887061",
+  "nfe": 42,
+  "test_budget": 8
+}

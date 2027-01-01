@@ -84,6 +84,32 @@ def attacks():
     plt.close(fig)
 
 
+def effects():
+    table = rows("intervention/effects.csv")
+    fig, axes = plt.subplots(1, 2, figsize=(13.3, 5), layout="constrained")
+    for ax, budget in zip(axes, ("8", "4")):
+        items = {r["group"]: r for r in table if r["budget"] == budget and r["scope"] in ("source", "all")}
+        order = [*BASES, "all"]
+        ax.set_title(f"预算 {budget}/255", loc="left", weight="bold", pad=12)
+        for j, (key, label, color) in enumerate((("amplitude_pp", "幅度", COLORS[0]),
+                                                ("layout_pp", "排列", COLORS[1]))):
+            v, lo, hi = (np.array([float(items[r][key + suffix]) for r in order])
+                         for suffix in ("", "_low", "_high"))
+            y = np.arange(len(order))[::-1] + .16 - .32 * j
+            ax.errorbar(v, y, xerr=[v - lo, hi - v], fmt="o", color=color, capsize=3, lw=2, label=label)
+            for level, val, lower in zip(y, v, lo):
+                ax.text(lower - .6, level, f"{val:+.2f}", ha="right", va="center", color=color, fontsize=10)
+        ax.axvline(0, lw=1, color="#8192a2")
+        ax.grid(axis="y", alpha=.15)
+        ax.set_yticks(np.arange(len(order))[::-1], [*BASES.values(), "四来源平均"])
+        ax.set_ylim(-1, 4.5)
+        ax.set_xlim(-46, 6)
+        ax.set_xlabel("对 Q 减 S 准确率变化的贡献（百分点，95% 配对区间）")
+        ax.legend(frameon=False, loc="lower left", ncol=2)
+    fig.savefig(DOC / "intervention/components.png", dpi=170, facecolor="white")
+    plt.close(fig)
+
+
 def examples():
     from advpur.research.diffpure.sar_residual_design import cohort, compare, intervene, protocol as p
 
@@ -141,4 +167,5 @@ if __name__ == "__main__":
         comparison()
         attacks()
     else:
+        effects()
         examples()
