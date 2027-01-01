@@ -2,6 +2,14 @@
 
 [实验记录与文献](实验记录.md) · [研究代码](../../../src/advpur/research/local_reliability/) · [执行脚本](../../../scripts/research/local_reliability/) · [配置](../../../configs/research/local_reliability/) · [测试](../../../tests/research/local_reliability/) · [上一轮 Divide and Conquer](../divide_conquer/)
 
+## 新留出结果
+
+[两路扩散的局部对比度恢复与中段纹理](adaptive/) · [实验记录](adaptive/实验记录.md) · [分组效果](adaptive/figures/effects.png) · [ViT 成败实例](adaptive/figures/vit.png)
+
+另取 200 个原片，固定正向 120 档和同权重局部融合。ResNet-18 三种固定攻击分别判对 590/600 和 584/600，局部融合的 RMSE 从 20.60 降至 17.53，SSIM 从 0.3805 升至 0.4811。自适应选档在弱攻击上漏选，暂不推荐作主方法。额外 40 个原片验证了利用中段纹理能进一步减小误差，分类保持仍有不确定性。**下文原有实验使用前一批样本，数据分开报告。**
+
+## 原始研究结论
+
 **优先保留 120 档同模型残差引导，用作跨来源分类恢复的对照。** 同一份 direct75_120 权重、相同随机场、同样 20 个反向时刻，只增加低噪残差引导。ResNet-18 三种固定攻击从 529/600 提至 584/600。换成针对 ViT-Tiny 的固定 PGD-20 后，由 ViT 自己读取，从 137/200 提至 178/200。**代价是图像失真增加**，前一组全部 600 个输入的 RMSE 都上升，SSIM 都下降。干净图输入也会产生较大改动。
 
 **20 档的高准确率受攻击来源限制。** 用 direct75_20 做相同形式的引导，ResNet-18 三攻击判对 592/600，ViT 自身 PGD-20 仅判对 58/200。用其他分类器读取这些 ViT 受扰图的净化结果，平均准确率仍达 96.33%。只换读图模型会漏掉这个失败情形。
@@ -77,7 +85,7 @@ D&C 和统一 200 档使用只看过干净图的 shared。表中两种 120 档�
 
 ## 直接使用
 
-[单图脚本](../../../scripts/research/local_reliability/purify.py) 只需现有环境和 [训练记录](../diffpure/mstar_linear/results/training.json) 指向的单份 EMA 权重。`wide120` 与 `direct120` 选用 direct75_120，其余选用 direct75_20。项目根目录运行以下例子。默认 CPU，使用 GPU 时设好一张可见物理卡的完整 UUID 并指定 `--device cuda`。该脚本不访问攻击缓存或读图分类器。
+[单图脚本](../../../scripts/research/local_reliability/purify.py) 只需现有环境和 [训练记录](../diffpure/mstar_linear/results/training.json) 指向的单份 EMA 权重。`wide120`、`direct120`、`contrast120`、`local60`、`local120`、`adaptive` 和 `path63` 选用 direct75_120，其余选用 direct75_20。项目根目录运行以下例子。默认 CPU，使用 GPU 时设好一张可见物理卡的完整 UUID 并指定 `--device cuda`。该脚本不访问攻击缓存或读图分类器。
 
 ```powershell
 python scripts/research/local_reliability/purify.py --input data/raw/MSTAR_Linear_Bundle/data/mstar_soc/val/2S1/HB19456.png --output outputs/local_reliability/example_wide --method wide120
@@ -90,6 +98,10 @@ python scripts/research/local_reliability/purify.py --input data/raw/MSTAR_Linea
 |---|---|---:|
 | wide120 | 120 档逐步引导，通用实现用四次探针重组正向残差 | 24 |
 | direct120 | 配对 120 档，无引导 | 20 |
+| local120 / local60 | 固定起点，保留部分局部半差并恢复对比度 | 42 |
+| contrast120 | 两路平均后恢复局部方差 | 42 |
+| adaptive | 同场正负观测选择 60 或 120 档，再做局部融合 | 44 |
+| path63 | 从 120 档出发，使用第 10 个时刻的纹理方向和末图的局部统计 | 42 |
 | positive | 20 档，同一 U-Net 一次低噪预测和 20 步反向引导 | 21 |
 | direct20 | 配对基线 | 20 |
 | single | 正负均值残差引导，复用通用探针实现 | 24 |
