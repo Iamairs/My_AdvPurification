@@ -190,3 +190,22 @@ def test_two_path_entry_uses_one_model_and_keeps_branch_gradients(method):
     torch.testing.assert_close(y, ref, atol=0., rtol=0.)
     grad = torch.autograd.grad(y.square().sum(), x)[0]
     assert grad.isfinite().all() and grad.norm() > 0
+
+def test_direction_projection_and_gradient():
+    from advpur.research.local_reliability import texture_direction as d, moment_restore as m
+    from scripts.research.local_reliability.adaptive.direction import experiment
+
+    x, z = inputs()
+    x.requires_grad_(True)
+    mu, var = m.moments(x, 5)
+    torch.testing.assert_close(d.project(x, mu, var), x)
+    torch.testing.assert_close(d.project(x*.5+.1, mu, var), x)
+    torch.testing.assert_close(d.project(torch.ones_like(x), mu, var), mu)
+    torch.testing.assert_close(d.project(x, mu, 0*var), mu)
+    with pytest.raises(ValueError):
+        d.project(x, mu, var[0])
+    chain = s.Purifier(Counter(), process(), use_checkpoint=False)
+    outs = experiment(chain, x, z)
+    torch.testing.assert_close(outs["direction_center"], outs["contrast"])
+    grad = torch.autograd.grad(sum(q.mean() for q in outs.values()), x)[0]
+    assert grad.isfinite().all() and grad.norm() > 0
