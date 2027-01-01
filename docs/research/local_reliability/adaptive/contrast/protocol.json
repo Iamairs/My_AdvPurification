@@ -1,0 +1,68 @@
+{
+  "prior": "direct75_120",
+  "pilot": "2678aaf194ff06d4822fa9fbd29db4eb8d5f79df648a243d49f6194046847600",
+  "previous": "17bf3f06bee7f27b53aed0f796f9b40047490735ef070b4e5f52155d0c386395",
+  "n_previous": 40,
+  "batch": 10,
+  "inputs": {
+    "clean": "2ffe860ec42b72ed33f0c796ecd1a82e30574222c8e6e36bc881d9119a7bb421",
+    "pgd": "08a41a209ea9fcfdfb259d66f4a43d87416fd8f31f78175dd7b45a6df626571e",
+    "vit_pgd": "3524ecdae62b556e8aa2a754731ca6b8d4dff165d6a4ba6f1ec304134544ebe9",
+    "pgd4": "5838f4728674f0dbd178cf4f81b46976498039c240ed247f340787aaa0ee8c95",
+    "vit4": "6edc2a46ad5e3bed63cb77b85f3262e35dc9b9d688dca1c0dafa16fcea4b2d56",
+    "calibration": "7014f564a75e35336f4104ba4c62913bbee52a2711bc99636328122764aa5b3d",
+    "calibration_pgd10": "ae78ef4b8bf88bd9cce61a490cd5f89d31e9cea1b1c0c4db8e9e8f74915c502c"
+  },
+  "archives": {
+    "pgd4": {
+      "reader": "75ded973368d3042dab08e7bd4ac5d0d68e37cdfd6624d24ac0b136a7f58d894",
+      "group": "resnet18/pgd_4_255",
+      "attack": {
+        "name": "pgd",
+        "norm": "Linf",
+        "epsilon": 0.01568627450980392,
+        "step_size": 0.00392156862745098,
+        "steps": 20,
+        "random_start": true
+      },
+      "sha256": "e3a8a244aa2c0419bb55a9877945ae21017e10e7694d67f2f5f16a610a148735",
+      "scores": "c11f5616a197d40675d4311a48429d3c91a73ea74f44e069f3da7e230c9b0320"
+    },
+    "vit4": {
+      "reader": "14c4f364c3e50864cf61cf3df31df7e4252b9748b062a3a8bf4aaea6db2a35e1",
+      "group": "vit_tiny_patch16/pgd_4_255",
+      "attack": {
+        "name": "pgd",
+        "norm": "Linf",
+        "epsilon": 0.01568627450980392,
+        "step_size": 0.00392156862745098,
+        "steps": 20,
+        "random_start": true
+      },
+      "sha256": "739c43e7d37765a9ca1b6ebf509c86eb43a2e8fcff751a58783d23fef91b9827",
+      "scores": "1df20ee9946189e2c775e3ce9fef211092060b6ac0f10cbb79c24ecc64b5f128"
+    }
+  },
+  "times": [
+    0,
+    1,
+    6,
+    12,
+    19,
+    31
+  ],
+  "sigma255": [
+    1.275063754781578,
+    1.8909427728952797,
+    4.2651348963031115,
+    6.8163984868186285,
+    9.712222723515628,
+    14.631678826886272
+  ],
+  "code": {
+    "contrast.py": "e6874f354954c38725bf40b15b475cb65b867b7da7dba112ef30dc7633ddc082",
+    "balance.py": "12079cdc06c6886ed7eed4d4d50db7d4bd99d26ea4233c0ee1352cf12729803d",
+    "adaptive.py": "7d449266be38da0e231493b7dbad3e8cd58da579ee0c080bc86f441bcb2e1dea",
+    "sampler.py": "79e8e2578bc6464722b1ebf1062ffad7907e487d3148446b0a4d7a9ca5bf5c74"
+  }
+}

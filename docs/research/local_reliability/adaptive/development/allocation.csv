@@ -1,0 +1,5 @@
+source,rule,strong,low,high,chosen,captured,cost,random_expectation
+resnet18,inner_product,56,189,195,195,6,0,190.68
+resnet18,reverse_ratio,144,189,195,189,1,1,193.32
+vit_tiny_patch16,inner_product,153,107,178,175,69,1,161.315
+vit_tiny_patch16,reverse_ratio,47,107,178,110,4,1,123.685

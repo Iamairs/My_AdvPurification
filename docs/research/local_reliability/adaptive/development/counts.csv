@@ -1,0 +1,6 @@
+group,threshold,quiet,strong,weak
+clean,3.62377364,196,2,2
+fgsm,3.62377364,0,11,189
+autoattack,3.62377364,2,41,157
+pgd,3.62377364,0,56,144
+vit_pgd,3.62377364,0,153,47

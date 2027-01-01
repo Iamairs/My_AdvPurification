@@ -1,0 +1,55 @@
+{
+  "contrast": "25cc1d37812b3b9ffc9400d3ed809e4b296811ef03770a69359fe79a9e921c18",
+  "plans": {
+    "plain20": {
+      "level": 20,
+      "probe": 1,
+      "sign_weight": 1.0,
+      "scale": 0.0,
+      "amplitude": 1.0
+    },
+    "low": {
+      "level": 20,
+      "probe": 1,
+      "sign_weight": 1.0,
+      "scale": 1.0,
+      "amplitude": 1.0
+    },
+    "middle40": {
+      "level": 40,
+      "probe": 1,
+      "sign_weight": 1.0,
+      "scale": 1.0,
+      "amplitude": 1.0
+    },
+    "middle60": {
+      "level": 60,
+      "probe": 1,
+      "sign_weight": 1.0,
+      "scale": 1.0,
+      "amplitude": 1.0
+    },
+    "high": {
+      "level": 120,
+      "probe": 1,
+      "sign_weight": 1.0,
+      "scale": 1.0,
+      "amplitude": 1.0
+    }
+  },
+  "readers": [
+    "resnet18",
+    "mobilenet_v1",
+    "vgg19",
+    "vit_tiny_patch16"
+  ],
+  "seed": 101010,
+  "exploratory": true,
+  "code": {
+    "weak.py": "f98a3be64005474479cf59160914cf3dc5d794e11e723e52ccc62320ff194d02",
+    "path_control.py": "32394737e7851493c0db15a5411568562036a423ee9543f8d18540ef8e4ca299",
+    "sampler.py": "79e8e2578bc6464722b1ebf1062ffad7907e487d3148446b0a4d7a9ca5bf5c74",
+    "adaptive.py": "7d449266be38da0e231493b7dbad3e8cd58da579ee0c080bc86f441bcb2e1dea",
+    "contrast.py": "e6874f354954c38725bf40b15b475cb65b867b7da7dba112ef30dc7633ddc082"
+  }
+}
