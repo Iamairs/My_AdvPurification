@@ -138,3 +138,35 @@ def test_window_projection_is_differentiable():
         vp.match(x, y, -1)
     with pytest.raises(ValueError):
         sh.weight(v, "unknown")
+
+def test_router_uses_each_chip_and_only_one_grid_at_inference():
+    from advpur.research.local_reliability import routing as r
+    from scripts.research.local_reliability.adaptive import holdout, cohort
+
+    assert cohort.settings()["calibration_rms255"] == r.CUTOFF
+    x, z = inputs()
+    net = Counter()
+    chain = s.Purifier(net, process(), use_checkpoint=False)
+    features = a.Probe(x.new_tensor([.01,.02,.03])[:, None], x.new_tensor([.04,.04,.02])[:, None])
+    assert r.strong_mask(features).tolist() == [False,True,False]
+    false = torch.tensor([False, True])
+    choice = r.choose(false, x, z)
+    torch.testing.assert_close(choice, torch.stack([x[0], z[1]]))
+    with pytest.raises(ValueError):
+        r.choose(false[:1], x, z)
+    x.requires_grad_(True)
+    result, levels = r.purify(chain, x, z, return_level=True)
+    assert len(net.times) == 2+42*len(levels.unique())
+    grad = torch.autograd.grad(result.mean(), x)[0]
+    assert torch.isfinite(grad).all() and grad.norm() > 0
+    with torch.no_grad():
+        controls, details = holdout.scenarios(chain, x, z)
+        assert tuple(controls) == holdout.METHODS
+        torch.testing.assert_close(result, controls["adaptive"], rtol=0, atol=0)
+        torch.testing.assert_close(levels, 60+60*details["high"].long())
+        for i in range(len(x)):
+            torch.testing.assert_close(r.purify(chain, x[i:i+1], z[i:i+1]), result[i:i+1])
+        for k in ("local60", "local120", "contrast120"):
+            torch.testing.assert_close(r.purify(chain, x, z, method=k), controls[k])
+    with pytest.raises(ValueError):
+        r.purify(chain, x, z, method="missing")

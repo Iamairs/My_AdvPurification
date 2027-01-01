@@ -1,0 +1,24 @@
+# 输入仅使用一份冻结的配对权重。评估读取既有的浮点攻击缓存。
+prior: direct75_120
+batch: 10
+seed: 101010
+n_each_class: 20
+ids_sha256: 850b8d68fddc29852a55fb5372cf6dbec895048e454b206033fdd6cf9b022812
+routes:
+  - clean
+  - resnet18/pgd_8_255
+  - resnet18/fgsm_8_255
+  - resnet18/autoattack_8_255
+  - vit_tiny_patch16/pgd_8_255
+  - vgg19/pgd_8_255
+  - resnet18/pgd_4_255
+  - vit_tiny_patch16/pgd_4_255
+window: 5
+probe: 1
+diagnostic: 12
+calibration: 0.99
+calibration_rms255: 3.62377364
+primary_levels: [60, 120]
+output: outputs/local_reliability/adaptive/holdout_v1
+previews: [raw, plain120, positive120, mean120, contrast120, local120, adaptive]
+retained_routes: [clean, resnet18/pgd_8_255, vit_tiny_patch16/pgd_8_255]
