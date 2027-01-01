@@ -209,3 +209,23 @@ def test_direction_projection_and_gradient():
     torch.testing.assert_close(outs["direction_center"], outs["contrast"])
     grad = torch.autograd.grad(sum(q.mean() for q in outs.values()), x)[0]
     assert grad.isfinite().all() and grad.norm() > 0
+
+def test_oracle_moment_controls_are_matched_after_clipping():
+    from scripts.research.local_reliability.adaptive import intervention as it
+
+    x, z = inputs()
+    y = (x+.02*z).clamp(0, 1)
+    pos, neg = (x+.2*z).clamp(0, 1), (x-.1*z).clamp(0, 1)
+    outputs, base = it.intervention(x,y,pos,neg)
+    alternative, _ = it.intervention(x.flip(-1),y,pos,neg)
+    torch.testing.assert_close(outputs["original_base"], x)
+    torch.testing.assert_close(outputs["observed_both"], y)
+    for name, val in outputs.items():
+        if name.startswith("diffusion_"):
+            torch.testing.assert_close(val, alternative[name])
+    for key in ("diffusion","oracle","original"):
+        distances = [it.magnitude(v-base[k]) for k,v in outputs.items() if k.startswith(key+"_equal_")]
+        assert len(distances) >= 3
+        for dist in distances[1:]:
+            torch.testing.assert_close(dist, distances[0])
+    torch.testing.assert_close(it.matched(x, {"a":x,"b":y})["b"], x)
