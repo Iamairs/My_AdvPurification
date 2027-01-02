@@ -1,0 +1,29 @@
+{
+  "commits": [
+    "c96c56851902a88ff31a63483aa0ccda8177bc7c",
+    "8dba5581a7502b92de9641eb431130d6c8ca5d7f",
+    "fcaae8ad68041b468fd92fdbac1c36ba791703ee"
+  ],
+  "device": "cpu",
+  "trained": false,
+  "files": {
+    "unet_model.py": "d80c3b4a217da8b24bbe3c837d966893272a0b45fd5ac8c0980ac188bd5d1ba1",
+    "ddim_sampler.py": "0db70a9cba8ce906cf6b8f729542f8177b21724dd8cf6cd5ede3ac127b4f1748",
+    "defense.py": "aafebe997432f71ed824fc6d21bb88510dab489abcfa99cd28db68db66702ce7",
+    "src/model/mdsr.py": "9a4677a58826589755dcccf20ca8e3827b8fb0ec9dc1d824bc364cf8435edb49",
+    "src/model/common.py": "1ff419312cd2793a006d409ba5de5c920aac587c9810cae2bb6ba62d3d99090c",
+    "score/defense.py": "0fe10d5c3fec89d9d8b659cb8ff215dccc9766ca4a2a169e7fa727831317a795"
+  },
+  "torch": "2.10.0+cu128",
+  "fp32": true,
+  "synthetic": {
+    "sr_2x": 0.0,
+    "sr_init": 0.0,
+    "ddpm": 0.0,
+    "unet": 0.0,
+    "aaopt20": 0.0,
+    "aaopt_sha256": "bf755cf9f4213e1827c5b2da6d59d56f595624560d523eb83bd789d66da93883",
+    "aaopt_ref_sha256": "bf755cf9f4213e1827c5b2da6d59d56f595624560d523eb83bd789d66da93883",
+    "scoreopt5": 1.7881393432617188e-07
+  }
+}

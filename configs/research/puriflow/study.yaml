@@ -1,0 +1,18 @@
+# PuriFlow, ICCV 2025。MDSR 预训练权重只读，原生分辨率进入扩散过程。
+mdsr:
+  commit: 8dba5581a7502b92de9641eb431130d6c8ca5d7f
+  url: https://cv.snu.ac.kr/research/EDSR/models/mdsr-4a78bedf.pt
+  checkpoint: checkpoints/puriflow/mdsr-4a78bedf.pt
+  sha256: 4a78bedfdb8fb1ad81b4bce9e13a907c0355a2ab52adafe2da868f9bb9096311
+  scale: 2
+  down: area
+  gray: rgb_mean
+sde:
+  steps: {cifar10: 100, mstar: 120}
+  short_steps: 10
+iosd:
+  commit: fcaae8ad68041b468fd92fdbac1c36ba791703ee
+  steps: 5
+  lr: 0.1
+  t_min: 0.4
+  t_max: 0.6
