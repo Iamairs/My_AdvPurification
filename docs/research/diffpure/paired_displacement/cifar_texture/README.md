@@ -2,7 +2,7 @@
 
 **三种重建中，扩散中段纹理配合末图统计的分类表现最好。** 在主组 600 次固定攻击判读中，比直接平均多判对 52 次，比局部自适应融合多判对 49 次，仍比正向单路少判对 20 次。补方差的 RMSE 最低，干净图误改最少的是自适应融合。CIFAR-10 上没有复现 MSTAR 补方差后分类大幅回升的现象。
 
-[后续验证 · 纹理时刻与原扰动方向](transfer/README.md) · [汇总](overall.csv) · [逐攻击表](detail.csv) · [配对区间](paired.csv) · [纹理时刻](timing.csv) · [时刻分组明细](timing_detail.csv) · [记录与复算](实验记录.md)
+[三种方法逐项改进](refine/README.md) · [后续验证 · 纹理时刻与原扰动方向](transfer/README.md) · [汇总](overall.csv) · [逐攻击表](detail.csv) · [配对区间](paired.csv) · [纹理时刻](timing.csv) · [时刻分组明细](timing_detail.csv) · [记录与复算](实验记录.md)
 
 ## 100 档主组
 
