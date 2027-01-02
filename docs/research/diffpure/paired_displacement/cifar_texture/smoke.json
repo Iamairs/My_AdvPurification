@@ -1,0 +1,21 @@
+{
+  "id": "test/airplane/009954.png",
+  "route": "pgd_8_255",
+  "results": {
+    "variance": {
+      "pred": 0,
+      "grad_norm": 477.86328125,
+      "max_gap": 0.0
+    },
+    "adaptive": {
+      "pred": 0,
+      "grad_norm": 458.4296875,
+      "max_gap": 0.0
+    },
+    "middle": {
+      "pred": 0,
+      "grad_norm": 456.13018798828125,
+      "max_gap": 0.0
+    }
+  }
+}
