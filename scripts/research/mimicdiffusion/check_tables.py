@@ -33,6 +33,29 @@ def exact(rows, keys, expected):
     verify(len(actual) == len(set(actual)) and set(actual) == set(expected), "Missing or duplicated rows: " + str(keys))
 
 
+def check_batch(record, cohort, parity, preds):
+    verify(record["dataset"] == cohort["dataset"] and record["reader"] == cohort["sha256"]
+           and record["prior"] == cohort["prior"] and record["source"] == parity["source"], "Wrong batch resources")
+    y = np.asarray(cohort["labels"])
+    rows = record["tests"]
+    exact(rows, ("route", "start"), [(ROUTES[1],0)] + [(r,192) for r in ROUTES])
+    for test in rows:
+        start = test["start"]
+        n = 16 if start == 0 else 8
+        verify(test["n"] == test["reference_batch"] == n and test["seed"] == 1+start and
+               test["max_error"] <= 2e-5 and len(test["upstream"]) == n, "Wrong batch replay")
+        if test["max_error"] == 0:
+            verify(test["source"] == test["replica"], "State digest mismatch")
+        fixed = preds[ROUTES.index(test["route"])]
+        np.testing.assert_array_equal(fixed[start:start+n], test["fixed"])
+        actual = fixed.copy()
+        actual[start:start+n] = test["upstream"]
+        verify((actual != fixed).sum() == test["changed"] and (actual == y).sum() == test["correct_actual"]
+               and (fixed == y).sum() == test["correct_fixed"], "Wrong batch counts")
+        if start == 0:
+            verify(test["changed"] == test["difference_rmse"] == 0, "First PGD-20 batch diverged")
+
+
 def check_selection(data, stability, record, methods):
     """Recompute selection directly from all validation labels and predictions."""
     source = record["identity"]
@@ -59,6 +82,46 @@ def check_selection(data, stability, record, methods):
         verify(methods["calibrated"]["extra"]["selection"] == ident
                and methods["calibrated"]["spec"] == dict(methods["public"]["spec"], rho=3000*chosen),
                "Test did not use the validation choice")
+
+
+def check_response(table, methods, ids, hit, groups, predictions, counts):
+    """Verify selection, the orthogonal decomposition and the paired ratio intervals."""
+    rows, results = table("response_samples"), table("response")
+    arms = {"public", "calibrated"} & set(methods)
+    exact(results, ("method",), ((m,) for m in arms))
+    verify({r["method"] for r in rows} == arms, "Unexpected response arms")
+    for totals in results:
+        method = totals["method"]
+        clean = hit["input"][0] & hit["diffpure"][0] & hit[method][0]
+        eligible = clean & ~hit["input"][1:]
+        i, j = np.nonzero(eligible)
+        chosen = [r for r in rows if r["method"] == method]
+        verify((int(totals["clean_ids"]), int(totals["used_ids"]), int(totals["views"])) ==
+               (int(clean.sum()), len(set(j)), len(j)), "Wrong response denominator")
+        verify([(r["route"], r["id"]) for r in chosen] == [(ROUTES[a+1], ids[b]) for a,b in zip(i,j,strict=True)],
+               "Not matched on common clean predictions")
+        observed = {}
+        for tag, key in (("method", method), ("dp", "diffpure")):
+            record = {k: np.array([float(r[tag+"_"+k]) for r in chosen])
+                      for k in ("error","same_error","gain","response","orthogonal")}
+            observed[tag] = record
+            np.testing.assert_array_equal(record["error"], ~hit[key][i+1,j])
+            np.testing.assert_array_equal(record["same_error"], predictions[key][i+1,j] == predictions["input"][i+1,j])
+            np.testing.assert_allclose(record["response"], groups[key]["paired_rmse"][i+1,j], atol=2e-5, rtol=1e-6)
+            comp = record["gain"] * groups["input"]["rmse"][i+1,j]
+            np.testing.assert_allclose(np.hypot(comp, record["orthogonal"]), record["response"], atol=2e-5, rtol=1e-6)
+            for k, v in record.items():
+                close(totals[tag+"_"+k], v.mean())
+                if k in ("error", "same_error"):
+                    close(totals[tag+"_"+k+"_count"], v.sum())
+        denominator = counts @ eligible.sum(0)
+        for k, arr in observed["method"].items():
+            diff = np.zeros_like(eligible, dtype=float)
+            diff[eligible] = arr-observed["dp"][k]
+            close(totals["delta_"+k], diff.sum()/len(j))
+            lo, hi = np.percentile((counts @ diff.sum(0))/denominator, [2.5,97.5])
+            close(totals["low_"+k], lo)
+            close(totals["high_"+k], hi)
 
 
 def run(directory, complete=False):
@@ -121,7 +184,7 @@ def run(directory, complete=False):
     quality = ["rmse", "ssim", "clipped", "moved", "edge_cos", "paired_rmse", "same_prediction"]
     if directory.name == "mstar":
         quality.append("bright_iou")
-    hit, groups = {}, {}
+    hit, groups, predictions = {}, {}, {}
     for name in methods:
         rows = [r for r in samples if r["method"] == name]
         verify([r["id"] for r in rows] == ids*4, "Order or original IDs changed")
@@ -135,8 +198,13 @@ def run(directory, complete=False):
                 np.testing.assert_array_equal(line, meta["predictions"])
                 verify(meta["max_linf"] <= 8/255+2e-6, "Budget changed")
         hit[name] = scores == y
+        predictions[name] = scores
         groups[name] = {k: np.array([float(r[k]) for r in rows]).reshape(4,-1) for k in quality}
         np.testing.assert_array_equal(groups[name]["same_prediction"], scores == scores[:1])
+    if complete or (directory/"response.csv").exists():
+        check_response(table, methods, ids, hit, groups, predictions, counts)
+    if complete or (directory/"batch.json").exists():
+        check_batch(record("batch"), cohort, parity, predictions["public"])
     for row in summary:
         name, ix = row["method"], SCOPES[row["scope"]]
         good = hit[name][ix]
@@ -205,6 +273,14 @@ def run(directory, complete=False):
             close(row["step_rms"], 0)
         if row["scope"] == "clean":
             close(row["sign_difference"], 0)
+        if complete or "views" in row:
+            views = len(SCOPES[row["scope"]])*len(ids)
+            verify(int(row["views"]) == views and 0 <= int(row["sign_changed_views"]) <= views
+                   and float(row["sign_difference"]) <= int(row["sign_changed_views"])/views+1e-6,
+                   "Incorrect sign-change denominator")
+            if row["method"] in ("public", "calibrated", "scaled") and int(row["guided"]):
+                pixels = int(np.prod(cohort["shape"][-2:]))
+                close(row["step_rms"], 2*spec["rho"]/spec["reference_batch"]/pixels)
         verify(0 <= float(row["sign_difference"]) <= float(row["within_budget"])+1e-6,
                "Sign changes exceed eligible pixels")
     print(directory.name, len(ids), "unique test IDs,", n, "methods,", len(samples), "verified rows")

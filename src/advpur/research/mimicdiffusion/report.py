@@ -9,7 +9,7 @@ import torch
 
 from ...common.artifacts import file_hash
 from ..diffpure.mstar_linear.cross_attack import protocol as cache
-from . import calibration, experiment as exp, native_edm, resources as r, statistics as stats, variants
+from . import calibration, experiment as exp, native_edm, resources as r, response, statistics as stats, variants
 
 SCALARS = ("rmse", "ssim", "edge_cos", "clipped", "moved", "paired_rmse", "same_prediction")
 SCOPES = {"clean": [0], "attacked": [1, 2, 3], **{key: [j] for j, key in enumerate(r.ROUTES) if j}}
@@ -69,7 +69,7 @@ def records(data, name, recipe):
     arrays = {k: v.numpy() for k, v in stacked.items()}
     arrays["hit"] = arrays["pred"] == np.asarray(data["labels"])[None, :]
     info = dict(prior=sha, spec=asdict(spec) if spec else None, files=files, extra=extra)
-    return arrays, info
+    return arrays, info, ims.numpy()
 
 
 def partition(raw, counts):
@@ -93,13 +93,22 @@ def partition(raw, counts):
 def summarize(dataset, full=True, save=True):
     data, plan = registered(dataset, full)
     labels = np.array(data["labels"])
-    raw, methods = {}, {}
+    raw, methods, images = {}, {}, {}
     for name, recipe in plan.items():
-        raw[name], methods[name] = records(data, name, recipe)
+        raw[name], methods[name], image = records(data, name, recipe)
+        if name in ("input", "public", "diffpure", calibration.NAME):
+            images[name] = image
     settings = data["settings"]
     counts = stats.bootstrap(labels, settings["bootstrap_seed"], settings["draws"])
     tables = {k: [] for k in ("summary", "paired", "samples", "trajectories", "classes")}
     tables["decomposition"] = partition(raw, counts)
+    tables["response_samples"], tables["response"] = [], []
+    for k in ("public", calibration.NAME):
+        if k not in images:
+            continue
+        rows, total = response.compare(data, raw, images, counts, k)
+        tables["response_samples"].extend(rows)
+        tables["response"].append(total)
     orig = raw["input"]["hit"]
     for name, row in raw.items():
         for scope, idx in SCOPES.items():
@@ -129,14 +138,20 @@ def summarize(dataset, full=True, save=True):
                     paired.update({metric+"_"+k: v for k, v in stats.interval(counts, diff).items()})
                 tables["paired"].append(dict(method=name, reference=ref, scope=scope, **paired))
             if "trace" in row:
-                means = row["trace"][idx].astype(float).mean(axis=(0, 1))
+                traces = row["trace"][idx].astype(float)
+                means = traces.mean(axis=(0, 1))
                 spec = plan[name][0]
-                for step, values in zip(exp.MONITOR, means, strict=True):
+                for pos, (step, values) in enumerate(zip(exp.MONITOR, means, strict=True)):
+                    # All arms use pure noise until the first guidance. Compare the estimate before the update.
+                    if step <= spec.first and not np.all(traces[:,:,pos,0] == row["trace"][0,:,pos,0]):
+                        raise ValueError("Clean estimate changed before the first guidance")
+                    changed = traces[:,:,pos,exp.TRACE_KEYS.index("sign_difference")] > 0
                     additive = name.startswith("heun_")
                     tables["trajectories"].append(dict(method=name, scope=scope, index=step,
                                                        timestep="" if additive else 999-step*10,
                                                        sigma_edm=float(native_edm.levels("cpu")[step]) if additive else "",
                                                        guided=int(spec.first <= step <= spec.last),
+                                                       views=int(changed.size), sign_changed_views=int(changed.sum()),
                                                        **dict(zip(exp.TRACE_KEYS, values, strict=True))))
         for i, route in enumerate(r.ROUTES):
             for j, sid in enumerate(data["ids"]):

@@ -1,0 +1,11 @@
+{
+  "max_error": 0.0,
+  "reference": "fed932f43d0898bac4726a1d19b04b0bb5c91c561402f5b9a70104d556b72140",
+  "actual": "fed932f43d0898bac4726a1d19b04b0bb5c91c561402f5b9a70104d556b72140",
+  "count": 2,
+  "intervals": 100,
+  "model_calls": 199,
+  "source": "008a4e5316c8e3bfe61a62f874bddba254295afb",
+  "seed": 71,
+  "scale": "unclipped FP32 display domain"
+}

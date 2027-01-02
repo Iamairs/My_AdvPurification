@@ -40,5 +40,226 @@
       "autoattack_8_255": "d966c7d38f940243557ef23878dfae0c18dbac1a44a3fa816870a1ec0b43b583"
     },
     "extra": null
+  },
+  "vp_cubic": {
+    "prior": "3930e969587b28edb5faf6b9ffcd0d6feaf3b55b17af177bd1ac3a3cd6b795c0",
+    "spec": {
+      "first": 21,
+      "last": 89,
+      "rho": 3000.0,
+      "reference_batch": 16,
+      "interpolation": "bicubic",
+      "rule": "public",
+      "long": true,
+      "short": true
+    },
+    "files": {
+      "clean": "acfabc19c0c2217b31e47bc8b5b7cf9f849fb7637da4f0053f0ae6f215590c88",
+      "pgd_8_255": "2ae7bae63d336964bf845e53ccd3693df138b83f51d51d2949a12b6395b4309e",
+      "fgsm_8_255": "f6ec6bfaf0ac097529552c855c60c2f2916c86fc8f9f4aa8831082ac4e3d39a1",
+      "autoattack_8_255": "8d7570121fd1f8f56d5b5e228b117aa631275d00649075104ccf7e24ff45faf0"
+    },
+    "extra": null
+  },
+  "vp_window": {
+    "prior": "3930e969587b28edb5faf6b9ffcd0d6feaf3b55b17af177bd1ac3a3cd6b795c0",
+    "spec": {
+      "first": 50,
+      "last": 80,
+      "rho": 3000.0,
+      "reference_batch": 16,
+      "interpolation": "bicubic",
+      "rule": "public",
+      "long": true,
+      "short": true
+    },
+    "files": {
+      "clean": "0e704b3bb3577e750ec969d7316f7d396bd9a2b65dbf3c521cf23dff5ba1eeab",
+      "pgd_8_255": "261d78dc2f9fcc4e4869d8b3e9c379e2b0d18d00dc617b303d8a7f42dcb4d20a",
+      "fgsm_8_255": "4854aade635e1e9383004ff0bdef5bd028f586fe58b7d6ccca3dc125b41fe512",
+      "autoattack_8_255": "0d370e1859d9cb8f6a0e2f1df0a70ea669e57f6f7c89fab742db46aa46c0d30a"
+    },
+    "extra": null
+  },
+  "spatial": {
+    "prior": "4d5dcc1f1d0d41c8934ad21626eeddbdc0460182becf9fc059a0631b1eedb4da",
+    "spec": {
+      "first": 50,
+      "last": 80,
+      "rho": 3000.0,
+      "reference_batch": 16,
+      "interpolation": "bicubic",
+      "rule": "spatial",
+      "long": true,
+      "short": true
+    },
+    "files": {
+      "clean": "e1cbc46d0b7835e6f324960e93a4af73c371314c5df15d1d8588de1d3763cd08",
+      "pgd_8_255": "a48f5b5a7ae1d42e7cbd268f4728391bc5f8e2016880d7ed0cd054d7b1bc3f08",
+      "fgsm_8_255": "e189a6a61146241184d5f947739cf728c3a0529e27bc4c5aa8282a0d148e469a",
+      "autoattack_8_255": "5d2c9ac80a7e7ce1ab543ab5c74ffdba8bd9ea9cc2a59822cbbaeb31b00beb95"
+    },
+    "extra": {
+      "network": {
+        "commit": "008a4e5316c8e3bfe61a62f874bddba254295afb",
+        "sha256": "4d5dcc1f1d0d41c8934ad21626eeddbdc0460182becf9fc059a0631b1eedb4da",
+        "tensors": "6e3fb846243b63d1ad6da71313848c017a2dea085c40bf28343a9eb46e536273",
+        "parameters": 55733891,
+        "sigma_data": 0.5,
+        "architecture": "SongUNet"
+      },
+      "mode": "VP state, EDM denoiser",
+      "edm_code": {
+        "src/advpur/research/mimicdiffusion/edm.py": "49bcb5759354ebd4dd4f8287ce9e59d298149246d5940cdd784272a54920c4cd"
+      }
+    }
+  },
+  "sum": {
+    "prior": "4d5dcc1f1d0d41c8934ad21626eeddbdc0460182becf9fc059a0631b1eedb4da",
+    "spec": {
+      "first": 50,
+      "last": 80,
+      "rho": 3000.0,
+      "reference_batch": 16,
+      "interpolation": "bicubic",
+      "rule": "sum",
+      "long": true,
+      "short": true
+    },
+    "files": {
+      "clean": "dec7de8841caf8d1f24aa5b8f29eb23aa07d1b248a4aa86749f9604afdd8f599",
+      "pgd_8_255": "84fdb3f082d5e9683d4a90ff120c9fb87b5be73b826c923322741204332f73a0",
+      "fgsm_8_255": "8b7d3124d9d5a8554fed755d77a7963f1c1394566b45ffd682f99d0d541b1cda",
+      "autoattack_8_255": "b8f0117e38ee24896da7d6e30cc246312af37cbff5f1be05585e35686d85209c"
+    },
+    "extra": {
+      "network": {
+        "commit": "008a4e5316c8e3bfe61a62f874bddba254295afb",
+        "sha256": "4d5dcc1f1d0d41c8934ad21626eeddbdc0460182becf9fc059a0631b1eedb4da",
+        "tensors": "6e3fb846243b63d1ad6da71313848c017a2dea085c40bf28343a9eb46e536273",
+        "parameters": 55733891,
+        "sigma_data": 0.5,
+        "architecture": "SongUNet"
+      },
+      "mode": "VP state, EDM denoiser",
+      "edm_code": {
+        "src/advpur/research/mimicdiffusion/edm.py": "49bcb5759354ebd4dd4f8287ce9e59d298149246d5940cdd784272a54920c4cd"
+      }
+    }
+  },
+  "edm_public": {
+    "prior": "4d5dcc1f1d0d41c8934ad21626eeddbdc0460182becf9fc059a0631b1eedb4da",
+    "spec": {
+      "first": 21,
+      "last": 89,
+      "rho": 3000.0,
+      "reference_batch": 16,
+      "interpolation": "nearest",
+      "rule": "public",
+      "long": true,
+      "short": true
+    },
+    "files": {
+      "clean": "5539e0268abc27d7ea530e6c4a7ceab6a0c43623f42e964fff0a17269f709978",
+      "pgd_8_255": "9d3abf74e126f6b6fcbf492c464f25382e5afe279810c55d84aeada89a8761be",
+      "fgsm_8_255": "71a88fe3da59ab6a4895e77169ae666e25969b042543c20d243adbbf571b7688",
+      "autoattack_8_255": "0055784692d836c64e4673b9e8e66070229462e21188f4848bc1cbf0dd768361"
+    },
+    "extra": {
+      "network": {
+        "commit": "008a4e5316c8e3bfe61a62f874bddba254295afb",
+        "sha256": "4d5dcc1f1d0d41c8934ad21626eeddbdc0460182becf9fc059a0631b1eedb4da",
+        "tensors": "6e3fb846243b63d1ad6da71313848c017a2dea085c40bf28343a9eb46e536273",
+        "parameters": 55733891,
+        "sigma_data": 0.5,
+        "architecture": "SongUNet"
+      },
+      "mode": "VP state, EDM denoiser",
+      "edm_code": {
+        "src/advpur/research/mimicdiffusion/edm.py": "49bcb5759354ebd4dd4f8287ce9e59d298149246d5940cdd784272a54920c4cd"
+      }
+    }
+  },
+  "heun_noise": {
+    "prior": "4d5dcc1f1d0d41c8934ad21626eeddbdc0460182becf9fc059a0631b1eedb4da",
+    "spec": {
+      "first": 50,
+      "last": 80,
+      "rho": 3000.0,
+      "reference_batch": 16,
+      "interpolation": "bicubic",
+      "rule": "spatial",
+      "long": true,
+      "short": true
+    },
+    "files": {
+      "clean": "c396e1b0ce3e01f309f82f10b9c7ed730ae1b10e120a8d0c650e4c5133119b8a",
+      "pgd_8_255": "1e8161cbb34cae89382125c2c936eed8afc80e31bea5c586d9f3a9fe5ec4de56",
+      "fgsm_8_255": "a77ddb6f5c07ec62f8f6dccb3d7cd53e90792e76d500f9ba9feb5f52f2bde363",
+      "autoattack_8_255": "3c21d9894973175aaad137d60fd28be1e6ccc5d3c5eba278bd49362613cb9772"
+    },
+    "extra": {
+      "network": {
+        "commit": "008a4e5316c8e3bfe61a62f874bddba254295afb",
+        "sha256": "4d5dcc1f1d0d41c8934ad21626eeddbdc0460182becf9fc059a0631b1eedb4da",
+        "tensors": "6e3fb846243b63d1ad6da71313848c017a2dea085c40bf28343a9eb46e536273",
+        "parameters": 55733891,
+        "sigma_data": 0.5,
+        "architecture": "SongUNet"
+      },
+      "sampler": "Heun",
+      "intervals": 100,
+      "evaluations": 199,
+      "sigma_min": 0.002,
+      "sigma_max": 80.0,
+      "grid_power": 7,
+      "churn": 0.0,
+      "interpretation": "noise",
+      "code": {
+        "src/advpur/research/mimicdiffusion/native_edm.py": "97a0e8eeba1fea22220d7bd6d7710160e91c66305b74658e28e0fc3675b178ac",
+        "src/advpur/research/mimicdiffusion/edm.py": "49bcb5759354ebd4dd4f8287ce9e59d298149246d5940cdd784272a54920c4cd"
+      }
+    }
+  },
+  "heun_signal": {
+    "prior": "4d5dcc1f1d0d41c8934ad21626eeddbdc0460182becf9fc059a0631b1eedb4da",
+    "spec": {
+      "first": 50,
+      "last": 80,
+      "rho": 3000.0,
+      "reference_batch": 16,
+      "interpolation": "bicubic",
+      "rule": "spatial",
+      "long": true,
+      "short": true
+    },
+    "files": {
+      "clean": "71bf56e7646dfa2e8aa743a4ac77353fbec9569a4cdc44f32e599ba2d9e7704f",
+      "pgd_8_255": "6273ac35f0e421e9ae6bdf58700f589376331391d1e4bbd19c5a91f2a1afcdd7",
+      "fgsm_8_255": "b56a9428e5a85ddf010490ce9d2482f0f641e2faade02ca89a90c01a5cfc25c2",
+      "autoattack_8_255": "710aa6ef1de15d30915b409c41005211017c080d77a908febaab196c742d85e9"
+    },
+    "extra": {
+      "network": {
+        "commit": "008a4e5316c8e3bfe61a62f874bddba254295afb",
+        "sha256": "4d5dcc1f1d0d41c8934ad21626eeddbdc0460182becf9fc059a0631b1eedb4da",
+        "tensors": "6e3fb846243b63d1ad6da71313848c017a2dea085c40bf28343a9eb46e536273",
+        "parameters": 55733891,
+        "sigma_data": 0.5,
+        "architecture": "SongUNet"
+      },
+      "sampler": "Heun",
+      "intervals": 100,
+      "evaluations": 199,
+      "sigma_min": 0.002,
+      "sigma_max": 80.0,
+      "grid_power": 7,
+      "churn": 0.0,
+      "interpretation": "signal",
+      "code": {
+        "src/advpur/research/mimicdiffusion/native_edm.py": "97a0e8eeba1fea22220d7bd6d7710160e91c66305b74658e28e0fc3675b178ac",
+        "src/advpur/research/mimicdiffusion/edm.py": "49bcb5759354ebd4dd4f8287ce9e59d298149246d5940cdd784272a54920c4cd"
+      }
+    }
   }
 }
