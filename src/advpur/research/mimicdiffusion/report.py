@@ -9,7 +9,7 @@ import torch
 
 from ...common.artifacts import file_hash
 from ..diffpure.mstar_linear.cross_attack import protocol as cache
-from . import calibration, experiment as exp, resources as r, statistics as stats, variants
+from . import calibration, experiment as exp, native_edm, resources as r, statistics as stats, variants
 
 SCALARS = ("rmse", "ssim", "edge_cos", "clipped", "moved", "paired_rmse", "same_prediction")
 SCOPES = {"clean": [0], "attacked": [1, 2, 3], **{key: [j] for j, key in enumerate(r.ROUTES) if j}}
@@ -34,6 +34,8 @@ def registered(dataset, full):
         mark = r.sar.read_json(r.DOC / dataset / "stability.json")["prior"]
         for k, v in variants.equation_methods(dataset).items():
             planned[k] = (v, mark["sha256"], variants.protocol_extra(dataset, mark))
+        if dataset == "cifar10" and (r.DOC / dataset / "heun.json").exists():
+            planned.update(native_edm.recipes(mark))
         selection = r.DOC / dataset / "selection.json"
         if selection.exists():
             record = r.sar.read_json(selection)
@@ -70,6 +72,24 @@ def records(data, name, recipe):
     return arrays, info
 
 
+def partition(raw, counts):
+    """Decompose output differences into clean drift and extra loss after changing the reference."""
+    rows = []
+    base = raw["diffpure"]["hit"].astype(float)
+    for name, row in raw.items():
+        hits = row["hit"].astype(float)
+        gap = 100 * (hits - base)
+        extra = gap[1:] - gap[:1]
+        line = dict(method=name, reference="diffpure")
+        for k, v in (("clean", gap[:1]), ("attack", gap[1:]), ("extra", extra),
+                     ("drop", 100*(hits[1:]-hits[:1]))):
+            line.update({k+"_"+field: val for field, val in stats.interval(counts, v).items()})
+        if abs(line["attack_mean"]-line["clean_mean"]-line["extra_mean"]) > 1e-9:
+            raise ValueError("Nonadditive decomposition")
+        rows.append(line)
+    return rows
+
+
 def summarize(dataset, full=True, save=True):
     data, plan = registered(dataset, full)
     labels = np.array(data["labels"])
@@ -79,6 +99,7 @@ def summarize(dataset, full=True, save=True):
     settings = data["settings"]
     counts = stats.bootstrap(labels, settings["bootstrap_seed"], settings["draws"])
     tables = {k: [] for k in ("summary", "paired", "samples", "trajectories", "classes")}
+    tables["decomposition"] = partition(raw, counts)
     orig = raw["input"]["hit"]
     for name, row in raw.items():
         for scope, idx in SCOPES.items():
@@ -99,7 +120,7 @@ def summarize(dataset, full=True, save=True):
                     tables["classes"].append(dict(method=name, scope=scope, label=j, category=label,
                                                    n=hit[:, pick].size, correct=int(hit[:, pick].sum()),
                                                    accuracy=float(100*hit[:, pick].mean())))
-            for ref in ("diffpure", "public", "vp_cubic", "edm_public"):
+            for ref in ("diffpure", "public", "vp_cubic", "edm_public", "spatial", "heun_signal"):
                 if ref not in raw or ref == name:
                     continue
                 paired = stats.paired(counts, hit, raw[ref]["hit"][idx])
@@ -111,7 +132,10 @@ def summarize(dataset, full=True, save=True):
                 means = row["trace"][idx].astype(float).mean(axis=(0, 1))
                 spec = plan[name][0]
                 for step, values in zip(exp.MONITOR, means, strict=True):
-                    tables["trajectories"].append(dict(method=name, scope=scope, index=step, timestep=999-step*10,
+                    additive = name.startswith("heun_")
+                    tables["trajectories"].append(dict(method=name, scope=scope, index=step,
+                                                       timestep="" if additive else 999-step*10,
+                                                       sigma_edm=float(native_edm.levels("cpu")[step]) if additive else "",
                                                        guided=int(spec.first <= step <= spec.last),
                                                        **dict(zip(exp.TRACE_KEYS, values, strict=True))))
         for i, route in enumerate(r.ROUTES):

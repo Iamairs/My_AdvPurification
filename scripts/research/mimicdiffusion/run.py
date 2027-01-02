@@ -16,6 +16,11 @@ from advpur.research.mimicdiffusion import calibration, experiment, resources as
 
 
 def process(stage, dataset, device):
+    if stage == "heun":
+        from advpur.research.mimicdiffusion import native_edm
+        if dataset == "cifar10":
+            return native_edm.run(device)
+        raise ValueError("Native EDM only has a CIFAR-10 prior")
     if stage == "calibrate":
         return calibration.run(dataset, device)
     if stage == "audit":
@@ -39,7 +44,7 @@ def process(stage, dataset, device):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stage", choices=("parity", "public", "control", "audit", "equations", "followup",
-                                          "calibrate", "report-public", "report"))
+                                          "calibrate", "heun", "additional", "report-public", "report"))
     parser.add_argument("--dataset", choices=(*r.DATASETS, "both"), default="both")
     args = parser.parse_args()
     torch.set_num_threads(3)
@@ -51,9 +56,12 @@ def main():
     with evaluation_arithmetic("strict_fp32"), sdpa_kernel(SDPBackend.MATH):
         device = r.rgb.only_device()
         print("device", device, torch.cuda.get_device_name(device), flush=True)
-        stages = ("audit", "equations", "control") if args.stage == "followup" else [args.stage]
+        stages = {"followup": ("audit", "equations", "control"),
+                  "additional": ("heun", "calibrate")}.get(args.stage, [args.stage])
         for stage in stages:
             for name in ("cifar10", "mstar") if args.dataset == "both" else [args.dataset]:
+                if stage == "heun" and name == "mstar" and (args.stage == "additional" or args.dataset == "both"):
+                    continue
                 print("start", stage, name, flush=True)
                 torch.cuda.reset_peak_memory_stats()
                 process(stage, name, device)

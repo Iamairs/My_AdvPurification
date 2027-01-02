@@ -93,6 +93,17 @@ def run(directory):
             lo, hi = np.percentile(counts @ v.mean(0)/len(y), [2.5,97.5])
             for val, k in zip((v.mean(), lo, hi), keys, strict=True):
                 close(row[k], val)
+    for row in table("decomposition"):
+        name = row["method"]
+        close(float(row["clean_mean"]) + float(row["extra_mean"]), row["attack_mean"])
+        lead = 100*(hit[name].astype(float)-hit["diffpure"])
+        diff = lead[1:].mean(0)-lead[0]
+        close(row["extra_mean"], diff.mean())
+        close(row["clean_mean"], lead[0].mean())
+        close(row["attack_mean"], lead[1:].mean())
+        lo, hi = np.quantile((counts @ diff)/len(y), [.025,.975])
+        close(row["extra_low"], lo)
+        close(row["extra_high"], hi)
     for row in table("classes"):
         ys = y == int(row["label"])
         matched = hit[row["method"]][SCOPES[row["scope"]]][:, ys]
@@ -101,7 +112,11 @@ def run(directory):
     for row in table("trajectories"):
         spec = methods[row["method"]]["spec"]
         i = int(row["index"])
-        verify(int(row["timestep"]) == 999-10*i, "Wrong time")
+        if row["method"].startswith("heun_"):
+            close(row["sigma_edm"], (80**(1/7) + i/99 * (.002**(1/7) - 80**(1/7)))**7)
+            verify(not row["timestep"], "Native EDM has no VP index")
+        else:
+            verify(int(row["timestep"]) == 999-10*i, "Wrong time")
         verify(int(row["guided"]) == int(spec["first"] <= i <= spec["last"]), "Wrong guidance window")
         if not int(row["guided"]):
             close(row["step_rms"], 0)

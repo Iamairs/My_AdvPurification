@@ -8,6 +8,9 @@ def model(dataset, method="public", device="cpu"):
     if dataset not in r.DATASETS:
         raise ValueError(dataset)
     arch = (128, 1) if dataset == "mstar" else (32, 3)
+    if dataset == "cifar10" and method in ("heun_signal", "heun_noise"):
+        from .native_edm import NativeEDM
+        return NativeEDM(edm.load(device)[0], method.split("_")[1]).eval()
     public = {**experiment.public_methods(dataset), **variants.controls(dataset)}
     if method == calibration.NAME:
         selected = r.sar.read_json(r.DOC / dataset / "selection.json")
@@ -17,7 +20,8 @@ def model(dataset, method="public", device="cpu"):
         net, _, _ = r.prior(dataset, device)
         return sampler.MimicDiffusion(net, *arch, public[method]).eval()
     if method not in equations or method == "sum":
-        raise ValueError("Choose public, vp_cubic, vp_window, spatial, scaled (MSTAR) or edm_public (CIFAR)")
+        raise ValueError("Choose public, vp_cubic, vp_window, spatial, calibrated, scaled (MSTAR), "
+                         "edm_public, heun_signal or heun_noise (CIFAR)")
     if dataset == "cifar10":
         net, _ = edm.load(device)
     else:
