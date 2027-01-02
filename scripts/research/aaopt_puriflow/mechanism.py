@@ -1,8 +1,6 @@
 """Display evidence for the two different mechanisms. Read archived tables only."""
 from __future__ import annotations
 
-import csv
-from pathlib import Path
 import matplotlib as mpl
 mpl.use("Agg")
 import matplotlib.pyplot as plt
@@ -108,8 +106,55 @@ def steps():
     save(fig,"sar_steps")
 
 
+def long_path():
+    """Only unperturbed validation chips. No original detail enters a test defense."""
+    fig, axes = plt.subplots(2, 2, figsize=(12.7, 8.4))
+    fig.subplots_adjust(left=.085, right=.962, top=.758, bottom=.16, wspace=.32, hspace=.51)
+    header(fig, "MSTAR 的干净图在优化中发生了什么",
+           "100 张验证图，ScoreOpt-O 运行 20 步。学习率 0.01，噪声强度在 0.15 至 0.35 之间均匀采样。",
+           "细节为图像减去 3×3 邻域均值。右下图只在干净验证集重组两部分，等幅对照在裁剪前匹配原图细节均方根，未用于测试净化。")
+    rows = records("mstar", "validation_path")
+    checks = records("mstar", "validation_detail")
+    variants = [
+        ("final", "直接输出"), ("original_mean", "原图均值"), ("original_detail", "原图细节"),
+        ("rescaled_detail", "输出等幅"), ("same_class_detail", "同类等幅"), ("other_class_detail", "异类等幅")
+    ]
+    series = [
+        ("correct", "干净图正确数", "张"),
+        ("detail_rms", "局部细节的均方根", "灰度级"),
+        ("layer4_rel", "深层特征偏差", "相对 L2"),
+    ]
+    for sr, name, color in [(0, "无超分", BLUE), (1, "MDSR 初始化", AQUA)]:
+        path = [r for r in rows if int(r["sr"]) == sr]
+        selected = {r["condition"]:int(r["correct"]) for r in checks if int(r["sr"]) == sr}
+        for ax, (metric, title, unit) in zip(axes.flat, series):
+            ax.set_title(title, fontsize=12, weight="bold", loc="left")
+            ax.set_xlabel("Adam 更新次数", labelpad=3)
+            ax.set_ylabel(unit)
+            ax.set_xticks([0,5,10,15,20])
+            ax.plot([int(r["step"]) for r in path], [float(r[metric]) for r in path],
+                    lw=2, marker="o", ms=3, label=name, color=color)
+        ax = axes[1,1]
+        ax.set_title("局部均值与细节交换后的正确数", fontsize=12, weight="bold", loc="left")
+        x = np.arange(len(variants))
+        bars = ax.bar(x+.18*(2*sr-1), [selected[k] for k, _ in variants], width=.33,
+                      color=color, label=name)
+        ax.set_ylim(0, 115)
+        ax.bar_label(bars, padding=1, fontsize=9)
+        ax.set_xticks(x, [v for k, v in variants], fontsize=9)
+        ax.set_ylabel("张")
+    for ax in axes.flat:
+        ax.set_axisbelow(True)
+        ax.grid(axis="y", color=LINES, lw=.7)
+    axes[0,0].set_ylim(0,105)
+    handles, labels = axes[0,0].get_legend_handles_labels()
+    fig.legend(handles, labels, frameon=False, loc="center", bbox_to_anchor=(.50,.824), ncol=2)
+    save(fig, "sar_long_path")
+
+
 if __name__ == "__main__":
     style()
     initialization()
     direction()
     steps()
+    long_path()
