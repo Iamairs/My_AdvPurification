@@ -108,3 +108,49 @@ def test_hook_cleanup(monkeypatch):
     assert len(metrics) == 9
     assert metrics["early_relative"] == [0.0]
     assert all(not m._forward_hooks for m in layers.values())
+
+
+def test_activations_intervention_and_flat_channels(monkeypatch):
+    monkeypatch.syspath_prepend(
+        str(Path(__file__).resolve().parents[3] / "scripts/research/diffpure/paired_displacement")
+    )
+    from cifar_channels_swap import split, variants
+
+    gen = torch.Generator().manual_seed(7)
+    a, b = torch.rand(2, 4, 64, 5, 6, dtype=torch.float64, generator=gen)
+    views = dict(variants(a, b))
+    assert views["000"] is a and views["111"] is b
+    moments = (split(a), split(b))
+    for i in range(8):
+        bits = f"{i:03b}"
+        for j, value in enumerate(split(views[bits])):
+            torch.testing.assert_close(value, moments[int(bits[j])][j])
+    for key in ("nonnegative_001", "nonnegative_110", "scale", "undo_scale", "permuted"):
+        assert (views[key] >= 0).all()
+    torch.testing.assert_close(views["scale"].square().mean((2, 3)), b.square().mean((2, 3)))
+    a[:, :, 0, :] = 0
+    a[:, 0] = 0
+    b[:, 1] = 0
+    flat = dict(variants(a, b))
+    assert all(t.isfinite().all() for t in flat.values())
+    torch.testing.assert_close(flat["110"][:, 0], b[:, 0].mean((1, 2), keepdim=True).expand_as(b[:, 0]))
+    torch.testing.assert_close(flat["001"][:, 1], a[:, 1].mean((1, 2), keepdim=True).expand_as(a[:, 1]))
+
+
+def test_six_order_decomposition_interaction(monkeypatch):
+    import numpy as np
+
+    monkeypatch.syspath_prepend(
+        str(Path(__file__).resolve().parents[3] / "scripts/research/diffpure/paired_displacement")
+    )
+    from cifar_channels_effects import decompose
+
+    values = {}
+    basis = np.array([[1.0, -2.0], [-3.0, 0.0]])
+    for i in range(8):
+        mask = f"{i:03b}"
+        m, s, p = map(int, mask)
+        values[mask] = 3 + basis * (m + 2 * s - p + 4 * m * p + 6 * m * s * p)
+    d = decompose(values)
+    for name, coefficient in dict(mean=5, spread=4, pattern=3, combined=8, shape=4, total=12).items():
+        np.testing.assert_allclose(d[name], basis * coefficient)
