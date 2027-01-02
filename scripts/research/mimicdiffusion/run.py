@@ -36,10 +36,16 @@ def process(stage, dataset, device):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage", choices=("parity", "public", "control", "audit", "equations", "followup"))
+    parser.add_argument("stage", choices=("parity", "public", "control", "audit", "equations", "followup",
+                                          "report-public", "report"))
     parser.add_argument("--dataset", choices=(*r.DATASETS, "both"), default="both")
     args = parser.parse_args()
     torch.set_num_threads(3)
+    if args.stage in {"report", "report-public"}:
+        from advpur.research.mimicdiffusion import report
+        for name in r.DATASETS if args.dataset == "both" else [args.dataset]:
+            report.summarize(name, full=args.stage == "report", save=args.stage == "report")
+        return
     with evaluation_arithmetic("strict_fp32"), sdpa_kernel(SDPBackend.MATH):
         device = r.rgb.only_device()
         print("device", device, torch.cuda.get_device_name(device), flush=True)

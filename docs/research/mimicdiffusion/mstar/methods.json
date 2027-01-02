@@ -1,0 +1,64 @@
+{
+  "input": {
+    "prior": "eaafeb3c2bb941c6362e62e799adc25bb3b2bc6a725ae164d70022573a066199",
+    "spec": null,
+    "files": {
+      "clean": "68597386dbb97c5d16c1acf52fd8e76695afd4a94a5d41d4f650e7471e605501",
+      "pgd_8_255": "de9f315d973ba8d3c1dc93c40c8eb5a1bfc656b71b98b0ebbc6b820a39efaa72",
+      "fgsm_8_255": "ae4518569b936859d1c017665664be1dc24121829b5177f69e63c86fcb266541",
+      "autoattack_8_255": "2dff3d008dce2f93965bad5476625b21cea43da56f8cf5bc8b7e4d4ad07aaf52"
+    },
+    "extra": null
+  },
+  "public": {
+    "prior": "eaafeb3c2bb941c6362e62e799adc25bb3b2bc6a725ae164d70022573a066199",
+    "spec": {
+      "first": 21,
+      "last": 89,
+      "rho": 3000,
+      "reference_batch": 16,
+      "interpolation": "nearest",
+      "rule": "public",
+      "long": true,
+      "short": true
+    },
+    "files": {
+      "clean": "5d0ffafbc63f6a8a2d805090b3a554217230bf6e691eef77a97443d7fa5b52ff",
+      "pgd_8_255": "cec7ccd635d696192ebb743f09ece65ca515cc779244896f1a2a2166a0e9201b",
+      "fgsm_8_255": "d53c12ca072105e169f1488968beae1e631e0b9f1b6f9b2f80ffd78e32660ed8",
+      "autoattack_8_255": "3bfe2a55cb8cf7348540badb58d2c9026cab2e4998b65cbfbb3848c57216e047"
+    },
+    "extra": null
+  },
+  "diffpure": {
+    "prior": "eaafeb3c2bb941c6362e62e799adc25bb3b2bc6a725ae164d70022573a066199",
+    "spec": null,
+    "files": {
+      "clean": "a54c31eee8b28e8061df9a6616ee92f3890a914d29b933fd4b9d51986713e8b6",
+      "pgd_8_255": "24d1e08623c8f8cdc5e391d2ae54a6c12d1ee44f0399f0193f32833b38489b5a",
+      "fgsm_8_255": "2ac8fc30118e8030c51b5d1a6b2b7f744e15052914f9ae1903b97db67f259d54",
+      "autoattack_8_255": "f36be31da080fce6c76994e305c30440d27079ec3676890f23936a68a49cbfef"
+    },
+    "extra": null
+  },
+  "scaled": {
+    "prior": "eaafeb3c2bb941c6362e62e799adc25bb3b2bc6a725ae164d70022573a066199",
+    "spec": {
+      "first": 21,
+      "last": 89,
+      "rho": 48000,
+      "reference_batch": 16,
+      "interpolation": "nearest",
+      "rule": "public",
+      "long": true,
+      "short": true
+    },
+    "files": {
+      "clean": "6da749115aa5ff197c1373e56393e7f6393ad00be95e744e1ea15f0da1228f3e",
+      "pgd_8_255": "0de3e68f1c71678b28d0cbdabd51615d4774f22294542dbb2831578ab55a0cb2",
+      "fgsm_8_255": "0bdaa074d59afe02168d84162fd98f44137d46a324c039748be083f388627f76",
+      "autoattack_8_255": "a99fb9742f1ecc79e4851ad38428b8295c555113046ecbe6981d890b04c6dce4"
+    },
+    "extra": null
+  }
+}
