@@ -1,0 +1,9 @@
+{
+  "id": "test/airplane/001646.png",
+  "route": "pgd_ce_exact",
+  "pred": 0,
+  "grad_norm": 1641.078125,
+  "same_batch_gap": 0.0,
+  "single_vs_batch_gap": 0.0004242062568664551,
+  "grad_replay_gap": 0.0
+}
