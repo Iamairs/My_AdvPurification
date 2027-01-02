@@ -115,12 +115,18 @@ def combine(a, s, method):
     return (base + detail).clamp(0, 1)
 
 
-def purify(pur, a, method, z=None, guided=True):
+def reconstruct(pur, a, method, z=None, guided=True):
+    """Return the reconstruction and its already computed intensity reference."""
     if method not in METHODS or pur.noise_steps != 100:
         raise ValueError("Expected one of the three methods at level 100")
     if a.ndim != 4 or a.shape[1:] != (3, 32, 32):
         raise ValueError("Expected CIFAR-10 RGB NCHW")
     z = torch.randn_like(a) if z is None else z
     p, n, mid = rgb.paths(pur, a, z, guided)
-    s = parts(a, z, p, n, mid, probe(pur, a, z), sigma(pur, 99))
-    return combine(a, s, method)
+    obs = probe(pur, a, z)
+    s = parts(a, z, p, n, mid, obs, sigma(pur, 99))
+    return combine(a, s, method), obs["anchor"]
+
+
+def purify(pur, a, method, z=None, guided=True):
+    return reconstruct(pur, a, method, z, guided)[0]

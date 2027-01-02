@@ -32,12 +32,12 @@ EXTRA = (
 OTHER = BASELINE + REFINED + EXTRA
 
 
-def prepare(case, device):
+def prepare(case, device, *, specs=SPECS):
     info, get = c.load(case, device)
     cfg, make, net, meta = ds.prepare("cifar10", device)
     pur = make(100)
     assert info["network"] == meta
-    offset, seed, guided = SPECS[case]
+    offset, seed, guided = specs[case]
     assert info["level"] == 100 and info["schedule"] == rgb.grid(pur)
     assert info["seed"] == seed and info["guided"] == guided and info["batch"] == 100
     assert len(info["inputs"].get("excluded", [])) == offset
