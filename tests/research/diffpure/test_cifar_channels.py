@@ -64,3 +64,47 @@ def test_parseval_and_signed_response(monkeypatch):
     torch.testing.assert_close(raw.sum((1, 2)), ((a - x) * 255).square().mean((1, 2, 3)))
     with pytest.raises(ValueError):
         dct.basis(torch.zeros(2, 1, 32, 32))
+
+
+def test_spatial_features_distinguish_shuffle_and_scale(monkeypatch):
+    monkeypatch.syspath_prepend(
+        str(Path(__file__).resolve().parents[3] / "scripts/research/diffpure/paired_displacement")
+    )
+    from cifar_channels_features import distance
+
+    v = torch.arange(3 * 7 * 7, dtype=torch.float64).reshape(1, 3, 7, 7)
+    moved = distance(v.flip(-1), v)
+    assert moved["relative"].item() > 0
+    assert moved["spread"].item() < 1.0e-10
+    assert moved["pooled"].item() == pytest.approx(1.0)
+    scaled = distance(v * 2, v)
+    assert scaled["relative"].item() == pytest.approx(1.0)
+    assert scaled["spread"].item() == pytest.approx(1.0)
+    with pytest.raises(ValueError):
+        distance(v, v[:, :, :2])
+
+
+def test_hook_cleanup(monkeypatch):
+    from types import SimpleNamespace
+
+    monkeypatch.syspath_prepend(
+        str(Path(__file__).resolve().parents[3] / "scripts/research/diffpure/paired_displacement")
+    )
+    from cifar_channels_features import Capture
+
+    layers = {k: torch.nn.Identity() for k in ("conv1", "layer1", "layer4")}
+    model = SimpleNamespace(training=False, backbone=SimpleNamespace(**layers))
+    capture = Capture(model)
+    with pytest.raises(RuntimeError):
+        capture.observe(lambda: (_ for _ in ()).throw(RuntimeError("Test")))
+    assert all(not m._forward_hooks for m in layers.values())
+
+    def evaluate():
+        for m in layers.values():
+            m(torch.ones(1, 3, 3, 3))
+        return {"pred": [0]}
+
+    _, metrics = capture.observe(evaluate, baseline=True)
+    assert len(metrics) == 9
+    assert metrics["early_relative"] == [0.0]
+    assert all(not m._forward_hooks for m in layers.values())

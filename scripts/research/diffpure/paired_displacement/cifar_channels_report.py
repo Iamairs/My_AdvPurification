@@ -88,10 +88,65 @@ def bands(case, info, pack):
     return con, diff
 
 
+def features(case, info, pack):
+    out = []
+    w = weights(np.asarray(info["labels"]))
+    for group, keys in (("clean", ["clean"]), ("fixed", info["routes"][1:])):
+        data = pack["clean"]["features"]
+        for name in data:
+            for metric in data[name]:
+
+                def read_values(key):
+                    return np.array([pack[s]["features"][key][metric] for s in keys], float)
+
+                values = read_values(name)
+                for ref in [""] + [
+                    method + b
+                    for method in MAIN
+                    for a, b in (
+                        ("_new", "_bare"),
+                        ("_fix", "_bare_fix"),
+                        ("_split", "_no_texture"),
+                        ("_fix", "_new"),
+                        ("_split", "_fix"),
+                        ("_split", "_plain"),
+                    )
+                    if name == method + a
+                ]:
+                    v = values - read_values(ref) if ref else values
+                    n, avg, lo, hi = align.estimate(v, w)
+                    out.append(
+                        dict(
+                            case=case,
+                            group=group,
+                            method=name,
+                            ref=ref,
+                            metric=metric,
+                            n=n,
+                            mean=avg,
+                            lo=lo,
+                            hi=hi,
+                            positive=int((v > 0).sum()),
+                            negative=int((v < 0).sum()),
+                        )
+                    )
+    return out
+
+
 def run():
     tables = {
         k: []
-        for k in ("overall", "detail", "paired", "direction", "consensus", "bias", "bands", "changes")
+        for k in (
+            "overall",
+            "detail",
+            "paired",
+            "direction",
+            "consensus",
+            "bias",
+            "bands",
+            "changes",
+            "features",
+        )
     }
     for case in CASES:
         info, pack = read(DOC / f"{case}.json.gz")
@@ -120,6 +175,7 @@ def run():
         results, changes = bands(case, info, pack)
         tables["bands"].extend(results)
         tables["changes"].extend(changes)
+        tables["features"].extend(features(case, info, pack))
     for name, rows in tables.items():
         save("cifar_texture/refine/channels/" + name, rows)
 

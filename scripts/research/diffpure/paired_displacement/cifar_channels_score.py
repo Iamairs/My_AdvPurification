@@ -6,6 +6,7 @@ import sys
 import torch
 
 import cifar_channels_dct as bands
+from cifar_channels_features import Capture
 from cifar_channels_collect import c, SPECS, DOC
 from cifar_refine_score import prepare, comparison, pilot, record, response, read, ds, cr, f
 from cifar_align_score import direction
@@ -38,6 +39,8 @@ def generate(pur, pack, z, obs, sigma):
             ref, leak, fine = ch.changes(y, b, p, t, u)
             split = ch.update(y, ref, leak, fine)
             if not main:
+                views[name + "_bare"] = q
+                views[name + "_bare_fix"] = y
                 views[name + "_no_texture"] = split
                 continue
             # Explicit, independently observable alternatives. All have identical DDIM paths.
@@ -86,6 +89,7 @@ def score(case):
     else:
         prev = ds.cp.read(DOC.parent / "align/audit.json")
         assert set(prev["ids"]) <= set(info["inputs"]["excluded"])
+    capture = Capture(net)
     results = {}
     for i, route in enumerate(info["routes"]):
         pack = get(i)
@@ -96,8 +100,14 @@ def score(case):
             x = pack["raw"]
             clean = views
         rows = {}
+        features = {}
         for name, out in views.items():
-            row = record(out, x, nets, y, name in KEYS)
+            if name in KEYS or name.endswith(("_bare", "_bare_fix")):
+                row, features[name] = capture.observe(
+                    lambda: record(out, x, nets, y, name in KEYS), baseline=(not i and name == "raw")
+                )
+            else:
+                row = record(out, x, nets, y, False)
             row.pop("local_std")
             if i:
                 row.update(response(out, clean[name], pack["raw"] - x))
@@ -105,7 +115,7 @@ def score(case):
         if case in ("dev", "oldfield"):
             for name in BASE + tuple(k + suffix for k in f.METHODS for suffix in ("_new", "_fix")):
                 assert rows[name]["pred"] == old[route]["views"][name]["pred"]
-        results[route] = dict(views=rows, diagnostic=diagnostics(views, x))
+        results[route] = dict(views=rows, diagnostic=diagnostics(views, x), features=features)
         if i:
             results[route]["bands"] = bands.analyze(views, clean, x, BANDS)
         summary = {
