@@ -243,3 +243,24 @@ def test_archived_observations_roundtrip(monkeypatch, tmp_path):
         write_scores(target, {"lossy": [1 / 3, 0.5]})
     with pytest.raises(ValueError):
         write_scores(target, {"infinite": [float("inf"), 1.0]})
+
+
+def test_pooled_bootstrap_preserves_batch_and_class(monkeypatch):
+    import numpy as np
+
+    monkeypatch.syspath_prepend(
+        str(Path(__file__).resolve().parents[3] / "scripts/research/diffpure/paired_displacement")
+    )
+    from cifar_luma_pool import stratum_weights
+
+    groups = np.repeat(np.arange(3), 4)
+    labels = np.tile(np.array([0, 1, 1, 0]), 3)
+    w = stratum_weights(labels, groups, 50)
+    for k in range(3):
+        for j in range(2):
+            np.testing.assert_allclose(w[:, (groups == k) & (labels == j)].sum(1), 1 / 6)
+    np.testing.assert_allclose(w.sum(1), 1.0)
+    with pytest.raises(ValueError):
+        stratum_weights(labels, groups[:-1], 50)
+    with pytest.raises(ValueError):
+        stratum_weights(labels[:-3], groups[:-3], 50)
