@@ -1,0 +1,30 @@
+# 在两个固定 ResNet-18 下复现 AAOpt。只用 train 训练，val 选权重。
+upstream: c96c56851902a88ff31a63483aa0ccda8177bc7c
+output: outputs/aaopt
+datasets:
+  cifar10: {channels: 3, size: 32, train: 45000, val: 5000, batch: 256, pair_batch: 256}
+  mstar: {channels: 1, size: 128, train: 2334, val: 413, batch: 24, pair_batch: 64}
+pairs:
+  seed: 20261114
+  steps: 10
+  linf_255: [2, 4, 8]
+  l2: [0.5, 1.0]
+train:
+  seed: 270103
+  lr: 0.00002
+  epochs: 3000
+  validation_seed: 171811
+  check_steps: 2000
+  min_steps: 30000
+  patience: 10
+  min_relative: 0.002
+  validation_count: 384
+  mixed_precision: bf16
+inference:
+  steps: 20
+  lr: 0.1
+  weight: 0.25
+  t_min: 0.15
+  t_max: 0.35
+  direction: observed_minus_estimate
+  reference_batch: 8
