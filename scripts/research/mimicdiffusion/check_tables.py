@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 from pathlib import Path
+import argparse
 import csv
+import hashlib
 import json
 import sys
 
@@ -26,7 +28,40 @@ def close(a, b):
     np.testing.assert_allclose(float(a), float(b), rtol=1e-8, atol=1e-7)
 
 
-def run(directory):
+def exact(rows, keys, expected):
+    actual = [tuple(r[k] for k in keys) for r in rows]
+    verify(len(actual) == len(set(actual)) and set(actual) == set(expected), "Missing or duplicated rows: " + str(keys))
+
+
+def check_selection(data, stability, record, methods):
+    """Recompute selection directly from all validation labels and predictions."""
+    source = record["identity"]
+    ids = source["ids"]
+    verify(len(ids) == len(set(ids)) == 100 and all(k.startswith("val/") for k in ids)
+           and set(ids).isdisjoint(data["ids"] + stability["ids"]), "Validation IDs overlap")
+    verify(source["labels"] == list(range(10))*10 and source["prior"] == data["prior"]
+           and source["reader"] == data["sha256"] and source["manifest"] == data["manifest"]
+           and source["reference_batch"] == 16 and source["seed"] == 71035, "Wrong validation inputs")
+    ratios = [2.**i for i in range(-3, 4)]
+    verify(ratios == source["ratios"] == [row["multiplier"] for row in record["rows"]], "Missing validation value")
+    for row in record["rows"]:
+        scores = np.asarray(row["predictions"])
+        errors = np.asarray(row["errors"])
+        verify(scores.shape == errors.shape == (100,) and row["n"] == 100 and row["rho"] == 3000*row["multiplier"]
+               and ((scores >= 0) & (scores <= 9)).all() and ((errors >= 0) & (errors <= 255)).all()
+               and row["correct"] == int((scores == source["labels"]).sum()), "Wrong validation predictions")
+        close(row["rmse"], errors.mean())
+    choices = sorted(record["rows"], key=lambda v: (-v["correct"], v["rmse"], abs(np.log2(v["multiplier"]))))
+    chosen = choices[0]["multiplier"] if choices[0]["correct"] > record["rows"][3]["correct"] else 1.
+    verify(record["selected"] == chosen and ("calibrated" in methods) == (chosen != 1.), "Incorrect validation choice")
+    if chosen != 1.:
+        ident = hashlib.sha256(json.dumps(record, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
+        verify(methods["calibrated"]["extra"]["selection"] == ident
+               and methods["calibrated"]["spec"] == dict(methods["public"]["spec"], rho=3000*chosen),
+               "Test did not use the validation choice")
+
+
+def run(directory, complete=False):
     def table(key):
         with (directory / (key + ".csv")).open(encoding="utf-8", newline="") as fp:
             return list(csv.DictReader(fp))
@@ -37,6 +72,40 @@ def run(directory):
     cohort, parity, methods = record("cohort"), record("parity"), record("methods")
     ids, y = cohort["ids"], np.asarray(cohort["labels"])
     verify(len(set(ids)) == len(ids) == 200 and np.all(np.bincount(y) == 20), "Class balance changed")
+    verify(np.array_equal(y, np.tile(np.arange(10), 20)) and all(k.startswith("test/") for k in ids),
+           "Unexpected split or order")
+    verify(cohort["dataset"] == parity["dataset"] == directory.name and cohort["arithmetic"] == "strict_fp32"
+           and cohort["batch"] == 16 and cohort["fixed_inputs"], "Experiment context changed")
+    expected = {"input", "diffpure", "public"}
+    if directory.name == "mstar":
+        expected.add("scaled")
+    if complete:
+        stability = record("stability")
+        verify(stability["protocol"] == "clean_validation_only" and len(set(stability["ids"])) == 20
+               and all(s.startswith("val/") for s in stability["ids"]) and set(ids).isdisjoint(stability["ids"])
+               and stability["labels"] == list(range(10))*2, "Wrong stability subset")
+        expected.update(("vp_window", "vp_cubic", "spatial", "sum"))
+        for name in ("sum", "spatial"):
+            verify(stability["rows"][name]["spec"] == methods[name]["spec"]
+                   and stability["prior"]["sha256"] == methods[name]["prior"], "Equations changed")
+        if directory.name == "cifar10":
+            expected.update(("edm_public", "heun_noise", "heun_signal"))
+            native = record("heun")
+            verify(native["max_error"] <= 1e-6 and native["count"] == 2 and native["model_calls"] == 199
+                   and native["source"] == stability["prior"]["commit"] and native["intervals"] == 100,
+                   "NVlabs sampler mismatch")
+            for mode in ("signal", "noise"):
+                method = methods["heun_"+mode]
+                verify(method["extra"]["interpretation"] == mode and method["prior"] == stability["prior"]["sha256"],
+                       "Wrong native EDM run")
+        selection = record("selection")
+        check_selection(cohort, stability, selection, methods)
+        if selection["selected"] != 1:
+            expected.add("calibrated")
+        verify(expected == set(methods), "Incomplete method matrix")
+    verify(expected.issubset(methods), "Missing public method")
+    for name in methods:
+        verify(set(methods[name]["files"]) == set(ROUTES), "Missing output digest")
     verify(parity["n"] == 16 and parity["states"] == 100 and parity["guided_steps"] == 69
            and parity["max_state_error"] == parity["max_image_error"] == 0
            and parity["reference_sha256"] == parity["raw_sha256"]
@@ -47,6 +116,7 @@ def run(directory):
     samples, summary = table("samples"), table("summary")
     n = len(methods)
     verify(len(samples) == 800*n and len(summary) == 5*n, "Incorrect denominators")
+    exact(summary, ("method", "scope"), ((k, s) for k in methods for s in SCOPES))
     verify(set(methods) == {row["method"] for row in samples}, "Incorrect method list")
     quality = ["rmse", "ssim", "clipped", "moved", "edge_cos", "paired_rmse", "same_prediction"]
     if directory.name == "mstar":
@@ -81,7 +151,10 @@ def run(directory):
             verify(int(row[k]) == int(mask.sum()), name + "/" + k)
         for k in quality:
             close(row[k], groups[name][k][ix].mean())
-    for row in table("paired"):
+    pairs = table("paired")
+    refs = {"diffpure", "public", "vp_cubic", "edm_public", "spatial", "heun_signal"} & set(methods)
+    exact(pairs, ("method", "reference", "scope"), ((k, b, s) for k in methods for b in refs if k != b for s in SCOPES))
+    for row in pairs:
         key, ref, ix = row["method"], row["reference"], SCOPES[row["scope"]]
         a, b = hit[key][ix], hit[ref][ix]
         verify(int(row["gain"]) == (a & ~b).sum() and int(row["loss"]) == (b & ~a).sum(), "Transitions")
@@ -93,7 +166,9 @@ def run(directory):
             lo, hi = np.percentile(counts @ v.mean(0)/len(y), [2.5,97.5])
             for val, k in zip((v.mean(), lo, hi), keys, strict=True):
                 close(row[k], val)
-    for row in table("decomposition"):
+    decomp = table("decomposition")
+    exact(decomp, ("method",), ((k,) for k in methods))
+    for row in decomp:
         name = row["method"]
         close(float(row["clean_mean"]) + float(row["extra_mean"]), row["attack_mean"])
         lead = 100*(hit[name].astype(float)-hit["diffpure"])
@@ -104,12 +179,20 @@ def run(directory):
         lo, hi = np.quantile((counts @ diff)/len(y), [.025,.975])
         close(row["extra_low"], lo)
         close(row["extra_high"], hi)
-    for row in table("classes"):
+    classes = table("classes")
+    exact(classes, ("method","scope","label"), ((k,s,str(l)) for k in methods for s in ("clean","attacked")
+                                               for l in range(10)))
+    for row in classes:
+        verify(row["category"] == cohort["classes"][int(row["label"])], "Class names changed")
         ys = y == int(row["label"])
         matched = hit[row["method"]][SCOPES[row["scope"]]][:, ys]
         verify(matched.size == int(row["n"]) and matched.sum() == int(row["correct"]), "Class totals")
         close(100*matched.mean(), row["accuracy"])
-    for row in table("trajectories"):
+    traces = table("trajectories")
+    monitor = (0,20,21,30,40,49,50,55,60,65,70,75,80,81,85,89,90,95,99)
+    exact(traces, ("method","scope","index"), ((k,s,str(i)) for k in methods if methods[k]["spec"]
+                                               for s in SCOPES for i in monitor))
+    for row in traces:
         spec = methods[row["method"]]["spec"]
         i = int(row["index"])
         if row["method"].startswith("heun_"):
@@ -122,9 +205,14 @@ def run(directory):
             close(row["step_rms"], 0)
         if row["scope"] == "clean":
             close(row["sign_difference"], 0)
+        verify(0 <= float(row["sign_difference"]) <= float(row["within_budget"])+1e-6,
+               "Sign changes exceed eligible pixels")
     print(directory.name, len(ids), "unique test IDs,", n, "methods,", len(samples), "verified rows")
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--complete", action="store_true", help="Require all extra controls and validation records")
+    options = parser.parse_args()
     for dataset in ("mstar", "cifar10"):
-        run(DOC/dataset)
+        run(DOC/dataset, complete=options.complete)
