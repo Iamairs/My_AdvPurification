@@ -1,0 +1,18 @@
+{
+  "dataset": "mstar",
+  "prior": "eaafeb3c2bb941c6362e62e799adc25bb3b2bc6a725ae164d70022573a066199",
+  "source": "1a119970a426763207c1ca0088e0215c748b5c90",
+  "seed": 1,
+  "n": 16,
+  "shape": [
+    1,
+    128,
+    128
+  ],
+  "guided_steps": 69,
+  "states": 100,
+  "max_state_error": 0.0,
+  "max_image_error": 0.0,
+  "raw_sha256": "797d819221ff0807962a32f4536a181519982dd35350884e3ee5d0ce4cf8344f",
+  "reference_sha256": "797d819221ff0807962a32f4536a181519982dd35350884e3ee5d0ce4cf8344f"
+}

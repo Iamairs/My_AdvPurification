@@ -1,0 +1,18 @@
+{
+  "dataset": "cifar10",
+  "prior": "3930e969587b28edb5faf6b9ffcd0d6feaf3b55b17af177bd1ac3a3cd6b795c0",
+  "source": "1a119970a426763207c1ca0088e0215c748b5c90",
+  "seed": 1,
+  "n": 16,
+  "shape": [
+    3,
+    32,
+    32
+  ],
+  "guided_steps": 69,
+  "states": 100,
+  "max_state_error": 0.0,
+  "max_image_error": 0.0,
+  "raw_sha256": "59529928075dce7ce6d66977de53a5efe60a4a8fdceb9e6e86e72a91f03c83d0",
+  "reference_sha256": "59529928075dce7ce6d66977de53a5efe60a4a8fdceb9e6e86e72a91f03c83d0"
+}

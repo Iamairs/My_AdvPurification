@@ -1,0 +1,46 @@
+"""Replay a registered defense protocol on one physical GPU."""
+import argparse
+import gc
+import os
+from pathlib import Path
+import sys
+
+os.environ["CUBLAS_WORKSPACE_CONFIG"] = ":4096:8"
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
+
+import torch
+from torch.nn.attention import sdpa_kernel, SDPBackend
+
+from advpur.common.evaluation.arithmetic import evaluation_arithmetic
+from advpur.research.mimicdiffusion import experiment, resources as r, verify
+
+
+def process(stage, dataset, device):
+    study = r.load(dataset, device)
+    print("input check", dataset, study.shape, [k["correct"] for k in study.audit["inputs"].values()], flush=True)
+    net, native, sha = r.prior(dataset, device)
+    if stage == "parity":
+        verify.compare(study, net, sha, device)
+    elif stage == "public":
+        methods = {"input": None, **experiment.public_methods(dataset)}
+        experiment.run(study, net, native, sha, methods, device)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("stage", choices=("parity", "public"))
+    parser.add_argument("--dataset", choices=(*r.DATASETS, "both"), default="both")
+    args = parser.parse_args()
+    torch.set_num_threads(3)
+    with evaluation_arithmetic("strict_fp32"), sdpa_kernel(SDPBackend.MATH):
+        device = r.rgb.only_device()
+        print("device", device, torch.cuda.get_device_name(device), flush=True)
+        for name in r.DATASETS if args.dataset == "both" else [args.dataset]:
+            process(args.stage, name, device)
+            print("peak MiB", torch.cuda.max_memory_allocated() // 2**20, flush=True)
+            gc.collect()
+            torch.cuda.empty_cache()
+
+
+if __name__ == "__main__":
+    main()
