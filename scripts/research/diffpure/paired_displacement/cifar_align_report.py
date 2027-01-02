@@ -67,9 +67,9 @@ def contrasts(methods):
         yield pair
 
 
-def compare(case, group, r, info, w):
+def compare(case, group, r, info, w, *, pairs=contrasts, primary_suffix=("_fix", "_new")):
     out = []
-    for name, ref in contrasts(info):
+    for name, ref in pairs(info):
         a, b = info[name], info[ref]
         for k in (
             "ok",
@@ -98,7 +98,7 @@ def compare(case, group, r, info, w):
                 r == "resnet18"
                 and group == "fixed"
                 and k == "joint"
-                and (name, ref) in {(m + "_fix", m + "_new") for m in MAIN}
+                and (name, ref) in {(m + primary_suffix[0], m + primary_suffix[1]) for m in MAIN}
             )
             out.append(
                 dict(
@@ -204,7 +204,7 @@ def bias(case, rows, clean):
     return out
 
 
-def summarize(case, info, pack, tables):
+def summarize(case, info, pack, tables, **comparison):
     y = np.asarray(info["labels"])
     w = weights(y)
     clean = pack["clean"]["views"]
@@ -217,7 +217,7 @@ def summarize(case, info, pack, tables):
                 tables["overall"].append(aggregate(case, group, r, n, m))
                 for i, key in enumerate(keys):
                     tables["detail"].append(aggregate(case, key, r, n, {k: a[i] for k, a in m.items()}))
-            tables["paired"].extend(compare(case, group, r, samples, w))
+            tables["paired"].extend(compare(case, group, r, samples, w, **comparison))
         tables["direction"].extend(geometry(case, keys, pack, w, group))
         if group == "fixed":
             common = [n for n, v in clean.items() if set(v["other"]) == set(READERS[1:])]

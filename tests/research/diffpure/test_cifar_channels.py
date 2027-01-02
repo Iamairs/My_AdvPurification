@@ -1,0 +1,66 @@
+from pathlib import Path
+import pytest
+import torch
+
+from advpur.research.diffpure.paired_displacement import cifar_channels as ch
+
+
+def test_projections_are_orthogonal_and_reversible():
+    x = torch.randn(4, 3, 7, 9, dtype=torch.float64)
+    l, c = ch.intensity(x), ch.colour(x)
+    torch.testing.assert_close(x, l + c)
+    torch.testing.assert_close((l * c).sum(1), torch.zeros_like(x[:, 0]))
+    torch.testing.assert_close(ch.intensity(l), l)
+    torch.testing.assert_close(ch.colour(c), c)
+
+
+def test_reflection_and_constants():
+    x = torch.ones(2, 3, 7, 9)
+    torch.testing.assert_close(ch.high(x), 0 * x)
+    x.zero_()
+    x[:, :, 0, 0] = 1
+    w = torch.tensor([1, 2, 1], dtype=x.dtype)
+    filt = (w[:, None] * w[None, :]) / 16
+    expected = torch.nn.functional.conv2d(
+        torch.nn.functional.pad(x, (1, 1, 1, 1), mode="reflect"),
+        filt[None, None].expand(3, 1, 3, 3),
+        groups=3,
+    )
+    torch.testing.assert_close(x - ch.high(x), expected)
+
+
+def test_zero_residual_and_gradients():
+    x = torch.rand(2, 3, 32, 32, requires_grad=True)
+    terms = ch.changes(x, x, x, x, x)
+    assert all(not t.any() for t in terms)
+    out = ch.update(x, *terms)
+    assert torch.equal(out, x)
+    grad = torch.autograd.grad(out.sum(), x)[0]
+    torch.testing.assert_close(grad, torch.ones_like(x))
+    inputs = [torch.rand_like(x, requires_grad=True) for _ in range(5)]
+    terms = ch.changes(*inputs)
+    out = ch.update(inputs[0], *terms)
+    assert 0 <= out.min() <= out.max() <= 1
+    grads = torch.autograd.grad(out.square().mean(), inputs)
+    assert all(g.isfinite().all() and g.norm() > 0 for g in grads)
+    alone = ch.update(inputs[0][:1], *ch.changes(*(x[:1] for x in inputs)))
+    torch.testing.assert_close(alone, out[:1])
+
+
+def test_parseval_and_signed_response(monkeypatch):
+    monkeypatch.syspath_prepend(
+        str(Path(__file__).resolve().parents[3] / "scripts/research/diffpure/paired_displacement")
+    )
+    import cifar_channels_dct as dct
+
+    gen = torch.Generator().manual_seed(7)
+    a, x = torch.rand(2, 5, 3, 32, 32, generator=gen, dtype=torch.float64)
+    r, _ = dct.basis(x)
+    torch.testing.assert_close(r @ r.T, torch.eye(32, dtype=x.dtype))
+    data = dct.analyze({"raw": a, "rev": 2 * x - a}, {"raw": x, "rev": x}, x, ("raw", "rev"))
+    raw = torch.tensor(data["raw"]["total"], dtype=x.dtype)
+    dot = torch.tensor(data["rev"]["dot"], dtype=x.dtype)
+    torch.testing.assert_close(raw, -dot)
+    torch.testing.assert_close(raw.sum((1, 2)), ((a - x) * 255).square().mean((1, 2, 3)))
+    with pytest.raises(ValueError):
+        dct.basis(torch.zeros(2, 1, 32, 32))
