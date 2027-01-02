@@ -12,10 +12,12 @@ import torch
 from torch.nn.attention import sdpa_kernel, SDPBackend
 
 from advpur.common.evaluation.arithmetic import evaluation_arithmetic
-from advpur.research.mimicdiffusion import experiment, resources as r, variants, verify
+from advpur.research.mimicdiffusion import calibration, experiment, resources as r, variants, verify
 
 
 def process(stage, dataset, device):
+    if stage == "calibrate":
+        return calibration.run(dataset, device)
     if stage == "audit":
         return variants.audit(dataset, device)
     if stage == "equations":
@@ -37,7 +39,7 @@ def process(stage, dataset, device):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stage", choices=("parity", "public", "control", "audit", "equations", "followup",
-                                          "report-public", "report"))
+                                          "calibrate", "report-public", "report"))
     parser.add_argument("--dataset", choices=(*r.DATASETS, "both"), default="both")
     args = parser.parse_args()
     torch.set_num_threads(3)

@@ -9,7 +9,7 @@ import torch
 
 from ...common.artifacts import file_hash
 from ..diffpure.mstar_linear.cross_attack import protocol as cache
-from . import experiment as exp, resources as r, statistics as stats, variants
+from . import calibration, experiment as exp, resources as r, statistics as stats, variants
 
 SCALARS = ("rmse", "ssim", "edge_cos", "clipped", "moved", "paired_rmse", "same_prediction")
 SCOPES = {"clean": [0], "attacked": [1, 2, 3], **{key: [j] for j, key in enumerate(r.ROUTES) if j}}
@@ -34,6 +34,12 @@ def registered(dataset, full):
         mark = r.sar.read_json(r.DOC / dataset / "stability.json")["prior"]
         for k, v in variants.equation_methods(dataset).items():
             planned[k] = (v, mark["sha256"], variants.protocol_extra(dataset, mark))
+        selection = r.DOC / dataset / "selection.json"
+        if selection.exists():
+            record = r.sar.read_json(selection)
+            recipe = calibration.recipe(record)
+            if record["selected"] != 1:
+                planned[calibration.NAME] = recipe
     return data, planned
 
 
