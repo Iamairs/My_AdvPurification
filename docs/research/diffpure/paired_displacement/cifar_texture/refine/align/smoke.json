@@ -1,0 +1,30 @@
+{
+  "id": "test/airplane/004216.png",
+  "route": "pgd_ce_exact",
+  "results": {
+    "variance": {
+      "batch_gap": 0.0,
+      "single_gap": 1.537799835205078e-05,
+      "pred": 0,
+      "swap_gap": 0.0,
+      "grad_gap": 0.0,
+      "grad_norm": 664.0986938476562
+    },
+    "adaptive": {
+      "batch_gap": 0.0,
+      "single_gap": 3.325939178466797e-05,
+      "pred": 0,
+      "swap_gap": 0.0,
+      "grad_gap": 0.0,
+      "grad_norm": 711.8095092773438
+    },
+    "middle": {
+      "batch_gap": 0.0,
+      "single_gap": 0.00016075372695922852,
+      "pred": 0,
+      "swap_gap": 0.0,
+      "grad_gap": 0.0,
+      "grad_norm": 645.2546997070312
+    }
+  }
+}
