@@ -19,6 +19,7 @@ from advpur.common.config import ROOT, resolve_path
 from advpur.research.aaopt import pairs, train, network, sampler
 from advpur.research.puriflow import super_resolution as sr
 from advpur.research.puriflow.sampler import ScoreOptO
+from advpur.research.aaopt_puriflow import transfer
 
 FILES = {
     "unet_model.py": "d80c3b4a217da8b24bbe3c837d966893272a0b45fd5ac8c0980ac188bd5d1ba1",
@@ -144,7 +145,16 @@ def check(device, x, pert, primary, model, ref, so, published, dd, official):
     results["aaopt20"] = compare(actual, desired, 3e-5)
     results["aaopt_sha256"] = pairs.sar.tensor_digest([actual])
     results["aaopt_ref_sha256"] = pairs.sar.tensor_digest([desired])
-    args.purify_iter = 5
+    cfg = transfer.spec()["aaopt"]
+    args.seq_t, args.lr, args.sdiff_cons = 1, cfg["lr"], cfg["weight"]
+    torch.manual_seed(seed)
+    trial = published.sampler_opt_aaopt(2*x-1, Ref(), w, ref_sampler, cfg["t_max"], 1, args)
+    with torch.no_grad():
+        other = sampler.AAOpt(primary, pert, sampler.Recipe(**cfg)).to(device)(x, seed=seed, raw=True)
+    results["aaopt_fixed20"] = compare(other, (trial.detach()+1)/2, 3e-5)
+    results["aaopt_fixed_sha256"] = pairs.sar.tensor_digest([other])
+    results["aaopt_fixed_ref_sha256"] = pairs.sar.tensor_digest([(trial.detach()+1)/2])
+    args.purify_iter, args.lr = 5, .1
     random.seed(seed)
     torch.manual_seed(seed)
     score_ref = so.sampler_opt_x0(2*pooled.clamp(0, 1)-1, Ref(), .5, 1, args)

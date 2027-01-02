@@ -14,7 +14,7 @@ from advpur.common.config import resolve_path
 from advpur.common.data import dataset_fingerprint, make_dataset
 from advpur.common.evaluation.arithmetic import evaluation_arithmetic
 from advpur.common.models.classifier import load_classifier
-from advpur.research.aaopt_puriflow import experiment as e, protocol as p
+from advpur.research.aaopt_puriflow import experiment as e, protocol as p, transfer
 
 
 def read_image(path, dataset):
@@ -41,7 +41,7 @@ def load_reader(dataset, device):
 def run(args, device):
     ds, name = args.dataset, args.method
     pipe = p.Pipeline(ds, device)
-    provenance = pipe.build(name)
+    key, provenance = transfer.build(pipe, name)
     if "perturbation" in provenance and not p.r.sar.read_json(p.pairs.folder(ds)/"training.json")["stopped"]:
         raise ValueError("The training run is not finalized")
     if args.image:
@@ -57,14 +57,14 @@ def run(args, device):
         reader, classes, sha256 = study.reader, study.audit["classes"], study.audit["sha256"]
         if args.index not in range(len(study.ids)):
             raise ValueError("Invalid source row")
-        bs = p.batch(p.METHODS[name])
+        bs = p.batch(transfer.METHODS[name])
         offset = args.index//bs*bs
         images = study.images[args.route][offset:offset+bs]
         seed, j = args.seed+offset, args.index-offset
         item = dict(source=study.ids[args.index], route=args.route, index=args.index,
                     true_class=classes[study.labels[args.index].item()])
     x = images.to(device)
-    y = pipe(name, x, seed).clamp(0, 1)
+    y = pipe(key, x, seed).clamp(0, 1)
     if not torch.isfinite(y).all() or y.shape != x.shape:
         raise ValueError("Invalid purification")
     before, after = reader(x).argmax(1)[j].item(), reader(y).argmax(1)[j].item()
@@ -91,7 +91,7 @@ def run(args, device):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("dataset", choices=p.r.DATASETS)
-    parser.add_argument("method", choices=list(p.METHODS))
+    parser.add_argument("method", choices=list(transfer.METHODS))
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--image")
     group.add_argument("--index", type=int)

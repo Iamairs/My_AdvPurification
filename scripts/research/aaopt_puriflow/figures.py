@@ -21,7 +21,8 @@ LINES = "#D9E3EA"
 METHODS = [
     ("input", "输入"), ("diffpure", "DiffPure"), ("mdsr", "仅 MDSR"),
     ("puriflow", "PuriFlow · SDE"), ("iosd", "ScoreOpt-O"), ("puriflow_iosd", "PuriFlow · iOSD"),
-    ("aaopt_prior", "仅图像先验"), ("aaopt", "AAOpt · 公开默认"), ("aaopt_paper", "AAOpt · 正文方向"),
+    ("iosd_fixed", "ScoreOpt-O · 20 步"), ("puriflow_iosd_fixed", "超分 + iOSD · 20 步"),
+    ("aaopt_prior_fixed", "仅图像先验"), ("aaopt_fixed", "AAOpt · 公开方向"), ("aaopt_paper_fixed", "AAOpt · 正文方向"),
 ]
 
 
@@ -71,7 +72,7 @@ def performance():
         y = np.arange(len(METHODS))
         for i, (method, label) in enumerate(METHODS):
             color = RED if method.startswith("aaopt") else AQUA
-            if method in ("input", "diffpure", "iosd", "aaopt_prior"):
+            if method in ("input", "diffpure", "iosd", "aaopt_prior_fixed", "iosd_fixed"):
                 color = TEXT
             clean, attack = rows[method,"clean"], rows[method,"attacks"]
             ax.barh(i, attack, height=.42, color=color, alpha=.92)
@@ -80,7 +81,7 @@ def performance():
             ax.text(119, i, f"{clean:.1f}", va="center", color=BLUE, ha="right", fontsize=10)
         ax.text(106, -1.02, "攻击", color=TEXT, ha="right", va="center", fontsize=9)
         ax.text(119, -1.02, "干净", color=BLUE, ha="right", va="center", fontsize=9)
-        for pos in [1.5, 3.5, 5.5]:
+        for pos in [1.5, 3.5, 5.5, 7.5]:
             ax.axhline(pos, color=LINES, lw=.9, zorder=0)
         ax.set_xlim(0, 121)
         ax.set_ylim(len(y)-.45, -.56)
@@ -97,10 +98,10 @@ def intervals():
         ("puriflow", "cubic_sde", "MDSR + SDE   对   插值 + SDE"),
         ("puriflow_iosd", "iosd", "MDSR + iOSD   对   iOSD"),
         ("puriflow10", "diffpure10", "MDSR + 10 档   对   10 档"),
-        ("aaopt", "aaopt_prior", "AAOpt 公开默认   对   仅图像先验"),
-        ("aaopt_paper", "aaopt_prior", "AAOpt 正文方向   对   仅图像先验"),
-        ("aaopt", "aaopt_zero", "公开默认   对   同方向零残差"),
-        ("aaopt_paper", "aaopt_zero_paper", "正文方向   对   同方向零残差"),
+        ("aaopt_fixed", "aaopt_prior_fixed", "AAOpt 公开方向   对   仅图像先验"),
+        ("aaopt_paper_fixed", "aaopt_prior_fixed", "AAOpt 正文方向   对   仅图像先验"),
+        ("aaopt_fixed", "aaopt_zero_fixed", "公开方向   对   同方向零残差"),
+        ("aaopt_paper_fixed", "aaopt_zero_paper_fixed", "正文方向   对   同方向零残差"),
     ]
     fig, axes = plt.subplots(1,2,figsize=(13.8, 7.1))
     fig.subplots_adjust(left=.245, right=.975, top=.75, bottom=.17, wspace=.23)
@@ -137,12 +138,12 @@ def training():
     fig, axes = plt.subplots(2, 2, figsize=(12.7, 8.3))
     fig.subplots_adjust(left=.09,right=.965,top=.773,bottom=.15,hspace=.38,wspace=.22)
     header(fig, "AAOpt 扰动模型在哪些噪声档有效", "纵轴为噪声预测均方误差与零残差解析基线之比，低于 1 表示误差更小。",
-           "上排用固定验证子集，竖线标出按全时间误差选中的训练步。下排在独立抽取的验证样本上使用相同噪声，阴影标出推理使用的档位。")
+           "上排用固定验证子集，竖线标出按全时间误差选中的训练步。下排在独立抽取的验证样本上使用相同噪声，阴影为递减（绿）和均匀（红）调度的档位。")
     for j,(ds,label) in enumerate(DATASETS.items()):
         obj = json.loads((DOC/ds/"training.json").read_text(encoding="utf-8"))
         ax = axes[0,j]
         ax.set_title(label, fontsize=13,weight="bold",loc="left",pad=10)
-        for key,name,c in (("uniform","全时间",BLUE),("window","推理区间",RED)):
+        for key,name,c in (("uniform","全时间",BLUE),("window","均匀调度区间",RED)):
             series = [r["val"][key] for r in obj["history"]]
             y = [s["eps_mse"]/s["zero_eps_mse"] for s in series]
             x = [r["step"]/1000 for r in obj["history"]]
@@ -151,7 +152,8 @@ def training():
         ax.set_xlabel("训练步数（千步）")
         ax.legend(loc="best", frameon=False, ncol=2, fontsize=9)
         ax = axes[1,j]
-        ax.axvspan(150,350,alpha=.12,color=BLUE)
+        ax.axvspan(10,200,alpha=.09,color=AQUA)
+        ax.axvspan(150,350,alpha=.09,color=RED)
         rows = records(ds,"validation_by_time")
         for cond,name,c in (("linf8","8/255",AQUA),("linf4","4/255",BLUE),("l2_10","L2 = 1",RED)):
             use = [r for r in rows if r["condition"] == cond]
@@ -177,7 +179,7 @@ def examples(ds):
     # Set in advance: first 6 classes, first ID per class, regardless of prediction or quality.
     indices = list(range(6))
     names = [("input","干净原图"),("input","PGD-20"),("diffpure","DiffPure"),("mdsr","仅超分"),
-             ("puriflow","超分 + SDE"),("puriflow_iosd","超分 + iOSD"),("aaopt","AAOpt 默认"),("aaopt_paper","正文方向")]
+             ("puriflow","超分 + SDE"),("puriflow_iosd","超分 + iOSD"),("aaopt_fixed","AAOpt 公开"),("aaopt_paper_fixed","正文方向")]
     fig, ax = plt.subplots(len(indices),len(names),figsize=(13.5,12.1))
     fig.subplots_adjust(left=.05,right=.97,top=.855,bottom=.07,wspace=.07,hspace=.31)
     fig.text(.045,.956,DATASETS[ds]+"   同一原图的净化结果",fontsize=18,weight="bold")

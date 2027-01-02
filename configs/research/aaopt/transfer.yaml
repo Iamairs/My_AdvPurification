@@ -1,0 +1,16 @@
+# AAOpt 表 13 的 Transfer-PGD 对应先攻击分类器再净化。seq_t=1 在步末递减。
+aaopt:
+  steps: 20
+  lr: 0.02
+  weight: 0.6
+  schedule: linear
+  t_max: 0.20
+  t_min: 0.0
+  direction: observed_minus_estimate
+  reference_batch: 8
+# 同一固定攻击口径的 ScoreOpt-O 超参数来自其表 10，作为 PuriFlow 后端敏感性。
+scoreopt:
+  steps: 20
+  lr: 0.01
+  t_min: 0.15
+  t_max: 0.35

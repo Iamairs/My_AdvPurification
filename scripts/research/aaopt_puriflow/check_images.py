@@ -7,7 +7,7 @@ import torch
 
 from advpur.common.artifacts import atomic_json
 from advpur.common.evaluation.arithmetic import evaluation_arithmetic
-from advpur.research.aaopt_puriflow import experiment as e, protocol as p, report
+from advpur.research.aaopt_puriflow import experiment as e, protocol as p, report, transfer
 
 
 @torch.no_grad()
@@ -18,7 +18,7 @@ def replay(dataset, device):
     if p.record(study) != cohort:
         raise ValueError("Unbound input")
     summary = {}
-    for method in p.METHODS:
+    for method in transfer.METHODS:
         errors = {}
         for route in p.ROUTES:
             batch, _ = report.payload(dataset, cohort, method, route)

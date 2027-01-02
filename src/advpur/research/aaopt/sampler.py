@@ -20,10 +20,13 @@ class Recipe:
     t_max: float = .35
     direction: str = "observed_minus_estimate"
     reference_batch: int = 8
+    schedule: str = "uniform"
 
     def __post_init__(self):
         if (self.steps <= 0 or self.lr <= 0 or self.weight < 0 or self.reference_batch <= 0
-                or not 0 < self.t_min <= self.t_max < 1 or self.direction != "observed_minus_estimate"):
+                or not 0 <= self.t_min <= self.t_max < 1 or self.direction != "observed_minus_estimate"
+                or self.schedule not in ("uniform", "linear") or self.t_max <= 0
+                or (self.schedule == "uniform" and self.t_min == 0)):
             raise ValueError("Invalid AAOpt recipe")
 
 
@@ -56,8 +59,14 @@ class AAOpt(nn.Module):
         moments = (0., 0., 0)
         # Keep the effective epsilon in Adam invariant when a batch is split for memory.
         n = spec.reference_batch * image[0].numel()
+        value = spec.t_max
         for i in range(spec.steps):
-            sigma = torch.tensor(rng.uniform(spec.t_min, spec.t_max), device=image.device, dtype=torch.float64)
+            if spec.schedule == "uniform":
+                value = rng.uniform(spec.t_min, spec.t_max)
+            sigma = torch.tensor(value, device=image.device, dtype=torch.float64)
+            if spec.schedule == "linear":
+                # Match seq_t=1: decrement after the current evaluation, never call at zero.
+                value -= (spec.t_max-spec.t_min)/spec.steps
             z = torch.randn(x.shape, dtype=x.dtype, device=x.device, generator=gen)
             noisy = x + sigma*z
             x0 = predict(self.denoise, noisy, sigma)

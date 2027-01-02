@@ -83,3 +83,20 @@ class TestAAOpt(unittest.TestCase):
         self.assertEqual(train.settings("cifar10", False)["train"], 45000)
         with self.assertRaises(ValueError):
             AAOpt(Denoise(), None)
+
+    def test_classifier_only_schedule(self):
+        from advpur.research.aaopt_puriflow import transfer
+        x = torch.linspace(.2, .8, 24).view(2, 3, 2, 2)
+        spec = Recipe(**transfer.spec()["aaopt"])
+        model = AAOpt(Denoise(), Epsilon(), spec)
+        levels = []
+        y = model(x, seed=3, callback=lambda i, x, g, h, t: levels.append(float(t)))
+        z = model(x, seed=3)
+        torch.testing.assert_close(y, z, atol=0, rtol=0)
+        self.assertEqual(len(levels), 20)
+        self.assertAlmostEqual(levels[0], .2)
+        self.assertAlmostEqual(levels[-1], .01)
+        self.assertEqual((spec.lr, spec.weight), (.02, .6))
+        self.assertEqual(len(transfer.METHODS), 28)
+        with self.assertRaises(ValueError):
+            Recipe(t_min=0.)

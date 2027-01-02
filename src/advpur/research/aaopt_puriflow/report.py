@@ -12,11 +12,20 @@ import torch
 
 from ...common.artifacts import atomic_json, file_hash, json_hash
 from ..mimicdiffusion.statistics import bootstrap, interval, paired
-from . import experiment as e, protocol as p
+from . import experiment as e, protocol as p, transfer
 
 QUALITY = ("rmse", "ssim", "edge_cos", "moved", "layer1_rel", "layer4_rel", "layer1_cos", "layer4_cos", "ce")
 ROUTE_KEY = ("clean", "pgd", "fgsm", "aa", "attacks")
 CONTRASTS = (
+    ("aaopt_fixed", "aaopt_prior_fixed"), ("aaopt_fixed", "aaopt_zero_fixed"),
+    ("aaopt_fixed", "diffpure"), ("aaopt_fixed", "puriflow"), ("aaopt_fixed", "aaopt"),
+    ("aaopt_paper_fixed", "aaopt_fixed"), ("aaopt_paper_fixed", "aaopt_prior_fixed"),
+    ("aaopt_paper_fixed", "aaopt_zero_paper_fixed"), ("aaopt_paper_fixed", "diffpure"),
+    ("aaopt_paper_fixed", "puriflow"), ("aaopt_prior_fixed", "diffpure"),
+    ("aaopt_zero_fixed", "aaopt_prior_fixed"), ("aaopt_zero_paper_fixed", "aaopt_prior_fixed"),
+    ("puriflow_iosd_fixed", "iosd_fixed"), ("puriflow_iosd_fixed", "puriflow"),
+    ("puriflow_iosd_fixed", "puriflow_iosd"), ("iosd_fixed", "iosd"),
+    ("aaopt_fixed", "puriflow_iosd_fixed"), ("aaopt_paper_fixed", "puriflow_iosd_fixed"),
     ("puriflow", "diffpure"), ("puriflow", "cubic_sde"), ("puriflow", "mdsr"),
     ("puriflow_iosd", "iosd"), ("puriflow_iosd", "puriflow"),
     ("mdsr", "input"), ("mdsr", "cubic"), ("cubic", "input"), ("real", "input"),
@@ -57,10 +66,10 @@ def payload(ds, record, name, route):
     path = e.path_for(ds, name, route)
     meta = p.r.sar.read_json(path.with_suffix(".json"))
     ident = meta["identity"]
-    expected = e.binding(record, name, route, ident["weights"])
+    expected = transfer.binding(record, name, route, ident["weights"])
     batch = e.cache.cached(path, expected)
     audit = meta["audit"]
-    if (audit["n"] != 200 or audit["dataset"] != ds or audit["batch"] != p.batch(p.METHODS[name])
+    if (audit["n"] != 200 or audit["dataset"] != ds or audit["batch"] != p.batch(transfer.METHODS[name])
             or p.r.digest([batch["image"]]) != audit["image_sha256"]
             or p.r.digest([batch["pred"]]) != audit["pred_sha256"]
             or tuple(batch["image"].shape) != tuple(record["shape"])
@@ -170,7 +179,7 @@ def audit_origins(dataset, report, origins):
         if len(set(hashes)) > 1:
             raise ValueError("Mixed priors or perturbation models")
     for name, info in origins.items():
-        spec = p.METHODS[name]
+        spec = transfer.METHODS[name]
         if spec.stage == "sde":
             sde = p.sr.settings()["sde"]
             if (info["vp"] != baseline["prior"] or
@@ -193,7 +202,7 @@ def audit_origins(dataset, report, origins):
 def generate(dataset, partial=False):
     doc = p.DOC / dataset
     record = p.r.sar.read_json(doc / "cohort.json")
-    names = sum(p.settings()["groups"].values(), [])
+    names = sum(transfer.settings()["groups"].values(), [])
     if partial:
         names = [name for name in names if all(e.path_for(dataset, name, k).with_suffix(".json").exists()
                                                 for k in p.ROUTES)]
@@ -211,7 +220,7 @@ def generate(dataset, partial=False):
     store(doc / "artifacts.csv", digests)
     if trajectory:
         store(doc / "trajectory.csv", trajectory)
-    atomic_json(doc / "methods.json", dict(weights=origins, cohort=json_hash(record), grid=p.settings(),
+    atomic_json(doc / "methods.json", dict(weights=origins, cohort=json_hash(record), grid=transfer.settings(),
                                             code=p.r.rgb.code(__file__, p.__file__, e.__file__),
                                             data_sha256=file_hash(doc / "images.csv.gz")))
     print(dataset, len(names), "methods", len(rows), "observations", flush=True)
