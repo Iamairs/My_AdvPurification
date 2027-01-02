@@ -1,0 +1,18 @@
+{
+  "dataset": "mstar",
+  "n": 7200,
+  "reader": "75ded973368d3042dab08e7bd4ac5d0d68e37cdfd6624d24ac0b136a7f58d894",
+  "images": "cached FP32 after clipping",
+  "measures": "CPU FP64",
+  "max_absolute_difference": {
+    "rmse": 2.0563659205663498e-05,
+    "ssim": 1.188072126713513e-06,
+    "bright_iou": 0.0,
+    "edge_cos": 2.384185791015625e-07,
+    "moved": 1.9239570747231483e-05,
+    "paired_rmse": 2.270390473313455e-05
+  },
+  "classification": "CPU FP32",
+  "class_differences": [],
+  "records": "3706731e230ce37983eb671683a0a4e8d0f898a7a7044783f4a7b1d8a9b653f3"
+}

@@ -179,6 +179,17 @@ def run(directory, complete=False):
     samples, summary = table("samples"), table("summary")
     n = len(methods)
     verify(len(samples) == 800*n and len(summary) == 5*n, "Incorrect denominators")
+    if complete or (directory/"image_audit.json").exists():
+        audit = record("image_audit")
+        digest = hashlib.sha256(json.dumps(samples, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
+        verify(audit["n"] == len(samples) and audit["reader"] == cohort["sha256"]
+               and audit["dataset"] == directory.name and audit["records"] == digest, "Image replay differs")
+        verify(audit["class_differences"] == [], "Review the CPU/GPU classification discrepancies")
+        limits = dict(rmse=.0001, ssim=.0001, edge_cos=.0001, paired_rmse=.0001, moved=.0001)
+        if directory.name == "mstar":
+            limits["bright_iou"] = .0001
+        for key, limit in limits.items():
+            verify(0 <= audit["max_absolute_difference"][key] <= limit, "Review CPU/GPU differences for "+key)
     exact(summary, ("method", "scope"), ((k, s) for k in methods for s in SCOPES))
     verify(set(methods) == {row["method"] for row in samples}, "Incorrect method list")
     quality = ["rmse", "ssim", "clipped", "moved", "edge_cos", "paired_rmse", "same_prediction"]

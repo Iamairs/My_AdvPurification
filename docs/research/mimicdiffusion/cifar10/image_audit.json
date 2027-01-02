@@ -1,0 +1,17 @@
+{
+  "dataset": "cifar10",
+  "n": 8800,
+  "reader": "09b78656b9871f515d4d783d7f8da24a4dc8ab09c599bae22c9486e6689fc44a",
+  "images": "cached FP32 after clipping",
+  "measures": "CPU FP64",
+  "max_absolute_difference": {
+    "rmse": 1.7016943900216575e-05,
+    "ssim": 9.114636164248013e-05,
+    "edge_cos": 2.3841858043383013e-07,
+    "moved": 1.8565982827567495e-05,
+    "paired_rmse": 1.1933137926689596e-05
+  },
+  "classification": "CPU FP32",
+  "class_differences": [],
+  "records": "0379853c8fe759d538e859f9eac5de0b45cd2e121bd6ab1547c687a44c00b02d"
+}

@@ -3,7 +3,6 @@ from __future__ import annotations
 
 from copy import deepcopy
 import importlib.util
-import json
 from pathlib import Path
 
 import pytest
@@ -66,5 +65,4 @@ def test_duplicate_row_rejected():
 def test_archived_public_data(ds):
     mod = checker()
     path = mod.DOC / ds
-    methods = json.loads((path/"methods.json").read_text(encoding="utf-8"))
-    mod.run(path, complete="spatial" in methods and (path/"selection.json").exists())
+    mod.run(path, complete=True)

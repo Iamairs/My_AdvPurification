@@ -148,6 +148,40 @@ def trajectories():
     finish(fig, "trajectories")
 
 
+def matched_errors():
+    """Use one common clean-correct subset for all three methods, then split their errors."""
+    fig, axes = plt.subplots(1, 2, figsize=(12.2, 5.8))
+    fig.subplots_adjust(left=.115, right=.964, bottom=.23, top=.72, wspace=.44)
+    title(fig, "干净原片都判对时，受扰后还会错多少",
+          "只保留原片与三种净化结果都判对的干净图，再取攻击成功的判断。条形长度为错误率，右侧为错误数 / 总数。")
+    for ax, ds in zip(axes, DATASETS, strict=True):
+        samples = table(ds, "samples")
+        y = np.asarray(record(ds, "cohort")["labels"])
+        keys = ("diffpure", "public", "calibrated")
+        pred = {k: np.asarray([int(r["pred"]) for r in samples if r["method"] == k]).reshape(4, len(y))
+                for k in ("input", *keys)}
+        ids = np.logical_and.reduce([v[0] == y for v in pred.values()])
+        success = ids & (pred["input"][1:] != y)
+        n = success.sum()
+        same = np.asarray([((pred[k][1:] == pred["input"][1:]) & success).sum() for k in keys])
+        wrong = np.asarray([((pred[k][1:] != y) & success).sum() for k in keys])
+        print(ds, "all three matched", int(ids.sum()), n, "same", same, "wrong", wrong)
+        ax.barh([2,1,0], 100*same/n, height=.48, color=CORAL, label="仍为攻击输入的错误类别")
+        ax.barh([2,1,0], 100*(wrong-same)/n, left=100*same/n, height=.48, color="#7698ad", label="其他错误类别")
+        for i, v in enumerate(wrong):
+            ax.text(100*v/n+2, 2-i, f"{v}/{n}", ha="left", va="center", fontsize=10.5)
+        ax.set_yticks([2,1,0], ["DiffPure","公开版", "验证选值"])
+        ax.set(xlim=(0,102), xticks=[0,25,50,75,100], ylim=(-.6,2.6))
+        ax.tick_params(length=0, pad=8)
+        ax.set_axisbelow(True)
+        ax.grid(axis="x", color="#e4ebf0", linewidth=.75)
+        ax.xaxis.set_major_formatter(mpl.ticker.PercentFormatter(100, decimals=0))
+        ax.set_title(f"{DATASETS[ds]}    /    {ids.sum()} 张原片", loc="left", weight="bold", pad=10, fontsize=12)
+    handles, names = axes[0].get_legend_handles_labels()
+    fig.legend(handles, names, loc="lower center", bbox_to_anchor=(.5,.034), frameon=False, ncol=2)
+    finish(fig, "matched")
+
+
 def development():
     fig, axes = plt.subplots(1, 2, figsize=(12.2, 5.6))
     fig.subplots_adjust(left=.063, right=.97, bottom=.21, top=.70, wspace=.19)
@@ -211,6 +245,8 @@ if __name__ == "__main__":
     performance()
     if all((DOC/ds/"selection.json").exists() for ds in DATASETS):
         development()
+        if all("calibrated" in record(ds, "methods") for ds in DATASETS):
+            matched_errors()
     if args.examples:
         for dataset in DATASETS:
             examples(dataset)
