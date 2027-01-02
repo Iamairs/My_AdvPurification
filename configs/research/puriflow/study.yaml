@@ -16,3 +16,9 @@ iosd:
   lr: 0.1
   t_min: 0.4
   t_max: 0.6
+# 额外敏感性对照，非原文 ESRGAN 权重。
+real_x2:
+  commit: 651835a1b9d38dbbdaf45750f56906be2364f01a
+  url: https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.1/RealESRGAN_x2plus.pth
+  checkpoint: checkpoints/puriflow/RealESRGAN_x2plus.pth
+  sha256: 49fafd45f8fd7aa8d31ab2a22d14d91b536c34494a5cfe31eb5d89c2fa266abb

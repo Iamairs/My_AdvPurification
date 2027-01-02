@@ -1,0 +1,12 @@
+# 每套数据使用基线固定的 200 个 ID，每类 20 张。三种攻击重复使用这些原片。
+output: outputs/aaopt_puriflow
+seed: 1
+batch_sde: 16
+batch_opt: 8
+bootstrap: {seed: 14231, draws: 10000}
+groups:
+  base: [input, diffpure, mdsr, puriflow]
+  iosd: [iosd, puriflow_iosd]
+  aaopt: [aaopt_prior, aaopt, aaopt_paper, aaopt_zero, aaopt_zero_paper]
+  resize: [cubic, cubic_sde, mdsr_aa, puriflow_aa, real, real_sde]
+  short: [diffpure10, puriflow10, cubic10, real10]
