@@ -261,5 +261,27 @@
         "src/advpur/research/mimicdiffusion/edm.py": "49bcb5759354ebd4dd4f8287ce9e59d298149246d5940cdd784272a54920c4cd"
       }
     }
+  },
+  "calibrated": {
+    "prior": "3930e969587b28edb5faf6b9ffcd0d6feaf3b55b17af177bd1ac3a3cd6b795c0",
+    "spec": {
+      "first": 21,
+      "last": 89,
+      "rho": 375.0,
+      "reference_batch": 16,
+      "interpolation": "nearest",
+      "rule": "public",
+      "long": true,
+      "short": true
+    },
+    "files": {
+      "clean": "d75e2702433208c1f1b625f47a6d43a3028ed201e8479926fb919f644e2c2658",
+      "pgd_8_255": "77b7b2972cfa785fea8ee29616198d6d75e30f560e5bfddc06e19b7fadbeb80e",
+      "fgsm_8_255": "439c9f49d854dcf6cd56cdfe8456be8c2d6c3700a81cf2b921ace0ad095f14e2",
+      "autoattack_8_255": "3482b38df4957da064a6fadcd252ae5a5282f7ea73c3e4d652e11bf2229a2e49"
+    },
+    "extra": {
+      "selection": "f5dd5887c913da09cbd4b29111048758497c5804768bac2719f94ba1992172c7"
+    }
   }
 }

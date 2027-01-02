@@ -156,5 +156,27 @@
       "mode": "native VP",
       "edm_code": null
     }
+  },
+  "calibrated": {
+    "prior": "eaafeb3c2bb941c6362e62e799adc25bb3b2bc6a725ae164d70022573a066199",
+    "spec": {
+      "first": 21,
+      "last": 89,
+      "rho": 12000.0,
+      "reference_batch": 16,
+      "interpolation": "nearest",
+      "rule": "public",
+      "long": true,
+      "short": true
+    },
+    "files": {
+      "clean": "5dc5c30fa6cc3f4d425ed178040aac2efd24275ddcd79cfda86a2a53ce88e22a",
+      "pgd_8_255": "805e011968f293826d0ec1c75cd9203dbdae3dcac601fcc00a3d3f6e5e2334dd",
+      "fgsm_8_255": "2c94d4695a9837d2c18a7515e76c3057277c2266d639a624b6737e4f8b35901e",
+      "autoattack_8_255": "df13abf9142f213d25e016c3ce3dfedc1e177616235bcb2232f913c3848a4506"
+    },
+    "extra": {
+      "selection": "3c8dbd25292c02e4cd94d77e1f4318d6e40c6bc8f5c96fb5af55f0f0a973eb89"
+    }
   }
 }

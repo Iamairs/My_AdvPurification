@@ -148,6 +148,35 @@ def trajectories():
     finish(fig, "trajectories")
 
 
+def development():
+    fig, axes = plt.subplots(1, 2, figsize=(12.2, 5.6))
+    fig.subplots_adjust(left=.063, right=.97, bottom=.21, top=.70, wspace=.19)
+    title(fig, "公开版引导强度对干净验证图的影响", "各数据集单独取 100 张验证图。大圆圈为按判对数选定的系数，虚线为公开默认值。")
+    for ax, field, caption in zip(axes, ("correct", "rmse"), ("正确率", "相对原图的 RMSE"), strict=True):
+        axis_style(ax)
+        ax.axvline(3, color=MUTED, ls="--", lw=1, zorder=1)
+        for ds, color in zip(DATASETS, (TEAL, CORAL), strict=True):
+            values = record(ds, "selection")
+            x = np.arange(len(values["rows"]))
+            y = [r[field] for r in values["rows"]]
+            best = values["identity"]["ratios"].index(values["selected"])
+            ax.plot(x, y, "o-", color=color, lw=2, ms=5, label=DATASETS[ds])
+            ax.scatter([best],[y[best]], s=125, facecolors="white", edgecolors=color, lw=2, zorder=3)
+            ax.scatter([best],[y[best]], s=16, color=color, zorder=4)
+            ax.set_xticks(x, [f"{v['rho']:g}" for v in values["rows"]], fontsize=9.5)
+        if field == "correct":
+            ax.set_ylim(0,105)
+            ax.yaxis.set_major_formatter(mpl.ticker.PercentFormatter(100, decimals=0))
+        else:
+            ax.set_ylim(0,None)
+        ax.set_title(caption, loc="left", fontsize=12, weight="bold", pad=9)
+        ax.set_xlabel("引导系数 ρ（按倍数排列）", labelpad=9)
+    handles, names = axes[0].get_legend_handles_labels()
+    fig.legend(handles, names, loc="upper right", bbox_to_anchor=(.985,.98), frameon=False, ncol=2)
+    fig.text(.035, .032, "只更改 ρ，保持 16 张的参考分母和 69 次引导。测试图和攻击缓存不参与选值。", color=MUTED, fontsize=10)
+    finish(fig, "calibration")
+
+
 def performance():
     fig, axes = plt.subplots(2, 1, figsize=(11.5, 8.25))
     fig.subplots_adjust(left=.087, right=.98, top=.792, bottom=.109, hspace=.55)
@@ -180,6 +209,8 @@ if __name__ == "__main__":
     style()
     trajectories()
     performance()
+    if all((DOC/ds/"selection.json").exists() for ds in DATASETS):
+        development()
     if args.examples:
         for dataset in DATASETS:
             examples(dataset)
