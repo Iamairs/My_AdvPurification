@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 
+import numpy as np
 import torch
 
 from ...common.artifacts import atomic_json
@@ -34,9 +35,12 @@ def probe(dataset, device):
     generator = torch.Generator(device=device).manual_seed(seed)
     ids = torch.randperm(bank.size(1), device=device, generator=generator)[:n]
     noise = torch.randn((n, *bank.shape[2:]), device=device, generator=generator)
+    # Each example sees all six conditions. Resample validation IDs jointly.
+    counts = np.random.default_rng(seed).multinomial(n, np.full(n, 1/n), size=2000)
+    by_t = {}
     for i, cond in enumerate(("clean", *pairs.TYPES)):
         target = bank[i, ids]
-        for t in (0, 10, 30, 75, 150, 200, 250, 300, 349, 500):
+        for t in sorted({0, 75, 250, 300, 349, 500, *range(10, 201, 10)}):
             t_batch = torch.full((n,), t, dtype=torch.long, device=device)
             z = network.corrupt(target, t_batch, noise, table)
             eps = torch.cat([model(x, times) for x, times in
@@ -46,14 +50,28 @@ def probe(dataset, device):
             def rms(x):
                 return float(x.double().square().mean().sqrt())
             error, zero = rms(estimate-target), rms(target)
+            err2 = (estimate-target).double().square().mean((1, 2, 3)).cpu().numpy()
+            mag2 = target.double().square().mean((1, 2, 3)).cpu().numpy()
+            by_t.setdefault(t, []).append((err2, mag2))
+            if zero == 0:
+                low, high = None, None
+            else:
+                low, high = np.quantile((counts @ err2)/(counts @ mag2), [.025, .975])
             records.append(dict(condition=cond, t=t, n=n, alpha=float(a), sigma=float(b),
                                 eps_rmse=rms(eps-noise), eps_zero=rms(z/b-noise),
                                 target_rmse=zero*127.5, predict_rmse=error*127.5,
                                 relative_mse=None if zero == 0 else (error/zero)**2,
-                                estimate_rms=rms(estimate)*127.5,
+                                ratio_low=low, ratio_high=high, estimate_rms=rms(estimate)*127.5,
                                 cos=None if zero == 0 else float(torch.nn.functional.cosine_similarity(
                                     estimate.flatten(1), target.flatten(1)).mean())))
+    aggregate = []
+    for t, values in by_t.items():
+        err, mag = np.asarray(values).mean(0)
+        low, high = np.quantile((counts @ err)/(counts @ mag), [.025, .975])
+        aggregate.append(dict(t=t, n=n, conditions=len(values), relative_mse=float(err.mean()/mag.mean()),
+                              low=low, high=high))
     report.store(out / "validation_by_time.csv", records)
+    report.store(out / "validation_balanced.csv", aggregate)
     for key in ("uniform", "window"):
         print(dataset, meta["step"], key, selection[key]["eps_mse"], selection[key]["zero_eps_mse"])
     print("relative MSE", [(r["condition"], round(r["relative_mse"], 4)) for r in records
