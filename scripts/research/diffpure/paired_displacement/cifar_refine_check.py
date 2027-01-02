@@ -11,24 +11,29 @@ def check(device):
     key = info["routes"][1]
     pack = get(1)
     x = pack["raw"]
-    results = {}
     with torch.no_grad():
         obs = pilot(pur, pack, z, info, 1)
         _, expected, _ = deployed(pack, z, obs, info["sigma_top"])
+    results = verify(pur, net, x, z, expected, scores[key]["views"], f.purify, "_new")
+    c.atomic_json(DOC / "smoke.json", dict(id=info["ids"][0], route=key, results=results))
+
+
+def verify(pur, net, x, z, expected, rows, purify, suffix):
+    results = {}
     for name in PROPOSED:
         with torch.no_grad():
-            b = f.purify(pur, x[:100], name, z[:100])
-            ref = expected[name + "_new"][:100]
+            b = purify(pur, x[:100], name, z[:100])
+            ref = expected[name + suffix][:100]
             torch.testing.assert_close(b, ref, rtol=0.0, atol=2.0e-6)
-            fixed = f.purify(pur, x[:1], name, z[:1])
+            fixed = purify(pur, x[:1], name, z[:1])
             diff = float((fixed - b[:1]).abs().max())
             assert diff < 1 / 255
             pred = int(net(fixed).argmax(1))
-            assert pred == scores[key]["views"][name + "_new"]["pred"][0]
-            flip = f.purify(pur, x[:1], name, -z[:1])
+            assert pred == rows[name + suffix]["pred"][0]
+            flip = purify(pur, x[:1], name, -z[:1])
             torch.testing.assert_close(fixed, flip, rtol=0.0, atol=1.0e-6)
         a = x[:1].detach().requires_grad_()
-        out = f.purify(pur, a, name, z[:1])
+        out = purify(pur, a, name, z[:1])
         torch.testing.assert_close(out, fixed, rtol=0.0, atol=1.0e-6)
         grad = torch.autograd.grad(net(out).square().mean(), a)[0]
         assert grad.isfinite().all() and grad.norm() > 0
@@ -41,7 +46,7 @@ def check(device):
             grad_norm=float(grad.norm()),
         )
         print(name, results[name], flush=True)
-    c.atomic_json(DOC / "smoke.json", dict(id=info["ids"][0], route=key, results=results))
+    return results
 
 
 if __name__ == "__main__":
