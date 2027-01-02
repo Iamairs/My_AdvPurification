@@ -154,3 +154,28 @@ def test_six_order_decomposition_interaction(monkeypatch):
     d = decompose(values)
     for name, coefficient in dict(mean=5, spread=4, pattern=3, combined=8, shape=4, total=12).items():
         np.testing.assert_allclose(d[name], basis * coefficient)
+
+
+def test_sign_even_gate_and_energy(monkeypatch):
+    monkeypatch.syspath_prepend(
+        str(Path(__file__).resolve().parents[3] / "scripts/research/diffpure/paired_displacement")
+    )
+    from cifar_channels_gate import gate, parity, factors
+
+    gen = torch.Generator().manual_seed(7)
+    a, b = torch.randn(2, 4, 12, 4, 6, dtype=torch.float64, generator=gen)
+    p, n, z = (a + b).relu(), (a - b).relu(), a.relu()
+    even, odd = parity(p, n, z)
+    torch.testing.assert_close(even, gate(a, b))
+    torch.testing.assert_close(even, parity(n, p, z)[0])
+    torch.testing.assert_close(-odd, parity(n, p, z)[1])
+    torch.testing.assert_close(even.square() + odd.square(), 0.5 * ((p - z).square() + (n - z).square()))
+    torch.testing.assert_close(z + even + odd, p)
+    torch.testing.assert_close(z + even - odd, n)
+    linear = factors(a + b, a - b, a, a + 0.5 * b)
+    assert max(linear["share"]) < 1.0e-25
+    assert max(linear["pooled_share"]) < 1.0e-25
+    same = factors(p, p, z, p)
+    assert same["share"] == [1.0] * len(a)
+    assert same["lower"] == [1.0] * len(a)
+    assert not any(any(v) for v in factors(a, a, a, a).values())
