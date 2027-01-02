@@ -1,0 +1,82 @@
+{
+  "id": "test/airplane/006491.png",
+  "route": "pgd_ce_exact",
+  "results": {
+    "variance": {
+      "batch_gap": 0.0,
+      "single_gap": 2.5033950805664062e-06,
+      "pred": 0,
+      "swap_gap": 0.0,
+      "grad_gap": 0.0,
+      "grad_norm": 1846.8121337890625
+    },
+    "adaptive": {
+      "batch_gap": 0.0,
+      "single_gap": 1.341104507446289e-06,
+      "pred": 0,
+      "swap_gap": 0.0,
+      "grad_gap": 0.0,
+      "grad_norm": 1932.230224609375
+    },
+    "middle": {
+      "batch_gap": 0.0,
+      "single_gap": 3.445148468017578e-05,
+      "pred": 0,
+      "swap_gap": 0.0,
+      "grad_gap": 0.0,
+      "grad_norm": 1747.91162109375
+    }
+  },
+  "with_edge": {
+    "variance": {
+      "batch_gap": 0.0,
+      "single_gap": 1.2516975402832031e-06,
+      "pred": 0,
+      "swap_gap": 0.0,
+      "grad_gap": 0.0,
+      "grad_norm": 1730.209716796875
+    },
+    "adaptive": {
+      "batch_gap": 0.0,
+      "single_gap": 7.152557373046875e-07,
+      "pred": 0,
+      "swap_gap": 0.0,
+      "grad_gap": 0.0,
+      "grad_norm": 1682.54541015625
+    },
+    "middle": {
+      "batch_gap": 0.0,
+      "single_gap": 3.445148468017578e-05,
+      "pred": 0,
+      "swap_gap": 0.0,
+      "grad_gap": 0.0,
+      "grad_norm": 1880.3538818359375
+    }
+  },
+  "sharpened_average": {
+    "variance": {
+      "batch_gap": 0.0,
+      "single_gap": 3.6954879760742188e-06,
+      "pred": 0,
+      "swap_gap": 0.0,
+      "grad_gap": 0.0,
+      "grad_norm": 1810.17822265625
+    },
+    "adaptive": {
+      "batch_gap": 0.0,
+      "single_gap": 1.8477439880371094e-06,
+      "pred": 0,
+      "swap_gap": 0.0,
+      "grad_gap": 0.0,
+      "grad_norm": 1845.797607421875
+    },
+    "middle": {
+      "batch_gap": 0.0,
+      "single_gap": 3.451108932495117e-05,
+      "pred": 0,
+      "swap_gap": 0.0,
+      "grad_gap": 0.0,
+      "grad_norm": 2059.055419921875
+    }
+  }
+}
