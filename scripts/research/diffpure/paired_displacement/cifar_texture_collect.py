@@ -55,13 +55,13 @@ def load(case, device):
 
 
 @torch.no_grad()
-def run(device, cases):
+def run(device, cases, *, specs=CASES, level=100):
     cfg, make, net, meta = ds.prepare("cifar10", device)
     old = ds.cp.read(PARENT / "main.json")
     assert meta == old["network"]
-    pur = make(100)
+    pur = make(level)
     for case in cases:
-        offset, seed, guided = CASES[case]
+        offset, seed, guided = specs[case]
         part, data, inputs = ds.take_cifar(cfg, net, device, offset)
         assert len(set(part.digests)) == 200 and len(set(part.ids)) == 200
         assert set(part.ids).isdisjoint(inputs.get("excluded", []))
@@ -70,7 +70,7 @@ def run(device, cases):
             case=case,
             seed=seed,
             guided=guided,
-            level=100,
+            level=level,
             batch=BATCH,
             ids=part.ids,
             labels=part.labels.tolist(),
@@ -82,10 +82,10 @@ def run(device, cases):
             field=ds.resources.tensor_digest([z]),
             images={k: ds.resources.tensor_digest([x]) for k, x in data.items()},
         )
-        if not offset:
+        if not offset and case == "dev":
             assert all(info[k] == old[k] for k in ("images", "ids", "labels", "field", "schedule"))
-        else:
-            assert len(inputs["excluded"]) == 800 and set(old["ids"]) <= set(inputs["excluded"])
+        elif offset:
+            assert len(inputs["excluded"]) == offset and set(old["ids"]) <= set(inputs["excluded"])
         print(case, info["routes"], "verified", flush=True)
         folder = ROOT / case
         atomic_json(folder / "protocol.json", info)

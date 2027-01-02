@@ -1,0 +1,41 @@
+{
+  "images": "421674bb561513e3c50f0147f5ff9f90261baf31be3d66f1df193ed05104e2be",
+  "net": {
+    "files": {
+      "mobilenetv2": [
+        "cifar10_mobilenetv2_x1_0-fe6a5b48.pt",
+        "fe6a5b4808c9b1b7a440c02fa19a10dc3d8ea5c63e38381b2f60b1937958735e"
+      ],
+      "shufflenetv2": [
+        "cifar10_shufflenetv2_x1_0-98807be3.pt",
+        "98807be3dc892c61e7be9930e1bd2fbf801e58a21e0ec17efc79a24ff5047285"
+      ]
+    },
+    "upstream": "786c16252c0fc58ee9adac063f8337cc4a7a497a",
+    "mean": [
+      0.4914,
+      0.4822,
+      0.4465
+    ],
+    "std": [
+      0.2023,
+      0.1994,
+      0.201
+    ],
+    "torchvision": "0.25.0+cu128"
+  },
+  "ref_code": {
+    "mobilenetv2": "8d78f491e55286754c0faad9f70fac8e329f7073c930d7aa68962cb2aae69938",
+    "shufflenetv2": "7a23e8bc69fd4a318acee149ee0e0e8e5fdf36c0aa8f0ab1a3d8bb31e0a32f30"
+  },
+  "stats": {
+    "mobilenetv2": {
+      "clean_correct": 187,
+      "max_abs": 0.0
+    },
+    "shufflenetv2": {
+      "clean_correct": 181,
+      "max_abs": 0.0
+    }
+  }
+}
