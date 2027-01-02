@@ -179,3 +179,67 @@ def test_sign_even_gate_and_energy(monkeypatch):
     assert same["share"] == [1.0] * len(a)
     assert same["lower"] == [1.0] * len(a)
     assert not any(any(v) for v in factors(a, a, a, a).values())
+
+
+def test_equal_channel_and_matched_edge(monkeypatch):
+    from advpur.research.diffpure.paired_displacement import cifar_luma as lm
+
+    gen = torch.Generator().manual_seed(7)
+    a, b, d = tuple(torch.rand(3, 4, 3, 7, 9, dtype=torch.float64, generator=gen))
+    d = (d - 0.5) / 10
+    detail = ch.intensity(d)
+    edge = lm.matched_edge(b, detail)
+    torch.testing.assert_close(ch.colour(edge), torch.zeros_like(edge))
+    torch.testing.assert_close(edge.square().mean((1, 2, 3)), detail.square().mean((1, 2, 3)))
+    assert (detail.square().sum(1) <= d.square().sum(1) + 1.0e-14).all()
+    assert lm.matched_edge(torch.zeros_like(d), detail).count_nonzero() == 0
+    torch.testing.assert_close(lm.combine(a, b, d), ((a + b) * 0.5 + detail).clamp(0, 1))
+    inputs = tuple(t.requires_grad_() for t in (a, b, d))
+    blended = lm.blend(*inputs)
+    torch.testing.assert_close(blended, ((a + b) * 0.5 + 0.5 * (detail + edge)).clamp(0, 1))
+    torch.testing.assert_close(blended[:1], lm.blend(*(q[:1] for q in inputs)))
+    grads = torch.autograd.grad(blended.square().mean(), inputs)
+    assert all(v.isfinite().all() and v.norm() > 0 for v in grads)
+
+
+def test_center_omission_in_bounded_fit(monkeypatch):
+    monkeypatch.syspath_prepend(
+        str(Path(__file__).resolve().parents[3] / "scripts/research/diffpure/paired_displacement")
+    )
+    from cifar_luma_score import fit
+
+    q = torch.ones(1, 3, 7, 7, dtype=torch.float64)
+    r = torch.zeros_like(q)
+    r[:, :, 3, 3] = 1
+    assert fit(q, r)[0, 0, 3, 3] == pytest.approx(1 / 25)
+    assert fit(q, r, omit=True)[0, 0, 3, 3] == 0
+    assert fit(q, r, omit=True)[0, 0, 4, 3] == pytest.approx(1 / 24)
+    torch.testing.assert_close(fit(q, 2 * q), q)
+    torch.testing.assert_close(fit(q, -0.5 * q, omit=True), -0.5 * q)
+    assert fit(r * 0, q).count_nonzero() == 0
+
+
+def test_archived_observations_roundtrip(monkeypatch, tmp_path):
+    import json
+    from pathlib import Path
+
+    monkeypatch.syspath_prepend(
+        str(Path(__file__).resolve().parents[3] / "scripts/research/diffpure/paired_displacement")
+    )
+    from cifar_luma_archive import write_scores, load_scores
+
+    target = tmp_path / "metrics.npz"
+    data = {
+        "group": {
+            "metrics": [None, 0.25, 0.5],
+            "pred": [0, 1, 7],
+            "better": [True, False, True],
+            "empty": {},
+        }
+    }
+    write_scores(target, data)
+    assert json.dumps(load_scores(target)) == json.dumps(data)
+    with pytest.raises(ValueError):
+        write_scores(target, {"lossy": [1 / 3, 0.5]})
+    with pytest.raises(ValueError):
+        write_scores(target, {"infinite": [float("inf"), 1.0]})

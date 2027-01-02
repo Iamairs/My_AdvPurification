@@ -115,8 +115,8 @@ def combine(a, s, method):
     return (base + detail).clamp(0, 1)
 
 
-def reconstruct(pur, a, method, z=None, guided=True):
-    """Return the reconstruction and its already computed intensity reference."""
+def decompose(pur, a, method, z=None, guided=True):
+    """Share both complete trajectories and the reference across reconstruction controls."""
     if method not in METHODS or pur.noise_steps != 100:
         raise ValueError("Expected one of the three methods at level 100")
     if a.ndim != 4 or a.shape[1:] != (3, 32, 32):
@@ -125,7 +125,14 @@ def reconstruct(pur, a, method, z=None, guided=True):
     p, n, mid = rgb.paths(pur, a, z, guided)
     obs = probe(pur, a, z)
     s = parts(a, z, p, n, mid, obs, sigma(pur, 99))
-    return combine(a, s, method), obs["anchor"]
+    u, d = components(a, s, method)
+    return u, d, obs["anchor"]
+
+
+def reconstruct(pur, a, method, z=None, guided=True):
+    """Return the reconstruction and its already computed intensity reference."""
+    u, d, b = decompose(pur, a, method, z, guided)
+    return (u + d).clamp(0, 1), b
 
 
 def purify(pur, a, method, z=None, guided=True):
