@@ -1,0 +1,21 @@
+# 只读取已绑定的测试输入。配置与模型路径均相对于项目根目录。
+mstar: configs/research/diffpure/mstar_linear/retrain.yaml
+cifar10: configs/research/diffpure/cifar10_levels.yaml
+edm:
+  source: third_party/mimicdiffusion/edm
+  commit: 008a4e5316c8e3bfe61a62f874bddba254295afb
+  checkpoint: checkpoints/mimicdiffusion/cifar10/edm-cifar10-32x32-uncond-vp.pkl
+  sha256: 4d5dcc1f1d0d41c8934ad21626eeddbdc0460182becf9fc059a0631b1eedb4da
+official:
+  source: tmp/mimicdiffusion/upstream
+  commit: 1a119970a426763207c1ca0088e0215c748b5c90
+  reference_batch: 16
+  strength: 3000
+  steps: 100
+test:
+  per_class: 20
+  seed: 1
+  bootstrap_seed: 14231
+  draws: 10000
+  diffpure: {cifar10: 100, mstar: 120}
+output: outputs/mimicdiffusion
