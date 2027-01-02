@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>对抗净化方案 · 指标汇总</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172e42;--mute:#536a78;--line:#dae3e8;--green:#00695c;--navy:#11324a;--blue:#245988}
+body{margin:0;color:var(--ink);font:14px/1.5 "Segoe UI","Microsoft YaHei",sans-serif;background:#f3f6f7;font-variant-numeric:tabular-nums}
+main{width:96%;max-width:1730px;margin:18px auto 28px}
+header,.row,.end,footer,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{margin:0 0 15px;justify-content:space-between}
+.small{color:var(--mute);font-size:12px}
+h1{font-size:25px;line-height:1.4;margin:0 0 3px;letter-spacing:.5px}
+h1 span{font-weight:400;color:#5a7383;font-size:15px;letter-spacing:0}
+button,select,input{font:inherit;font-size:13px;border:1px solid #c9d6de;color:var(--ink);background:white;border-radius:6px;padding:8px 11px;min-height:34px}
+select{max-width:225px;padding:6px}
+button,select,summary{cursor:pointer}
+button:hover:not(:disabled),select:hover{border-color:var(--green);color:var(--green);background:#f2faf8}
+button:disabled{opacity:.42;cursor:default}
+input:focus,select:focus,button:focus-visible{outline:2px solid #298e82;outline-offset:1px}
+#download{background:var(--green);border-color:var(--green);color:white}
+#download:hover{background:#005e55}
+.panel{background:white;border:1px solid #d5e0e5;border-radius:10px;overflow:hidden}
+nav{padding:14px 15px 6px;gap:6px}
+nav button{padding:6px 11px;min-height:32px;background:#f3f6f8;border-color:transparent;font-weight:500}
+nav button[aria-pressed=true],nav button[aria-pressed=true]:hover{background:var(--navy);color:white}
+#desc{margin:6px 16px 13px;color:#23495e;line-height:1.6}
+.filters{display:flex;gap:7px;align-items:center;flex-wrap:wrap;background:#f7fafb;border-top:1px solid var(--line);padding:10px 15px}
+#query{min-width:215px;flex:1}
+#reset{border-color:transparent;background:transparent;color:var(--blue)}
+.tools{justify-content:space-between;gap:6px;padding:9px 16px}
+.tools b{font-size:15px}
+.tools label{display:flex;align-items:center;gap:5px}
+.tools select{padding:2px 6px;font-size:12px;min-height:28px}
+#pane{overflow:auto;max-height:calc(100vh - 363px);min-height:290px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);scrollbar-color:#adbec7 #f2f6f7}
+table{width:100%;border-spacing:0;text-align:right;font-size:13px;white-space:nowrap;line-height:1.42}
+th{padding:0;position:sticky;top:0;background:#e8f0f3;color:#21475a;z-index:2;border-bottom:1px solid #c3d2db}
+th button{border:0;background:transparent;width:100%;text-align:inherit;min-height:38px;font-size:12px;font-weight:650;padding:8px 11px}
+th button:hover:not(:disabled){background:#dfecef}
+th:first-child,td:first-child{position:sticky;left:0;text-align:left;box-shadow:1px 0 #dce5eb}
+th:first-child{z-index:4}
+td:first-child{z-index:1;max-width:355px;white-space:normal;min-width:185px}
+td{padding:9px 11px;background:white;border-bottom:1px solid #e8eff2}
+tr:nth-child(even) td{background:#f8fafb}
+tr:hover td{background:#eef6f5}
+tr.selected td{background:#e8f5f2}
+tr[data-set] td:first-child{border-left:3px solid #42a395}
+tr[data-set="linear"] td:first-child{border-left-color:#6698c6}
+tr[data-set="old"] td:first-child{border-left-color:#c19655}
+tr td em{display:block;color:#546d7c;font-style:normal;font-size:11px;margin-top:3px}
+tr td.left,th.left{text-align:left}
+tr td.adv{font-weight:700;color:#006458;background-image:linear-gradient(to right,#1b99831b var(--v),transparent var(--v))}
+tr td.joint_rate{font-weight:650;color:#214f83;background-image:linear-gradient(to right,#4779c21b var(--v),transparent var(--v))}
+tr td.missing{color:#8697a1}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+.meth{border:0;background:transparent;color:#14384e;padding:0;min-height:0;text-align:left;font-weight:600;line-height:1.5;overflow-wrap:anywhere}
+.meth::after{content:" ＋";color:var(--green);font-weight:400}
+[aria-expanded=true].meth::after{content:" −"}
+.detail>td:first-child{position:static;background:#edf6f6;white-space:normal;padding:0;border-bottom:2px solid #b1d5ca;max-width:none;box-shadow:none}
+.info{padding:16px 20px;position:sticky;left:0;width:min(90vw,1400px);display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px 19px}
+.info b{display:block;color:#567485;font-size:12px;font-weight:500}
+.info .wide{grid-column:1/-1;overflow-wrap:anywhere}
+.end{justify-content:space-between;padding:8px 15px;color:var(--mute);font-size:12px}
+.end button{min-height:28px;padding:3px 8px}
+footer{margin-top:13px;color:var(--mute);font-size:12px;justify-content:space-between}
+details{width:100%;border:1px solid var(--line);padding:11px 15px;border-radius:7px;background:white}
+summary{font-size:13px;font-weight:600;color:#2d546b}
+details p{max-width:1020px;margin:9px 0}
+#zero{font-size:14px;text-align:center;padding:35px;color:var(--mute)}
+#mobile{display:none}
+@media(max-width:900px){main{width:98%;margin:12px auto}h1{font-size:21px}h1 span{display:none}header{margin:0 6px 10px}
+nav{flex-wrap:nowrap;overflow-x:auto;padding:10px 9px 6px}nav button{flex-shrink:0}#desc{font-size:12px;margin:4px 11px 10px}
+.filters{padding:8px}.filters select{max-width:calc(50vw - 22px);flex:1}#query{min-width:100%}.tools{padding:7px 10px}
+#pane{max-height:65vh}td{padding:8px}td:first-child{max-width:160px;min-width:125px}#mobile{display:block}#help{display:none}.meth{font-size:12px}.info{grid-template-columns:1fr 1fr}.end{padding:6px 8px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><h1>对抗净化方案指标汇总 <span> / CIFAR-10 与 MSTAR</span></h1>
+<div class="small" id="overview">项目实验记录 · 2027 年 1 月 3 日</div></div>
+<div class="row"><button id="reset">清空筛选</button><button id="download">导出当前结果 ↓</button></div>
+</header>
+<section class="panel">
+<nav id="views" aria-label="快捷筛选"></nav>
+<p id="desc"></p>
+<div class="filters">
+<input type="search" id="query" placeholder="查全部方案、编号、关键词…" aria-label="搜索记录">
+<select id="ds" aria-label="数据版本"></select>
+<select id="block" aria-label="对照组"></select>
+<select id="reader" aria-label="读图模型"></select>
+<select id="attacks" aria-label="攻击条件"></select>
+<select id="kind" aria-label="记录类型"></select>
+<select id="output" aria-label="判别依据"></select>
+</div>
+<div class="row tools"><div aria-live="polite" id="shown"></div>
+<span id="help" class="small">点方案看详情 · 点表头排序 · 空白项显示为 —</span>
+<label class="small">显示列<select id="columns">
+<option>核心指标</option><option>分攻击</option><option>图像保真</option><option>全部字段</option></select></label>
+</div>
+<div id="pane" tabindex="0">
+<table aria-label="对抗净化方案对照表"><thead id="head"></thead><tbody id="body"></tbody></table>
+<div id="zero" hidden>没有匹配记录。可清空筛选后按方案名查找。</div>
+</div>
+<div class="end">
+<span>联合成功要求分类判回，且相对原片的 RMSE 低于受扰输入。<span id="mobile">左右滑动可查看更多指标。</span></span>
+<div class="row"><button id="back">上一页</button><span id="page"></span><button id="next">下一页</button></div>
+</div>
+</section>
+<footer>
+<details><summary>如何读表 · 判次、误改、联合成功与评估边界</summary>
+<p>先按数据版本、原图批次、攻击、随机场与读图模型匹配。多数行使用预先针对分类器生成的固定输入。只有标明整链白盒小样本的行对各防御分别重新优化，不能跨协议排名。</p>
+<p>受扰准确率统计所有受扰判次。干净准确率统计干净图执行相同处理后的结果。原图会因攻击、随机场或读图模型重复计入。误改以原本判对的干净判次为分母。判回以原图正确、受扰后错误的判次为分母。</p>
+<p>RMSE 在 0–255 尺度上按图计算后取均值。严格联合通常额外要求 SSIM 与边缘余弦同时提高，部分 MSTAR 组另要求高亮点 IoU 提高。结构指标均对照配对干净原图。低 RMSE 本身无法证明真实散射结构恢复。</p>
+<p>参考图 B 来自扩散网络的低噪零场预测。反向引导指轨迹内加入低噪残差。重建后的融合、局部校正和补纹理单独列在方案名中。特征分类、模板分类、重拟合线性头和联合系统在判别依据列中区分。</p>
+<p>主场和换场使用同一批原片。三批汇总含旧样本，单批与三批不能相加。事后对照、开发和离线真值干预仅用于诊断。横线表示不适用或未记录。结果源链接固定到原项目提交，需要网络和仓库访问权限。</p>
+</details>
+</footer>
+</main>
+<script type="application/json" id="source">/*DATA*/</script>
+<script>
+"use strict";
+const get=id=>document.getElementById(id);
+const db=JSON.parse(get("source").textContent), cols=Object.keys(db.columns), pct=new Set(db.percent);
+const keys=["ds","block","reader","attacks","kind","output"];
+const all="全部记录", first="三批主场", N=50;
+let view=first,order="",direction=1,page=0,expanded=null,filtered=[],lineup=[];
+const entries=db.data.map((a,i)=>{
+  const r={};
+  cols.forEach((k,j)=>r[k]=k==="url"?db.urls[a[j]]:a[j]);
+  r._i=i;
+  r._search=cols.filter(k=>typeof r[k]==="string"&&k!=="url").map(k=>r[k]).join(" ").toLowerCase();
+  return r;
+});
+function el(tag,txt,cls){
+  const n=document.createElement(tag);
+  if(txt!==undefined)n.textContent=txt;
+  if(cls)n.className=cls;
+  return n;
+}
+function action(txt,handler,cls){
+  const b=el("button",txt,cls);
+  b.addEventListener("click",handler);
+  return b;
+}
+const names={...db.columns,missPair:"干净误改",jointPair:"联合成功",okPair:"受扰判对",strictPair:"严格联合",recoverPair:"判回",url:"来源"};
+const combos={missPair:["miss","initial"],jointPair:["joint","eligible"],okPair:["ok","n"],strictPair:["strict","eligible"],recoverPair:["recovered","eligible"]};
+const wide=new Set(["block","method","reader","ds","cohort","output","guide","attacks","kind","note","key","view"]);
+const number=k=>!wide.has(k)&&k!=="url";
+const filters=()=>keys.filter(k=>get(k).value);
+const populated=(k)=>filtered.some(r=>at(r,k)!=null);
+function at(r,k){
+  if(!combos[k])return r[k];
+  const [a,b]=combos[k];
+  return r[a]===null||!r[b]?null:r[a]/r[b];
+}
+function fmt(r,k){
+  let x=at(r,k);
+  if(x===null||x===undefined||x==="")return "—";
+  if(combos[k])return combos[k].map(p=>r[p]).join("/");
+  if(pct.has(k))return x.toFixed(2)+"%";
+  if(db.floats.includes(k))return x.toFixed(k==="rmse"?3:4);
+  return x;
+}
+function makeLink(r){
+  const a=el("a",r.url.split("/blob/")[1].slice(0,7)+" ↗");
+  a.href=r.url;a.target="_blank";a.rel="noopener noreferrer";return a;
+}
+function pickColumns(){
+  const m=get("columns").selectedIndex;
+  if(m===3)return ["method",...cols.filter(k=>k!=="method")];
+  const common=["method","adv","clean"];
+  if(m===1)return [...common,...["ce","margin","pgd","fgsm","aa","ten","rand"].filter(populated),"okPair","attacks","reader","url"];
+  if(m===2)return [...common,"rmse","ssim","edge","iou","recoverPair","jointPair","strictPair","cohort","reader","url"];
+  const chosen=[...common,"rmse","ssim","jointPair","joint_rate","missPair","okPair","reader","url"];
+  if(view===all||view==="整链小样本"||view==="公开方法复核"||view==="旧版代表方案"){
+    chosen.splice(1,0,"ds","block");
+    chosen.splice(chosen.length-1,0,"attacks");
+  }
+  return chosen;
+}
+function sortRows(){
+  if(!order)return;
+  filtered.sort((a,b)=>{
+    const x=at(a,order),y=at(b,order);
+    if(x===null||y===null)return x===y?a._i-b._i:(x===null?1:-1);
+    const v=typeof x==="number"?x-y:String(x).localeCompare(String(y),"zh-CN");
+    return v*direction||a._i-b._i;
+  });
+}
+function fullInfo(r){
+  const tr=el("tr",undefined,"detail"),td=el("td"),d=el("div",undefined,"info");
+  td.colSpan=lineup.length;
+  for(const k of ["ds","cohort","attacks","guide","output","reader","kind","okPair","clean","clean_n","missPair",
+      "recoverPair","jointPair","strictPair","rmse","ssim","edge","iou","ce","margin","pgd","fgsm","aa","ten","rand","key","note","url"]){
+    if(at(r,k)==null||r[k]==="")continue;
+    const field=el("div",undefined,["key","note","url"].includes(k)?"wide":"");
+    field.append(el("b",names[k]));
+    if(k==="url")field.append(makeLink(r),document.createTextNode("　"+decodeURIComponent(r.url.split("/docs/")[1])));
+    else field.append(document.createTextNode(fmt(r,k)));
+    d.append(field);
+  }
+  td.append(d);tr.append(td);return tr;
+}
+function render(){
+  lineup=pickColumns();
+  const max=Math.max(1,Math.ceil(filtered.length/N));
+  page=Math.min(page,max-1);
+  get("back").disabled=page===0;get("next").disabled=page>=max-1;
+  get("page").textContent=(page+1)+" / "+max;
+  get("zero").hidden=filtered.length>0;
+  get("download").disabled=!filtered.length;
+  get("shown").replaceChildren(el("b",filtered.length.toLocaleString("zh-CN")+" 条"),document.createTextNode("　"+view));
+  const head=el("tr");
+  for(const k of lineup){
+    const t=el("th",undefined,wide.has(k)?"left":"");
+    const dir=order===k?direction:0;
+    t.setAttribute("aria-sort",dir>0?"ascending":dir<0?"descending":"none");
+    const b=action(names[k]+(dir===1?" ↑":dir===-1?" ↓":""),()=>{
+      if(order===k)direction*=-1;
+      else{order=k;direction=number(k)&&!["rmse","miss","missPair"].includes(k)?-1:1}
+      sortRows();page=0;expanded=null;render();
+    });
+    t.append(b);head.append(t);
+  }
+  get("head").replaceChildren(head);
+  const frag=document.createDocumentFragment();
+  for(const r of filtered.slice(page*N,(page+1)*N)){
+    const tr=el("tr");
+    tr.dataset.set=r.ds.startsWith("CIFAR")?"cifar":r.ds.includes("线性")?"linear":"old";
+    if(expanded===r._i)tr.className="selected";
+    for(const k of lineup){
+      const td=el("td",undefined,wide.has(k)?"left":"");
+      if(k==="method"){
+        const b=action(r[k],()=>{
+          const top=get("pane").scrollTop,left=get("pane").scrollLeft;
+          expanded=expanded===r._i?null:r._i;render();
+          get("pane").scrollTop=top;get("pane").scrollLeft=left;
+        },"meth");
+        b.setAttribute("aria-expanded",expanded===r._i?"true":"false");
+        td.append(b);
+        const info=[r.guide,r.output!=="图像"?r.output:"",r.kind!=="固定输入"?r.kind:""].filter(x=>x&&x!=="—");
+        if(view===all)info.push(r.cohort);
+        if(info.length)td.append(el("em",info.join(" · ")));
+      }else if(k==="url")td.append(makeLink(r));
+      else{
+        const txt=fmt(r,k);
+        td.textContent=txt;
+        if(txt==="—")td.classList.add("missing");
+        if(["adv","joint_rate"].includes(k)&&r[k]!=null){
+          td.classList.add(k);td.style.setProperty("--v",r[k]+"%");
+        }
+        if(k==="key"||k==="note")td.style.cssText="min-width:320px;white-space:normal";
+      }
+      tr.append(td);
+    }
+    frag.append(tr);
+    if(expanded===r._i)frag.append(fullInfo(r));
+  }
+  get("body").replaceChildren(frag);
+  get("pane").scrollTop=0;
+}
+function refresh(){
+  expanded=null;page=0;
+  const tokens=get("query").value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  const active=filters();
+  const visible=(r,skip)=>active.every(k=>k===skip||r[k]===get(k).value)&&tokens.every(t=>r._search.includes(t));
+  filtered=entries.filter(r=>(view===all||view===r.view)&&visible(r));
+  for(const k of keys){
+    const ok=new Set(entries.filter(r=>visible(r,k)).map(r=>r[k]));
+    for(const op of get(k).options)op.disabled=op.value!==""&&!ok.has(op.value)&&!op.selected;
+  }
+  for(const b of get("views").children)b.setAttribute("aria-pressed",b.textContent===view);
+  get("desc").textContent=db.views[view]||"筛选器在全部记录中查找。不同批次、读图模型、攻击和评估方式的准确率不能直接排名。";
+  sortRows();render();get("pane").scrollLeft=0;
+}
+function switchTo(tag){
+  view=tag;get("query").value="";order="";
+  keys.forEach(k=>get(k).value="");get("columns").selectedIndex=0;
+  refresh();
+}
+for(const v of [...Object.keys(db.views),all])get("views").append(action(v,()=>switchTo(v)));
+for(const k of keys){
+  const s=get(k);
+  s.add(new Option("全部"+db.columns[k],""));
+  const v=Array.from(new Set(entries.map(r=>r[k]))).sort((a,b)=>a.localeCompare(b,"zh-CN"));
+  for(const x of v)s.add(new Option(x,x));
+  s.addEventListener("change",()=>{view=all;order="";refresh()});
+}
+get("query").addEventListener("input",()=>{view=all;order="";refresh()});
+get("columns").addEventListener("change",()=>{get("pane").scrollLeft=0;render()});
+get("back").onclick=()=>{page--;expanded=null;render()};
+get("next").onclick=()=>{page++;expanded=null;render()};
+get("reset").onclick=()=>switchTo(all);
+get("download").onclick=()=>{
+  const escape=x=>'"'+String(x??"").replaceAll('"','""')+'"';
+  const lines=[cols.map(k=>escape(db.columns[k])).join(","),...filtered.map(r=>cols.map(k=>escape(r[k])).join(","))];
+  const url=URL.createObjectURL(new Blob(["\uFEFF"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"}));
+  const a=el("a");a.href=url;a.download="净化指标_"+view+".csv";a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),2000);
+};
+get("overview").textContent="截至 2027.01.03　·　"+entries.length.toLocaleString("zh-CN")+" 条条件记录　·　"+new Set(entries.map(r=>r.block)).size+" 个对照组　·　离线可查";
+switchTo(first);
+</script>
+</body>
+</html>
