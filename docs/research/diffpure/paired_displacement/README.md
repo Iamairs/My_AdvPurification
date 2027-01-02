@@ -1,5 +1,7 @@
 # 用扩散位移净化图像，分类恢复与保真的分歧
 
+[CIFAR-10 三轮改进及机制验证](cifar_texture/refine/channels/README.md)比较原版、响应校正、局部保真和分通道校正，并以[简单锐化和分类翻转案例](cifar_texture/refine/channels/luma/README.md)检验补纹理的必要性。
+
 [CIFAR-10 三种局部重建对照](cifar_texture/README.md) 在同一批 200 张 RGB 图像上比较补方差、自适应融合与中段纹理重建。
 
 [方向分解、引导时机与结构恢复验证](mechanism/README.md) 覆盖新的 200 张原片，比较末图一次修正、逐步引导、局部融合与限幅修正。
